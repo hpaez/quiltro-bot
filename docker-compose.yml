@@ -1,0 +1,10 @@
+version: '3.7'
+
+services:
+  node:
+    container_name: jarvis-node
+    restart: always
+    build: .
+    volumes:
+      - ./:/app
+    command: bash -c "npm install && npm run build && npm run start"
