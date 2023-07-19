@@ -9,6 +9,7 @@ export const client = new Client({
 
 client.once('ready', () => {
   console.log('Discord bot is ready! 🤖');
+  console.log(`${client.user?.tag} has logged in!`);
 });
 
 client.on('guildCreate', async (guild) => {
@@ -22,8 +23,14 @@ client.on('interactionCreate', async (interaction) => {
 
   const { commandName } = interaction;
 
-  if (commands[commandName as keyof typeof commands]) {
-    commands[commandName as keyof typeof commands].execute(interaction);
+  const lowerCaseCommands: Record<string, any> = {};
+  Object.entries(commands).forEach(([key, value]) => {
+    const lowerCaseKey = key.toLowerCase();
+    lowerCaseCommands[lowerCaseKey] = value;
+  });
+
+  if (lowerCaseCommands[commandName as keyof typeof lowerCaseCommands]) {
+    lowerCaseCommands[commandName as keyof typeof lowerCaseCommands].execute(interaction);
   }
 });
 
