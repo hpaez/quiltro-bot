@@ -3,11 +3,11 @@ import justWatchBusinessLogic from '../business-logic/justwatch';
 
 export const data = new SlashCommandBuilder()
   .setName('justwatch')
-  .setDescription('Search your movie on justwatch to find out which platform it\'s available')
+  .setDescription('Search your movie on JustWatch to find out which platform it\'s available')
   .addStringOption((option) =>
     option
       .setName('movie')
-      .setDescription('Write your movie to search on justwatch')
+      .setDescription('Write your movie to search on JustWatch')
       .setRequired(true)
   );
 

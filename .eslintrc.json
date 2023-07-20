@@ -17,9 +17,28 @@
   "rules": {
     "semi": ["warn", "always"],
     "quotes": ["warn", "single"],
-    "arrow-parens": ["warn", "always"],
-    "no-unused-vars": "warn",
-    "no-console": "off",
-    "import/prefer-default-export": "off"
+    "arrow-parens": ["error", "always"],
+    "no-unused-vars": "error",
+    "import/prefer-default-export": "off",
+    "camelcase": ["error", {
+      "properties": "always",
+      "ignoreDestructuring": false,
+      "ignoreImports": false
+    }],
+    "vars-on-top": "error",
+    "no-console": "warn",
+    "no-await-in-loop": "error",
+    "no-extra-parens": [
+      "off",
+      "all",
+      {
+        "conditionalAssign": false,
+        "nestedBinaryExpressions": false,
+        "returnAssign": false,
+        "enforceForArrowConditionals": false,
+        "enforceForSequenceExpressions": false,
+        "ignoreJSX": "all"
+      }
+    ]
   }
 }
