@@ -16,7 +16,7 @@ jobs:
 
       - name: Deploy to DigitalOcean
         run: |
-          ssh root@api-discord.hpaez.dev 'cd /root/jarvis-bot && git pull'
+          ssh root@24.199.78.99 'cd /root/jarvis-bot && git pull'
 
   build:
     needs: deploy
