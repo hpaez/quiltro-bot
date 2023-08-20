@@ -30,5 +30,9 @@ jobs:
 
       - name: Build and Deploy
         run: |
+          docker stop $(docker ps -aq)
+          docker rm -f $(docker ps -aq)
+          docker volume prune
+          docker compose down
           docker compose build
           docker compose up -d
