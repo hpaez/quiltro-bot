@@ -5,7 +5,21 @@ on:
   pull_request:
     branches: [ master ]
 jobs:
+  deploy:
+    runs-on: debian-latest
+
+    steps:
+      - name: Set up SSH
+        uses: webfactory/ssh-agent@v0.5.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Deploy to DigitalOcean
+        run: |
+          ssh root@api-discord.hpaez.dev 'cd /root/jarvis-bot && git pull'
+
   build:
+    needs: deploy
     runs-on: debian-latest
     steps:
       - name: Checkout Repository
