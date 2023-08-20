@@ -7,4 +7,4 @@ services:
     build: .
     volumes:
       - ./:/app
-    command: bash -c "npm install && npm run build && npm run start"
+    command: bash -c "npm install && chown -R hpaez:hpaez node_modules && npm run build && npm run start"
