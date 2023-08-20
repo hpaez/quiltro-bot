@@ -34,7 +34,7 @@ jobs:
         run: |
           docker stop $(docker ps -aq)
           docker rm -f $(docker ps -aq)
-          docker volume prune
+          docker volume prune -f
           docker compose down
           docker compose build
           docker compose up -d
