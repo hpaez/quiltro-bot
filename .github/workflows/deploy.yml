@@ -20,7 +20,7 @@ jobs:
           port: 22
           script_stop: true
           script: |
-            cd /root/jarvis-bot
+            cd /home/hpaez/jarvis-bot
             git pull
             cp .env.example .env
             sed -i "s/DISCORD_TOKEN=<DISCORD_TOKEN>/DISCORD_TOKEN=${DISCORD_TOKEN}/" .env
