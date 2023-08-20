@@ -1,8 +1,6 @@
 # Build image node
 FROM node:latest
 
-USER hpaez
-
 # Install system dependencies
 RUN apt-get update && \
     apt-get install -y
