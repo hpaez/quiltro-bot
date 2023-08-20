@@ -1,8 +1,9 @@
 name: Deploy with Docker
-on: [ push ]
+on:
+ push:
+    branches: [ master ]
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/master'
     runs-on: self-hosted
     steps:
       - name: Set up SSH
@@ -29,5 +30,5 @@ jobs:
 
       - name: Build and Deploy
         run: |
-          docker-compose build
-          docker-compose up -d
+          docker compose build
+          docker compose up -d
