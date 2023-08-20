@@ -3,27 +3,31 @@ on: [ push ]
 jobs:
   deploy:
     if: github.ref == 'refs/heads/master'
-    runs-on: [ self-hosted ]
+    runs-on: self-hosted
     steps:
+      - name: Set up SSH
+        uses: webfactory/ssh-agent@v0.5.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
       - name: Checkout Repository
         uses: actions/checkout@v2
 
-      - name: Build and Deploy
-        uses: appleboy/ssh-action@master
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v1
+
+      - name: Copy .env.example to .env
+        run: cp .env.example .env
+
+      - name: Replace .env Variables
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
           DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
-        with:
-          host: ${{ secrets.SERVER_IP }}
-          username: ${{ secrets.SERVER_USERNAME }}
-          password: ${{ secrets.SERVER_PASSWORD }}
-          port: 22
-          script_stop: true
-          script: |
-            cd /home/hpaez/jarvis-bot
-            git pull
-            cp .env.example .env
-            sed -i "s/DISCORD_TOKEN=<DISCORD_TOKEN>/DISCORD_TOKEN=${DISCORD_TOKEN}/" .env
-            sed -i "s/DISCORD_CLIENT_ID=<DISCORD_CLIENT_ID>/DISCORD_CLIENT_ID=${DISCORD_CLIENT_ID}/" .env
-            docker-compose build
-            docker-compose up -d
+        run: |
+          sed -i "s/DISCORD_TOKEN=<DISCORD_TOKEN>/DISCORD_TOKEN=${DISCORD_TOKEN}/" .env
+          sed -i "s/DISCORD_CLIENT_ID=<DISCORD_CLIENT_ID>/DISCORD_CLIENT_ID=${DISCORD_CLIENT_ID}/" .env
+
+      - name: Build and Deploy
+        run: |
+          docker-compose build
+          docker-compose up -d
