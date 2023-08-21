@@ -33,4 +33,4 @@ jobs:
           sed -i "s/DISCORD_CLIENT_ID=<DISCORD_CLIENT_ID>/DISCORD_CLIENT_ID=${DISCORD_CLIENT_ID}/" ./.env
 
       - name: Start containers
-        run: docker-compose -f ./docker-compose.yml up -d --build
+        run: docker compose -f ./docker-compose.yml up -d --build
