@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { Item, JustWatchSearch, SearchParams } from './justwatch.types';
-import { convertKeysToSnakeCase } from '../helper/string';
+import { convertKeysToSnakeCase } from '../helper/object';
 
 const API_DOMAIN = 'apis.justwatch.com';
 const BASE_URL = `https://${API_DOMAIN}/content`;

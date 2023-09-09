@@ -1,18 +1,18 @@
 import { CommandInteraction, SlashCommandBuilder, EmbedBuilder } from 'discord.js';
-import justWatchBusinessLogic from '../business-logic/justwatch';
+import justWatchBusinessLogic from '../../business-logic/justwatch';
 
 export const data = new SlashCommandBuilder()
   .setName('justwatch')
-  .setDescription('Search your movie on JustWatch to find out which platform it\'s available')
+  .setDescription('Search your movie or serie on JustWatch to find out which platform it\'s available')
   .addStringOption((option) =>
     option
-      .setName('movie')
-      .setDescription('Write your movie to search on JustWatch')
+      .setName('search')
+      .setDescription('Write your movie or serie to search on JustWatch')
       .setRequired(true)
   );
 
 export async function execute(interaction: CommandInteraction) {
-  const searchMovie = interaction.options.get('movie')?.value?.toString() ?? '';
+  const searchMovie = interaction.options.get('search')?.value?.toString() ?? '';
   const { title, description, poster, website } = await justWatchBusinessLogic(searchMovie);
 
   const movieEmbed = new EmbedBuilder()
@@ -28,5 +28,5 @@ export async function execute(interaction: CommandInteraction) {
     .setImage(poster)
     .setURL(website);
 
-  return interaction.reply({ embeds: [movieEmbed] });
+  return interaction.reply({ embeds: [ movieEmbed ] });
 }

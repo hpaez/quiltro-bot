@@ -1,4 +1,5 @@
 import { Item } from '../integrations/justwatch.types';
+import { formatPrice } from './price';
 
 export const providers: Record<number, string> = {
   2: 'Apple TV',
@@ -56,4 +57,23 @@ export const getFilteredProviders = (movie: Item, providers: Record<number, stri
     .join(', ');
 
   return providersFiltered;
+};
+
+export const getPrice = (itsFree: boolean, initial: number, final: number, discount: number) => {
+  if (itsFree) {
+    return 'Free-To-Play';
+  }
+
+  if (final === 0) {
+    return 'Gratis';
+  }
+
+  const formattedInitial = formatPrice(initial);
+  const formattedFinal = formatPrice(final);
+
+  if (discount) {
+    return `~${formattedInitial}~ ${formattedFinal} (${discount}% Off)`;
+  }
+
+  return formattedFinal;
 };
