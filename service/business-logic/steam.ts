@@ -1,8 +1,8 @@
 import { search as searchSteam } from '../integrations/steam';
 import { getPrice } from '../helper/utils';
-import { EmbedAlternative } from './type';
+import { EmbedSteamGame } from './type';
 
-export default async function steam(searchGame: string): Promise<EmbedAlternative> {
+export default async function steam(searchGame: string): Promise<EmbedSteamGame> {
   const game = await searchSteam(searchGame);
 
   if (game) {

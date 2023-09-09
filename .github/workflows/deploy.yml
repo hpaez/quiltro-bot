@@ -1,6 +1,6 @@
 name: Deploy with Docker
 on:
- push:
+  push:
     branches:
       - master
 jobs:
@@ -12,9 +12,6 @@ jobs:
         uses: webfactory/ssh-agent@v0.5.0
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-
-      - name: Change permissions
-        run: sudo chown -R hpaez:hpaez ./
 
       - name: Checkout Repository
         uses: actions/checkout@v2

@@ -1,11 +1,11 @@
-export type Embed = {
+export type EmbedMovie = {
   title: string;
   description: string;
   poster: string;
   website: string;
 }
 
-export type EmbedAlternative = {
+export type EmbedSteamGame = {
   title: string;
   description: string;
   price: string;
