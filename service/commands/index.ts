@@ -1,7 +1,11 @@
 import * as ping from './ping';
-import * as justWatch from './justwatch';
+import * as searchJustWatch from './justwatch/search';
+import * as searchSteam from './steam/search';
+import * as dailySteam from './steam/daily';
 
 export const commands = {
   ping,
-  justWatch,
+  searchJustWatch,
+  searchSteam,
+  dailySteam,
 };
