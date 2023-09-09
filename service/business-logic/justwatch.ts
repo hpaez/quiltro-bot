@@ -1,9 +1,9 @@
 import { search as searchJustWatch } from '../integrations/justwatch';
 import { formatStringToSlug } from '../helper/string';
 import { getFilteredProviders, providers } from '../helper/utils';
-import { Embed } from './type';
+import { EmbedMovie } from './type';
 
-export default async function justWatch(searchMovie: string): Promise<Embed> {
+export default async function justWatch(searchMovie: string): Promise<EmbedMovie> {
   const items = await searchJustWatch({
     page: 1,
     pageSize: 1,

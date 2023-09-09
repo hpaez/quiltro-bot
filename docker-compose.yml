@@ -4,7 +4,10 @@ services:
   node:
     container_name: jarvis-node
     restart: always
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     volumes:
-      - ./:/app
-    command: bash -c "npm install && npm run build && npm run start"
+      - data:/app
+volumes:
+  data:
