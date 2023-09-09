@@ -1,5 +1,5 @@
 import { CommandInteraction, SlashCommandBuilder, EmbedBuilder } from 'discord.js';
-import justWatchBusinessLogic from '../../business-logic/justwatch';
+import justWatchBusinessLogic from '../business-logic/justwatch';
 
 export const data = new SlashCommandBuilder()
   .setName('justwatch')

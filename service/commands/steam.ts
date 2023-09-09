@@ -1,5 +1,5 @@
 import { CommandInteraction, SlashCommandBuilder, EmbedBuilder } from 'discord.js';
-import steamBusinessLogic from '../../business-logic/steam';
+import steamBusinessLogic from '../business-logic/steam';
 
 export const data = new SlashCommandBuilder()
   .setName('steam')
