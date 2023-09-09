@@ -33,4 +33,4 @@ jobs:
         run: docker compose -f ./docker-compose.yml up -d --build
 
       - name: Remove unused image
-        run: docker rmi $(docker images -q --filter "dangling=true")
+        uses: stevemar/image-deleter@v1.0.1
