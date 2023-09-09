@@ -31,3 +31,6 @@ jobs:
 
       - name: Start containers
         run: docker compose -f ./docker-compose.yml up -d --build
+
+      - name: Remove unused image
+        uses: stevemar/image-deleter@v1.0.1
