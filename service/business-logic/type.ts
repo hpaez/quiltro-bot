@@ -3,7 +3,7 @@ export type EmbedMovie = {
   description: string;
   poster: string;
   website: string;
-}
+};
 
 export type EmbedSteamGame = {
   title: string;
@@ -14,4 +14,4 @@ export type EmbedSteamGame = {
   publishers: string;
   poster: string;
   website: string;
-}
+};

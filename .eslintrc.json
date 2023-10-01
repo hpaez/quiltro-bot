@@ -11,13 +11,13 @@
   "plugins": ["@typescript-eslint"],
   "parser": "@typescript-eslint/parser",
   "parserOptions": {
-    "ecmaVersion": "latest",
+    "ecmaVersion": 2021,
     "sourceType": "module"
   },
   "rules": {
     "semi": ["warn", "always"],
-    "quotes": ["warn", "single"],
-    "arrow-parens": ["error", "always"],
+    "quotes": ["error", "single", { "allowTemplateLiterals": true }],
+    "arrow-parens": "off",
     "no-unused-vars": "error",
     "import/prefer-default-export": "off",
     "camelcase": ["error", {
