@@ -12,11 +12,11 @@ client.once('ready', () => {
   console.log(`${client.user?.tag} has logged in!`);
 });
 
-client.on('guildCreate', async (guild) => {
+client.on('guildCreate', async guild => {
   await deployCommands({ guildId: guild.id });
 });
 
-client.on('interactionCreate', async (interaction) => {
+client.on('interactionCreate', async interaction => {
   if (!interaction.isCommand()) {
     return;
   }
@@ -29,8 +29,8 @@ client.on('interactionCreate', async (interaction) => {
     lowerCaseCommands[lowerCaseKey] = value;
   });
 
-  if (lowerCaseCommands[commandName as keyof typeof lowerCaseCommands]) {
-    lowerCaseCommands[commandName as keyof typeof lowerCaseCommands].execute(interaction);
+  if (lowerCaseCommands[commandName]) {
+    lowerCaseCommands[commandName].execute(interaction);
   }
 });
 

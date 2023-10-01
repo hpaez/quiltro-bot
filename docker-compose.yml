@@ -9,7 +9,3 @@ services:
       dockerfile: Dockerfile
     env_file:
       - .env
-    volumes:
-      - data:/app
-volumes:
-  data:

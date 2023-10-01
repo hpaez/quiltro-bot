@@ -45,21 +45,27 @@ export const providers: Record<number, string> = {
   1875: 'Runtime',
 };
 
-export const getFilteredProviders = (movie: Item, providers: Record<number, string>) => {
+export const getFilteredProviders = (
+  movie: Item,
+  providers: Record<number, string>,
+) => {
   const offerIds = Array.from(
-    new Set(
-      movie.offers?.map((offer) => offer.provider_id) || []
-    )
+    new Set(movie.offers?.map(offer => offer.provider_id) || []),
   );
 
   const providersFiltered = offerIds
-    .map((providerId) => providers[providerId])
+    .map(providerId => providers[providerId])
     .join(', ');
 
   return providersFiltered;
 };
 
-export const getPrice = (itsFree: boolean, initial: number, final: number, discount: number) => {
+export const getPrice = (
+  itsFree: boolean,
+  initial: number,
+  final: number,
+  discount: number,
+) => {
   if (itsFree) {
     return 'Free-To-Play';
   }
@@ -72,7 +78,7 @@ export const getPrice = (itsFree: boolean, initial: number, final: number, disco
   const formattedFinal = formatPrice(final);
 
   if (discount) {
-    return `~${formattedInitial}~ ${formattedFinal} (${discount}% Off)`;
+    return `~~${formattedInitial}~~ ${formattedFinal} (${discount}% Off)`;
   }
 
   return formattedFinal;

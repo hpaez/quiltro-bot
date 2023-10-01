@@ -20,4 +20,4 @@ export type SearchParams = {
   page: number;
   pageSize: number;
   query: string;
-}
+};

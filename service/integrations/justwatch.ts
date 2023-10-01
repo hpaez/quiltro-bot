@@ -10,10 +10,16 @@ export async function search(params: SearchParams): Promise<Item[]> {
   try {
     const endpoint = `${BASE_URL}/titles/${locale}/popular`;
     const headers = {
-      'content-type': 'text/json'
+      'content-type': 'text/json',
     };
 
-    const { data: { items } } = await axios.post<JustWatchSearch>(endpoint, convertKeysToSnakeCase(params), { headers });
+    const {
+      data: { items },
+    } = await axios.post<JustWatchSearch>(
+      endpoint,
+      convertKeysToSnakeCase(params),
+      { headers },
+    );
 
     return items;
   } catch (error) {
