@@ -25,9 +25,11 @@ jobs:
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
           DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
+          ACCUWEATHER_KEY: ${{ secrets.ACCUWEATHER_KEY }}
         run: |
           sed -i "s/DISCORD_TOKEN=<DISCORD_TOKEN>/DISCORD_TOKEN=${DISCORD_TOKEN}/" ./.env
           sed -i "s/DISCORD_CLIENT_ID=<DISCORD_CLIENT_ID>/DISCORD_CLIENT_ID=${DISCORD_CLIENT_ID}/" ./.env
+          sed -i "s/ACCUWEATHER_API_KEY=<ACCUWEATHER_API_KEY>/ACCUWEATHER_API_KEY=${ACCUWEATHER_KEY}/" ./.env
 
       - name: Start containers
         run: docker compose -f ./docker-compose.yml up -d --build
