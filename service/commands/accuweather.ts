@@ -45,7 +45,11 @@ export async function execute(interaction: CommandInteraction) {
       { name: 'Temperatura (Día/Noche)', value: `${temperature}` },
       { name: 'Viento', value: windSpeed, inline: true },
       { name: 'Ráfaga de viento', value: windGustSpeed, inline: true },
-      { name: 'Probabilidad de precipitación', value: precipitation, inline: true },
+      {
+        name: 'Probabilidad de precipitación',
+        value: precipitation,
+        inline: true,
+      },
       { name: '\u200B', value: '\u200B' },
       { name: 'Probabilidad de tormetas', value: thunderstorm, inline: true },
       { name: 'Índice UV', value: uvIndex, inline: true },

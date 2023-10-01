@@ -1,24 +1,29 @@
 import axios from 'axios';
-import { City, Weather, AutocompleteResponse, ForecastResponse } from './accuweather.types';
+import {
+  City,
+  Weather,
+  AutocompleteResponse,
+  ForecastResponse,
+} from './accuweather.types';
 
 const API_DOMAIN = 'dataservice.accuweather.com';
 const BASE_URL = `https://${API_DOMAIN}/`;
 const API_KEY = process.env.ACCUWEATHER_API_KEY;
 const locale = 'es-cl';
 
-
 export async function search(searchParam: string): Promise<City> {
   try {
-    const endpoint = `${BASE_URL}/locations/v1/cities/autocomplete?apikey=${API_KEY}&q=${encodeURIComponent(searchParam)}&language=${locale}`;
+    const endpoint = `${BASE_URL}/locations/v1/cities/autocomplete?apikey=${API_KEY}&q=${encodeURIComponent(
+      searchParam,
+    )}&language=${locale}`;
 
     const headers = {
       'content-type': 'text/json',
     };
 
-    const { data } = await axios.get<AutocompleteResponse[]>(
-      endpoint,
-      { headers },
-    );
+    const { data } = await axios.get<AutocompleteResponse[]>(endpoint, {
+      headers,
+    });
 
     return {
       key: data[0].Key,
@@ -39,10 +44,7 @@ export async function dailyForecast(cityKey: number): Promise<Weather> {
       'content-type': 'text/json',
     };
 
-    const { data } = await axios.get<ForecastResponse[]>(
-      endpoint,
-      { headers },
-    );
+    const { data } = await axios.get<ForecastResponse[]>(endpoint, { headers });
 
     return {
       temperatureMaximum: data[0].DailyForecasts[0].Temperature.Maximum.Value,
@@ -54,14 +56,19 @@ export async function dailyForecast(cityKey: number): Promise<Weather> {
       windLocalized: data[0].DailyForecasts[0].Day.Wind.Direction.Localized,
       windGust: data[0].DailyForecasts[0].Day.WindGust.Speed.Value,
       windGustUnit: data[0].DailyForecasts[0].Day.WindGust.Speed.Unit,
-      windGustLocalized: data[0].DailyForecasts[0].Day.WindGust.Direction.Localized,
-      probabilityPrecipitation: data[0].DailyForecasts[0].Day.PrecipitationProbability,
-      probabilityThunderstorm: data[0].DailyForecasts[0].Day.ThunderstormProbability,
+      windGustLocalized:
+        data[0].DailyForecasts[0].Day.WindGust.Direction.Localized,
+      probabilityPrecipitation:
+        data[0].DailyForecasts[0].Day.PrecipitationProbability,
+      probabilityThunderstorm:
+        data[0].DailyForecasts[0].Day.ThunderstormProbability,
       indexUV: data[0].DailyForecasts[0].AirAndPollen[0].Value,
       categoryUV: data[0].DailyForecasts[0].AirAndPollen[0].Category,
       website: data[0].DailyForecasts[0].Link,
     };
   } catch (error) {
-    throw new Error('Hubo un error al buscar la temperatura de tu ciudad en AccuWeather :c');
+    throw new Error(
+      'Hubo un error al buscar la temperatura de tu ciudad en AccuWeather :c',
+    );
   }
 }
