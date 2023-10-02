@@ -10,7 +10,7 @@ export const data = new SlashCommandBuilder()
   .setDescription('Search a game or software on Steam to find out the price')
   .addStringOption(option =>
     option
-      .setName('search')
+      .setName('Game Name')
       .setDescription('Write your game or software to search on Steam')
       .setRequired(true),
   );
@@ -29,7 +29,7 @@ export async function execute(interaction: CommandInteraction) {
   } = await steamBusinessLogic(searchGame);
 
   const gameEmbed = new EmbedBuilder()
-    .setColor(0xBEEE11)
+    .setColor(0xbeee11)
     .setTitle(title)
     .setURL(website)
     .setAuthor({
@@ -39,13 +39,11 @@ export async function execute(interaction: CommandInteraction) {
       url: 'https://store.steampowered.com/',
     })
     .setDescription(description)
-    .addFields(
-      { name: 'Genero', value: genres },
-      { name: 'Desarrollador', value: developers, inline: true },
-      { name: 'Distribuidor', value: publishers, inline: true },
-      { name: '\u200B', value: '\u200B' },
-      { name: 'Precio', value: price },
-    )
+    .addFields({ name: 'Genero', value: genres })
+    .addFields({ name: 'Desarrollador', value: developers, inline: true })
+    .addFields({ name: 'Distribuidor', value: publishers, inline: true })
+    .addFields({ name: '\u200B', value: '\u200B' })
+    .addFields({ name: 'Precio', value: price })
     .setImage(poster);
 
   return interaction.reply({ embeds: [gameEmbed] });

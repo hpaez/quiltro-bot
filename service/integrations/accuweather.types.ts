@@ -94,7 +94,6 @@ interface Value {
 export interface Weather {
   temperatureMaximum: number;
   temperatureMinimum: number;
-  icon: number;
   phrase: string;
   wind: number;
   windUnit: string;

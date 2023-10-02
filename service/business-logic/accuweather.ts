@@ -12,7 +12,6 @@ export default async function weather(search: string): Promise<EmbedWeather> {
   const {
     temperatureMaximum,
     temperatureMinimum,
-    icon,
     phrase,
     wind,
     windUnit,
@@ -27,7 +26,6 @@ export default async function weather(search: string): Promise<EmbedWeather> {
     website,
   } = forecast;
 
-  const poster = `https://www.accuweather.com/images/weathericons/${icon}.svg`;
   const temperature = `${temperatureMaximum}°C / ${temperatureMinimum}°C`;
   const windSpeed = `${windLocalized} ${wind} ${windUnit}`;
   const windGustSpeed = `${windGustLocalized} ${windGust} ${windGustUnit}`;
@@ -44,7 +42,6 @@ export default async function weather(search: string): Promise<EmbedWeather> {
     precipitation,
     thunderstorm,
     uvIndex,
-    poster,
     website,
   };
 }
