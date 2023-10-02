@@ -48,7 +48,6 @@ export async function dailyForecast(cityKey: number): Promise<Weather> {
     return {
       temperatureMaximum: data.DailyForecasts[0].Temperature.Maximum.Value,
       temperatureMinimum: data.DailyForecasts[0].Temperature.Minimum.Value,
-      icon: data.DailyForecasts[0].Day.Icon,
       phrase: data.DailyForecasts[0].Day.IconPhrase,
       wind: data.DailyForecasts[0].Day.Wind.Speed.Value,
       windUnit: data.DailyForecasts[0].Day.Wind.Speed.Unit,

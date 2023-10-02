@@ -10,7 +10,7 @@ export const data = new SlashCommandBuilder()
   .setDescription('Search a weather in your city')
   .addStringOption(option =>
     option
-      .setName('search')
+      .setName('City Name')
       .setDescription('Write your city to search on AccuWeather')
       .setRequired(true),
   );
@@ -26,7 +26,6 @@ export async function execute(interaction: CommandInteraction) {
     precipitation,
     thunderstorm,
     uvIndex,
-    poster,
     website,
   } = await weatherBusinessLogic(searchCity);
 
@@ -39,21 +38,21 @@ export async function execute(interaction: CommandInteraction) {
         'https://www.vhv.rs/dpng/d/593-5930290_accuweather-icon-accuweather-logo-hd-png-download.png',
       url: 'https://accuweather.com/',
     })
-    .setDescription(`El tiempo en ${cityName} es ${phrase}`)
-    .addFields(
-      { name: 'Temperatura (Día/Noche)', value: `${temperature}` },
-      { name: 'Viento', value: windSpeed, inline: true },
-      { name: 'Ráfaga de viento', value: windGustSpeed, inline: true },
-      {
-        name: 'Probabilidad de precipitación',
-        value: precipitation,
-        inline: true,
-      },
-      { name: '\u200B', value: '\u200B' },
-      { name: 'Probabilidad de tormetas', value: thunderstorm, inline: true },
-      { name: 'Índice UV', value: uvIndex, inline: true },
-    )
-    .setImage(poster);
+    .setDescription(`El tiempo en ${cityName} esta ${phrase}`)
+    .addFields({
+      name: 'Temperatura (Día/Noche)',
+      value: `${temperature}`,
+      inline: false,
+    })
+    .addFields({ name: 'Viento', value: windSpeed, inline: true })
+    .addFields({ name: 'Ráfaga de viento', value: windGustSpeed, inline: true })
+    .addFields({
+      name: 'Prob. de precipitación',
+      value: precipitation,
+      inline: true,
+    })
+    .addFields({ name: 'Prob. de tormetas', value: thunderstorm, inline: true })
+    .addFields({ name: 'Índice UV', value: uvIndex, inline: false });
 
   return interaction.reply({ embeds: [weatherEmbed] });
 }

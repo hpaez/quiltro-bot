@@ -25,6 +25,5 @@ export type EmbedWeather = {
   precipitation: string;
   thunderstorm: string;
   uvIndex: string;
-  poster: string;
   website: string;
 };
