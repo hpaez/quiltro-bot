@@ -18,7 +18,6 @@ export const data = new SlashCommandBuilder()
 export async function execute(interaction: CommandInteraction) {
   const searchCity = interaction.options.get('search')?.value?.toString() ?? '';
   const {
-    title,
     cityName,
     phrase,
     temperature,
@@ -32,8 +31,7 @@ export async function execute(interaction: CommandInteraction) {
   } = await weatherBusinessLogic(searchCity);
 
   const weatherEmbed = new EmbedBuilder()
-    .setColor(0x0099ff)
-    .setTitle(title)
+    .setColor(0xf05514)
     .setURL(website)
     .setAuthor({
       name: 'AccuWeather',

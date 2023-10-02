@@ -29,7 +29,7 @@ export async function execute(interaction: CommandInteraction) {
   } = await steamBusinessLogic(searchGame);
 
   const gameEmbed = new EmbedBuilder()
-    .setColor(0x0099ff)
+    .setColor(0xBEEE11)
     .setTitle(title)
     .setURL(website)
     .setAuthor({

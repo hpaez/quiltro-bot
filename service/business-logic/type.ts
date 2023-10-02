@@ -17,7 +17,6 @@ export type EmbedSteamGame = {
 };
 
 export type EmbedWeather = {
-  title: string;
   cityName: string;
   phrase: string;
   temperature: string;

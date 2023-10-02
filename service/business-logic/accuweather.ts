@@ -29,14 +29,13 @@ export default async function weather(search: string): Promise<EmbedWeather> {
 
   const poster = `https://www.accuweather.com/images/weathericons/${icon}.svg`;
   const temperature = `${temperatureMaximum}°C / ${temperatureMinimum}°C`;
-  const windSpeed = `${wind} ${windUnit}`;
-  const windGustSpeed = `${windLocalized} ${windGust} ${windGustUnit}`;
-  const precipitation = `${windGustLocalized} ${probabilityPrecipitation}%`;
+  const windSpeed = `${windLocalized} ${wind} ${windUnit}`;
+  const windGustSpeed = `${windGustLocalized} ${windGust} ${windGustUnit}`;
+  const precipitation = `${probabilityPrecipitation}%`;
   const thunderstorm = `${probabilityThunderstorm}%`;
   const uvIndex = `${indexUV} (${categoryUV})`;
 
   return {
-    title: 'Weather',
     cityName,
     phrase,
     temperature,

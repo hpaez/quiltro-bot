@@ -25,6 +25,7 @@ export async function execute(interaction: CommandInteraction) {
     await justWatchBusinessLogic(searchMovie);
 
   const movieEmbed = new EmbedBuilder()
+    .setColor(0xfbc500)
     .setTitle(title)
     .setAuthor({
       name: 'JustWatch',
