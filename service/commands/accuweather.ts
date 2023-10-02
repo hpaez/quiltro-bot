@@ -37,7 +37,8 @@ export async function execute(interaction: CommandInteraction) {
     .setURL(website)
     .setAuthor({
       name: 'AccuWeather',
-      iconURL: 'https://www.vhv.rs/dpng/d/593-5930290_accuweather-icon-accuweather-logo-hd-png-download.png',
+      iconURL:
+        'https://www.vhv.rs/dpng/d/593-5930290_accuweather-icon-accuweather-logo-hd-png-download.png',
       url: 'https://accuweather.com/',
     })
     .setDescription(`El tiempo en ${cityName} es ${phrase}`)

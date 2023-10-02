@@ -67,7 +67,7 @@ export async function dailyForecast(cityKey: number): Promise<Weather> {
     };
   } catch (error) {
     throw new Error(
-      'Hubo un error al buscar la temperatura de tu ciudad en AccuWeather :c'
+      'Hubo un error al buscar la temperatura de tu ciudad en AccuWeather :c',
     );
   }
 }
