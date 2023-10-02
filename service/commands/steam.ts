@@ -35,7 +35,7 @@ export async function execute(interaction: CommandInteraction) {
     .setAuthor({
       name: 'Steam',
       iconURL:
-        'https://www.justwatch.com/appassets/img/logo/JustWatch-logo-large.png',
+        'https://upload.wikimedia.org/wikipedia/commons/c/c1/Steam_Logo.png',
       url: 'https://store.steampowered.com/',
     })
     .setDescription(description)

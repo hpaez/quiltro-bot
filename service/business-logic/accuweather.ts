@@ -8,7 +8,7 @@ export default async function weather(search: string): Promise<EmbedWeather> {
   const { key, name, country } = await searchCity(search);
   const forecast = await dailyForecastCity(key);
   const cityName = `${name}, ${country}`;
-
+  
   const {
     temperatureMaximum,
     temperatureMinimum,
