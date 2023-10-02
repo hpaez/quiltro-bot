@@ -44,27 +44,26 @@ export async function dailyForecast(cityKey: number): Promise<Weather> {
       'content-type': 'text/json',
     };
 
-    const { data } = await axios.get<ForecastResponse[]>(endpoint, { headers });
-
+    const { data } = await axios.get<ForecastResponse>(endpoint, { headers });
     return {
-      temperatureMaximum: data[0].DailyForecasts[0].Temperature.Maximum.Value,
-      temperatureMinimum: data[0].DailyForecasts[0].Temperature.Minimum.Value,
-      icon: data[0].DailyForecasts[0].Day.Icon,
-      phrase: data[0].DailyForecasts[0].Day.IconPhrase,
-      wind: data[0].DailyForecasts[0].Day.Wind.Speed.Value,
-      windUnit: data[0].DailyForecasts[0].Day.Wind.Speed.Unit,
-      windLocalized: data[0].DailyForecasts[0].Day.Wind.Direction.Localized,
-      windGust: data[0].DailyForecasts[0].Day.WindGust.Speed.Value,
-      windGustUnit: data[0].DailyForecasts[0].Day.WindGust.Speed.Unit,
+      temperatureMaximum: data.DailyForecasts[0].Temperature.Maximum.Value,
+      temperatureMinimum: data.DailyForecasts[0].Temperature.Minimum.Value,
+      icon: data.DailyForecasts[0].Day.Icon,
+      phrase: data.DailyForecasts[0].Day.IconPhrase,
+      wind: data.DailyForecasts[0].Day.Wind.Speed.Value,
+      windUnit: data.DailyForecasts[0].Day.Wind.Speed.Unit,
+      windLocalized: data.DailyForecasts[0].Day.Wind.Direction.Localized,
+      windGust: data.DailyForecasts[0].Day.WindGust.Speed.Value,
+      windGustUnit: data.DailyForecasts[0].Day.WindGust.Speed.Unit,
       windGustLocalized:
-        data[0].DailyForecasts[0].Day.WindGust.Direction.Localized,
+        data.DailyForecasts[0].Day.WindGust.Direction.Localized,
       probabilityPrecipitation:
-        data[0].DailyForecasts[0].Day.PrecipitationProbability,
+        data.DailyForecasts[0].Day.PrecipitationProbability,
       probabilityThunderstorm:
-        data[0].DailyForecasts[0].Day.ThunderstormProbability,
-      indexUV: data[0].DailyForecasts[0].AirAndPollen[0].Value,
-      categoryUV: data[0].DailyForecasts[0].AirAndPollen[0].Category,
-      website: data[0].DailyForecasts[0].Link,
+        data.DailyForecasts[0].Day.ThunderstormProbability,
+      indexUV: data.DailyForecasts[0].AirAndPollen[0].Value,
+      categoryUV: data.DailyForecasts[0].AirAndPollen[0].Category,
+      website: data.DailyForecasts[0].Link,
     };
   } catch (error) {
     throw new Error(

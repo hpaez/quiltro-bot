@@ -7,5 +7,5 @@ export const commands = {
   ping,
   justWatch,
   steam,
-  accuweather,
+  weather: accuweather,
 };

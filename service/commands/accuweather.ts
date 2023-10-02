@@ -31,13 +31,14 @@ export async function execute(interaction: CommandInteraction) {
     website,
   } = await weatherBusinessLogic(searchCity);
 
-  const gameEmbed = new EmbedBuilder()
+  const weatherEmbed = new EmbedBuilder()
     .setColor(0x0099ff)
     .setTitle(title)
     .setURL(website)
     .setAuthor({
       name: 'AccuWeather',
-      iconURL: 'https://www.accuweather.com/images/logos/aw-logo-og-meta.png',
+      iconURL:
+        'https://www.vhv.rs/dpng/d/593-5930290_accuweather-icon-accuweather-logo-hd-png-download.png',
       url: 'https://accuweather.com/',
     })
     .setDescription(`El tiempo en ${cityName} es ${phrase}`)
@@ -56,5 +57,5 @@ export async function execute(interaction: CommandInteraction) {
     )
     .setImage(poster);
 
-  return interaction.reply({ embeds: [gameEmbed] });
+  return interaction.reply({ embeds: [weatherEmbed] });
 }
