@@ -10,7 +10,7 @@ export const data = new SlashCommandBuilder()
   .setDescription('Search a weather in your city')
   .addStringOption(option =>
     option
-      .setName('City Name')
+      .setName('search')
       .setDescription('Write your city to search on AccuWeather')
       .setRequired(true),
   );

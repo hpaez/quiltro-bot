@@ -80,6 +80,13 @@ async function gameDetail({
   }
 }
 
+/**
+ * Sanitizes game data and returns a GameDetail object.
+ *
+ * @param {object} args
+ * @param {Game} gameData - The game data to be sanitized
+ * @return {GameDetail} The sanitized game details
+ */
 function sanitizeGame({
   gameData,
 }: GameData): GameDetail {

@@ -13,7 +13,7 @@ export const data = new SlashCommandBuilder()
   )
   .addStringOption(option =>
     option
-      .setName('Movie or Serie Name')
+      .setName('search')
       .setDescription('Write your movie or serie to search on JustWatch')
       .setRequired(true),
   );
