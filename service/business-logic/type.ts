@@ -27,3 +27,14 @@ export type EmbedWeather = {
   uvIndex: string;
   website: string;
 };
+
+export type EmbedPlayerBDO = {
+  description: string;
+  familyName: string;
+  characterName: string;
+  className: string;
+  characterLevel: string;
+  guildName: string;
+  poster: string;
+  website: string;
+}

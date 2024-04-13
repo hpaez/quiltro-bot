@@ -10,7 +10,7 @@ export const data = new SlashCommandBuilder()
   .setDescription('Search a game or software on Steam to find out the price')
   .addStringOption(option =>
     option
-      .setName('Game Name')
+      .setName('search')
       .setDescription('Write your game or software to search on Steam')
       .setRequired(true),
   );
