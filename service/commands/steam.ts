@@ -15,6 +15,12 @@ export const data = new SlashCommandBuilder()
       .setRequired(true),
   );
 
+/**
+ * Executes the Steam command to search for a game or software on Steam and display its details in an embedded message.
+ *
+ * @param {CommandInteraction} interaction - The interaction triggering the execution.
+ * @return {Promise<void>} A promise that resolves once the execution is complete.
+ */
 export async function execute(interaction: CommandInteraction) {
   const searchGame = interaction.options.get('search')?.value?.toString() ?? '';
   const {
@@ -26,7 +32,7 @@ export async function execute(interaction: CommandInteraction) {
     publishers,
     poster,
     website,
-  } = await steamBusinessLogic(searchGame);
+  } = await steamBusinessLogic({ name: searchGame });
 
   const gameEmbed = new EmbedBuilder()
     .setColor(0xbeee11)

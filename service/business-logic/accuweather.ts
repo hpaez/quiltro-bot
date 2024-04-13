@@ -2,11 +2,25 @@ import {
   search as searchCity,
   dailyForecast as dailyForecastCity,
 } from '../integrations/accuweather';
+import { SearchParam } from '../integrations/accuweather.types';
 import { EmbedWeather } from './type';
 
-export default async function weather(search: string): Promise<EmbedWeather> {
-  const { key, name, country } = await searchCity(search);
-  const forecast = await dailyForecastCity(key);
+/**
+ * Retrieves weather information based on the search parameters.
+ *
+ * @param {object} args
+ * @param {string} searchParam - the search parameters for the weather information
+ * @return {Promise<EmbedWeather>} the weather information for the specified location
+ */
+export default async function weather({
+  searchParam,
+}: SearchParam): Promise<EmbedWeather> {
+  const {
+    key,
+    name,
+    country,
+  } = await searchCity({ searchParam });
+  const forecast = await dailyForecastCity({ cityKey: key });
   const cityName = `${name}, ${country}`;
 
   const {

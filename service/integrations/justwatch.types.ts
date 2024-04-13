@@ -16,8 +16,17 @@ export interface Offer {
   retail_price?: number;
 }
 
-export type SearchParams = {
+export interface SearchParams {
   page: number;
   pageSize: number;
   query: string;
 };
+
+export interface MovieData {
+  movie: Item;
+  providers: Record<number, string>;
+}
+
+export interface SearchMovie {
+  searchMovie: string,
+}

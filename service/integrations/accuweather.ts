@@ -4,6 +4,8 @@ import {
   Weather,
   AutocompleteResponse,
   ForecastResponse,
+  SearchParam,
+  CityKey,
 } from './accuweather.types';
 
 const API_DOMAIN = 'dataservice.accuweather.com';
@@ -11,7 +13,16 @@ const BASE_URL = `https://${API_DOMAIN}/`;
 const API_KEY = process.env.ACCUWEATHER_API_KEY;
 const locale = 'es-cl';
 
-export async function search(searchParam: string): Promise<City> {
+/**
+ * Searches for a city based on the provided search parameter.
+ *
+ * @param {object} args
+ * @param {string} args.searchParam - The parameter used for searching the city
+ * @return {Promise<City>} The city object containing key, name, country, and region
+ */
+export async function search({
+  searchParam
+}: SearchParam): Promise<City> {
   try {
     const endpoint = `${BASE_URL}/locations/v1/cities/autocomplete?apikey=${API_KEY}&q=${encodeURIComponent(
       searchParam,
@@ -36,7 +47,16 @@ export async function search(searchParam: string): Promise<City> {
   }
 }
 
-export async function dailyForecast(cityKey: number): Promise<Weather> {
+/**
+ * Retrieves the daily forecast information for a specific city key.
+ *
+ * @param {object} args
+ * @param {number} args.cityKey - The key of the city for which to retrieve the forecast
+ * @return {Promise<Weather>} The weather forecast information for the specified city
+ */
+export async function dailyForecast({
+  cityKey
+}: CityKey): Promise<Weather> {
   try {
     const endpoint = `${BASE_URL}/forecasts/v1/daily/1day/${cityKey}?apikey=${API_KEY}&language=${locale}&details=true&metric=true`;
 
@@ -45,6 +65,7 @@ export async function dailyForecast(cityKey: number): Promise<Weather> {
     };
 
     const { data } = await axios.get<ForecastResponse>(endpoint, { headers });
+
     return {
       temperatureMaximum: data.DailyForecasts[0].Temperature.Maximum.Value,
       temperatureMinimum: data.DailyForecasts[0].Temperature.Minimum.Value,

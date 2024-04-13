@@ -1,5 +1,12 @@
 import { SearchResult, SnakeCaseKeys } from './type';
 
+/**
+ * Finds an item in the array based on the keyword.
+ *
+ * @param {string} keyword - The keyword to search for.
+ * @param {T[]} array - The array to search in.
+ * @return {T} The found item or an empty object if not found.
+ */
 export const findItemByName = <T extends SearchResult>(
   keyword: string,
   array: T[],
@@ -12,6 +19,12 @@ export const findItemByName = <T extends SearchResult>(
   return foundItem || ({} as T);
 };
 
+/**
+ * Converts a camelCase string to snake_case.
+ *
+ * @param {string} str - The camelCase string to convert.
+ * @return {string} The snake_case version of the input string.
+ */
 export const camelToSnakeCase = (str: string): string =>
   str.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
 

@@ -1,7 +1,8 @@
-import { Item } from '../integrations/justwatch.types';
-import { formatPrice } from './price';
+import { MovieData } from '../integrations/justwatch.types';
+import { PriceDetail } from '../integrations/steam.type';
+import HelpersPriceModule from './price';
 
-export const providers: Record<number, string> = {
+const providers: Record<number, string> = {
   2: 'Apple TV',
   3: 'Google Play Movies',
   8: 'Netflix',
@@ -45,10 +46,18 @@ export const providers: Record<number, string> = {
   1875: 'Runtime',
 };
 
-export const getFilteredProviders = (
-  movie: Item,
-  providers: Record<number, string>,
-) => {
+/**
+ * Filters and joins the provider names for a given movie.
+ *
+ * @param {object} args
+ * @param {Item} args.movie - The movie data containing offers.
+ * @param {Record<number, string>} args.providers - The mapping of provider IDs to names.
+ * @return {string} The filtered and joined provider names.
+ */
+const getFilteredProviders = ({
+  movie,
+  providers,
+}: MovieData) => {
   const offerIds = Array.from(
     new Set(movie.offers?.map(offer => offer.provider_id) || []),
   );
@@ -60,12 +69,22 @@ export const getFilteredProviders = (
   return providersFiltered;
 };
 
-export const getPrice = (
-  itsFree: boolean,
-  initial: number,
-  final: number,
-  discount: number,
-) => {
+/**
+ * Calculates the final price based on initial price, discount, and if it's free-to-play.
+ *
+ * @param {object} args
+ * @param {boolean} args.itsFree - Whether the game is free-to-play.
+ * @param {number} args.initial - The initial price.
+ * @param {number} args.final - The final price.
+ * @param {number} args.discount - The discount percentage.
+ * @return {string} The calculated final price.
+ */
+const getPrice = ({
+  itsFree,
+  initial,
+  final,
+  discount,
+}: PriceDetail) => {
   if (itsFree) {
     return 'Free-To-Play';
   }
@@ -74,12 +93,18 @@ export const getPrice = (
     return 'Gratis';
   }
 
-  const formattedInitial = formatPrice(initial);
-  const formattedFinal = formatPrice(final);
+  const formattedInitial = HelpersPriceModule.formatPrice(initial);
+  const formattedFinal = HelpersPriceModule.formatPrice(final);
 
   if (discount) {
     return `~~${formattedInitial}~~ ${formattedFinal} (${discount}% Off)`;
   }
 
   return formattedFinal;
+};
+
+export default {
+  getFilteredProviders,
+  getPrice,
+  providers,
 };
