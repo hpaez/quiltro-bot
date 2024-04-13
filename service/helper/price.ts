@@ -1,3 +1,9 @@
+/**
+ * Formats the given number into a currency format.
+ *
+ * @param {number} number - The number to be formatted.
+ * @return {string} The formatted currency string.
+ */
 export const formatPrice = (number: number): string => {
   const thousandSeparator = '.';
 
@@ -21,4 +27,8 @@ export const formatPrice = (number: number): string => {
   const formattedNumber = `${isNegative ? '-' : ''}$${formattedIntegerPart}`;
 
   return formattedNumber;
+};
+
+export default {
+  formatPrice,
 };

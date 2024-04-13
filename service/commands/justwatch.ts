@@ -18,11 +18,17 @@ export const data = new SlashCommandBuilder()
       .setRequired(true),
   );
 
+/**
+ * Executes the function to display information about a movie or serie from JustWatch in an embedded message.
+ *
+ * @param {CommandInteraction} interaction - The interaction triggering the execution.
+ * @return {Promise<void>} A promise that resolves once the execution is complete.
+ */
 export async function execute(interaction: CommandInteraction) {
   const searchMovie =
     interaction.options.get('search')?.value?.toString() ?? '';
   const { title, description, poster, website } =
-    await justWatchBusinessLogic(searchMovie);
+    await justWatchBusinessLogic({ searchMovie: searchMovie });
 
   const movieEmbed = new EmbedBuilder()
     .setColor(0xfbc500)

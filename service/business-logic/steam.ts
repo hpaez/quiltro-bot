@@ -1,11 +1,19 @@
 import { search as searchSteam } from '../integrations/steam';
-import { getPrice } from '../helper/utils';
+import HelpersPrice from '../helper/utils';
 import { EmbedSteamGame } from './type';
+import { SearchParam } from '../integrations/steam.type';
 
-export default async function steam(
-  searchGame: string,
-): Promise<EmbedSteamGame> {
-  const game = await searchSteam(searchGame);
+/**
+ * Retrieves game information from Steam based on the provided name.
+ *
+ * @param {object} args
+ * @param {string} args.name - The name of the game to search for on Steam.
+ * @return {Promise<EmbedSteamGame>} The game information including title, description, price, genres, developers, publishers, poster, and website.
+ */
+export default async function steam({
+  name,
+}: SearchParam): Promise<EmbedSteamGame> {
+  const game = await searchSteam({ name });
 
   if (game) {
     const {
@@ -24,7 +32,12 @@ export default async function steam(
     const website = `https://store.steampowered.com/app/${appId}`;
     const priceInitial = initial / 100;
     const priceFinal = final / 100;
-    const price = getPrice(itsFree, priceInitial, priceFinal, discount);
+    const price = HelpersPrice.getPrice({
+      itsFree,
+      initial: priceInitial,
+      final: priceFinal,
+      discount,
+    });
 
     return {
       title: name,

@@ -1,3 +1,11 @@
+export interface SearchParam {
+  searchParam: string;
+}
+
+export interface CityKey {
+  cityKey: number;
+}
+
 export interface AutocompleteResponse {
   Key: number;
   LocalizedName: string;

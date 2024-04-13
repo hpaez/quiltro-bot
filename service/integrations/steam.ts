@@ -1,11 +1,27 @@
 import axios from 'axios';
 import * as cheerio from 'cheerio';
-import { Game, GameDetail } from './steam.type';
+import {
+  Game,
+  GameData,
+  GameDetail,
+  SearchParam,
+  AppId,
+} from './steam.type';
 
 const DOMAIN = 'store.steampowered.com';
 const BASE_URL = `https://${DOMAIN}`;
+const locale = 'CL';
 
-export async function search(name: string): Promise<GameDetail> {
+/**
+ * Searches for a game on Steam based on the provided name.
+ *
+ * @param {object} args
+ * @param {string} args.name - The name of the game to search for
+ * @return {Promise<GameDetail>} The details of the game found
+ */
+export async function search({
+  name,
+}: SearchParam): Promise<GameDetail> {
   try {
     const endpoint = `${BASE_URL}/search?term=${encodeURIComponent(name)}`;
 
@@ -15,7 +31,7 @@ export async function search(name: string): Promise<GameDetail> {
     const appId = $('.search_result_row:first').attr('data-ds-appid');
 
     if (appId) {
-      return await gameDetail(appId);
+      return await gameDetail({ appId });
     }
 
     throw new Error('No se encontró el juego en Steam :c');
@@ -24,12 +40,21 @@ export async function search(name: string): Promise<GameDetail> {
   }
 }
 
-async function gameDetail(appId: string): Promise<GameDetail> {
+/**
+ * Retrieves detailed information about a game from Steam based on the provided appId.
+ *
+ * @param {object} args
+ * @param {string} args.appId - The unique identifier of the game on Steam
+ * @return {Promise<GameDetail>} The detailed information of the game found
+ */
+async function gameDetail({
+  appId,
+}: AppId): Promise<GameDetail> {
   try {
     const options = {
       headers: {
         cookie:
-          'steamCountry=CL%7Cb8a8a3da46a6c324d177af2855ca3d9b;timezoneOffset=-10800,0;',
+          `steamCountry=${locale}%7Cb8a8a3da46a6c324d177af2855ca3d9b;timezoneOffset=-10800,0;`,
       },
     };
 
@@ -42,7 +67,7 @@ async function gameDetail(appId: string): Promise<GameDetail> {
       : null;
 
     if (gameData) {
-      return sanitizeGame(gameData);
+      return sanitizeGame({ gameData });
     }
 
     throw new Error(
@@ -55,7 +80,9 @@ async function gameDetail(appId: string): Promise<GameDetail> {
   }
 }
 
-function sanitizeGame(gameData: Game): GameDetail {
+function sanitizeGame({
+  gameData,
+}: GameData): GameDetail {
   const appId = gameData.steam_appid;
   const { name } = gameData;
   const description = gameData.short_description;

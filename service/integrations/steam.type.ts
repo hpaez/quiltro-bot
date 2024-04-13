@@ -1,3 +1,22 @@
+export interface SearchParam {
+  name: string;
+}
+
+export interface AppId {
+  appId: string;
+}
+
+export interface GameData {
+  gameData: Game;
+}
+
+export interface PriceDetail {
+  itsFree: boolean,
+  initial: number,
+  final: number,
+  discount: number,
+}
+
 export interface GameDetail {
   appId: number;
   name: string;

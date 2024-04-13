@@ -15,6 +15,12 @@ export const data = new SlashCommandBuilder()
       .setRequired(true),
   );
 
+/**
+ * Executes the function to search the weather in a city and returns an embedded message with the weather details.
+ *
+ * @param {CommandInteraction} interaction - The interaction triggering the execution.
+ * @return {Promise<void>} A promise that resolves once the reply is sent.
+ */
 export async function execute(interaction: CommandInteraction) {
   const searchCity = interaction.options.get('search')?.value?.toString() ?? '';
   const {
@@ -27,7 +33,7 @@ export async function execute(interaction: CommandInteraction) {
     thunderstorm,
     uvIndex,
     website,
-  } = await weatherBusinessLogic(searchCity);
+  } = await weatherBusinessLogic({ searchParam: searchCity });
 
   const weatherEmbed = new EmbedBuilder()
     .setColor(0xf05514)
@@ -51,7 +57,7 @@ export async function execute(interaction: CommandInteraction) {
       value: precipitation,
       inline: true,
     })
-    .addFields({ name: 'Prob. de tormetas', value: thunderstorm, inline: true })
+    .addFields({ name: 'Prob. de tormentas', value: thunderstorm, inline: true })
     .addFields({ name: 'Índice UV', value: uvIndex, inline: false });
 
   return interaction.reply({ embeds: [weatherEmbed] });
