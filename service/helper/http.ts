@@ -1,15 +1,22 @@
 const TIMEOUT_MS = 10_000;
 const USER_AGENT = 'jarvis-discord-bot';
 
+/** Values accepted in the query string; `undefined` ones are left out. */
 type QueryValue = string | number | boolean | undefined;
 
+/** Options of a request to an external API. */
 interface RequestOptions {
+  /** Query string parameters; they are encoded for you. */
   params?: Record<string, QueryValue>;
+  /** Extra headers. */
   headers?: Record<string, string>;
 }
 
+/** A successful response from an external API. */
 interface HttpResponse<T> {
+  /** Parsed JSON body, or the raw text when it is not JSON (HTML). */
   data: T;
+  /** HTTP status code (always 2xx). */
   status: number;
 }
 
@@ -24,6 +31,13 @@ export class HttpError extends Error {
   }
 }
 
+/**
+ * Adds the query string parameters to a URL.
+ *
+ * @param url - URL without query string parameters.
+ * @param params - Parameters to add (`undefined` values are skipped).
+ * @returns The URL with the encoded parameters.
+ */
 const buildUrl = (url: string, params: RequestOptions['params']): string => {
   if (!params) return url;
 
@@ -34,7 +48,12 @@ const buildUrl = (url: string, params: RequestOptions['params']): string => {
   return target.toString();
 };
 
-/** JSON bodies are parsed, anything else (HTML) is returned as text. */
+/**
+ * Reads a response body: JSON is parsed, anything else (HTML) is kept as text.
+ *
+ * @param text - The raw response body.
+ * @returns The parsed JSON, or the same text when it is not JSON.
+ */
 const parseBody = (text: string): unknown => {
   const trimmed = text.trimStart();
   if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return text;
@@ -46,6 +65,16 @@ const parseBody = (text: string): unknown => {
   }
 };
 
+/**
+ * Sends a request with the shared defaults (user agent, timeout, JSON body).
+ *
+ * @param method - HTTP method.
+ * @param url - URL without query string parameters.
+ * @param options - Query string parameters and extra headers.
+ * @param body - Body to send as JSON (`POST` only).
+ * @returns The response status and its body, typed as `T` by the caller.
+ * @throws {HttpError} When the response is not 2xx.
+ */
 async function request<T>(
   method: 'GET' | 'POST',
   url: string,
@@ -83,6 +112,12 @@ export const http = {
     request<T>('POST', url, options, body),
 };
 
+/**
+ * Tells whether a value carries a string `code` (as Node network errors do).
+ *
+ * @param value - Anything, usually the `cause` of an error.
+ * @returns `true` when `value.code` is a string.
+ */
 const hasCode = (value: unknown): value is { code: string } =>
   typeof value === 'object' &&
   value !== null &&
@@ -92,6 +127,9 @@ const hasCode = (value: unknown): value is { code: string } =>
 /**
  * Short description of an HTTP failure that is safe to log.
  * Never includes the URL, because some APIs take the key in the query string.
+ *
+ * @param error - Whatever a failed request threw.
+ * @returns Text such as `HTTP 503` or `HTTP sin respuesta ETIMEDOUT`.
  */
 export const describeHttpError = (error: unknown): string => {
   if (error instanceof HttpError) return `HTTP ${error.status}`;
