@@ -72,3 +72,23 @@ export interface BdoPlayerEmbedData {
   /** Link to the player's profile. */
   website: string;
 }
+
+/** What the `/valorant` embed shows about a player. */
+export interface ValorantPlayerEmbedData {
+  /** Riot ID (`Name#Tag`). */
+  title: string;
+  /** Account level. */
+  level: string;
+  /** Region of the account (`NA`, `LATAM`...). */
+  region: string;
+  /** Current rank with its RR, or a note saying the player is unranked. */
+  rank: string;
+  /** RR gained or lost in the last game (`N/D` when unranked). */
+  lastChange: string;
+  /** Best rank ever reached with its season (`N/D` when unknown). */
+  peak: string;
+  /** Player card image URL. */
+  card: string;
+  /** Link to the profile on tracker.gg. */
+  website: string;
+}
