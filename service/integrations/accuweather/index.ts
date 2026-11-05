@@ -7,7 +7,7 @@ import type {
   City,
   DailyWeather,
   ForecastResponse,
-} from './accuweather.types';
+} from './types';
 
 const BASE_URL = 'https://dataservice.accuweather.com';
 const LOCALE = 'es-cl';
