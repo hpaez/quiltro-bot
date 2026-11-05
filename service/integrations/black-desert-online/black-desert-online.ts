@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio';
-import { NotFoundError } from '../helper/errors';
-import { http } from '../helper/http';
-import { callUpstream } from '../helper/upstream';
+import { NotFoundError } from '../../helper/errors';
+import { http } from '../../helper/http';
+import { callUpstream } from '../../helper/upstream';
 import type { BdoPlayer, SearchMethod } from './black-desert-online.types';
 
 const BASE_URL = 'https://www.sa.playblackdesert.com/es-MX';
