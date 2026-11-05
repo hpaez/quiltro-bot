@@ -1,6 +1,6 @@
 import { UserError } from '../helper/errors';
-import { getPlayer } from '../integrations/valorant/valorant';
-import type { RiotId } from '../integrations/valorant/valorant.types';
+import { getPlayer } from '../integrations/valorant';
+import type { RiotId } from '../integrations/valorant/types';
 import type { ValorantPlayerEmbedData } from './embed.types';
 
 const NOT_AVAILABLE = 'N/D';
