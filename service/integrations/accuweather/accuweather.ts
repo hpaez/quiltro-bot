@@ -1,13 +1,13 @@
-import { config } from '../helper/config';
-import { NotFoundError, UpstreamError, UserError } from '../helper/errors';
-import { http } from '../helper/http';
-import { callUpstream } from '../helper/upstream';
+import { config } from '../../helper/config';
+import { NotFoundError, UpstreamError, UserError } from '../../helper/errors';
+import { http } from '../../helper/http';
+import { callUpstream } from '../../helper/upstream';
 import type {
   AutocompleteCity,
   City,
   DailyWeather,
   ForecastResponse,
-} from './accuweather.types';
+} from '../accuweather.types';
 
 const BASE_URL = 'https://dataservice.accuweather.com';
 const LOCALE = 'es-cl';
