@@ -1,42 +1,32 @@
-# This workflow will do a clean install of node dependencies,
-# build the source code and run tests across different versions of node
-# For more information see:
-# https://help.github.com/actions/language-and-framework-guides/using-nodejs-with-github-actions
-
-name: Node.js CI
+name: CI
 
 on:
   pull_request:
-    branches: [ master ]
+    branches: [master]
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
-      - name: Copy .env.example to .env
-          run: cp ./.env.example ./.env
-
-      - name: Replace .env Variables
-        env:
-          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
-          DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
-          ACCUWEATHER_KEY: ${{ secrets.ACCUWEATHER_KEY }}
-        run: |
-          sed -i "s/DISCORD_TOKEN=<DISCORD_TOKEN>/DISCORD_TOKEN=${DISCORD_TOKEN}/" ./.env
-          sed -i "s/DISCORD_CLIENT_ID=<DISCORD_CLIENT_ID>/DISCORD_CLIENT_ID=${DISCORD_CLIENT_ID}/" ./.env
-          sed -i "s/ACCUWEATHER_API_KEY=<ACCUWEATHER_API_KEY>/ACCUWEATHER_API_KEY=${ACCUWEATHER_KEY}/" ./.env
-
-      - name: Use Node.js 20
-        uses: actions/setup-node@v2
+      # Keep in sync with mise.toml and the Dockerfile.
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 20.x
+          node-version: 26
+          cache: npm
 
       - name: Install Dependencies
-        run: npm i
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
 
       - name: Build
         run: npm run build
