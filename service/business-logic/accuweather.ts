@@ -1,8 +1,8 @@
 import {
   getDailyForecast,
   searchCity,
-} from '../integrations/accuweather/accuweather';
-import type { WindReading } from '../integrations/accuweather/accuweather.types';
+} from '../integrations/accuweather';
+import type { WindReading } from '../integrations/accuweather/types';
 import type { WeatherEmbedData } from './embed.types';
 
 const NOT_AVAILABLE = 'N/D';

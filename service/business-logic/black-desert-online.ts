@@ -1,5 +1,5 @@
-import { searchPlayer } from '../integrations/black-desert-online/black-desert-online';
-import type { SearchMethod } from '../integrations/black-desert-online/black-desert-online.types';
+import { searchPlayer } from '../integrations/bdo';
+import type { SearchMethod } from '../integrations/bdo/types';
 import type { BdoPlayerEmbedData } from './embed.types';
 
 /**

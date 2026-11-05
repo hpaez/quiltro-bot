@@ -4,7 +4,7 @@ import type {
   JustWatchItem,
   JustWatchSearchOptions,
   JustWatchSearchResponse,
-} from './justwatch.types';
+} from './types';
 
 const BASE_URL = 'https://apis.justwatch.com/content';
 const LOCALE = 'es_CL';

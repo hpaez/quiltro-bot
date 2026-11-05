@@ -1,8 +1,8 @@
 import { slugify } from '../helper/string';
 import { NotFoundError } from '../helper/errors';
-import { searchTitles } from '../integrations/justwatch/justwatch';
-import { JUSTWATCH_PROVIDERS } from '../integrations/justwatch/justwatch.providers';
-import type { JustWatchItem } from '../integrations/justwatch/justwatch.types';
+import { searchTitles } from '../integrations/justwatch';
+import { JUSTWATCH_PROVIDERS } from '../integrations/justwatch/providers';
+import type { JustWatchItem } from '../integrations/justwatch/types';
 import type { MovieEmbedData } from './embed.types';
 
 const SITE_URL = 'https://www.justwatch.com';

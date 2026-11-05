@@ -8,7 +8,7 @@ import type {
   HenrikResponse,
   RiotId,
   ValorantPlayer,
-} from './valorant.types';
+} from './types';
 
 const BASE_URL = 'https://api.henrikdev.xyz/valorant';
 const PLATFORM = 'pc';
