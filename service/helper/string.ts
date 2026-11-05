@@ -1,19 +1,28 @@
 /**
- * Slugifies the input text by removing special characters, converting to lowercase, and replacing spaces with dashes.
+ * Turns a text into a URL-friendly slug: no accents or special characters,
+ * lowercase, words joined by dashes.
  *
- * @param {string} text - The text to slugify
- * @return {string} The slugified text
+ * @param text - The text to slugify.
+ * @returns The slug.
  */
-export const slugify = (text: string): string => {
-  const formattedText = text
-    .toString()
+export const slugify = (text: string): string =>
+  text
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .trim()
     .replace(/\s+/g, '-')
     .replace(/[^\w-]+/g, '')
     .replace(/--+/g, '-');
 
-  return formattedText;
-};
+/**
+ * Joins the items with a comma, or returns the fallback when there is nothing to show.
+ *
+ * @param items - Items to join (missing lists are treated as empty).
+ * @param fallback - Text used when the result would be empty.
+ * @returns The joined items or the fallback.
+ */
+export const joinOrFallback = (
+  items: readonly string[] | undefined,
+  fallback: string,
+): string => (items ?? []).join(', ') || fallback;

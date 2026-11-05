@@ -1,64 +1,59 @@
-import {
-  CommandInteraction,
-  SlashCommandBuilder,
-  EmbedBuilder,
-} from 'discord.js';
-import weatherBusinessLogic from '../business-logic/accuweather';
+import type { ChatInputCommandInteraction } from 'discord.js';
+import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { getWeather } from '../business-logic/accuweather';
+import type { WeatherEmbedData } from '../business-logic/embed.types';
+import { getSearchTerm, SEARCH_OPTION } from './options';
 
+/** Definition of the `/weather` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('weather')
   .setDescription('Search a weather in your city')
   .addStringOption(option =>
     option
-      .setName('search')
+      .setName(SEARCH_OPTION)
       .setDescription('Write your city to search on AccuWeather')
       .setRequired(true),
   );
 
 /**
- * Executes the function to search the weather in a city and returns an embedded message with the weather details.
+ * Builds the embed with today's weather in a city.
  *
- * @param {CommandInteraction} interaction - The interaction triggering the execution.
- * @return {Promise<void>} A promise that resolves once the reply is sent.
+ * @param weather - The weather, formatted by the business logic.
+ * @returns The embed ready to be sent.
  */
-export async function execute(interaction: CommandInteraction) {
-  const searchCity = interaction.options.get('search')?.value?.toString() ?? '';
-  const {
-    cityName,
-    phrase,
-    temperature,
-    windSpeed,
-    windGustSpeed,
-    precipitation,
-    thunderstorm,
-    uvIndex,
-    website,
-  } = await weatherBusinessLogic({ searchParam: searchCity });
-
-  const weatherEmbed = new EmbedBuilder()
+function buildWeatherEmbed(weather: WeatherEmbedData): EmbedBuilder {
+  return new EmbedBuilder()
     .setColor(0xf05514)
-    .setURL(website)
+    .setURL(weather.website)
     .setAuthor({
       name: 'AccuWeather',
       iconURL:
         'https://www.vhv.rs/dpng/d/593-5930290_accuweather-icon-accuweather-logo-hd-png-download.png',
       url: 'https://accuweather.com/',
     })
-    .setDescription(`El tiempo en ${cityName} esta ${phrase}`)
-    .addFields({
-      name: 'Temperatura (Día/Noche)',
-      value: `${temperature}`,
-      inline: false,
-    })
-    .addFields({ name: 'Viento', value: windSpeed, inline: true })
-    .addFields({ name: 'Ráfaga de viento', value: windGustSpeed, inline: true })
-    .addFields({
-      name: 'Prob. de precipitación',
-      value: precipitation,
-      inline: true,
-    })
-    .addFields({ name: 'Prob. de tormentas', value: thunderstorm, inline: true })
-    .addFields({ name: 'Índice UV', value: uvIndex, inline: false });
+    .setDescription(`El tiempo en ${weather.cityName} esta ${weather.phrase}`)
+    .addFields(
+      { name: 'Temperatura (Día/Noche)', value: weather.temperature },
+      { name: 'Viento', value: weather.windSpeed, inline: true },
+      { name: 'Ráfaga de viento', value: weather.windGustSpeed, inline: true },
+      {
+        name: 'Prob. de precipitación',
+        value: weather.precipitation,
+        inline: true,
+      },
+      { name: 'Prob. de tormentas', value: weather.thunderstorm, inline: true },
+      { name: 'Índice UV', value: weather.uvIndex },
+    );
+}
 
-  return interaction.reply({ embeds: [weatherEmbed] });
+/**
+ * Looks up today's weather in a city on AccuWeather.
+ *
+ * @param interaction - The interaction triggering the command (already deferred).
+ * @returns The edited reply with the embed.
+ */
+export async function execute(interaction: ChatInputCommandInteraction) {
+  const weather = await getWeather(getSearchTerm(interaction));
+
+  return interaction.editReply({ embeds: [buildWeatherEmbed(weather)] });
 }

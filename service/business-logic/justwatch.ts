@@ -1,54 +1,66 @@
-import { search as searchJustWatch } from '../integrations/justwatch';
 import { slugify } from '../helper/string';
-import HelpersUtils from '../helper/utils';
-import { EmbedMovie } from './type';
-import { SearchMovie } from '../integrations/justwatch.types';
+import { NotFoundError } from '../helper/errors';
+import { searchTitles } from '../integrations/justwatch/justwatch';
+import { JUSTWATCH_PROVIDERS } from '../integrations/justwatch/justwatch.providers';
+import type { JustWatchItem } from '../integrations/justwatch/justwatch.types';
+import type { MovieEmbedData } from './embed.types';
+
+const SITE_URL = 'https://www.justwatch.com';
+const IMAGES_URL = 'https://images.justwatch.com';
+const POSTER_PROFILE = 's592';
 
 /**
- * Retrieves information about a movie or series from JustWatch based on the provided search query.
+ * Lists the platforms offering the title.
  *
- * @param {object} args
- * @param {string} args.searchMovie - The search query for the movie or series.
- * @return {Promise<EmbedMovie>} The embedded movie information including title, description, poster, and website.
+ * @param item - The title, with its offers.
+ * @returns Platform names, without duplicates; ids we do not know are skipped.
  */
-export default async function justWatch({
-  searchMovie,
-}: SearchMovie): Promise<EmbedMovie> {
-  const items = await searchJustWatch({
-    page: 1,
-    pageSize: 1,
-    query: searchMovie,
-  });
+const getProviderNames = ({ offers }: JustWatchItem): string[] => {
+  const providerIds = new Set(offers?.map(offer => offer.provider_id));
 
-  if (items && items.length) {
-    const movie = items[0];
-    const providersFiltered = HelpersUtils.getFilteredProviders({
-      movie,
-      providers: HelpersUtils.providers,
-    });
-    const title = `Dónde ver ${movie.title}?`;
-    const description =
-      providersFiltered.length > 0
-        ? `Puedes ver ${movie.title} (${movie.original_release_year}) en: ${providersFiltered}.`
-        : `No se encontró en ninguna de plataforma de streaming para ver ${movie.title}.`;
-    const poster = `https://images.justwatch.com${movie.poster.replace(
-      '{profile}',
-      's592',
-    )}/${slugify(movie.title)}`;
-    const website = `https://www.justwatch.com${movie.full_path}`;
+  return [...providerIds].flatMap(id => JUSTWATCH_PROVIDERS[id] ?? []);
+};
 
-    return {
-      title,
-      description,
-      poster,
-      website,
-    };
+/**
+ * Builds the URL of the title's poster.
+ *
+ * @param item - The title, with its poster path.
+ * @returns The image URL, or `undefined` when the title has no poster.
+ */
+const getPosterUrl = ({ poster, title }: JustWatchItem): string | undefined =>
+  poster
+    ? `${IMAGES_URL}${poster.replace('{profile}', POSTER_PROFILE)}/${slugify(title)}`
+    : undefined;
+
+/**
+ * Finds where a movie or series can be watched.
+ * Throws a NotFoundError / UpstreamError when nothing can be fetched.
+ *
+ * @param query - Name of the movie or series.
+ * @returns The title and its streaming platforms, formatted for the embed.
+ */
+export async function getMovieStreaming(
+  query: string,
+): Promise<MovieEmbedData> {
+  const [movie] = await searchTitles({ page: 1, pageSize: 1, query });
+
+  if (!movie) {
+    throw new NotFoundError(
+      `No encontré ninguna película o serie llamada "${query}" :c`,
+    );
   }
 
+  const providers = getProviderNames(movie).join(', ');
+  const year = movie.original_release_year
+    ? ` (${movie.original_release_year})`
+    : '';
+
   return {
-    title: 'Error al buscarla',
-    description: 'No existe ninguna película con este nombre.',
-    poster: 'https://i.kym-cdn.com/photos/images/original/000/236/756/b33.jpg',
-    website: 'https://www.justwatch.com',
+    title: `¿Dónde ver ${movie.title}?`,
+    description: providers
+      ? `Puedes ver ${movie.title}${year} en: ${providers}.`
+      : `No se encontró ${movie.title} en ninguna plataforma de streaming.`,
+    poster: getPosterUrl(movie),
+    website: `${SITE_URL}${movie.full_path}`,
   };
 }

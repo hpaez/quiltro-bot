@@ -1,61 +1,61 @@
 import {
-  search as searchCity,
-  dailyForecast as dailyForecastCity,
-} from '../integrations/accuweather';
-import { SearchParam } from '../integrations/accuweather.types';
-import { EmbedWeather } from './type';
+  getDailyForecast,
+  searchCity,
+} from '../integrations/accuweather/accuweather';
+import type { WindReading } from '../integrations/accuweather/accuweather.types';
+import type { WeatherEmbedData } from './embed.types';
+
+const NOT_AVAILABLE = 'N/D';
 
 /**
- * Retrieves weather information based on the search parameters.
+ * Describes the wind as direction, speed and unit.
  *
- * @param {object} args
- * @param {string} searchParam - the search parameters for the weather information
- * @return {Promise<EmbedWeather>} the weather information for the specified location
+ * @param reading - Wind direction and speed.
+ * @returns Text such as `N 10 km/h`.
  */
-export default async function weather({
-  searchParam,
-}: SearchParam): Promise<EmbedWeather> {
-  const {
-    key,
-    name,
-    country,
-  } = await searchCity({ searchParam });
-  const forecast = await dailyForecastCity({ cityKey: key });
-  const cityName = `${name}, ${country}`;
+const formatWind = ({ direction, speed, unit }: WindReading): string =>
+  `${direction} ${speed} ${unit}`;
 
-  const {
-    temperatureMaximum,
-    temperatureMinimum,
-    phrase,
-    wind,
-    windUnit,
-    windLocalized,
-    windGust,
-    windGustUnit,
-    windGustLocalized,
-    probabilityPrecipitation,
-    probabilityThunderstorm,
-    indexUV,
-    categoryUV,
-    website,
-  } = forecast;
+/**
+ * Writes a number as a percentage.
+ *
+ * @param value - Value between 0 and 100.
+ * @returns Text such as `5%`.
+ */
+const formatPercent = (value: number): string => `${value}%`;
 
-  const temperature = `${temperatureMaximum}°C / ${temperatureMinimum}°C`;
-  const windSpeed = `${windLocalized} ${wind} ${windUnit}`;
-  const windGustSpeed = `${windGustLocalized} ${windGust} ${windGustUnit}`;
-  const precipitation = `${probabilityPrecipitation}%`;
-  const thunderstorm = `${probabilityThunderstorm}%`;
-  const uvIndex = `${indexUV} (${categoryUV})`;
+/**
+ * Describes the UV index with its category.
+ *
+ * @param index - UV index, when AccuWeather reports it.
+ * @param category - Category of the index (`Alto`…).
+ * @returns Text such as `7 (Alto)`, or `N/D` when there is no index.
+ */
+const formatUvIndex = (index?: number, category?: string): string =>
+  index === undefined
+    ? NOT_AVAILABLE
+    : `${index} (${category ?? NOT_AVAILABLE})`;
+
+/**
+ * Gets today's weather for the city that best matches the text.
+ * Throws a NotFoundError / UpstreamError when it cannot be fetched.
+ *
+ * @param query - City name written by the user.
+ * @returns The weather, formatted for the embed.
+ */
+export async function getWeather(query: string): Promise<WeatherEmbedData> {
+  const city = await searchCity(query);
+  const forecast = await getDailyForecast(city.key);
 
   return {
-    cityName,
-    phrase,
-    temperature,
-    windSpeed,
-    windGustSpeed,
-    precipitation,
-    thunderstorm,
-    uvIndex,
-    website,
+    cityName: `${city.name}, ${city.country}`,
+    phrase: forecast.phrase,
+    temperature: `${forecast.temperatureMax}°C / ${forecast.temperatureMin}°C`,
+    windSpeed: formatWind(forecast.wind),
+    windGustSpeed: formatWind(forecast.windGust),
+    precipitation: formatPercent(forecast.precipitationProbability),
+    thunderstorm: formatPercent(forecast.thunderstormProbability),
+    uvIndex: formatUvIndex(forecast.uvIndex, forecast.uvCategory),
+    website: forecast.website,
   };
 }

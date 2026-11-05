@@ -1,43 +1,20 @@
-import { searchPlayer } from '../integrations/black-desert-online';
-import { EmbedPlayerBDO } from './type';
-import { SearchParam } from '../integrations/black-desert-online.types';
+import { searchPlayer } from '../integrations/black-desert-online/black-desert-online';
+import type { SearchMethod } from '../integrations/black-desert-online/black-desert-online.types';
+import type { BdoPlayerEmbedData } from './embed.types';
 
-export default async function playerBDO({
-  playerName,
-  methodSearch,
-}: SearchParam): Promise<EmbedPlayerBDO> {
-  const player = await searchPlayer({ playerName, methodSearch });
+/**
+ * Gets a Black Desert Online player.
+ * Throws a NotFoundError / UpstreamError when the player cannot be fetched.
+ *
+ * @param playerName - Family or character name to search.
+ * @param method - Whether `playerName` is a family or a character name.
+ * @returns The player, formatted for the embed.
+ */
+export async function getBdoPlayer(
+  playerName: string,
+  method: SearchMethod,
+): Promise<BdoPlayerEmbedData> {
+  const player = await searchPlayer(playerName, method);
 
-  if (!player) {
-    return {
-      familyName: 'Error al buscar jugador',
-      description: 'No existe ningún juego con este nombre.',
-      characterName: '',
-      className: '',
-      characterLevel: '',
-      guildName: '',
-      poster: 'https://i.kym-cdn.com/photos/images/original/000/236/756/b33.jpg',
-      website: 'https://www.sa.playblackdesert.com',
-    };
-  }
-
-  const {
-    familyName,
-    characterName,
-    className,
-    characterLevel,
-    guildName,
-    website,
-  } = player;
-
-  return {
-    description: 'Su personaje principal es:',
-    familyName,
-    characterName,
-    className,
-    characterLevel,
-    guildName,
-    poster: '',
-    website,
-  };
+  return { ...player, guildName: player.guildName || 'Sin guild' };
 }

@@ -1,34 +1,54 @@
-/**
- * Formats the given number into a currency format.
- *
- * @param {number} number - The number to be formatted.
- * @return {string} The formatted currency string.
- */
-export const formatPrice = (number: number): string => {
-  const thousandSeparator = '.';
+const THOUSANDS_SEPARATOR = '.';
 
-  if (isNaN(number) || !isFinite(number)) {
+/**
+ * Formats an amount as pesos with dots as thousands separator (`$12.990`).
+ * Decimals are rounded away.
+ *
+ * @param amount - The amount to format.
+ * @returns The formatted amount, or an error marker when it is not a finite number.
+ */
+export const formatPrice = (amount: number): string => {
+  if (!Number.isFinite(amount)) {
     return '[error] value must be a number.';
   }
 
-  const isNegative = number < 0;
-  const absoluteValue = Math.abs(number).toFixed(0);
-  const [integerPart] = absoluteValue.split('.');
+  const sign = amount < 0 ? '-' : '';
+  const digits = Math.abs(amount).toFixed(0);
+  const grouped = digits.replace(/\B(?=(\d{3})+$)/g, THOUSANDS_SEPARATOR);
 
-  const formattedIntegerPart = integerPart
-    .split('')
-    .reverse()
-    .map((digit, index) =>
-      index % 3 === 0 && index !== 0 ? digit + thousandSeparator : digit,
-    )
-    .reverse()
-    .join('');
-
-  const formattedNumber = `${isNegative ? '-' : ''}$${formattedIntegerPart}`;
-
-  return formattedNumber;
+  return `${sign}$${grouped}`;
 };
 
-export default {
-  formatPrice,
+/** Price data needed to write a price label. */
+export interface PriceLabelInput {
+  /** Whether the product is free to play. */
+  isFree: boolean;
+  /** Price before the discount, in pesos. */
+  initial: number;
+  /** Price to pay, in pesos. */
+  final: number;
+  /** Discount, in percent (0 when there is none). */
+  discountPercent: number;
+}
+
+/**
+ * Describes a price for a message: free, discounted (old price struck through) or regular.
+ *
+ * @param price - Price data, amounts in pesos.
+ * @returns A Discord-markdown label such as `~~$20.000~~ $10.000 (50% Off)`.
+ */
+export const formatPriceLabel = ({
+  isFree,
+  initial,
+  final,
+  discountPercent,
+}: PriceLabelInput): string => {
+  if (isFree) return 'Free-To-Play';
+  if (final === 0) return 'Gratis';
+
+  const finalPrice = formatPrice(final);
+
+  return discountPercent
+    ? `~~${formatPrice(initial)}~~ ${finalPrice} (${discountPercent}% Off)`
+    : finalPrice;
 };

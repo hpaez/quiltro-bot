@@ -1,5 +1,5 @@
 # First Stage: Build image
-FROM node:latest as builder
+FROM node:26-slim AS builder
 
 # Set the npm_config_user environment variable to root
 ENV npm_config_user=root
@@ -10,8 +10,8 @@ WORKDIR /app
 # Copy npm configuration files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm install
+# Install dependencies (exactly what package-lock.json says)
+RUN npm ci
 
 # Copy and build the source code
 COPY . .
@@ -20,7 +20,7 @@ RUN npm run build
 
 
 # Second Stage: Final image
-FROM node:latest
+FROM node:26-slim
 
 # Set working directory
 WORKDIR /app
@@ -30,7 +30,7 @@ COPY --from=builder /app/dist ./dist
 COPY package*.json ./
 
 # Install only production dependencies
-RUN npm install --only=production && \
+RUN npm ci --omit=dev && \
   npm cache clean --force && \
   rm -rf /root/.npm /tmp/*
 

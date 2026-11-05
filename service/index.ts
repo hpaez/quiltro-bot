@@ -1,37 +1,39 @@
-import { Client } from 'discord.js';
+import { Client, Events, GatewayIntentBits } from 'discord.js';
+import { deployCommands, deployCommandsToGuilds } from './deploy-commands';
+import { handleInteraction } from './handle-interaction';
 import { config } from './helper/config';
-import { commands } from './commands';
-import { deployCommands } from './deploy-commands';
+import { logger } from './helper/logger';
 
-export const client = new Client({
-  intents: ['Guilds', 'GuildMessages', 'DirectMessages'],
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.DirectMessages,
+  ],
 });
 
-client.once('ready', () => {
-  console.log('Discord bot is ready! 🤖');
-  console.log(`${client.user?.tag} has logged in!`);
+client.once(Events.ClientReady, readyClient => {
+  logger.info('Discord bot is ready! 🤖');
+  logger.info(`${readyClient.user.tag} has logged in!`);
+
+  // Keeps the slash commands up to date in the guilds the bot already joined.
+  void deployCommandsToGuilds([...readyClient.guilds.cache.keys()]);
 });
 
-client.on('guildCreate', async guild => {
-  await deployCommands({ guildId: guild.id });
+client.on(Events.GuildCreate, guild => {
+  void deployCommands(guild.id);
 });
 
-client.on('interactionCreate', async interaction => {
-  if (!interaction.isCommand()) {
-    return;
-  }
-
-  const { commandName } = interaction;
-
-  const lowerCaseCommands: Record<string, any> = {};
-  Object.entries(commands).forEach(([key, value]) => {
-    const lowerCaseKey = key.toLowerCase();
-    lowerCaseCommands[lowerCaseKey] = value;
-  });
-
-  if (lowerCaseCommands[commandName]) {
-    lowerCaseCommands[commandName].execute(interaction);
-  }
+client.on(Events.InteractionCreate, interaction => {
+  void handleInteraction(interaction);
 });
 
-client.login(config.DISCORD_TOKEN);
+// Last safety net: a forgotten `await` must never take the whole bot down.
+process.on('unhandledRejection', reason => {
+  logger.error('Unhandled promise rejection', reason);
+});
+
+client.login(config.DISCORD_TOKEN).catch((error: unknown) => {
+  logger.error('Could not log in to Discord', error);
+  process.exitCode = 1;
+});

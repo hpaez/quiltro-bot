@@ -1,36 +1,35 @@
-import {
-  CommandInteraction,
-  SlashCommandBuilder,
-  EmbedBuilder,
-} from 'discord.js';
-import justWatchBusinessLogic from '../business-logic/justwatch';
+import type { ChatInputCommandInteraction } from 'discord.js';
+import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { getMovieStreaming } from '../business-logic/justwatch';
+import type { MovieEmbedData } from '../business-logic/embed.types';
+import { getSearchTerm, SEARCH_OPTION } from './options';
 
+/** Definition of the `/justwatch` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('justwatch')
   .setDescription(
-    // eslint-disable-next-line quotes
     "Search your movie or serie on JustWatch to find out which platform it's available",
   )
   .addStringOption(option =>
     option
-      .setName('search')
+      .setName(SEARCH_OPTION)
       .setDescription('Write your movie or serie to search on JustWatch')
       .setRequired(true),
   );
 
 /**
- * Executes the function to display information about a movie or serie from JustWatch in an embedded message.
+ * Builds the embed that tells where a movie or series can be watched.
  *
- * @param {CommandInteraction} interaction - The interaction triggering the execution.
- * @return {Promise<void>} A promise that resolves once the execution is complete.
+ * @param movie - The title and its platforms, from the business logic.
+ * @returns The embed ready to be sent.
  */
-export async function execute(interaction: CommandInteraction) {
-  const searchMovie =
-    interaction.options.get('search')?.value?.toString() ?? '';
-  const { title, description, poster, website } =
-    await justWatchBusinessLogic({ searchMovie: searchMovie });
-
-  const movieEmbed = new EmbedBuilder()
+function buildMovieEmbed({
+  title,
+  description,
+  poster,
+  website,
+}: MovieEmbedData): EmbedBuilder {
+  const embed = new EmbedBuilder()
     .setColor(0xfbc500)
     .setTitle(title)
     .setAuthor({
@@ -40,8 +39,23 @@ export async function execute(interaction: CommandInteraction) {
       url: 'https://www.justwatch.com',
     })
     .setDescription(description)
-    .setImage(poster)
     .setURL(website);
 
-  return interaction.reply({ embeds: [movieEmbed] });
+  if (poster) {
+    embed.setImage(poster);
+  }
+
+  return embed;
+}
+
+/**
+ * Looks up a movie or series on JustWatch and shows where to watch it.
+ *
+ * @param interaction - The interaction triggering the command (already deferred).
+ * @returns The edited reply with the embed.
+ */
+export async function execute(interaction: ChatInputCommandInteraction) {
+  const movie = await getMovieStreaming(getSearchTerm(interaction));
+
+  return interaction.editReply({ embeds: [buildMovieEmbed(movie)] });
 }
