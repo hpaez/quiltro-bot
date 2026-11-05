@@ -7,11 +7,30 @@ import type { WeatherEmbedData } from './embed.types';
 
 const NOT_AVAILABLE = 'N/D';
 
+/**
+ * Describes the wind as direction, speed and unit.
+ *
+ * @param reading - Wind direction and speed.
+ * @returns Text such as `N 10 km/h`.
+ */
 const formatWind = ({ direction, speed, unit }: WindReading): string =>
   `${direction} ${speed} ${unit}`;
 
+/**
+ * Writes a number as a percentage.
+ *
+ * @param value - Value between 0 and 100.
+ * @returns Text such as `5%`.
+ */
 const formatPercent = (value: number): string => `${value}%`;
 
+/**
+ * Describes the UV index with its category.
+ *
+ * @param index - UV index, when AccuWeather reports it.
+ * @param category - Category of the index (`Alto`…).
+ * @returns Text such as `7 (Alto)`, or `N/D` when there is no index.
+ */
 const formatUvIndex = (index?: number, category?: string): string =>
   index === undefined
     ? NOT_AVAILABLE

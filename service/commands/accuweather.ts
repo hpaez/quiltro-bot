@@ -4,6 +4,7 @@ import { getWeather } from '../business-logic/accuweather';
 import type { WeatherEmbedData } from '../business-logic/embed.types';
 import { getSearchTerm, SEARCH_OPTION } from './options';
 
+/** Definition of the `/weather` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('weather')
   .setDescription('Search a weather in your city')
@@ -14,6 +15,12 @@ export const data = new SlashCommandBuilder()
       .setRequired(true),
   );
 
+/**
+ * Builds the embed with today's weather in a city.
+ *
+ * @param weather - The weather, formatted by the business logic.
+ * @returns The embed ready to be sent.
+ */
 function buildWeatherEmbed(weather: WeatherEmbedData): EmbedBuilder {
   return new EmbedBuilder()
     .setColor(0xf05514)
@@ -39,6 +46,12 @@ function buildWeatherEmbed(weather: WeatherEmbedData): EmbedBuilder {
     );
 }
 
+/**
+ * Looks up today's weather in a city on AccuWeather.
+ *
+ * @param interaction - The interaction triggering the command (already deferred).
+ * @returns The edited reply with the embed.
+ */
 export async function execute(interaction: ChatInputCommandInteraction) {
   const weather = await getWeather(getSearchTerm(interaction));
 
