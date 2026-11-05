@@ -1,6 +1,6 @@
 import { formatPriceLabel } from '../helper/price';
 import { joinOrFallback } from '../helper/string';
-import { searchGame } from '../integrations/steam';
+import { searchGame } from '../integrations/steam/steam';
 import type { SteamGameEmbedData } from './embed.types';
 
 const NOT_AVAILABLE = 'N/D';
