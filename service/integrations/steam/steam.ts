@@ -81,6 +81,9 @@ async function getGame(appId: string): Promise<SteamGame> {
 /**
  * Normalizes the store payload. Software, DLC and unreleased games often miss
  * genres, developers or prices, so every optional field gets a default.
+ *
+ * @param app - The app as the store API describes it.
+ * @returns The same app in our own shape.
  */
 function toSteamGame(app: SteamApp): SteamGame {
   return {

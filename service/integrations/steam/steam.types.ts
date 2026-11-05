@@ -1,15 +1,31 @@
-/** Only the fields of the Steam `appdetails` payload that Jarvis reads. */
+/*
+ * Steam store payload. Only the fields Jarvis reads are typed, with the names
+ * the API uses (snake_case). `SteamGame` is our own shape.
+ */
+
+/** A game or software as the Steam `appdetails` endpoint describes it. */
 export interface SteamApp {
+  /** Name of the game. */
   name: string;
+  /** Steam app id. */
   steam_appid: number;
+  /** Whether it is free to play. */
   is_free: boolean;
+  /** Short description of the store page. */
   short_description?: string;
+  /** Developer names (missing on some software). */
   developers?: string[];
+  /** Publisher names (missing on some software). */
   publishers?: string[];
+  /** Store genres (missing on some software). */
   genres?: { description: string }[];
+  /** Price data; missing on free or unreleased games. */
   price_overview?: {
+    /** Price before the discount, in cents. */
     initial: number;
+    /** Price to pay, in cents. */
     final: number;
+    /** Discount, in percent. */
     discount_percent: number;
   };
 }
@@ -20,17 +36,26 @@ export type SteamAppDetailsResponse = Record<
   { success: boolean; data?: SteamApp } | undefined
 >;
 
+/** A Steam game or software, in our own shape. */
 export interface SteamGame {
+  /** Steam app id. */
   appId: number;
+  /** Name of the game. */
   name: string;
-  /** Empty when the store page has no description. */
+  /** Short description; empty when the store page has none. */
   description: string;
+  /** Whether it is free to play. */
   isFree: boolean;
+  /** Genre names (possibly none). */
   genres: string[];
+  /** Developer names (possibly none). */
   developers: string[];
+  /** Publisher names (possibly none). */
   publishers: string[];
-  /** Prices in cents of the store currency; 0 when Steam sends no price. */
+  /** Price before the discount, in cents of the store currency; 0 when Steam sends no price. */
   initial: number;
+  /** Price to pay, in cents of the store currency; 0 when Steam sends no price. */
   final: number;
+  /** Discount, in percent. */
   discount: number;
 }

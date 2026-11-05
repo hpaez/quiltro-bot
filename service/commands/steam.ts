@@ -4,6 +4,7 @@ import { getSteamGame } from '../business-logic/steam';
 import type { SteamGameEmbedData } from '../business-logic/embed.types';
 import { getSearchTerm, SEARCH_OPTION } from './options';
 
+/** Definition of the `/steam` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('steam')
   .setDescription('Search a game or software on Steam to find out the price')
@@ -14,6 +15,12 @@ export const data = new SlashCommandBuilder()
       .setRequired(true),
   );
 
+/**
+ * Builds the embed with the details and price of a Steam game.
+ *
+ * @param game - The game, from the business logic.
+ * @returns The embed ready to be sent.
+ */
 function buildGameEmbed(game: SteamGameEmbedData): EmbedBuilder {
   return new EmbedBuilder()
     .setColor(0xbeee11)
@@ -29,11 +36,17 @@ function buildGameEmbed(game: SteamGameEmbedData): EmbedBuilder {
     .addFields({ name: 'Genero', value: game.genres })
     .addFields({ name: 'Desarrollador', value: game.developers, inline: true })
     .addFields({ name: 'Distribuidor', value: game.publishers, inline: true })
-    .addFields({ name: '\u200B​', value: '\u200B​' })
+    .addFields({ name: '​', value: '​' })
     .addFields({ name: 'Precio', value: game.price })
     .setImage(game.poster);
 }
 
+/**
+ * Looks up a game or software on Steam and shows its details and price.
+ *
+ * @param interaction - The interaction triggering the command (already deferred).
+ * @returns The edited reply with the embed.
+ */
 export async function execute(interaction: ChatInputCommandInteraction) {
   const game = await getSteamGame(getSearchTerm(interaction));
 
