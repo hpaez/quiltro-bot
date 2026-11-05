@@ -1,5 +1,5 @@
-import { http } from '../helper/http';
-import { callUpstream } from '../helper/upstream';
+import { http } from '../../helper/http';
+import { callUpstream } from '../../helper/upstream';
 import type {
   JustWatchItem,
   JustWatchSearchOptions,
