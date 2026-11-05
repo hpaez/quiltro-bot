@@ -1,5 +1,5 @@
 import {
-  CommandInteraction,
+  ChatInputCommandInteraction,
   SlashCommandBuilder,
   EmbedBuilder,
 } from 'discord.js';
@@ -18,10 +18,10 @@ export const data = new SlashCommandBuilder()
 /**
  * Executes the Steam command to search for a game or software on Steam and display its details in an embedded message.
  *
- * @param {CommandInteraction} interaction - The interaction triggering the execution.
+ * @param {ChatInputCommandInteraction} interaction - The interaction triggering the execution.
  * @return {Promise<void>} A promise that resolves once the execution is complete.
  */
-export async function execute(interaction: CommandInteraction) {
+export async function execute(interaction: ChatInputCommandInteraction) {
   const searchGame = interaction.options.get('search')?.value?.toString() ?? '';
   const {
     title,

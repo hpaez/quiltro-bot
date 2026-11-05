@@ -1,4 +1,4 @@
-import { CommandInteraction } from 'discord.js';
+import { ChatInputCommandInteraction } from 'discord.js';
 import * as ping from './ping';
 import * as justWatch from './justwatch';
 import * as steam from './steam';
@@ -18,7 +18,7 @@ export type Command = {
    * The reply is already deferred by the dispatcher (see index.ts), so
    * commands must answer with `interaction.editReply(...)`.
    */
-  execute(interaction: CommandInteraction): Promise<unknown>;
+  execute(interaction: ChatInputCommandInteraction): Promise<unknown>;
 };
 
 /**

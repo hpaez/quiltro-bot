@@ -52,7 +52,9 @@ async function gameDetail({ appId }: AppId): Promise<GameDetail> {
   let gameData: Game | null;
 
   try {
-    const response = await http.get(`${BASE_URL}/api/appdetails/`, {
+    const response = await http.get<
+      Record<string, { success: boolean; data: Game }>
+    >(`${BASE_URL}/api/appdetails/`, {
       params: { appids: appId, cc: locale },
       headers: {
         cookie: `steamCountry=${locale}%7Cb8a8a3da46a6c324d177af2855ca3d9b;timezoneOffset=-10800,0;`,

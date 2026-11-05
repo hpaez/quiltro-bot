@@ -1,5 +1,5 @@
 import {
-  CommandInteraction,
+  ChatInputCommandInteraction,
   SlashCommandBuilder,
   EmbedBuilder,
 } from 'discord.js';
@@ -18,10 +18,10 @@ export const data = new SlashCommandBuilder()
 /**
  * Executes the function to search the weather in a city and returns an embedded message with the weather details.
  *
- * @param {CommandInteraction} interaction - The interaction triggering the execution.
+ * @param {ChatInputCommandInteraction} interaction - The interaction triggering the execution.
  * @return {Promise<void>} A promise that resolves once the reply is sent.
  */
-export async function execute(interaction: CommandInteraction) {
+export async function execute(interaction: ChatInputCommandInteraction) {
   const searchCity = interaction.options.get('search')?.value?.toString() ?? '';
   const {
     cityName,
@@ -57,7 +57,11 @@ export async function execute(interaction: CommandInteraction) {
       value: precipitation,
       inline: true,
     })
-    .addFields({ name: 'Prob. de tormentas', value: thunderstorm, inline: true })
+    .addFields({
+      name: 'Prob. de tormentas',
+      value: thunderstorm,
+      inline: true,
+    })
     .addFields({ name: 'Índice UV', value: uvIndex, inline: false });
 
   return interaction.editReply({ embeds: [weatherEmbed] });

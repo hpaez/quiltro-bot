@@ -9,12 +9,12 @@ type CamelToSnakeCase<S extends string> = S extends `${infer T}${infer U}`
 export type SnakeCaseKeys<T> = T extends Primitive
   ? T
   : T extends Array<infer U>
-  ? Array<SnakeCaseKeys<U>>
-  : {
-      [K in keyof T as Uncapitalize<
-        CamelToSnakeCase<string & K>
-      >]: SnakeCaseKeys<T[K]>;
-    };
+    ? Array<SnakeCaseKeys<U>>
+    : {
+        [
+          K in keyof T as Uncapitalize<CamelToSnakeCase<string & K>>
+        ]: SnakeCaseKeys<T[K]>;
+      };
 
 export interface SearchResult {
   name: string;

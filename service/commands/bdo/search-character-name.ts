@@ -1,4 +1,4 @@
-import { CommandInteraction, SlashCommandBuilder } from 'discord.js';
+import { ChatInputCommandInteraction, SlashCommandBuilder } from 'discord.js';
 import bdoBusinessLogic from '../../business-logic/black-desert-online';
 import { MethodSearch } from '../../integrations/black-desert-online.types';
 import { buildPlayerEmbed } from './player-embed';
@@ -20,10 +20,10 @@ export const data = new SlashCommandBuilder()
 /**
  * Executes the function to search for a player on Black Desert Online SA with the character name.
  *
- * @param {CommandInteraction} interaction - The interaction triggering the execution.
+ * @param {ChatInputCommandInteraction} interaction - The interaction triggering the execution.
  * @return {Promise<void>} A promise that resolves once the execution is complete.
  */
-export async function execute(interaction: CommandInteraction) {
+export async function execute(interaction: ChatInputCommandInteraction) {
   const searchCharacterName =
     interaction.options.get('search')?.value?.toString() ?? '';
   const player = await bdoBusinessLogic({

@@ -3,7 +3,7 @@ Dockerfile
 .babelrc
 .dockerignore
 .editorconfig
-.eslintrc
+eslint.config.mjs
 .gitignore
 .prettierrc
 

@@ -1,5 +1,5 @@
 import {
-  CommandInteraction,
+  ChatInputCommandInteraction,
   SlashCommandBuilder,
   EmbedBuilder,
 } from 'discord.js';
@@ -8,7 +8,6 @@ import justWatchBusinessLogic from '../business-logic/justwatch';
 export const data = new SlashCommandBuilder()
   .setName('justwatch')
   .setDescription(
-    // eslint-disable-next-line quotes
     "Search your movie or serie on JustWatch to find out which platform it's available",
   )
   .addStringOption(option =>
@@ -21,10 +20,10 @@ export const data = new SlashCommandBuilder()
 /**
  * Executes the function to display information about a movie or serie from JustWatch in an embedded message.
  *
- * @param {CommandInteraction} interaction - The interaction triggering the execution.
+ * @param {ChatInputCommandInteraction} interaction - The interaction triggering the execution.
  * @return {Promise<void>} A promise that resolves once the execution is complete.
  */
-export async function execute(interaction: CommandInteraction) {
+export async function execute(interaction: ChatInputCommandInteraction) {
   const searchMovie =
     interaction.options.get('search')?.value?.toString() ?? '';
   const { title, description, poster, website } = await justWatchBusinessLogic({
