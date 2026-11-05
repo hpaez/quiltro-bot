@@ -52,5 +52,5 @@ export async function execute(interaction: CommandInteraction) {
     .addFields({ name: 'Precio', value: price })
     .setImage(poster);
 
-  return interaction.reply({ embeds: [gameEmbed] });
+  return interaction.editReply({ embeds: [gameEmbed] });
 }

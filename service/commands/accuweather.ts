@@ -60,5 +60,5 @@ export async function execute(interaction: CommandInteraction) {
     .addFields({ name: 'Prob. de tormentas', value: thunderstorm, inline: true })
     .addFields({ name: 'Índice UV', value: uvIndex, inline: false });
 
-  return interaction.reply({ embeds: [weatherEmbed] });
+  return interaction.editReply({ embeds: [weatherEmbed] });
 }

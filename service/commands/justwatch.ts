@@ -27,8 +27,9 @@ export const data = new SlashCommandBuilder()
 export async function execute(interaction: CommandInteraction) {
   const searchMovie =
     interaction.options.get('search')?.value?.toString() ?? '';
-  const { title, description, poster, website } =
-    await justWatchBusinessLogic({ searchMovie: searchMovie });
+  const { title, description, poster, website } = await justWatchBusinessLogic({
+    searchMovie: searchMovie,
+  });
 
   const movieEmbed = new EmbedBuilder()
     .setColor(0xfbc500)
@@ -40,8 +41,11 @@ export async function execute(interaction: CommandInteraction) {
       url: 'https://www.justwatch.com',
     })
     .setDescription(description)
-    .setImage(poster)
     .setURL(website);
 
-  return interaction.reply({ embeds: [movieEmbed] });
+  if (poster) {
+    movieEmbed.setImage(poster);
+  }
+
+  return interaction.editReply({ embeds: [movieEmbed] });
 }

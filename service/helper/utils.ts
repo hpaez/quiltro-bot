@@ -64,6 +64,7 @@ const getFilteredProviders = ({
 
   const providersFiltered = offerIds
     .map(providerId => providers[providerId])
+    .filter(Boolean)
     .join(', ');
 
   return providersFiltered;

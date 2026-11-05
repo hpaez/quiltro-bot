@@ -15,11 +15,7 @@ import { EmbedWeather } from './type';
 export default async function weather({
   searchParam,
 }: SearchParam): Promise<EmbedWeather> {
-  const {
-    key,
-    name,
-    country,
-  } = await searchCity({ searchParam });
+  const { key, name, country } = await searchCity({ searchParam });
   const forecast = await dailyForecastCity({ cityKey: key });
   const cityName = `${name}, ${country}`;
 
@@ -45,7 +41,8 @@ export default async function weather({
   const windGustSpeed = `${windGustLocalized} ${windGust} ${windGustUnit}`;
   const precipitation = `${probabilityPrecipitation}%`;
   const thunderstorm = `${probabilityThunderstorm}%`;
-  const uvIndex = `${indexUV} (${categoryUV})`;
+  const uvIndex =
+    indexUV === undefined ? 'N/D' : `${indexUV} (${categoryUV ?? 'N/D'})`;
 
   return {
     cityName,
