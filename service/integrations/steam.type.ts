@@ -38,12 +38,12 @@ export interface Game {
   is_free: boolean;
   short_description: string;
   price_overview: Price;
-  developers: string[];
-  publishers: string[];
+  developers?: string[];
+  publishers?: string[];
   platforms: Platforms;
   metacritic: MetaCritic;
   categories: Category[];
-  genres: Genre[];
+  genres?: Genre[];
   release_date: ReleaseDate;
 }
 

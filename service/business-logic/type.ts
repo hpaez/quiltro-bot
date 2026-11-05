@@ -35,6 +35,6 @@ export type EmbedPlayerBDO = {
   className: string;
   characterLevel: string;
   guildName: string;
-  poster: string;
+  poster?: string;
   website: string;
-}
+};

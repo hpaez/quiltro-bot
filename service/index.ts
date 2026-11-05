@@ -1,37 +1,30 @@
 import { Client } from 'discord.js';
 import { config } from './helper/config';
-import { commands } from './commands';
-import { deployCommands } from './deploy-commands';
+import { deployCommands, deployCommandsToGuilds } from './deploy-commands';
+import { handleInteraction } from './handle-interaction';
+import { logger } from './helper/logger';
 
 export const client = new Client({
   intents: ['Guilds', 'GuildMessages', 'DirectMessages'],
 });
 
-client.once('ready', () => {
-  console.log('Discord bot is ready! 🤖');
-  console.log(`${client.user?.tag} has logged in!`);
+client.once('ready', async () => {
+  logger.info('Discord bot is ready! 🤖');
+  logger.info(`${client.user?.tag} has logged in!`);
+
+  // Keeps the slash commands up to date in the guilds the bot already joined.
+  await deployCommandsToGuilds([...client.guilds.cache.keys()]);
 });
 
 client.on('guildCreate', async guild => {
   await deployCommands({ guildId: guild.id });
 });
 
-client.on('interactionCreate', async interaction => {
-  if (!interaction.isCommand()) {
-    return;
-  }
+client.on('interactionCreate', handleInteraction);
 
-  const { commandName } = interaction;
-
-  const lowerCaseCommands: Record<string, any> = {};
-  Object.entries(commands).forEach(([key, value]) => {
-    const lowerCaseKey = key.toLowerCase();
-    lowerCaseCommands[lowerCaseKey] = value;
-  });
-
-  if (lowerCaseCommands[commandName]) {
-    lowerCaseCommands[commandName].execute(interaction);
-  }
+// Last safety net: a forgotten `await` must never take the whole bot down.
+process.on('unhandledRejection', reason => {
+  logger.error('Unhandled promise rejection', reason);
 });
 
 client.login(config.DISCORD_TOKEN);

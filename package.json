@@ -38,7 +38,9 @@
         "start": "node .",
         "build": "tsup service/index.ts --minify",
         "compile": "tsc",
-        "prettify": "prettier --write ./service ./test",
+        "typecheck": "tsc --noEmit",
+        "deploy": "tsx service/deploy-commands.ts",
+        "prettify": "prettier --write ./service",
         "lint": "eslint service --ext js,ts --report-unused-disable-directives"
     },
     "lint-staged": {
@@ -48,7 +50,7 @@
         ]
     },
     "volta": {
-        "node": "20.8.0",
+        "node": "22.12.0",
         "npm": "10.1.0"
     }
 }

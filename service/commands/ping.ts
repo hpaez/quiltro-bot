@@ -11,5 +11,5 @@ export const data = new SlashCommandBuilder()
  * @return {Promise<void>} A promise that resolves once the reply is sent.
  */
 export async function execute(interaction: CommandInteraction) {
-  return interaction.reply('Pong! chupenla hijos del pico mio');
+  return interaction.editReply('Pong! chupenla hijos del pico mio');
 }

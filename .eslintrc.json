@@ -18,7 +18,8 @@
     "semi": ["warn", "always"],
     "quotes": ["error", "single", { "allowTemplateLiterals": true }],
     "arrow-parens": "off",
-    "no-unused-vars": "error",
+    "no-unused-vars": "off",
+    "@typescript-eslint/no-unused-vars": "error",
     "import/prefer-default-export": "off",
     "camelcase": ["error", {
       "properties": "always",

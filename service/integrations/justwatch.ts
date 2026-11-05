@@ -1,9 +1,7 @@
-import axios from 'axios';
-import {
-  Item,
-  JustWatchSearch,
-  SearchParams,
-} from './justwatch.types';
+import { Item, JustWatchSearch, SearchParams } from './justwatch.types';
+import { http, describeHttpError } from '../helper/http';
+import { UpstreamError } from '../helper/errors';
+import { logger } from '../helper/logger';
 
 const API_DOMAIN = 'apis.justwatch.com';
 const BASE_URL = `https://${API_DOMAIN}/content`;
@@ -11,6 +9,10 @@ const locale = 'es_CL';
 
 /**
  * Searches for items based on the provided parameters.
+ *
+ * NOTE: this uses the legacy REST endpoint. JustWatch's current clients use
+ * the (unofficial) GraphQL API at https://apis.justwatch.com/graphql. Migrating
+ * is tracked in PLAN.md, it needs to be tested against the live API first.
  *
  * @param {object} args
  * @param {number} args.page - The page number for pagination.
@@ -21,28 +23,27 @@ const locale = 'es_CL';
 export async function search({
   page,
   pageSize,
-  query
+  query,
 }: SearchParams): Promise<Item[]> {
   try {
     const endpoint = `${BASE_URL}/titles/${locale}/popular`;
-    const headers = {
-      'content-type': 'text/json',
-    };
 
-    const {
-      data: { items },
-    } = await axios.post<JustWatchSearch>(
+    const { data } = await http.post<JustWatchSearch>(
       endpoint,
       {
         page,
-        'page_size': pageSize,
+        // eslint-disable-next-line camelcase
+        page_size: pageSize,
         query,
       },
-      { headers },
+      { headers: { 'content-type': 'application/json' } },
     );
 
-    return items;
+    return data?.items ?? [];
   } catch (error) {
-    throw new Error('Hubo un error al buscar tu película en JustWatch :c');
+    logger.error('JustWatch search failed:', describeHttpError(error));
+    throw new UpstreamError(
+      'Hubo un error al buscar tu película en JustWatch :c',
+    );
   }
 }
