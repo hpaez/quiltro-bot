@@ -1,4 +1,4 @@
-import { SearchMethod } from '../../integrations/black-desert-online/black-desert-online.types';
+import { SearchMethod } from '../../integrations/black-desert-online/types';
 import { createBdoSearchCommand } from './create-search-command';
 
 /**
