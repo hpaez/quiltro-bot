@@ -1,49 +1,41 @@
-import { Item, JustWatchSearch, SearchParams } from './justwatch.types';
-import { http, describeHttpError } from '../helper/http';
-import { UpstreamError } from '../helper/errors';
-import { logger } from '../helper/logger';
+import { http } from '../helper/http';
+import { callUpstream } from '../helper/upstream';
+import type {
+  JustWatchItem,
+  JustWatchSearchOptions,
+  JustWatchSearchResponse,
+} from './justwatch.types';
 
-const API_DOMAIN = 'apis.justwatch.com';
-const BASE_URL = `https://${API_DOMAIN}/content`;
-const locale = 'es_CL';
+const BASE_URL = 'https://apis.justwatch.com/content';
+const LOCALE = 'es_CL';
 
 /**
- * Searches for items based on the provided parameters.
+ * Searches titles (movies and series) on JustWatch.
  *
  * NOTE: this uses the legacy REST endpoint. JustWatch's current clients use
  * the (unofficial) GraphQL API at https://apis.justwatch.com/graphql. Migrating
  * is tracked in PLAN.md, it needs to be tested against the live API first.
  *
- * @param {object} args
- * @param {number} args.page - The page number for pagination.
- * @param {number} args.pageSize - The size of the page for pagination.
- * @param {string} args.query - The search query.
- * @return {Promise<Item[]>} The items matching the search query.
+ * @param options - Page, page size and text to search.
+ * @returns The titles found (possibly none).
  */
-export async function search({
+export async function searchTitles({
   page,
   pageSize,
   query,
-}: SearchParams): Promise<Item[]> {
-  try {
-    const endpoint = `${BASE_URL}/titles/${locale}/popular`;
-
-    const { data } = await http.post<JustWatchSearch>(
-      endpoint,
-      {
-        page,
+}: JustWatchSearchOptions): Promise<JustWatchItem[]> {
+  const data = await callUpstream(
+    'JustWatch search',
+    'Hubo un error al buscar tu película en JustWatch :c',
+    async () => {
+      const { data: body } = await http.post<JustWatchSearchResponse>(
+        `${BASE_URL}/titles/${LOCALE}/popular`,
         // eslint-disable-next-line camelcase
-        page_size: pageSize,
-        query,
-      },
-      { headers: { 'content-type': 'application/json' } },
-    );
+        { page, page_size: pageSize, query },
+      );
+      return body;
+    },
+  );
 
-    return data?.items ?? [];
-  } catch (error) {
-    logger.error('JustWatch search failed:', describeHttpError(error));
-    throw new UpstreamError(
-      'Hubo un error al buscar tu película en JustWatch :c',
-    );
-  }
+  return data?.items ?? [];
 }

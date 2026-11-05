@@ -1,11 +1,13 @@
-export type EmbedMovie = {
+/** Ready-to-show data for each embed. Optional fields are skipped by the embed. */
+
+export interface MovieEmbedData {
   title: string;
   description: string;
-  poster: string;
+  poster?: string;
   website: string;
-};
+}
 
-export type EmbedSteamGame = {
+export interface SteamGameEmbedData {
   title: string;
   description: string;
   price: string;
@@ -14,9 +16,9 @@ export type EmbedSteamGame = {
   publishers: string;
   poster: string;
   website: string;
-};
+}
 
-export type EmbedWeather = {
+export interface WeatherEmbedData {
   cityName: string;
   phrase: string;
   temperature: string;
@@ -26,15 +28,13 @@ export type EmbedWeather = {
   thunderstorm: string;
   uvIndex: string;
   website: string;
-};
+}
 
-export type EmbedPlayerBDO = {
-  description: string;
+export interface BdoPlayerEmbedData {
   familyName: string;
   characterName: string;
   className: string;
   characterLevel: string;
   guildName: string;
-  poster?: string;
   website: string;
-};
+}

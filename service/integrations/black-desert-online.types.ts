@@ -1,19 +1,16 @@
-export interface SearchParam {
-  playerName?: string;
-  methodSearch?: MethodSearch;
-  guildName?: string;
-}
+/** How the Black Desert Online site searches players (`searchType` query param). */
+export const SearchMethod = {
+  FamilyName: 1,
+  CharacterName: 2,
+} as const;
 
-export interface Player {
+export type SearchMethod = (typeof SearchMethod)[keyof typeof SearchMethod];
+
+export interface BdoPlayer {
   familyName: string;
   characterName: string;
   className: string;
   characterLevel: string;
   guildName: string;
   website: string;
-}
-
-export enum MethodSearch {
-  FAMILY_NAME = 1,
-  CHARACTER_NAME = 2,
 }

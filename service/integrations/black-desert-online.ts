@@ -1,61 +1,52 @@
 import * as cheerio from 'cheerio';
-import { SearchParam, Player } from './black-desert-online.types';
-import { http, describeHttpError } from '../helper/http';
-import { NotFoundError, UpstreamError } from '../helper/errors';
-import { logger } from '../helper/logger';
+import { NotFoundError } from '../helper/errors';
+import { http } from '../helper/http';
+import { callUpstream } from '../helper/upstream';
+import type { BdoPlayer, SearchMethod } from './black-desert-online.types';
 
-const DOMAIN = 'playblackdesert.com';
-const locale = 'es-MX';
-const region = 'sa';
-const BASE_URL = `https://www.${region}.${DOMAIN}/${locale}`;
+const BASE_URL = 'https://www.sa.playblackdesert.com/es-MX';
 
 const FIRST_RESULT = '.box_list_area:first > .adventure_list_table > li';
 
 /**
  * Searches a player on the official Black Desert Online SA site (HTML scraping).
  *
- * @param {object} args
- * @param {string} args.playerName - Family or character name.
- * @param {MethodSearch} args.methodSearch - Search by family or character name.
- * @return {Promise<Player>} The first player found.
+ * @param playerName - Family or character name.
+ * @param method - Whether `playerName` is a family or a character name.
+ * @returns The first player found.
+ * @throws {NotFoundError} When the page has no matching player.
  */
-export async function searchPlayer({
-  methodSearch,
-  playerName,
-}: SearchParam): Promise<Player> {
-  let html: string;
-
-  try {
-    const { data } = await http.get<string>(`${BASE_URL}/Adventure`, {
-      params: { searchType: methodSearch, searchKeyword: playerName },
-    });
-    html = data;
-  } catch (error) {
-    logger.error('BDO request failed:', describeHttpError(error));
-    throw new UpstreamError(
-      `Hubo un error al buscar ${playerName} en Black Desert Online :c`,
-    );
-  }
+export async function searchPlayer(
+  playerName: string,
+  method: SearchMethod,
+): Promise<BdoPlayer> {
+  const html = await callUpstream(
+    'BDO request',
+    `Hubo un error al buscar ${playerName} en Black Desert Online :c`,
+    async () => {
+      const { data } = await http.get<string>(`${BASE_URL}/Adventure`, {
+        params: { searchType: method, searchKeyword: playerName },
+      });
+      return data;
+    },
+  );
 
   const $ = cheerio.load(html);
+  const read = (selector: string) => $(selector).first().text().trim();
 
-  const familyName = $(`${FIRST_RESULT} > .title > a`).first().text().trim();
-  const characterName = $('.character_desc>.text_area>.text:first')
-    .text()
-    .trim();
-  const className = $('.character_class>.name:first').text().trim();
-  const characterLevel = $('.character_desc>.text_area>.level:first')
-    .text()
-    .trim();
-  const guildName = $(`${FIRST_RESULT} > .state`).first().text().trim();
-  const website = $(`${FIRST_RESULT} > .title > a`).first().attr('href');
+  const familyName = read(`${FIRST_RESULT} > .title > a`);
+  const characterName = read('.character_desc>.text_area>.text:first');
+  const className = read('.character_class>.name:first');
+  const characterLevel = read('.character_desc>.text_area>.level:first');
+  const guildName = read(`${FIRST_RESULT} > .state`);
+  const profilePath = $(`${FIRST_RESULT} > .title > a`).first().attr('href');
 
   if (
     !familyName ||
     !characterName ||
     !className ||
     !characterLevel ||
-    !website
+    !profilePath
   ) {
     throw new NotFoundError(
       `No encontré a ${playerName} en Black Desert Online :c`,
@@ -67,7 +58,7 @@ export async function searchPlayer({
     characterName,
     className,
     characterLevel,
-    guildName: guildName || 'Sin guild',
-    website: new URL(website, `${BASE_URL}/`).toString(),
+    guildName,
+    website: new URL(profilePath, `${BASE_URL}/`).toString(),
   };
 }

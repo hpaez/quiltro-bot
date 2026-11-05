@@ -1,36 +1,38 @@
 import * as cheerio from 'cheerio';
-import { Game, GameData, GameDetail, SearchParam, AppId } from './steam.type';
-import { http, describeHttpError } from '../helper/http';
-import { NotFoundError, UpstreamError } from '../helper/errors';
-import { logger } from '../helper/logger';
+import { NotFoundError } from '../helper/errors';
+import { http } from '../helper/http';
+import { callUpstream } from '../helper/upstream';
+import type {
+  SteamApp,
+  SteamAppDetailsResponse,
+  SteamGame,
+} from './steam.types';
 
-const DOMAIN = 'store.steampowered.com';
-const BASE_URL = `https://${DOMAIN}`;
-const locale = 'CL';
+const BASE_URL = 'https://store.steampowered.com';
+const COUNTRY = 'CL';
 
 /**
- * Searches for a game on Steam based on the provided name.
+ * Searches a game or software on the Steam store and returns its details.
  *
- * @param {object} args
- * @param {string} args.name - The name of the game to search for
- * @return {Promise<GameDetail>} The details of the game found
+ * @param name - The name to search for.
+ * @returns The first result.
+ * @throws {NotFoundError} When the store has no result.
  */
-export async function search({ name }: SearchParam): Promise<GameDetail> {
-  let html: string;
+export async function searchGame(name: string): Promise<SteamGame> {
+  const html = await callUpstream(
+    'Steam search',
+    `Hubo un error al buscar ${name} en Steam :c`,
+    async () => {
+      const { data } = await http.get<string>(`${BASE_URL}/search`, {
+        params: { term: name },
+      });
+      return data;
+    },
+  );
 
-  try {
-    const { data } = await http.get<string>(`${BASE_URL}/search`, {
-      params: { term: name },
-    });
-    html = data;
-  } catch (error) {
-    logger.error('Steam search failed:', describeHttpError(error));
-    throw new UpstreamError(`Hubo un error al buscar ${name} en Steam :c`);
-  }
-
-  const $ = cheerio.load(html);
-
-  const appId = $('.search_result_row:first')
+  // Bundles list several ids ("1,2,3"); the first one is the main app.
+  const appId = cheerio
+    .load(html)('.search_result_row:first')
     .attr('data-ds-appid')
     ?.split(',')[0];
 
@@ -38,79 +40,59 @@ export async function search({ name }: SearchParam): Promise<GameDetail> {
     throw new NotFoundError(`No encontré ${name} en Steam :c`);
   }
 
-  return gameDetail({ appId });
+  return getGame(appId);
 }
 
 /**
- * Retrieves detailed information about a game from Steam based on the provided appId.
+ * Gets the details of an app from the Steam store API.
  *
- * @param {object} args
- * @param {string} args.appId - The unique identifier of the game on Steam
- * @return {Promise<GameDetail>} The detailed information of the game found
+ * @param appId - The Steam app id.
+ * @returns The game details.
+ * @throws {NotFoundError} When Steam has no data for that id.
  */
-async function gameDetail({ appId }: AppId): Promise<GameDetail> {
-  let gameData: Game | null;
+async function getGame(appId: string): Promise<SteamGame> {
+  const app = await callUpstream(
+    'Steam appdetails',
+    `Hubo un error al buscar el juego con id ${appId} en Steam :c`,
+    async () => {
+      const { data } = await http.get<SteamAppDetailsResponse>(
+        `${BASE_URL}/api/appdetails/`,
+        {
+          params: { appids: appId, cc: COUNTRY },
+          headers: {
+            cookie: `steamCountry=${COUNTRY}%7Cb8a8a3da46a6c324d177af2855ca3d9b;timezoneOffset=-10800,0;`,
+          },
+        },
+      );
+      const entry = data[appId];
+      return entry?.success ? entry.data : undefined;
+    },
+  );
 
-  try {
-    const response = await http.get<
-      Record<string, { success: boolean; data: Game }>
-    >(`${BASE_URL}/api/appdetails/`, {
-      params: { appids: appId, cc: locale },
-      headers: {
-        cookie: `steamCountry=${locale}%7Cb8a8a3da46a6c324d177af2855ca3d9b;timezoneOffset=-10800,0;`,
-      },
-    });
-
-    gameData = response.data[appId]?.success ? response.data[appId].data : null;
-  } catch (error) {
-    logger.error('Steam appdetails failed:', describeHttpError(error));
-    throw new UpstreamError(
-      `Hubo un error al buscar el juego con id ${appId} en Steam :c`,
-    );
-  }
-
-  if (!gameData) {
+  if (!app) {
     throw new NotFoundError(
       `No encontré los detalles del juego con id ${appId} en Steam :c`,
     );
   }
 
-  return sanitizeGame({ gameData });
+  return toSteamGame(app);
 }
 
 /**
- * Sanitizes game data and returns a GameDetail object.
- * Software, DLC and unreleased games often miss genres, developers or prices.
- *
- * @param {object} args
- * @param {Game} gameData - The game data to be sanitized
- * @return {GameDetail} The sanitized game details
+ * Normalizes the store payload. Software, DLC and unreleased games often miss
+ * genres, developers or prices, so every optional field gets a default.
  */
-function sanitizeGame({ gameData }: GameData): GameDetail {
-  const appId = gameData.steam_appid;
-  const { name } = gameData;
-  const description = gameData.short_description || 'Sin descripción';
-  const metacritic = gameData.metacritic?.score ?? 0;
-  const genres =
-    (gameData.genres ?? []).map(genre => genre.description).join(', ') || 'N/D';
-  const developers = (gameData.developers ?? []).join(', ') || 'N/D';
-  const publishers = (gameData.publishers ?? []).join(', ') || 'N/D';
-  const itsFree = gameData.is_free;
-  const initial = gameData.price_overview?.initial ?? 0;
-  const final = gameData.price_overview?.final ?? 0;
-  const discount = gameData.price_overview?.discount_percent ?? 0;
-
+function toSteamGame(app: SteamApp): SteamGame {
   return {
-    appId,
-    name,
-    description,
-    metacritic,
-    genres,
-    developers,
-    publishers,
-    itsFree,
-    initial,
-    final,
-    discount,
+    appId: app.steam_appid,
+    name: app.name,
+    description: app.short_description ?? '',
+    isFree: app.is_free,
+    genres: (app.genres ?? []).map(genre => genre.description),
+    developers: app.developers ?? [],
+    publishers: app.publishers ?? [],
+    initial: app.price_overview?.initial ?? 0,
+    final: app.price_overview?.final ?? 0,
+    discount: app.price_overview?.discount_percent ?? 0,
   };
 }

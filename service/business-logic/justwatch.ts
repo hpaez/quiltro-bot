@@ -1,58 +1,55 @@
-import { search as searchJustWatch } from '../integrations/justwatch';
 import { slugify } from '../helper/string';
-import HelpersUtils from '../helper/utils';
 import { NotFoundError } from '../helper/errors';
-import { EmbedMovie } from './type';
-import { SearchMovie } from '../integrations/justwatch.types';
+import { searchTitles } from '../integrations/justwatch';
+import { JUSTWATCH_PROVIDERS } from '../integrations/justwatch.providers';
+import type { JustWatchItem } from '../integrations/justwatch.types';
+import type { MovieEmbedData } from './embed.types';
+
+const SITE_URL = 'https://www.justwatch.com';
+const IMAGES_URL = 'https://images.justwatch.com';
+const POSTER_PROFILE = 's592';
+
+/** Names of the platforms offering the title, without duplicates or unknown ids. */
+const getProviderNames = ({ offers }: JustWatchItem): string[] => {
+  const providerIds = new Set(offers?.map(offer => offer.provider_id));
+
+  return [...providerIds].flatMap(id => JUSTWATCH_PROVIDERS[id] ?? []);
+};
+
+const getPosterUrl = ({ poster, title }: JustWatchItem): string | undefined =>
+  poster
+    ? `${IMAGES_URL}${poster.replace('{profile}', POSTER_PROFILE)}/${slugify(title)}`
+    : undefined;
 
 /**
- * Retrieves information about a movie or series from JustWatch based on the provided search query.
+ * Finds where a movie or series can be watched.
  * Throws a NotFoundError / UpstreamError when nothing can be fetched.
  *
- * @param {object} args
- * @param {string} args.searchMovie - The search query for the movie or series.
- * @return {Promise<EmbedMovie>} The embedded movie information including title, description, poster, and website.
+ * @param query - Name of the movie or series.
+ * @returns The title and its streaming platforms, formatted for the embed.
  */
-export default async function justWatch({
-  searchMovie,
-}: SearchMovie): Promise<EmbedMovie> {
-  const items = await searchJustWatch({
-    page: 1,
-    pageSize: 1,
-    query: searchMovie,
-  });
+export async function getMovieStreaming(
+  query: string,
+): Promise<MovieEmbedData> {
+  const [movie] = await searchTitles({ page: 1, pageSize: 1, query });
 
-  if (!items.length) {
+  if (!movie) {
     throw new NotFoundError(
-      `No encontré ninguna película o serie llamada "${searchMovie}" :c`,
+      `No encontré ninguna película o serie llamada "${query}" :c`,
     );
   }
 
-  const movie = items[0];
-  const providersFiltered = HelpersUtils.getFilteredProviders({
-    movie,
-    providers: HelpersUtils.providers,
-  });
+  const providers = getProviderNames(movie).join(', ');
   const year = movie.original_release_year
     ? ` (${movie.original_release_year})`
     : '';
-  const title = `¿Dónde ver ${movie.title}?`;
-  const description =
-    providersFiltered.length > 0
-      ? `Puedes ver ${movie.title}${year} en: ${providersFiltered}.`
-      : `No se encontró ${movie.title} en ninguna plataforma de streaming.`;
-  const poster = movie.poster
-    ? `https://images.justwatch.com${movie.poster.replace(
-        '{profile}',
-        's592',
-      )}/${slugify(movie.title)}`
-    : '';
-  const website = `https://www.justwatch.com${movie.full_path}`;
 
   return {
-    title,
-    description,
-    poster,
-    website,
+    title: `¿Dónde ver ${movie.title}?`,
+    description: providers
+      ? `Puedes ver ${movie.title}${year} en: ${providers}.`
+      : `No se encontró ${movie.title} en ninguna plataforma de streaming.`,
+    poster: getPosterUrl(movie),
+    website: `${SITE_URL}${movie.full_path}`,
   };
 }

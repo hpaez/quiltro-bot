@@ -1,32 +1,24 @@
-export interface JustWatchSearch {
-  items: Item[];
+/** Only the fields of the JustWatch payload that Jarvis reads. */
+
+export interface JustWatchOffer {
+  provider_id: number;
 }
 
-export interface Item {
-  id: number;
+export interface JustWatchItem {
   title: string;
   full_path: string;
-  poster: string;
-  original_release_year: number;
-  offers?: Offer[];
+  /** Path with a `{profile}` placeholder for the image size. */
+  poster?: string;
+  original_release_year?: number;
+  offers?: JustWatchOffer[];
 }
 
-export interface Offer {
-  provider_id: number;
-  retail_price?: number;
+export interface JustWatchSearchResponse {
+  items?: JustWatchItem[];
 }
 
-export interface SearchParams {
+export interface JustWatchSearchOptions {
   page: number;
   pageSize: number;
   query: string;
-}
-
-export interface MovieData {
-  movie: Item;
-  providers: Record<number, string>;
-}
-
-export interface SearchMovie {
-  searchMovie: string;
 }

@@ -1,9 +1,8 @@
-import {
-  ChatInputCommandInteraction,
-  SlashCommandBuilder,
-  EmbedBuilder,
-} from 'discord.js';
-import justWatchBusinessLogic from '../business-logic/justwatch';
+import type { ChatInputCommandInteraction } from 'discord.js';
+import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { getMovieStreaming } from '../business-logic/justwatch';
+import type { MovieEmbedData } from '../business-logic/embed.types';
+import { getSearchTerm, SEARCH_OPTION } from './options';
 
 export const data = new SlashCommandBuilder()
   .setName('justwatch')
@@ -12,25 +11,18 @@ export const data = new SlashCommandBuilder()
   )
   .addStringOption(option =>
     option
-      .setName('search')
+      .setName(SEARCH_OPTION)
       .setDescription('Write your movie or serie to search on JustWatch')
       .setRequired(true),
   );
 
-/**
- * Executes the function to display information about a movie or serie from JustWatch in an embedded message.
- *
- * @param {ChatInputCommandInteraction} interaction - The interaction triggering the execution.
- * @return {Promise<void>} A promise that resolves once the execution is complete.
- */
-export async function execute(interaction: ChatInputCommandInteraction) {
-  const searchMovie =
-    interaction.options.get('search')?.value?.toString() ?? '';
-  const { title, description, poster, website } = await justWatchBusinessLogic({
-    searchMovie: searchMovie,
-  });
-
-  const movieEmbed = new EmbedBuilder()
+function buildMovieEmbed({
+  title,
+  description,
+  poster,
+  website,
+}: MovieEmbedData): EmbedBuilder {
+  const embed = new EmbedBuilder()
     .setColor(0xfbc500)
     .setTitle(title)
     .setAuthor({
@@ -43,8 +35,14 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .setURL(website);
 
   if (poster) {
-    movieEmbed.setImage(poster);
+    embed.setImage(poster);
   }
 
-  return interaction.editReply({ embeds: [movieEmbed] });
+  return embed;
+}
+
+export async function execute(interaction: ChatInputCommandInteraction) {
+  const movie = await getMovieStreaming(getSearchTerm(interaction));
+
+  return interaction.editReply({ embeds: [buildMovieEmbed(movie)] });
 }

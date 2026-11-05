@@ -1,117 +1,67 @@
-export interface SearchParam {
-  searchParam: string;
-}
+/** Only the fields of the AccuWeather payloads that Jarvis reads. */
 
-export interface CityKey {
-  cityKey: number;
-}
-
-export interface AutocompleteResponse {
-  Key: number;
-  LocalizedName: string;
-  Country: Country;
-  AdministrativeArea: AdministrativeArea;
-}
-
-interface Country {
-  LocalizedName: string;
-}
-
-interface AdministrativeArea {
-  LocalizedName: string;
-}
-
-export interface City {
-  key: number;
-  name: string;
-  country: string;
-  region: string;
-}
-
-export interface ForecastResponse {
-  DailyForecasts: DailyForecast[];
-}
-
-interface DailyForecast {
-  Temperature: Temperature;
-  Day: Period;
-  Night: Period;
-  AirAndPollen: AirAndPollen[];
-  Link: string;
-}
-
-interface Temperature {
-  Minimum: Minimum;
-  Maximum: Maximum;
-}
-
-interface Minimum {
+interface Measure {
   Value: number;
   Unit: string;
-  Phrase?: string;
-}
-
-interface Maximum {
-  Value: number;
-  Unit: string;
-  Phrase?: string;
-}
-
-interface AirAndPollen {
-  Name: string;
-  Value: number;
-  Category: string;
-  CategoryValue: number;
-  Type: string;
-}
-
-interface Period {
-  Icon: number;
-  IconPhrase: string;
-  HasPrecipitation: boolean;
-  ShortPhrase: string;
-  LongPhrase: string;
-  PrecipitationProbability: number;
-  ThunderstormProbability: number;
-  RainProbability: number;
-  SnowProbability: number;
-  IceProbability: number;
-  Wind: Wind;
-  WindGust: Wind;
-  TotalLiquid: Value;
-  Rain: Value;
-  Snow: Value;
-  Ice: Value;
 }
 
 interface Wind {
-  Speed: Value;
-  Direction: Direction;
+  Speed: Measure;
+  Direction: { Localized: string };
 }
 
-interface Direction {
-  Degrees: number;
-  Localized: string;
+interface DayForecast {
+  IconPhrase: string;
+  PrecipitationProbability: number;
+  ThunderstormProbability: number;
+  Wind: Wind;
+  WindGust: Wind;
 }
 
-interface Value {
+interface AirAndPollenIndex {
+  Name: string;
   Value: number;
-  Unit: string;
+  Category: string;
 }
 
-export interface Weather {
-  temperatureMaximum: number;
-  temperatureMinimum: number;
+interface DailyForecast {
+  Temperature: { Minimum: Measure; Maximum: Measure };
+  Day: DayForecast;
+  AirAndPollen?: AirAndPollenIndex[];
+  Link: string;
+}
+
+export interface AutocompleteCity {
+  Key: string;
+  LocalizedName: string;
+  Country: { LocalizedName: string };
+}
+
+export interface ForecastResponse {
+  DailyForecasts?: DailyForecast[];
+}
+
+export interface City {
+  key: string;
+  name: string;
+  country: string;
+}
+
+export interface WindReading {
+  speed: number;
+  unit: string;
+  direction: string;
+}
+
+export interface DailyWeather {
+  temperatureMax: number;
+  temperatureMin: number;
   phrase: string;
-  wind: number;
-  windUnit: string;
-  windLocalized: string;
-  windGust: number;
-  windGustUnit: string;
-  windGustLocalized: string;
-  probabilityPrecipitation: number;
-  probabilityThunderstorm: number;
-  indexUV?: number;
-  categoryUV?: string;
+  wind: WindReading;
+  windGust: WindReading;
+  precipitationProbability: number;
+  thunderstormProbability: number;
+  uvIndex?: number;
+  uvCategory?: string;
   website: string;
 }
