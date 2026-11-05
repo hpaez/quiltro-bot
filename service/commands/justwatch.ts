@@ -4,6 +4,7 @@ import { getMovieStreaming } from '../business-logic/justwatch';
 import type { MovieEmbedData } from '../business-logic/embed.types';
 import { getSearchTerm, SEARCH_OPTION } from './options';
 
+/** Definition of the `/justwatch` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('justwatch')
   .setDescription(
@@ -16,6 +17,12 @@ export const data = new SlashCommandBuilder()
       .setRequired(true),
   );
 
+/**
+ * Builds the embed that tells where a movie or series can be watched.
+ *
+ * @param movie - The title and its platforms, from the business logic.
+ * @returns The embed ready to be sent.
+ */
 function buildMovieEmbed({
   title,
   description,
@@ -41,6 +48,12 @@ function buildMovieEmbed({
   return embed;
 }
 
+/**
+ * Looks up a movie or series on JustWatch and shows where to watch it.
+ *
+ * @param interaction - The interaction triggering the command (already deferred).
+ * @returns The edited reply with the embed.
+ */
 export async function execute(interaction: ChatInputCommandInteraction) {
   const movie = await getMovieStreaming(getSearchTerm(interaction));
 

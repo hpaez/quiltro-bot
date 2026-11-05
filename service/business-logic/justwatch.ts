@@ -9,13 +9,24 @@ const SITE_URL = 'https://www.justwatch.com';
 const IMAGES_URL = 'https://images.justwatch.com';
 const POSTER_PROFILE = 's592';
 
-/** Names of the platforms offering the title, without duplicates or unknown ids. */
+/**
+ * Lists the platforms offering the title.
+ *
+ * @param item - The title, with its offers.
+ * @returns Platform names, without duplicates; ids we do not know are skipped.
+ */
 const getProviderNames = ({ offers }: JustWatchItem): string[] => {
   const providerIds = new Set(offers?.map(offer => offer.provider_id));
 
   return [...providerIds].flatMap(id => JUSTWATCH_PROVIDERS[id] ?? []);
 };
 
+/**
+ * Builds the URL of the title's poster.
+ *
+ * @param item - The title, with its poster path.
+ * @returns The image URL, or `undefined` when the title has no poster.
+ */
 const getPosterUrl = ({ poster, title }: JustWatchItem): string | undefined =>
   poster
     ? `${IMAGES_URL}${poster.replace('{profile}', POSTER_PROFILE)}/${slugify(title)}`
