@@ -20,7 +20,7 @@ export interface SearchParams {
   page: number;
   pageSize: number;
   query: string;
-};
+}
 
 export interface MovieData {
   movie: Item;
@@ -28,5 +28,5 @@ export interface MovieData {
 }
 
 export interface SearchMovie {
-  searchMovie: string,
+  searchMovie: string;
 }

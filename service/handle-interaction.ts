@@ -1,4 +1,4 @@
-import { CommandInteraction, Interaction } from 'discord.js';
+import { CommandInteraction, Interaction, MessageFlags } from 'discord.js';
 import { commands } from './commands';
 import { UserError } from './helper/errors';
 import { logger } from './helper/logger';
@@ -27,7 +27,7 @@ async function replyWithError(interaction: CommandInteraction, error: unknown) {
     if (interaction.deferred || interaction.replied) {
       await interaction.editReply({ content, embeds: [] });
     } else {
-      await interaction.reply({ content, ephemeral: true });
+      await interaction.reply({ content, flags: MessageFlags.Ephemeral });
     }
   } catch (replyError) {
     logger.error('Could not send the error message', replyError);
@@ -52,7 +52,7 @@ export async function handleInteraction(interaction: Interaction) {
     logger.warn(`Unknown command: ${interaction.commandName}`);
     await interaction.reply({
       content: 'No conozco ese comando :c',
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
     return;
   }

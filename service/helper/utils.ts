@@ -54,10 +54,7 @@ const providers: Record<number, string> = {
  * @param {Record<number, string>} args.providers - The mapping of provider IDs to names.
  * @return {string} The filtered and joined provider names.
  */
-const getFilteredProviders = ({
-  movie,
-  providers,
-}: MovieData) => {
+const getFilteredProviders = ({ movie, providers }: MovieData) => {
   const offerIds = Array.from(
     new Set(movie.offers?.map(offer => offer.provider_id) || []),
   );
@@ -80,12 +77,7 @@ const getFilteredProviders = ({
  * @param {number} args.discount - The discount percentage.
  * @return {string} The calculated final price.
  */
-const getPrice = ({
-  itsFree,
-  initial,
-  final,
-  discount,
-}: PriceDetail) => {
+const getPrice = ({ itsFree, initial, final, discount }: PriceDetail) => {
   if (itsFree) {
     return 'Free-To-Play';
   }

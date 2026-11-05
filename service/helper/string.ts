@@ -13,6 +13,6 @@ export const slugify = (text: string): string => {
     .trim()
     .replace(/\s+/g, '-')
     .replace(/[^\w-]+/g, '')
-    .replace(/--+/g, '-')
+    .replace(/--+/g, '-');
   return formattedText;
 };

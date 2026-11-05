@@ -1,6 +1,7 @@
-import dotenv from 'dotenv';
+import { existsSync } from 'node:fs';
 
-dotenv.config();
+// Docker and CI inject the variables directly, so the .env file is optional.
+if (existsSync('.env')) process.loadEnvFile();
 
 const { DISCORD_TOKEN, DISCORD_CLIENT_ID, ACCUWEATHER_API_KEY } = process.env;
 

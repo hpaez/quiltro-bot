@@ -11,10 +11,10 @@ export interface GameData {
 }
 
 export interface PriceDetail {
-  itsFree: boolean,
-  initial: number,
-  final: number,
-  discount: number,
+  itsFree: boolean;
+  initial: number;
+  final: number;
+  discount: number;
 }
 
 export interface GameDetail {
