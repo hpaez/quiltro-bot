@@ -32,6 +32,12 @@ export async function searchPlayer(
   );
 
   const $ = cheerio.load(html);
+  /**
+   * Reads the text of the first element matching a selector.
+   *
+   * @param selector - CSS selector (cheerio flavor).
+   * @returns The text without surrounding spaces, or `''` when nothing matches.
+   */
   const read = (selector: string) => $(selector).first().text().trim();
 
   const familyName = read(`${FIRST_RESULT} > .title > a`);
@@ -59,6 +65,7 @@ export async function searchPlayer(
     className,
     characterLevel,
     guildName,
+    // The site links to profiles with a relative path.
     website: new URL(profilePath, `${BASE_URL}/`).toString(),
   };
 }

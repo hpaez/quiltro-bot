@@ -5,10 +5,15 @@ import type { Command } from '..';
 import { getSearchTerm, SEARCH_OPTION } from '../options';
 import { buildPlayerEmbed } from './player-embed';
 
+/** Texts and search method that make one Black Desert Online search command. */
 interface BdoSearchCommandConfig {
+  /** Slash command name, as users type it. */
   name: string;
+  /** Description of the command shown by Discord. */
   description: string;
+  /** Description of the `search` option shown by Discord. */
   optionDescription: string;
+  /** How the site is asked to search (by family or character name). */
   method: SearchMethod;
 }
 
