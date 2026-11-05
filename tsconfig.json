@@ -1,12 +1,16 @@
 {
   "extends": "@tsconfig/node24/tsconfig.json",
   "compilerOptions": {
-    "noEmit": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noImplicitReturns": true,
+    "rootDir": "./service",
+    "outDir": "./dist",
+    "removeComments": true,
     "resolveJsonModule": true,
-    "types": ["node"]
+
+    "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true
   },
-  "include": ["service/**/*"]
+  "include": ["service"]
 }

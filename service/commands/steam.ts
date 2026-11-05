@@ -1,56 +1,54 @@
-import {
-  ChatInputCommandInteraction,
-  SlashCommandBuilder,
-  EmbedBuilder,
-} from 'discord.js';
-import steamBusinessLogic from '../business-logic/steam';
+import type { ChatInputCommandInteraction } from 'discord.js';
+import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { getSteamGame } from '../business-logic/steam';
+import type { SteamGameEmbedData } from '../business-logic/embed.types';
+import { getSearchTerm, SEARCH_OPTION } from './options';
 
+/** Definition of the `/steam` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('steam')
   .setDescription('Search a game or software on Steam to find out the price')
   .addStringOption(option =>
     option
-      .setName('search')
+      .setName(SEARCH_OPTION)
       .setDescription('Write your game or software to search on Steam')
       .setRequired(true),
   );
 
 /**
- * Executes the Steam command to search for a game or software on Steam and display its details in an embedded message.
+ * Builds the embed with the details and price of a Steam game.
  *
- * @param {ChatInputCommandInteraction} interaction - The interaction triggering the execution.
- * @return {Promise<void>} A promise that resolves once the execution is complete.
+ * @param game - The game, from the business logic.
+ * @returns The embed ready to be sent.
  */
-export async function execute(interaction: ChatInputCommandInteraction) {
-  const searchGame = interaction.options.get('search')?.value?.toString() ?? '';
-  const {
-    title,
-    description,
-    price,
-    genres,
-    developers,
-    publishers,
-    poster,
-    website,
-  } = await steamBusinessLogic({ name: searchGame });
-
-  const gameEmbed = new EmbedBuilder()
+function buildGameEmbed(game: SteamGameEmbedData): EmbedBuilder {
+  return new EmbedBuilder()
     .setColor(0xbeee11)
-    .setTitle(title)
-    .setURL(website)
+    .setTitle(game.title)
+    .setURL(game.website)
     .setAuthor({
       name: 'Steam',
       iconURL:
         'https://upload.wikimedia.org/wikipedia/commons/c/c1/Steam_Logo.png',
       url: 'https://store.steampowered.com/',
     })
-    .setDescription(description)
-    .addFields({ name: 'Genero', value: genres })
-    .addFields({ name: 'Desarrollador', value: developers, inline: true })
-    .addFields({ name: 'Distribuidor', value: publishers, inline: true })
-    .addFields({ name: '\u200B', value: '\u200B' })
-    .addFields({ name: 'Precio', value: price })
-    .setImage(poster);
+    .setDescription(game.description)
+    .addFields({ name: 'Genero', value: game.genres })
+    .addFields({ name: 'Desarrollador', value: game.developers, inline: true })
+    .addFields({ name: 'Distribuidor', value: game.publishers, inline: true })
+    .addFields({ name: '​', value: '​' })
+    .addFields({ name: 'Precio', value: game.price })
+    .setImage(game.poster);
+}
 
-  return interaction.editReply({ embeds: [gameEmbed] });
+/**
+ * Looks up a game or software on Steam and shows its details and price.
+ *
+ * @param interaction - The interaction triggering the command (already deferred).
+ * @returns The edited reply with the embed.
+ */
+export async function execute(interaction: ChatInputCommandInteraction) {
+  const game = await getSteamGame(getSearchTerm(interaction));
+
+  return interaction.editReply({ embeds: [buildGameEmbed(game)] });
 }

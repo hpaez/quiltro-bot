@@ -1,53 +1,53 @@
 {
-  "name": "jarvis",
-  "version": "1.0.0",
-  "description": "A Discord bot.",
-  "author": {
-    "email": "hugopaezjimenez@gmail.com",
-    "name": "Hugo Páez"
-  },
-  "license": "MIT",
-  "private": true,
-  "homepage": "https://github.com/hpaez/jarvis",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/hpaez/jarvis.git"
-  },
-  "main": "dist/index.cjs",
-  "dependencies": {
-    "cheerio": "^1.2.0",
-    "discord.js": "^14.28.1"
-  },
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@tsconfig/node24": "^24.0.5",
-    "@types/node": "^26.6.6",
-    "eslint": "^10.14.0",
-    "eslint-config-prettier": "^10.1.8",
-    "globals": "^17.14.0",
-    "prettier": "^3.9.10",
-    "tsdown": "^0.23.5",
-    "tsx": "^4.23.15",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.1"
-  },
-  "scripts": {
-    "dev": "tsx watch service/index.ts",
-    "start": "node .",
-    "build": "tsdown service/index.ts --format cjs --target node24 --minify --clean",
-    "compile": "tsc",
-    "typecheck": "tsc --noEmit",
-    "deploy": "tsx service/deploy-commands.ts",
-    "prettify": "prettier --write ./service",
-    "lint": "eslint service"
-  },
-  "lint-staged": {
-    "*.(j|t)s": [
-      "eslint --fix --color",
-      "prettier --write"
-    ]
-  },
-  "engines": {
-    "node": ">=24"
-  }
+    "name": "jarvis",
+    "version": "1.0.0",
+    "description": "A Discord bot.",
+    "author": {
+        "email": "hugopaezjimenez@gmail.com",
+        "name": "Hugo Páez"
+    },
+    "license": "MIT",
+    "private": true,
+    "homepage": "https://github.com/hpaez/jarvis",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/hpaez/jarvis.git"
+    },
+    "main": "dist/index.cjs",
+    "dependencies": {
+        "cheerio": "^1.2.0",
+        "discord.js": "^14.28.1"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@tsconfig/node24": "^24.0.5",
+        "@types/node": "^26.6.6",
+        "eslint": "^10.14.0",
+        "eslint-config-prettier": "^10.1.8",
+        "globals": "^17.14.0",
+        "prettier": "^3.9.10",
+        "tsdown": "^0.23.5",
+        "tsx": "^4.23.15",
+        "typescript": "^6.0.3",
+        "typescript-eslint": "^8.72.1"
+    },
+    "scripts": {
+        "dev": "tsx watch service/index.ts",
+        "start": "node .",
+        "build": "tsdown service/index.ts --format cjs --target node24 --minify --clean",
+        "compile": "tsc",
+        "typecheck": "tsc --noEmit",
+        "deploy": "tsx service/deploy.ts",
+        "prettify": "prettier --write ./service",
+        "lint": "eslint service"
+    },
+    "lint-staged": {
+        "*.(j|t)s": [
+            "eslint --fix --color",
+            "prettier --write"
+        ]
+    },
+    "engines": {
+        "node": ">=24"
+    }
 }

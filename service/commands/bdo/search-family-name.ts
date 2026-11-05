@@ -1,35 +1,14 @@
-import { ChatInputCommandInteraction, SlashCommandBuilder } from 'discord.js';
-import bdoBusinessLogic from '../../business-logic/black-desert-online';
-import { MethodSearch } from '../../integrations/black-desert-online.types';
-import { buildPlayerEmbed } from './player-embed';
-
-export const data = new SlashCommandBuilder()
-  .setName('search-family-name')
-  .setDescription(
-    'Search a player on Black Desert Online SA with the family name',
-  )
-  .addStringOption(option =>
-    option
-      .setName('search')
-      .setDescription(
-        'Write your family name to search on Black Desert Online SA',
-      )
-      .setRequired(true),
-  );
+import { SearchMethod } from '../../integrations/black-desert-online/black-desert-online.types';
+import { createBdoSearchCommand } from './create-search-command';
 
 /**
- * Executes the function to search for a player on Black Desert Online SA with the family name.
- *
- * @param {ChatInputCommandInteraction} interaction - The interaction triggering the execution.
- * @return {Promise<void>} A promise that resolves once the execution is complete.
+ * `/search-family-name`: finds a Black Desert Online SA player by family name.
+ * `data` is the slash command definition and `execute` runs it.
  */
-export async function execute(interaction: ChatInputCommandInteraction) {
-  const searchFamilyName =
-    interaction.options.get('search')?.value?.toString() ?? '';
-  const player = await bdoBusinessLogic({
-    playerName: searchFamilyName,
-    methodSearch: MethodSearch.FAMILY_NAME,
-  });
-
-  return interaction.editReply({ embeds: [buildPlayerEmbed(player)] });
-}
+export const { data, execute } = createBdoSearchCommand({
+  name: 'search-family-name',
+  description: 'Search a player on Black Desert Online SA with the family name',
+  optionDescription:
+    'Write your family name to search on Black Desert Online SA',
+  method: SearchMethod.FamilyName,
+});

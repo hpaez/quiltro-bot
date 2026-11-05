@@ -1,30 +1,24 @@
+import type { RESTGetAPICurrentUserGuildsResult } from 'discord.js';
 import { REST, Routes } from 'discord.js';
-import { config } from './helper/config';
 import { commandList } from './commands';
+import { config } from './helper/config';
 import { logger } from './helper/logger';
 
 const commandsData = commandList.map(command => command.data.toJSON());
 
 const rest = new REST({ version: '10' }).setToken(config.DISCORD_TOKEN);
 
-type DeployCommandsProps = {
-  guildId: string;
-};
-
 /**
  * Registers (overwrites) the slash commands of one guild.
  *
- * @param {object} args
- * @param {string} args.guildId - The guild that receives the commands.
- * @return {Promise<void>} Resolves when the guild has been updated (errors are logged, not thrown).
+ * @param guildId - The guild that receives the commands.
+ * @returns Resolves when the guild has been updated (errors are logged, not thrown).
  */
-export async function deployCommands({ guildId }: DeployCommandsProps) {
+export async function deployCommands(guildId: string): Promise<void> {
   try {
     await rest.put(
       Routes.applicationGuildCommands(config.DISCORD_CLIENT_ID, guildId),
-      {
-        body: commandsData,
-      },
+      { body: commandsData },
     );
     logger.info(`Commands deployed in guild ${guildId}`);
   } catch (error) {
@@ -33,30 +27,31 @@ export async function deployCommands({ guildId }: DeployCommandsProps) {
 }
 
 /**
- * Registers the slash commands in every guild the bot is in.
+ * Registers the slash commands in every guild given.
  *
- * @param {string[]} guildIds - Guild ids to update.
- * @return {Promise<void>} Resolves when all guilds have been processed.
+ * @param guildIds - Guild ids to update.
+ * @returns Resolves when all guilds have been processed.
  */
-export async function deployCommandsToGuilds(guildIds: string[]) {
+export async function deployCommandsToGuilds(
+  guildIds: readonly string[],
+): Promise<void> {
   for (const guildId of guildIds) {
     // Sequential on purpose: keeps us far from Discord's rate limits.
     // eslint-disable-next-line no-await-in-loop
-    await deployCommands({ guildId });
+    await deployCommands(guildId);
   }
 }
 
-// `npm run deploy`: registers the commands without starting the bot.
-if (require.main === module) {
-  rest
-    .get(Routes.userGuilds())
-    .then(guilds =>
-      deployCommandsToGuilds(
-        (guilds as { id: string }[]).map(guild => guild.id),
-      ),
-    )
-    .catch(error => {
-      logger.error('Could not list guilds', error);
-      process.exitCode = 1;
-    });
+/**
+ * Registers the slash commands in every guild the bot belongs to.
+ *
+ * @returns Resolves when all guilds have been processed.
+ * @throws When Discord cannot list the guilds.
+ */
+export async function deployCommandsToAllGuilds(): Promise<void> {
+  const guilds = (await rest.get(
+    Routes.userGuilds(),
+  )) as RESTGetAPICurrentUserGuildsResult;
+
+  await deployCommandsToGuilds(guilds.map(guild => guild.id));
 }

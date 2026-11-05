@@ -1,4 +1,5 @@
-import { CommandInteraction, Interaction, MessageFlags } from 'discord.js';
+import type { ChatInputCommandInteraction, Interaction } from 'discord.js';
+import { MessageFlags } from 'discord.js';
 import { commands } from './commands';
 import { UserError } from './helper/errors';
 import { logger } from './helper/logger';
@@ -10,11 +11,13 @@ const GENERIC_ERROR_MESSAGE =
  * Tells the user that a command failed. UserErrors carry a message meant for
  * the user; anything else is logged and replaced by a generic message.
  *
- * @param {CommandInteraction} interaction - The interaction that failed.
- * @param {unknown} error - What was thrown.
- * @return {Promise<void>} Resolves once the user has been notified (never throws).
+ * @param interaction - The interaction that failed.
+ * @param error - What was thrown.
  */
-async function replyWithError(interaction: CommandInteraction, error: unknown) {
+async function replyWithError(
+  interaction: ChatInputCommandInteraction,
+  error: unknown,
+): Promise<void> {
   const isUserError = error instanceof UserError;
 
   if (!isUserError) {
@@ -38,10 +41,11 @@ async function replyWithError(interaction: CommandInteraction, error: unknown) {
  * Finds the command behind a slash-command interaction, defers the reply and
  * runs it. Any failure is turned into a friendly message for the user.
  *
- * @param {Interaction} interaction - Any interaction received from Discord.
- * @return {Promise<void>} Resolves when the command finished (never throws).
+ * @param interaction - Any interaction received from Discord.
  */
-export async function handleInteraction(interaction: Interaction) {
+export async function handleInteraction(
+  interaction: Interaction,
+): Promise<void> {
   if (!interaction.isChatInputCommand()) {
     return;
   }
