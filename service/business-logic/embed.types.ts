@@ -92,3 +92,27 @@ export interface ValorantPlayerEmbedData {
   /** Link to the profile on tracker.gg. */
   website: string;
 }
+
+/** One Major Order of the `/helldivers` embed, every value already formatted as text. */
+export interface MajorOrderEmbedData {
+  /** Name of the order (`ORDEN SUPREMA`). */
+  title: string;
+  /** Story text of the order; empty when there is none. */
+  briefing: string;
+  /** One line per objective, with its progress. */
+  objectives: string;
+  /** Reward (`45 medallas`), when the order gives one. */
+  reward?: string;
+  /** When the order ends, as a Discord timestamp that counts down. */
+  expires: string;
+  /** Whether every objective is done. */
+  isComplete: boolean;
+}
+
+/** What the `/helldivers` embeds show about the galactic war. */
+export interface HelldiversEmbedData {
+  /** Active Major Orders; empty between orders. */
+  orders: MajorOrderEmbedData[];
+  /** Helldivers playing right now, formatted. */
+  players: string;
+}

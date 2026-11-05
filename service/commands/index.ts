@@ -7,6 +7,7 @@ import * as justWatch from './justwatch';
 import * as steam from './steam';
 import * as accuweather from './accuweather';
 import * as valorant from './valorant';
+import * as helldivers from './helldivers';
 import * as searchFamilyNameBDO from './bdo/search-family-name';
 import * as searchCharacterNameBDO from './bdo/search-character-name';
 
@@ -30,6 +31,7 @@ export const commandList: Command[] = [
   steam,
   accuweather,
   valorant,
+  helldivers,
   searchFamilyNameBDO,
   searchCharacterNameBDO,
 ];
