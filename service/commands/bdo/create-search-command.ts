@@ -1,6 +1,6 @@
 import { SlashCommandBuilder } from 'discord.js';
 import { getBdoPlayer } from '../../business-logic/black-desert-online';
-import type { SearchMethod } from '../../integrations/black-desert-online/types';
+import type { SearchMethod } from '../../integrations/bdo/types';
 import type { Command } from '..';
 import { getSearchTerm, SEARCH_OPTION } from '../options';
 import { buildPlayerEmbed } from './player-embed';
