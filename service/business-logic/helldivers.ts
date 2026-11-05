@@ -1,9 +1,9 @@
-import { getGalacticWar } from '../integrations/helldivers/helldivers';
+import { getGalacticWar } from '../integrations/helldivers';
 import type {
   MajorOrder,
   MajorOrderTask,
   WarPlanet,
-} from '../integrations/helldivers/helldivers.types';
+} from '../integrations/helldivers/types';
 import type { HelldiversEmbedData, MajorOrderEmbedData } from './embed.types';
 
 /** Meaning of the entries of `valueTypes`. */

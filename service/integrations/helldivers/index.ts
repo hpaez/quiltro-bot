@@ -8,7 +8,7 @@ import type {
   HelldiversWar,
   MajorOrder,
   WarPlanet,
-} from './helldivers.types';
+} from './types';
 
 const BASE_URL = 'https://api.helldivers2.dev/api/v1';
 /** The community API only allows a few requests every 10 seconds. */
