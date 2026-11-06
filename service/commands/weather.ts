@@ -81,7 +81,7 @@ const buildWeatherLinkRow = (
   new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
       .setStyle(ButtonStyle.Link)
-      .setEmoji('🔗')
+      .setEmoji('🌦️')
       .setLabel('Ver en AccuWeather')
       .setURL(weather.weatherUrl),
   );

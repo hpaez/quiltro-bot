@@ -90,7 +90,7 @@ export const buildProfileRow = (
   new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
       .setStyle(ButtonStyle.Link)
-      .setEmoji('🔗')
+      .setEmoji('👤')
       .setLabel('Ver perfil')
       .setURL(player.website),
   );

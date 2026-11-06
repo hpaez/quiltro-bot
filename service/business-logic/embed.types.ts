@@ -57,7 +57,7 @@ export interface WeatherEmbedData {
   image?: string;
   /** Maximum and minimum temperature, with icons. */
   temperature: string;
-  /** Wind arrow, origin and speed. */
+  /** Wind arrow and speed (`➡️ 12 km/h`). */
   windSpeed: string;
   /** Gust arrow, origin and speed. */
   windGustSpeed: string;
