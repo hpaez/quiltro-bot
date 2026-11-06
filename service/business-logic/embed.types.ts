@@ -47,22 +47,30 @@ export interface SteamGameEmbedData {
 export interface WeatherEmbedData {
   /** City and country (`Santiago, Chile`). */
   cityName: string;
-  /** Short description of the day (`Soleado`). */
+  /** Short description of the day, written to follow "está" (`nublado`). */
   phrase: string;
-  /** Maximum and minimum temperature. */
+  /** Emoji that matches the weather. */
+  emoji: string;
+  /** Embed color that matches the weather. */
+  color: number;
+  /** Gif that illustrates the weather, when it could be fetched. */
+  image?: string;
+  /** Maximum and minimum temperature, with icons. */
   temperature: string;
-  /** Wind direction and speed. */
+  /** Wind arrow, origin and speed. */
   windSpeed: string;
-  /** Wind gust direction and speed. */
+  /** Gust arrow, origin and speed. */
   windGustSpeed: string;
   /** Probability of precipitation. */
   precipitation: string;
   /** Whether thunderstorms are expected (`Sí` / `No`). */
   thunderstorm: string;
-  /** UV index with its category (`N/D` when unknown). */
+  /** UV index with its risk icon and category (`N/D` when unknown). */
   uvIndex: string;
   /** Link to the weather provider. */
   website: string;
+  /** Link where the city's weather can be seen in more detail (AccuWeather search). */
+  weatherUrl: string;
 }
 
 /** What the Black Desert Online search embeds show about a player. */

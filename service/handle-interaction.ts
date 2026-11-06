@@ -1,6 +1,6 @@
 import type { ChatInputCommandInteraction, Interaction } from 'discord.js';
 import { EmbedBuilder, MessageFlags } from 'discord.js';
-import { getErrorGif } from './business-logic/error-gif';
+import { getOptionalGif } from './business-logic/gif';
 import { commands } from './commands';
 import { UserError } from './helper/errors';
 import { logger } from './helper/logger';
@@ -27,7 +27,7 @@ async function replyWithError(
   }
 
   const content = isUserError ? error.message : GENERIC_ERROR_MESSAGE;
-  const gif = await getErrorGif(
+  const gif = await getOptionalGif(
     isUserError ? error.gifTag : GENERIC_ERROR_GIF_TAG,
   );
 
