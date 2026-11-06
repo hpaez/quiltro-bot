@@ -4,24 +4,28 @@
  * user only sees a generic message.
  */
 export class UserError extends Error {
-  constructor(message: string) {
+  /** What to search on Giphy to illustrate the error. */
+  readonly gifTag: string;
+
+  constructor(message: string, gifTag = 'oops facepalm') {
     super(message);
     this.name = 'UserError';
+    this.gifTag = gifTag;
   }
 }
 
 /** The thing the user searched for does not exist (game, movie, player, city...). */
 export class NotFoundError extends UserError {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, gifTag = 'confused searching') {
+    super(message, gifTag);
     this.name = 'NotFoundError';
   }
 }
 
 /** An external API / website failed (timeout, 5xx, changed format...). */
 export class UpstreamError extends UserError {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, gifTag = 'this is fine fire') {
+    super(message, gifTag);
     this.name = 'UpstreamError';
   }
 }
