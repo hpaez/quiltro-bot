@@ -22,7 +22,7 @@ export function parseRiotId(query: string): RiotId {
 
   if (separator === -1 || !name || !tag) {
     throw new UserError(
-      'Escribe el Riot ID completo, con su tag: Nombre#TAG (por ejemplo, Jett#LAS)',
+      '✍️ Escribe el Riot ID completo, con su tag: **Nombre#TAG** (por ejemplo, Jett#LAS).',
       'typing keyboard',
     );
   }

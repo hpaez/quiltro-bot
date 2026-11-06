@@ -18,7 +18,7 @@ export async function getMovieStreaming(
 
   if (!movie) {
     throw new NotFoundError(
-      `No encontré ninguna película o serie llamada "${query}". Prueba con el título original o revisa cómo lo escribiste :c`,
+      `🍿 No encontré ninguna película o serie llamada **${query}**. Prueba con el título original o revisa cómo lo escribiste.`,
       'movie popcorn confused',
     );
   }

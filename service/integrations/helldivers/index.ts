@@ -31,7 +31,7 @@ const HEADERS = {
 const get = <T>(path: string): Promise<T> =>
   callUpstream(
     `Helldivers ${path}`,
-    'No pude consultar la guerra galáctica: la API comunitaria de Helldivers no responde. Intenta de nuevo en unos minutos :c',
+    '🛠️ La guerra galáctica no responde: la API de la comunidad está caída. Prueba de nuevo en unos minutos.',
     async () =>
       (await http.get<T>(`${BASE_URL}/${path}`, { headers: HEADERS })).data,
     'space explosion',

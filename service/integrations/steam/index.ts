@@ -17,7 +17,7 @@ const COUNTRY = 'CL';
 export async function searchGame(name: string): Promise<SteamGame> {
   const html = await callUpstream(
     'Steam search',
-    `No pude buscar "${name}" en Steam porque la tienda no está respondiendo. Intenta de nuevo en unos minutos :c`,
+    `🛠️ Steam no me respondió al buscar **${name}**. Prueba de nuevo en unos minutos.`,
     async () => {
       const { data } = await http.get<string>(`${BASE_URL}/search`, {
         params: { term: name },
@@ -34,7 +34,7 @@ export async function searchGame(name: string): Promise<SteamGame> {
 
   if (!appId) {
     throw new NotFoundError(
-      `No encontré "${name}" en Steam. Prueba con el nombre completo del juego :c`,
+      `🔍 No encontré **${name}** en Steam. Prueba con el nombre completo del juego.`,
       'confused gamer',
     );
   }
@@ -52,7 +52,7 @@ export async function searchGame(name: string): Promise<SteamGame> {
 export async function getGame(appId: string): Promise<SteamGame> {
   const app = await callUpstream(
     'Steam appdetails',
-    'Encontré el juego, pero Steam no me entregó sus detalles. Intenta de nuevo en unos minutos :c',
+    '🛠️ Encontré el juego, pero Steam no me pasó sus detalles. Prueba de nuevo en unos minutos.',
     async () => {
       const { data } = await http.get<SteamAppDetailsResponse>(
         `${BASE_URL}/api/appdetails/`,
@@ -70,7 +70,7 @@ export async function getGame(appId: string): Promise<SteamGame> {
 
   if (!app) {
     throw new NotFoundError(
-      'Steam no tiene detalles públicos de ese juego (puede estar oculto o no estar disponible en tu región) :c',
+      '🔍 Steam no tiene detalles públicos de ese juego (puede estar oculto o no disponible en tu región).',
       'confused gamer',
     );
   }

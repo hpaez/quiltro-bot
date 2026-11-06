@@ -6,7 +6,7 @@ import { UserError } from './helper/errors';
 import { logger } from './helper/logger';
 
 const GENERIC_ERROR_MESSAGE =
-  'Algo salió mal ejecutando el comando y ya quedó registrado. Intenta de nuevo en un rato :c';
+  '💥 Uy, algo se rompió por mi lado. Ya quedó anotado, intenta de nuevo en un ratito.';
 const GENERIC_ERROR_GIF_TAG = 'computer explosion';
 
 /**
@@ -64,7 +64,7 @@ export async function handleInteraction(
     logger.warn(`Unknown command: ${interaction.commandName}`);
     await interaction.reply({
       content:
-        'No conozco ese comando. Puede que el bot se esté actualizando: intenta de nuevo en un minuto :c',
+        '🤔 No conozco ese comando. Si me están actualizando, prueba otra vez en un minuto.',
       flags: MessageFlags.Ephemeral,
     });
     return;
