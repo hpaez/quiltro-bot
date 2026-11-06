@@ -2,8 +2,14 @@ import * as cheerio from 'cheerio';
 import { NotFoundError } from '../../helper/errors';
 import { describeHttpError, http } from '../../helper/http';
 import { logger } from '../../helper/logger';
+import { orNothing } from '../../helper/optional';
 import { callUpstream } from '../../helper/upstream';
-import type { BdoPlayer, BdoProfileDetails, SearchMethod } from './types';
+import type {
+  BdoGuild,
+  BdoPlayer,
+  BdoProfileDetails,
+  SearchMethod,
+} from './types';
 
 const BASE_URL = 'https://www.sa.playblackdesert.com/es-MX';
 
@@ -11,6 +17,21 @@ const BASE_URL = 'https://www.sa.playblackdesert.com/es-MX';
 const SPANISH = { 'accept-language': 'es-MX,es;q=0.9' };
 
 const FIRST_RESULT = '.box_list_area:first > .adventure_list_table > li';
+
+/** Region the guild search asks for (South America). */
+const GUILD_REGION = 'SA';
+
+/** Longest we wait for the guild page, which only adds the territory. */
+const GUILD_TIMEOUT_MS = 12_000;
+
+/**
+ * Removes the time zone the site adds to its dates (`21/11/2019 (UTC-3)`).
+ *
+ * @param date - Date as the site writes it.
+ * @returns Only the date, without surrounding spaces.
+ */
+const stripTimeZone = (date: string): string =>
+  date.replace(/\s*\(UTC[^)]*\)\s*$/i, '').trim();
 
 /**
  * Searches a player on the official Black Desert Online SA site (HTML scraping).
@@ -165,9 +186,7 @@ export async function getProfileDetails(
       : undefined;
 
   // The site adds the time zone (`21/11/2019 (UTC-3)`); only the date is kept.
-  const createdAt = readItem(/clan creado/i)
-    ?.replace(/\s*\(UTC[^)]*\)\s*$/i, '')
-    .trim();
+  const createdAt = stripTimeZone(readItem(/clan creado/i) ?? '');
   const attackDefenseText = readItem(/atq\+def/i) ?? '';
   const digits = attackDefenseText.replace(/\D/g, '');
 
@@ -177,7 +196,117 @@ export async function getProfileDetails(
 
   return {
     mainCharacter,
-    createdAt: createdAt?.length ? createdAt : undefined,
+    createdAt: createdAt || undefined,
     attackDefense: digits ? Number(digits) : undefined,
   };
+}
+
+/**
+ * Builds the link to a guild page on the official site.
+ *
+ * @param guildName - Guild name as the site writes it.
+ * @returns Absolute link to the guild page.
+ */
+export const getGuildUrl = (guildName: string): string =>
+  `${BASE_URL}/Adventure/Guild/GuildProfile?${new URLSearchParams({
+    guildName,
+    region: GUILD_REGION,
+  }).toString()}`;
+
+/**
+ * Searches a guild on the official Black Desert Online SA site (HTML scraping).
+ * The site only matches the exact guild name. The territory it occupies is
+ * only on the guild page, which is read afterwards (best effort).
+ *
+ * @param guildName - Exact name of the guild.
+ * @returns The guild found.
+ * @throws {NotFoundError} When no guild has that name.
+ */
+export async function searchGuild(guildName: string): Promise<BdoGuild> {
+  const html = await callUpstream(
+    'BDO guild search',
+    '🛠️ Black Desert Online no me está respondiendo. Prueba de nuevo en unos minutos.',
+    async () => {
+      const { data } = await http.get<string>(`${BASE_URL}/Adventure/Guild`, {
+        params: { searchText: guildName, region: GUILD_REGION, Page: 1 },
+        headers: SPANISH,
+      });
+      return data;
+    },
+  );
+
+  const $ = cheerio.load(html);
+  // The header row of the table has no link; a miss has a `no_result` row.
+  const row = $('.adventure_list_table.guild > li')
+    .filter((_, li) => $(li).find('.guild_title a').length > 0)
+    .first();
+  const name = row.find('.guild_title a').first().text().trim();
+
+  if (!name) {
+    throw new NotFoundError(
+      `🔍 No encontré el gremio **${guildName}** en Black Desert SA. Escribe el nombre **exacto**, con mayúsculas y símbolos tal como aparece en el juego.`,
+      'searching confused',
+    );
+  }
+
+  const leaderLink = row.find('.guild_info a').first();
+  const leaderHref = leaderLink.attr('href');
+  const memberDigits = row.find('.member').first().text().replace(/\D/g, '');
+
+  const guild: BdoGuild = {
+    name,
+    leaderName: leaderLink.text().trim(),
+    leaderUrl: leaderHref
+      ? new URL(leaderHref, `${BASE_URL}/`).toString()
+      : undefined,
+    createdAt: stripTimeZone(row.find('.date').first().text()),
+    memberCount: memberDigits ? Number(memberDigits) : undefined,
+    occupation: undefined,
+    website: getGuildUrl(name),
+  };
+
+  const occupation = await orNothing(
+    getGuildOccupation(name),
+    GUILD_TIMEOUT_MS,
+  );
+  return { ...guild, occupation };
+}
+
+/**
+ * Reads the territory a guild occupies from its page.
+ *
+ * @param guildName - Guild name as the site writes it.
+ * @returns The territory text, `''` when the guild has none, or `undefined`
+ * when the page cannot be read (the reason is logged: it only adds extra data).
+ */
+async function getGuildOccupation(
+  guildName: string,
+): Promise<string | undefined> {
+  let html: string;
+  try {
+    ({ data: html } = await http.get<string>(
+      `${BASE_URL}/Adventure/Guild/GuildProfile`,
+      {
+        params: { guildName, region: GUILD_REGION },
+        headers: SPANISH,
+      },
+    ));
+  } catch (error) {
+    logger.error('BDO guild page failed:', describeHttpError(error));
+    return undefined;
+  }
+
+  const $ = cheerio.load(html);
+  const item = $('ul.guild_info > li')
+    .filter((_, li) => /ocupaci/i.test($(li).children('.title').text()))
+    .first();
+
+  if (item.length === 0) {
+    logger.warn('BDO guild page has no occupation (did the layout change?)');
+    return undefined;
+  }
+
+  const text = item.children('.desc').text().replace(/\s+/g, ' ').trim();
+  // The site writes `No Hay` when the guild holds no territory.
+  return /^no hay$/i.test(text) ? '' : text;
 }

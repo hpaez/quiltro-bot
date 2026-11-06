@@ -50,3 +50,21 @@ export interface BdoPlayer {
   /** Absolute link to the player's profile. */
   website: string;
 }
+
+/** A guild found on the Black Desert Online site (the site only matches the exact name). */
+export interface BdoGuild {
+  /** Guild name as the site writes it. */
+  name: string;
+  /** Name of the guild master; empty when the site hides it. */
+  leaderName: string;
+  /** Absolute link to the guild master's profile, when the site gives one. */
+  leaderUrl?: string;
+  /** Date the guild was created, as `30/07/2023` (without the site's time zone suffix). */
+  createdAt: string;
+  /** Number of members; `undefined` when the site hides it. */
+  memberCount?: number;
+  /** Territory the guild occupies, as the site writes it; empty when it has none. */
+  occupation?: string;
+  /** Absolute link to the guild page. */
+  website: string;
+}

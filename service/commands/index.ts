@@ -10,6 +10,7 @@ import * as valorant from './valorant';
 import * as helldivers from './helldivers';
 import * as searchFamilyNameBDO from './bdo/search-family-name';
 import * as searchCharacterNameBDO from './bdo/search-character-name';
+import * as searchGuildNameBDO from './bdo/search-guild-name';
 
 /** A slash command available to the bot. */
 export interface Command {
@@ -34,6 +35,7 @@ export const commandList: Command[] = [
   helldivers,
   searchFamilyNameBDO,
   searchCharacterNameBDO,
+  searchGuildNameBDO,
 ];
 
 /** Commands indexed by the name Discord sends us (`data.name`). */

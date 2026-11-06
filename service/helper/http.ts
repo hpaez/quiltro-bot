@@ -1,5 +1,7 @@
 const TIMEOUT_MS = 10_000;
 const USER_AGENT = 'jarvis-discord-bot';
+/** How much of an error response body is kept for the logs. */
+const MAX_ERROR_BODY = 300;
 
 /** Values accepted in the query string; `undefined` ones are left out. */
 type QueryValue = string | number | boolean | undefined;
@@ -23,11 +25,14 @@ interface HttpResponse<T> {
 /** Non-2xx response from an upstream API. */
 export class HttpError extends Error {
   readonly status: number;
+  /** Start of the response body (usually the API's own error message), for logs. */
+  readonly body: string;
 
-  constructor(status: number) {
+  constructor(status: number, body = '') {
     super(`HTTP ${status}`);
     this.name = 'HttpError';
     this.status = status;
+    this.body = body;
   }
 }
 
@@ -94,7 +99,10 @@ async function request<T>(
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
 
-  if (!response.ok) throw new HttpError(response.status);
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new HttpError(response.status, body.slice(0, MAX_ERROR_BODY));
+  }
 
   // The body is whatever the upstream API sends; callers state the shape they expect.
   return {

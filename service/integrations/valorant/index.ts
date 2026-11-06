@@ -1,6 +1,7 @@
 import { config } from '../../helper/config';
 import { NotFoundError, UserError } from '../../helper/errors';
 import { HttpError, http } from '../../helper/http';
+import { logger } from '../../helper/logger';
 import { callUpstream } from '../../helper/upstream';
 import type {
   HenrikAccount,
@@ -16,11 +17,34 @@ const PLATFORM = 'pc';
 const FIRST_RANKED_TIER = 3;
 
 /**
+ * HenrikDev 404 codes that mean the account is there but has no recent match
+ * data (region or level cannot be worked out). See its "Error Codes" page.
+ */
+const NO_RECENT_DATA_CODES: ReadonlySet<number> = new Set([23, 24]);
+
+/**
+ * Reads the error code from a HenrikDev error body (`{"errors":[{"code":23,...}]}`).
+ *
+ * @param body - Start of the response body.
+ * @returns The first error code, or `undefined` when the body is not as expected.
+ */
+function readErrorCode(body: string): number | undefined {
+  try {
+    const parsed = JSON.parse(body) as { errors?: { code?: unknown }[] };
+    const code = parsed.errors?.[0]?.code;
+    return typeof code === 'number' ? code : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Reads one HenrikDev endpoint.
  *
  * @param label - What was being done, for the log.
  * @param path - Endpoint path after `/valorant`, already URL-encoded.
  * @param apiKey - The HenrikDev API key.
+ * @param onMissing - Called on a 404 with HenrikDev's error code, when it sends one.
  * @returns The payload, or `undefined` when the API answers 404.
  * @throws {UpstreamError} When the request fails for any other reason.
  */
@@ -28,6 +52,7 @@ async function getPayload<T>(
   label: string,
   path: string,
   apiKey: string,
+  onMissing?: (code: number | undefined) => void,
 ): Promise<T | undefined> {
   return callUpstream(
     label,
@@ -41,6 +66,9 @@ async function getPayload<T>(
         return data.data;
       } catch (error) {
         if (error instanceof HttpError && error.status === 404) {
+          // Not an error for the user, but worth knowing what the API said.
+          logger.warn(`${label}: HenrikDev answered 404 ${error.body}`);
+          onMissing?.(readErrorCode(error.body));
           return undefined;
         }
         throw error;
@@ -70,13 +98,25 @@ export async function getPlayer({
 
   const ref = `${encodeURIComponent(name)}/${encodeURIComponent(tag)}`;
 
+  // Why HenrikDev answered 404 (set only when it did).
+  const missing: { code?: number } = {};
   const account = await getPayload<HenrikAccount>(
     'Valorant account',
     `/v2/account/${ref}`,
     apiKey,
+    code => {
+      missing.code = code;
+    },
   );
 
   if (!account) {
+    if (missing.code !== undefined && NO_RECENT_DATA_CODES.has(missing.code)) {
+      throw new NotFoundError(
+        `🕵️ La cuenta **${name}#${tag}** existe, pero HenrikDev no tiene partidas recientes suyas para sacar nivel y rank. Juega una partida (un deathmatch sirve) y prueba de nuevo en unos minutos.`,
+        'waiting patiently',
+      );
+    }
+
     throw new NotFoundError(
       `🔍 No encontré a **${name}#${tag}**. Revisa que el nombre y el tag estén exactos, tal como salen en el juego.`,
       'where did he go',
