@@ -8,10 +8,14 @@ import type {
   HenrikMmr,
   HenrikResponse,
   RiotId,
+  ValorantApiMap,
   ValorantPlayer,
+  ValorantRecord,
 } from './types';
 
 const BASE_URL = 'https://api.henrikdev.xyz/valorant';
+/** Public game assets (maps, ranks, player cards); needs no key. */
+const ASSETS_URL = 'https://valorant-api.com/v1';
 const PLATFORM = 'pc';
 /** Tiers 0-2 are "unrated" / unused: Iron 1 is tier 3. */
 const FIRST_RANKED_TIER = 3;
@@ -134,6 +138,58 @@ export async function getPlayer({
 }
 
 /**
+ * Adds up the wins and games of every season the player has played.
+ *
+ * @param mmr - The competitive data, `undefined` when HenrikDev has none.
+ * @returns The record, or `undefined` when the player has no competitive game.
+ */
+function sumRecord(mmr: HenrikMmr | undefined): ValorantRecord | undefined {
+  const seasons = mmr?.seasonal ?? [];
+  const games = seasons.reduce((sum, season) => sum + season.games, 0);
+  if (games === 0) return undefined;
+
+  const wins = seasons.reduce((sum, season) => sum + season.wins, 0);
+  return { wins, losses: games - wins };
+}
+
+/**
+ * Lists the screenshots of the maps played in competitive.
+ *
+ * @returns One wide screenshot (1920x1080) per competitive map.
+ * @throws {UpstreamError} When valorant-api.com does not answer.
+ */
+export async function getMapSplashes(): Promise<string[]> {
+  const maps = await callUpstream(
+    'Valorant maps',
+    '🛠️ valorant-api.com no me está respondiendo. Prueba de nuevo en unos minutos.',
+    async () => {
+      const { data } = await http.get<HenrikResponse<ValorantApiMap[]>>(
+        `${ASSETS_URL}/maps`,
+      );
+      return data.data;
+    },
+  );
+
+  return maps.flatMap(map =>
+    map.tacticalDescription !== null && map.splash !== null ? [map.splash] : [],
+  );
+}
+
+/**
+ * Downloads a picture of valorant-api.com.
+ *
+ * @param url - Address of the picture.
+ * @returns The picture as it is served.
+ * @throws {UpstreamError} When it cannot be downloaded.
+ */
+export const downloadImage = (url: string): Promise<Buffer> =>
+  callUpstream(
+    'Valorant image',
+    '🛠️ valorant-api.com no me está respondiendo. Prueba de nuevo en unos minutos.',
+    () => http.getBuffer(url),
+  );
+
+/**
  * Joins the account and the rank into our own shape.
  *
  * @param account - The account as HenrikDev describes it.
@@ -146,6 +202,7 @@ function toValorantPlayer(
 ): ValorantPlayer {
   const current = mmr?.current;
   const isRanked = !!current && current.tier.id >= FIRST_RANKED_TIER;
+  const leaderboardRank = current?.leaderboard_placement?.rank;
 
   return {
     name: account.name,
@@ -155,9 +212,15 @@ function toValorantPlayer(
     cardId: account.card,
     isRanked,
     rank: isRanked ? current.tier.name : 'Unrated',
+    tierId: isRanked ? current.tier.id : 0,
     rr: current?.rr ?? 0,
-    lastChange: current?.last_change ?? 0,
     gamesNeeded: current?.games_needed_for_rating ?? 0,
+    leaderboardRank:
+      leaderboardRank !== undefined && leaderboardRank > 0
+        ? leaderboardRank
+        : undefined,
+    shields: current?.rank_protection_shields ?? 0,
+    record: sumRecord(mmr),
     peakRank: mmr?.peak?.tier.name,
     peakSeason: mmr?.peak?.season.short,
   };
