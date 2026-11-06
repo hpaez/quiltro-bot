@@ -7,8 +7,8 @@ import { createBdoSearchCommand } from './create-search-command';
  */
 export const { data, execute } = createBdoSearchCommand({
   name: 'search-family-name',
-  description: 'Search a player on Black Desert Online SA with the family name',
-  optionDescription:
-    'Write your family name to search on Black Desert Online SA',
+  description:
+    'Find a Black Desert Online SA player (main character, class, level, guild) by family name',
+  optionDescription: 'Family name of the player (the account name)',
   method: SearchMethod.FamilyName,
 });

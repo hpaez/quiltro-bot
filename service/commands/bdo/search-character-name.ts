@@ -8,8 +8,7 @@ import { createBdoSearchCommand } from './create-search-command';
 export const { data, execute } = createBdoSearchCommand({
   name: 'search-character-name',
   description:
-    'Search a player on Black Desert Online SA with the character name',
-  optionDescription:
-    'Write your character name to search on Black Desert Online SA',
+    'Find a Black Desert Online SA player (main character, class, level, guild) by character name',
+  optionDescription: 'Name of any character of the player',
   method: SearchMethod.CharacterName,
 });

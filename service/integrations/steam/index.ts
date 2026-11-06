@@ -2,11 +2,7 @@ import * as cheerio from 'cheerio';
 import { NotFoundError } from '../../helper/errors';
 import { http } from '../../helper/http';
 import { callUpstream } from '../../helper/upstream';
-import type {
-  SteamApp,
-  SteamAppDetailsResponse,
-  SteamGame,
-} from './types';
+import type { SteamApp, SteamAppDetailsResponse, SteamGame } from './types';
 
 const BASE_URL = 'https://store.steampowered.com';
 const COUNTRY = 'CL';
@@ -21,7 +17,7 @@ const COUNTRY = 'CL';
 export async function searchGame(name: string): Promise<SteamGame> {
   const html = await callUpstream(
     'Steam search',
-    `Hubo un error al buscar ${name} en Steam :c`,
+    `No pude buscar "${name}" en Steam porque la tienda no está respondiendo. Intenta de nuevo en unos minutos :c`,
     async () => {
       const { data } = await http.get<string>(`${BASE_URL}/search`, {
         params: { term: name },
@@ -37,7 +33,10 @@ export async function searchGame(name: string): Promise<SteamGame> {
     ?.split(',')[0];
 
   if (!appId) {
-    throw new NotFoundError(`No encontré ${name} en Steam :c`);
+    throw new NotFoundError(
+      `No encontré "${name}" en Steam. Prueba con el nombre completo del juego :c`,
+      'confused gamer',
+    );
   }
 
   return getGame(appId);
@@ -50,10 +49,10 @@ export async function searchGame(name: string): Promise<SteamGame> {
  * @returns The game details.
  * @throws {NotFoundError} When Steam has no data for that id.
  */
-async function getGame(appId: string): Promise<SteamGame> {
+export async function getGame(appId: string): Promise<SteamGame> {
   const app = await callUpstream(
     'Steam appdetails',
-    `Hubo un error al buscar el juego con id ${appId} en Steam :c`,
+    'Encontré el juego, pero Steam no me entregó sus detalles. Intenta de nuevo en unos minutos :c',
     async () => {
       const { data } = await http.get<SteamAppDetailsResponse>(
         `${BASE_URL}/api/appdetails/`,
@@ -71,7 +70,8 @@ async function getGame(appId: string): Promise<SteamGame> {
 
   if (!app) {
     throw new NotFoundError(
-      `No encontré los detalles del juego con id ${appId} en Steam :c`,
+      'Steam no tiene detalles públicos de ese juego (puede estar oculto o no estar disponible en tu región) :c',
+      'confused gamer',
     );
   }
 
@@ -90,6 +90,7 @@ function toSteamGame(app: SteamApp): SteamGame {
     appId: app.steam_appid,
     name: app.name,
     description: app.short_description ?? '',
+    headerImage: app.header_image ?? '',
     isFree: app.is_free,
     genres: (app.genres ?? []).map(genre => genre.description),
     developers: app.developers ?? [],

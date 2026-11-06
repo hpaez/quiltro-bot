@@ -12,7 +12,7 @@ const COLOR = 0xffe710;
 export const data = new SlashCommandBuilder()
   .setName('helldivers')
   .setDescription(
-    'Show the current Major Order of Helldivers 2 and how it is going',
+    'Show the active Major Orders of Helldivers 2, their objectives and the players online',
   );
 
 /**
@@ -26,7 +26,7 @@ function buildOrderEmbed(order: MajorOrderEmbedData): EmbedBuilder {
     .setColor(COLOR)
     .setTitle(order.isComplete ? `✅ ${order.title}` : order.title)
     .addFields({ name: 'Objetivos', value: order.objectives })
-    .addFields({ name: 'Termina', value: order.expires, inline: true });
+    .addFields({ name: 'Termina en', value: order.expires, inline: true });
 
   if (order.briefing) embed.setDescription(order.briefing);
   if (order.reward)
@@ -53,7 +53,9 @@ function buildEmbeds(status: HelldiversEmbedData): EmbedBuilder[] {
           ),
       ];
 
-  embeds.at(-1)?.setFooter({ text: `${status.players} Helldivers en combate` });
+  const last = embeds.at(-1);
+  last?.setFooter({ text: `${status.players} Helldivers en combate` });
+  if (status.image) last?.setImage(status.image);
   return embeds;
 }
 

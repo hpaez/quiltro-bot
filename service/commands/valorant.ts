@@ -7,11 +7,13 @@ import { getSearchTerm, SEARCH_OPTION } from './options';
 /** Definition of the `/valorant` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('valorant')
-  .setDescription('Look up the level and competitive rank of a Valorant player')
+  .setDescription(
+    'Show the level, current rank, peak rank and last RR change of a Valorant player',
+  )
   .addStringOption(option =>
     option
       .setName(SEARCH_OPTION)
-      .setDescription('Riot ID of the player, like Name#TAG')
+      .setDescription('Riot ID of the player, in the format Name#TAG')
       .setRequired(true),
   );
 

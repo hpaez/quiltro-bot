@@ -4,7 +4,6 @@ import { searchGame } from '../integrations/steam';
 import type { SteamGameEmbedData } from './embed.types';
 
 const NOT_AVAILABLE = 'N/D';
-const STEAM_CDN_URL = 'https://cdn.cloudflare.steamstatic.com/steam/apps';
 const STORE_URL = 'https://store.steampowered.com/app';
 
 /**
@@ -29,7 +28,7 @@ export async function getSteamGame(query: string): Promise<SteamGameEmbedData> {
     genres: joinOrFallback(game.genres, NOT_AVAILABLE),
     developers: joinOrFallback(game.developers, NOT_AVAILABLE),
     publishers: joinOrFallback(game.publishers, NOT_AVAILABLE),
-    poster: `${STEAM_CDN_URL}/${game.appId}/hero_capsule.jpg`,
+    poster: game.headerImage || undefined,
     website: `${STORE_URL}/${game.appId}`,
   };
 }

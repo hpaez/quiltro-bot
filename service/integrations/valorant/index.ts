@@ -31,7 +31,7 @@ async function getPayload<T>(
 ): Promise<T | undefined> {
   return callUpstream(
     label,
-    'Hubo un error al buscar en Valorant :c',
+    'No pude consultar Valorant (HenrikDev) en este momento. Intenta de nuevo en unos minutos :c',
     async () => {
       try {
         const { data } = await http.get<HenrikResponse<T>>(
@@ -63,7 +63,9 @@ export async function getPlayer({
 }: RiotId): Promise<ValorantPlayer> {
   const apiKey = config.HENRIKDEV_API_KEY;
   if (!apiKey) {
-    throw new UserError('Valorant no está configurado en este bot :c');
+    throw new UserError(
+      'El comando de Valorant no está configurado en este bot (falta la API key de HenrikDev). Avísale al dueño del bot :c',
+    );
   }
 
   const ref = `${encodeURIComponent(name)}/${encodeURIComponent(tag)}`;
@@ -75,7 +77,10 @@ export async function getPlayer({
   );
 
   if (!account) {
-    throw new NotFoundError(`No encontré a ${name}#${tag} en Valorant :c`);
+    throw new NotFoundError(
+      `No encontré a ${name}#${tag}. Revisa que el nombre y el tag estén exactos, tal como aparecen en el juego :c`,
+      'where did he go',
+    );
   }
 
   // The rank lives in the account's region. A 404 here only means "no ranked data yet".

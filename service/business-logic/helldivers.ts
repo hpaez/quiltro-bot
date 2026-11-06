@@ -1,4 +1,6 @@
+import { cached } from '../helper/cache';
 import { getGalacticWar } from '../integrations/helldivers';
+import { getGame } from '../integrations/steam';
 import type {
   MajorOrder,
   MajorOrderTask,
@@ -31,6 +33,8 @@ const PLANET_VERBS: Record<number, string> = {
 };
 
 const MEDALS_REWARD = 1;
+const HELLDIVERS_STEAM_APP_ID = '553850';
+const BANNER_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_FIELD_LENGTH = 1024;
 const numberFormat = new Intl.NumberFormat('es-CL');
 
@@ -133,16 +137,34 @@ function toOrderEmbedData(
 }
 
 /**
+ * Gets the banner of the game from its Steam page. It is only decoration, so
+ * any failure just means the embed goes without it.
+ *
+ * @returns The banner URL, or `undefined` when it could not be fetched.
+ */
+async function getBannerImage(): Promise<string | undefined> {
+  try {
+    const game = await cached('helldivers-banner', BANNER_TTL_MS, () =>
+      getGame(HELLDIVERS_STEAM_APP_ID),
+    );
+    return game.headerImage || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Gets the Major Orders of the galactic war and how they are going.
  * Throws an UpstreamError when the community API cannot be reached.
  *
  * @returns The orders and the player count, formatted for the embeds.
  */
 export async function getHelldiversStatus(): Promise<HelldiversEmbedData> {
-  const war = await getGalacticWar();
+  const [war, image] = await Promise.all([getGalacticWar(), getBannerImage()]);
 
   return {
     orders: war.orders.map(order => toOrderEmbedData(order, war.planets)),
     players: numberFormat.format(war.playerCount),
+    image,
   };
 }

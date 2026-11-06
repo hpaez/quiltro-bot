@@ -7,11 +7,13 @@ import { getSearchTerm, SEARCH_OPTION } from './options';
 /** Definition of the `/steam` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('steam')
-  .setDescription('Search a game or software on Steam to find out the price')
+  .setDescription(
+    'Look up a game or software on Steam: price, genres, developer and publisher',
+  )
   .addStringOption(option =>
     option
       .setName(SEARCH_OPTION)
-      .setDescription('Write your game or software to search on Steam')
+      .setDescription('Name of the game or software (e.g. Hades)')
       .setRequired(true),
   );
 
@@ -22,7 +24,7 @@ export const data = new SlashCommandBuilder()
  * @returns The embed ready to be sent.
  */
 function buildGameEmbed(game: SteamGameEmbedData): EmbedBuilder {
-  return new EmbedBuilder()
+  const embed = new EmbedBuilder()
     .setColor(0xbeee11)
     .setTitle(game.title)
     .setURL(game.website)
@@ -37,8 +39,13 @@ function buildGameEmbed(game: SteamGameEmbedData): EmbedBuilder {
     .addFields({ name: 'Desarrollador', value: game.developers, inline: true })
     .addFields({ name: 'Distribuidor', value: game.publishers, inline: true })
     .addFields({ name: '​', value: '​' })
-    .addFields({ name: 'Precio', value: game.price })
-    .setImage(game.poster);
+    .addFields({ name: 'Precio', value: game.price });
+
+  if (game.poster) {
+    embed.setImage(game.poster);
+  }
+
+  return embed;
 }
 
 /**

@@ -21,7 +21,10 @@ export function parseRiotId(query: string): RiotId {
   const tag = query.slice(separator + 1).trim();
 
   if (separator === -1 || !name || !tag) {
-    throw new UserError('Escribe el jugador así: Nombre#TAG (ej: Jett#LAS)');
+    throw new UserError(
+      'Escribe el Riot ID completo, con su tag: Nombre#TAG (por ejemplo, Jett#LAS)',
+      'typing keyboard',
+    );
   }
 
   return { name, tag };
