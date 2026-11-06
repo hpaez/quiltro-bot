@@ -1,0 +1,17 @@
+# Production compose: uses the image built by GitHub Actions (GHCR)
+# instead of building on the VPS. On the server it is stored as
+# /opt/apps/jarvis/docker-compose.yml next to its .env.
+services:
+  node:
+    container_name: jarvis-node
+    image: ghcr.io/hpaez/jarvis:${JARVIS_TAG:-latest}
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    mem_limit: 384m
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'

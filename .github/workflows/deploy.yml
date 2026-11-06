@@ -1,40 +1,109 @@
-name: Deploy with Docker
+name: Deploy to VPS
+
+# Manual only for now (Actions -> Deploy to VPS -> Run workflow).
+# Once the VPS deploy is verified, change the trigger to `push` on master.
 on:
-  push:
-    branches:
-      - master
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
 jobs:
-  deploy:
-    timeout-minutes: 10
-    runs-on: self-hosted
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
     steps:
-      - name: Set up SSH
-        uses: webfactory/ssh-agent@v0.5.0
-        with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
         with:
-          fetch-depth: 1
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Copy .env.example to .env
-        run: cp ./.env.example ./.env
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
-      - name: Replace .env Variables
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      APP_DIR: /opt/apps/jarvis
+      SSH_OPTS: -o BatchMode=yes -o StrictHostKeyChecking=yes
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Upload compose file
+        run: |
+          ssh $SSH_OPTS "deploy@${VPS_HOST}" "mkdir -p ${APP_DIR}"
+          scp $SSH_OPTS docker-compose.prod.yml "deploy@${VPS_HOST}:${APP_DIR}/docker-compose.yml"
+
+      # Writes .env into the project directory on the VPS from the GitHub secrets.
+      # printf %s avoids the escaping problems of the old sed-based approach.
+      - name: Write .env on VPS
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
           DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
           ACCUWEATHER_KEY: ${{ secrets.ACCUWEATHER_KEY }}
           HENRIKDEV_API_KEY: ${{ secrets.HENRIKDEV_API_KEY }}
         run: |
-          sed -i "s/DISCORD_TOKEN=<DISCORD_TOKEN>/DISCORD_TOKEN=${DISCORD_TOKEN}/" ./.env
-          sed -i "s/DISCORD_CLIENT_ID=<DISCORD_CLIENT_ID>/DISCORD_CLIENT_ID=${DISCORD_CLIENT_ID}/" ./.env
-          sed -i "s/ACCUWEATHER_API_KEY=<ACCUWEATHER_API_KEY>/ACCUWEATHER_API_KEY=${ACCUWEATHER_KEY}/" ./.env
-          sed -i "s/HENRIKDEV_API_KEY=<HENRIKDEV_API_KEY>/HENRIKDEV_API_KEY=${HENRIKDEV_API_KEY}/" ./.env
+          printf 'DISCORD_TOKEN=%s\nDISCORD_CLIENT_ID=%s\nACCUWEATHER_API_KEY=%s\nHENRIKDEV_API_KEY=%s\n' \
+            "$DISCORD_TOKEN" "$DISCORD_CLIENT_ID" "$ACCUWEATHER_KEY" "$HENRIKDEV_API_KEY" \
+            | ssh $SSH_OPTS "deploy@${VPS_HOST}" "umask 077 && cat > ${APP_DIR}/.env"
 
-      - name: Start containers
-        run: docker compose -f ./docker-compose.yml up -d --build
-
-      - name: Remove unused image
-        uses: stevemar/image-deleter@v1.0.1
+      - name: Pull and restart
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+          JARVIS_TAG: ${{ github.sha }}
+        run: |
+          # The token goes through stdin (it never appears on the command line).
+          printf '%s' "$GHCR_TOKEN" | ssh $SSH_OPTS "deploy@${VPS_HOST}" \
+            "docker login ghcr.io -u '${GHCR_USER}' --password-stdin"
+          ssh $SSH_OPTS "deploy@${VPS_HOST}" "bash -s" <<REMOTE
+          set -euo pipefail
+          cd ${APP_DIR}
+          export JARVIS_TAG=${JARVIS_TAG}
+          docker compose pull
+          docker compose up -d --remove-orphans
+          docker image prune -f
+          docker logout ghcr.io
+          docker compose ps
+          REMOTE
