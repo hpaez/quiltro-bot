@@ -83,9 +83,10 @@ jobs:
           DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
           ACCUWEATHER_KEY: ${{ secrets.ACCUWEATHER_KEY }}
           HENRIKDEV_API_KEY: ${{ secrets.HENRIKDEV_API_KEY }}
+          GIPHY_API_KEY: ${{ secrets.GIPHY_API_KEY }}
         run: |
-          printf 'DISCORD_TOKEN=%s\nDISCORD_CLIENT_ID=%s\nACCUWEATHER_API_KEY=%s\nHENRIKDEV_API_KEY=%s\n' \
-            "$DISCORD_TOKEN" "$DISCORD_CLIENT_ID" "$ACCUWEATHER_KEY" "$HENRIKDEV_API_KEY" \
+          printf 'DISCORD_TOKEN=%s\nDISCORD_CLIENT_ID=%s\nACCUWEATHER_API_KEY=%s\nHENRIKDEV_API_KEY=%s\nGIPHY_API_KEY=%s\n' \
+            "$DISCORD_TOKEN" "$DISCORD_CLIENT_ID" "$ACCUWEATHER_KEY" "$HENRIKDEV_API_KEY" "$GIPHY_API_KEY" \
             | ssh $SSH_OPTS "deploy@${VPS_HOST}" "umask 077 && cat > ${APP_DIR}/.env"
 
       - name: Pull and restart
