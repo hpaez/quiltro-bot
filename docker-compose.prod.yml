@@ -1,6 +1,6 @@
-# Compose de producción: usa la imagen que construye GitHub Actions (GHCR),
-# en vez de construir en el VPS. En el servidor se guarda como
-# /opt/apps/jarvis/docker-compose.yml junto a su .env.
+# Production compose: uses the image built by GitHub Actions (GHCR)
+# instead of building on the VPS. On the server it is stored as
+# /opt/apps/jarvis/docker-compose.yml next to its .env.
 services:
   node:
     container_name: jarvis-node
