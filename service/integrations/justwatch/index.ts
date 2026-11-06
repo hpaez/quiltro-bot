@@ -1,41 +1,99 @@
 import { http } from '../../helper/http';
 import { callUpstream } from '../../helper/upstream';
 import type {
+  JustWatchGraphqlNode,
+  JustWatchGraphqlResponse,
   JustWatchItem,
   JustWatchSearchOptions,
-  JustWatchSearchResponse,
 } from './types';
 
-const BASE_URL = 'https://apis.justwatch.com/content';
-const LOCALE = 'es_CL';
+const GRAPHQL_URL = 'https://apis.justwatch.com/graphql';
+const IMAGES_URL = 'https://images.justwatch.com';
+const COUNTRY = 'CL';
+const LANGUAGE = 'es';
+
+/** Search query: titles with their poster and the platforms offering them. */
+const SEARCH_QUERY = `
+query SearchTitles(
+  $filter: TitleFilter!
+  $country: Country!
+  $language: Language!
+  $first: Int!
+) {
+  popularTitles(country: $country, filter: $filter, first: $first) {
+    edges {
+      node {
+        content(country: $country, language: $language) {
+          title
+          fullPath
+          originalReleaseYear
+          posterUrl(profile: S592, format: JPG)
+        }
+        offers(country: $country, platform: WEB, filter: { bestOnly: true }) {
+          package {
+            clearName
+          }
+        }
+      }
+    }
+  }
+}`;
 
 /**
- * Searches titles (movies and series) on JustWatch.
+ * Converts a GraphQL node into our own shape.
  *
- * NOTE: this uses the legacy REST endpoint. JustWatch's current clients use
- * the (unofficial) GraphQL API at https://apis.justwatch.com/graphql. Migrating
- * is tracked in PLAN.md, it needs to be tested against the live API first.
+ * @param node - The title as JustWatch describes it.
+ * @returns The same title, with unique platform names and an absolute poster URL.
+ */
+const toJustWatchItem = ({
+  content,
+  offers,
+}: JustWatchGraphqlNode): JustWatchItem => ({
+  title: content.title,
+  fullPath: content.fullPath,
+  posterUrl: content.posterUrl
+    ? `${IMAGES_URL}${content.posterUrl}`
+    : undefined,
+  releaseYear: content.originalReleaseYear ?? undefined,
+  providers: [...new Set(offers?.map(offer => offer.package.clearName))],
+});
+
+/**
+ * Searches titles (movies and series) on JustWatch, using its (unofficial)
+ * GraphQL API.
  *
- * @param options - Page, page size and text to search.
+ * @param options - Text to search and how many results to ask for.
  * @returns The titles found (possibly none).
+ * @throws {UpstreamError} When the request fails or the query is rejected.
  */
 export async function searchTitles({
-  page,
-  pageSize,
+  count,
   query,
 }: JustWatchSearchOptions): Promise<JustWatchItem[]> {
-  const data = await callUpstream(
+  const body = await callUpstream(
     'JustWatch search',
-    'Hubo un error al buscar tu película en JustWatch :c',
+    'No pude consultar JustWatch en este momento. Intenta de nuevo en unos minutos :c',
     async () => {
-      const { data: body } = await http.post<JustWatchSearchResponse>(
-        `${BASE_URL}/titles/${LOCALE}/popular`,
-        // eslint-disable-next-line camelcase
-        { page, page_size: pageSize, query },
-      );
-      return body;
+      const { data } = await http.post<JustWatchGraphqlResponse>(GRAPHQL_URL, {
+        operationName: 'SearchTitles',
+        query: SEARCH_QUERY,
+        variables: {
+          filter: { searchQuery: query },
+          country: COUNTRY,
+          language: LANGUAGE,
+          first: count,
+        },
+      });
+
+      // GraphQL answers 200 even when the query is rejected; surface it in the log.
+      if (data.errors?.length) {
+        throw new Error(`GraphQL: ${data.errors[0]?.message ?? 'unknown'}`);
+      }
+      return data;
     },
   );
 
-  return data?.items ?? [];
+  return (body.data?.popularTitles?.edges ?? []).map(({ node }) =>
+    toJustWatchItem(node),
+  );
 }
