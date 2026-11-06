@@ -8,6 +8,7 @@ const {
   DISCORD_CLIENT_ID,
   ACCUWEATHER_API_KEY,
   HENRIKDEV_API_KEY,
+  GIPHY_API_KEY,
 } = process.env;
 
 if (!DISCORD_TOKEN || !DISCORD_CLIENT_ID) {
@@ -19,4 +20,5 @@ export const config = {
   DISCORD_CLIENT_ID,
   ACCUWEATHER_API_KEY,
   HENRIKDEV_API_KEY,
+  GIPHY_API_KEY,
 };
