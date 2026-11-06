@@ -8,12 +8,12 @@ import { getSearchTerm, SEARCH_OPTION } from './options';
 export const data = new SlashCommandBuilder()
   .setName('justwatch')
   .setDescription(
-    "Search your movie or serie on JustWatch to find out which platform it's available",
+    'Find which streaming platforms in Chile offer a movie or series',
   )
   .addStringOption(option =>
     option
       .setName(SEARCH_OPTION)
-      .setDescription('Write your movie or serie to search on JustWatch')
+      .setDescription('Title of the movie or series (e.g. Inception)')
       .setRequired(true),
   );
 
