@@ -1,14 +1,20 @@
 {
-    "cSpell.language": "en,es",
-    "cSpell.words": [
-      "appdetails",
-      "helldivers",
-      "Helldivers",
-      "hpaez",
-      "jarvis",
-      "justwatch",
-      "metacritic",
-      "playblackdesert",
-      "valorant"
-    ]
+  "cSpell.language": "en,es",
+  "cSpell.words": [
+    "appdetails",
+    "helldivers",
+    "Helldivers",
+    "hpaez",
+    "jarvis",
+    "justwatch",
+    "metacritic",
+    "playblackdesert",
+    "valorant"
+  ],
+  "[json]": {
+    "editor.tabSize": 2
+  },
+  "[jsonc]": {
+    "editor.tabSize": 2
+  }
 }

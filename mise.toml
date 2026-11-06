@@ -1,32 +1,45 @@
-# Toolchain del proyecto: https://mise.jdx.dev
-# `mise install` instala la versión de Node indicada; `mise run <tarea>` ejecuta las tareas.
+# Project toolchain: https://mise.jdx.dev
+# `mise install` installs the Node version below; `mise run <task>` runs the tasks.
+# The CI workflow (.github/workflows/quality-checks.yml) runs the same npm scripts.
 [tools]
-node = "26"
+node = "26.13.0"
 
 [tasks.install]
-description = "Instala las dependencias"
+description = "Install dependencies exactly as pinned in package-lock.json (npm ci)"
 run = "npm ci"
 
 [tasks.dev]
-description = "Arranca el bot en modo watch"
+description = "Start the bot in watch mode, restarting on file changes"
 run = "npm run dev"
 
 [tasks.build]
-description = "Compila el bot a dist/"
+description = "Bundle the bot into dist/ (the build the Docker image runs)"
 run = "npm run build"
 
 [tasks.check]
-description = "Typecheck + lint + build (lo que debería pasar antes de un PR)"
-depends = ["typecheck", "lint", "build"]
+description = "Run typecheck, lint, Prettier check and build: everything a PR must pass (audits excluded, they need network)"
+depends = ["typecheck", "lint", "format-check", "build"]
 
 [tasks.typecheck]
-description = "Comprueba los tipos"
+description = "Type-check the code with tsc, without emitting files"
 run = "npm run typecheck"
 
 [tasks.lint]
-description = "Linter"
+description = "Lint the code with ESLint"
 run = "npm run lint"
 
+[tasks.format-check]
+description = "List files that are not Prettier-formatted, without modifying them (use `npm run prettify` to fix)"
+run = "npm run format:check"
+
+[tasks.audit]
+description = "Audit all dependencies, production and development, for known vulnerabilities (needs network)"
+run = "npm audit --audit-level=high"
+
+[tasks.audit-prod]
+description = "Audit production dependencies only for known vulnerabilities (needs network)"
+run = "npm run audit:prod"
+
 [tasks.deploy-commands]
-description = "Registra los slash commands en Discord"
+description = "Register the slash commands with Discord in every server the bot is in"
 run = "npm run deploy"

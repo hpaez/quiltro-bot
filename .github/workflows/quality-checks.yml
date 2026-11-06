@@ -1,0 +1,169 @@
+name: Quality Checks
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  # Actions -> Quality Checks -> Run workflow.
+  workflow_dispatch:
+
+# Cancel the previous run of the same PR when new commits are pushed.
+concurrency:
+  group: quality-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Every check is its own job so a PR shows all the problems at once instead of
+# stopping at the first one. The same commands run locally with `mise run <task>`.
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Keep in sync with mise.toml and the Dockerfile.
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.13.0
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+  format:
+    name: Prettier check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.13.0
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      # Only checks: it lists the files that need formatting and never rewrites them.
+      - name: Check formatting
+        run: npm run format:check
+
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.13.0
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.13.0
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+  # `npm audit` reads package-lock.json, so these two jobs do not install anything.
+  # Each one fails only for its own libraries: the development audit ignores
+  # whatever is also in production.
+  audit-production:
+    name: Audit production dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.13.0
+
+      - name: Audit production dependencies
+        run: npm run audit:prod
+
+  audit-development:
+    name: Audit development dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.13.0
+
+      - name: Audit development-only dependencies
+        run: |
+          # npm cannot audit development dependencies alone: a plain `npm audit`
+          # also reports production ones, so a production problem would fail this
+          # job too. Instead, the full report is compared with the production one
+          # and only high or critical vulnerabilities exclusive to development fail.
+          npm audit --json > "$RUNNER_TEMP/full.json" || true
+          npm audit --omit=dev --json > "$RUNNER_TEMP/production.json" || true
+
+          # npm exits with an error whenever it finds something, so judge the
+          # report, not the exit code. A report without "vulnerabilities" means the
+          # audit itself failed (registry unreachable...) and must not look green.
+          for report in full production; do
+            if ! jq -e 'has("vulnerabilities")' "$RUNNER_TEMP/$report.json" > /dev/null; then
+              echo "The $report audit could not run:"
+              cat "$RUNNER_TEMP/$report.json"
+              exit 1
+            fi
+          done
+
+          dev_only=$(jq -r --slurpfile production "$RUNNER_TEMP/production.json" '
+            ($production[0].vulnerabilities | keys) as $in_production
+            | .vulnerabilities[]
+            | select(.severity == "high" or .severity == "critical")
+            | select(.name | IN($in_production[]) | not)
+            | "\(.severity)\t\(.name)\t\(.range)"
+          ' "$RUNNER_TEMP/full.json")
+
+          if [ -n "$dev_only" ]; then
+            echo "Vulnerable development-only dependencies:"
+            echo "$dev_only"
+            exit 1
+          fi
+          echo "No high or critical vulnerabilities exclusive to development."
