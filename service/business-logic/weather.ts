@@ -72,19 +72,10 @@ const FALLBACK_CONDITION = {
 };
 
 /**
- * Where the wind comes from, in 45° steps starting at north. The arrow shows
- * where it blows to, so a west wind (`Oeste`) points east.
+ * Arrows for the wind, in 45° steps of the direction it comes from, starting at
+ * north. Each arrow shows where the wind blows to, so a west wind points east.
  */
-const WIND_DIRECTIONS = [
-  { name: 'Norte', arrow: '⬇️' },
-  { name: 'Noreste', arrow: '↙️' },
-  { name: 'Este', arrow: '⬅️' },
-  { name: 'Sureste', arrow: '↖️' },
-  { name: 'Sur', arrow: '⬆️' },
-  { name: 'Suroeste', arrow: '↗️' },
-  { name: 'Oeste', arrow: '➡️' },
-  { name: 'Noroeste', arrow: '↘️' },
-] as const;
+const WIND_ARROWS = ['⬇️', '↙️', '⬅️', '↖️', '⬆️', '↗️', '➡️', '↘️'] as const;
 
 /** UV risk levels (WHO colors); each one reaches up to, but not including, `below`. */
 const UV_LEVELS = [
@@ -96,18 +87,18 @@ const UV_LEVELS = [
 ] as const;
 
 /**
- * Describes the wind with an arrow, where it comes from and its speed.
+ * Describes the wind with an arrow (where it blows to) and its speed.
  *
  * @param degrees - Direction the wind comes from.
  * @param speed - Speed in km/h.
- * @returns Text such as `➡️ Del Oeste · 12 km/h`.
+ * @returns Text such as `➡️ 12 km/h`.
  */
 function formatWind(degrees: number, speed: number): string {
-  const direction =
-    WIND_DIRECTIONS[Math.round(degrees / 45) % WIND_DIRECTIONS.length] ??
-    WIND_DIRECTIONS[0];
+  const arrow =
+    WIND_ARROWS[Math.round(degrees / 45) % WIND_ARROWS.length] ??
+    WIND_ARROWS[0];
 
-  return `${direction.arrow} Del ${direction.name} · ${Math.round(speed)} km/h`;
+  return `${arrow} ${Math.round(speed)} km/h`;
 }
 
 /**
