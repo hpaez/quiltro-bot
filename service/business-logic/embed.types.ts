@@ -177,12 +177,74 @@ export interface MajorOrderEmbedData {
   isComplete: boolean;
 }
 
-/** What the `/helldivers` embeds show about the galactic war. */
+/** What the `/helldivers` embed shows about the galactic war. */
 export interface HelldiversEmbedData {
   /** Active Major Orders; empty between orders. */
   orders: MajorOrderEmbedData[];
   /** Helldivers playing right now, formatted. */
   players: string;
+  /** Banner image of the game, when it could be fetched. */
+  image?: string;
+}
+
+/** One front of the `/helldivers campaigns` embed, every value already formatted as text. */
+export interface FrontEmbedData {
+  /** Name of the planet. */
+  name: string;
+  /** Name of the sector. */
+  sector: string;
+  /** Enemy with its icon (`🐛 Terminidos`). */
+  enemy: string;
+  /** Progress bar and percent for a liberation, or the deadline for a defense. */
+  progress: string;
+  /** Helldivers fighting there, formatted. */
+  players: string;
+}
+
+/** What the `/helldivers campaigns` embed shows about the fronts. */
+export interface HelldiversFrontsEmbedData {
+  /** The busiest fronts first; empty when nothing is being fought. */
+  fronts: FrontEmbedData[];
+  /** How many fronts were left out to fit the embed. */
+  hidden: number;
+  /** Banner image of the game, when it could be fetched. */
+  image?: string;
+}
+
+/** One message of the `/helldivers dispatches` embed. */
+export interface DispatchEmbedData {
+  /** Text of the message, shortened if it is very long. */
+  message: string;
+  /** When it was published, as a Discord timestamp that counts up. */
+  published: string;
+}
+
+/** What the `/helldivers dispatches` embed shows. */
+export interface HelldiversDispatchesEmbedData {
+  /** Latest messages, newest first; empty when there are none. */
+  dispatches: DispatchEmbedData[];
+  /** Banner image of the game, when it could be fetched. */
+  image?: string;
+}
+
+/** One action of the Democracy Space Station. */
+export interface StationActionEmbedData {
+  /** Name of the action. */
+  name: string;
+  /** What it does, shortened if it is very long. */
+  description: string;
+  /** When its effect ends, as a Discord timestamp; absent when it is not active. */
+  endsAt?: string;
+}
+
+/** What the `/helldivers station` embed shows about the Democracy Space Station. */
+export interface HelldiversStationEmbedData {
+  /** Planet the station is over (`Merak (Sector)`), when known. */
+  planet?: string;
+  /** When the vote for the next planet ends, as a Discord timestamp. */
+  electionEnds?: string;
+  /** Actions of the station; empty when the API reports none. */
+  actions: StationActionEmbedData[];
   /** Banner image of the game, when it could be fetched. */
   image?: string;
 }

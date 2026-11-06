@@ -1,10 +1,23 @@
-import { getGalacticWar } from '../integrations/helldivers';
+import {
+  getDispatches,
+  getFronts,
+  getGalacticWar,
+  getSpaceStation,
+} from '../integrations/helldivers';
 import type {
+  Front,
   MajorOrder,
   MajorOrderTask,
   WarPlanet,
 } from '../integrations/helldivers/types';
-import type { HelldiversEmbedData, MajorOrderEmbedData } from './embed.types';
+import type {
+  FrontEmbedData,
+  HelldiversDispatchesEmbedData,
+  HelldiversEmbedData,
+  HelldiversFrontsEmbedData,
+  HelldiversStationEmbedData,
+  MajorOrderEmbedData,
+} from './embed.types';
 import { getSteamBanner } from './steam-banner';
 
 /** Meaning of the entries of `valueTypes`. */
@@ -31,9 +44,23 @@ const PLANET_VERBS: Record<number, string> = {
   [TaskType.Control]: 'Controlar',
 };
 
+/** Names of the factions as the API sends them (the enemy of a front). */
+const ENEMY_LABELS: Record<string, string> = {
+  Terminids: '🐛 Terminidos',
+  Automaton: '🤖 Autómatas',
+  Illuminate: '👁️ Iluminados',
+  Humans: '🌍 Super Tierra',
+};
+
 const MEDALS_REWARD = 1;
+const MAX_FRONTS = 8;
+const MAX_DISPATCHES = 5;
+const MAX_DISPATCH_LENGTH = 500;
+const MAX_ACTION_LENGTH = 300;
+const BAR_LENGTH = 10;
 const HELLDIVERS_STEAM_APP_ID = '553850';
 const MAX_FIELD_LENGTH = 1024;
+const MAX_BRIEFING_LENGTH = 400;
 const numberFormat = new Intl.NumberFormat('es-CL');
 
 /**
@@ -108,6 +135,17 @@ function formatReward(order: MajorOrder): string | undefined {
 }
 
 /**
+ * Cuts a text to a maximum length, ending with an ellipsis when it was cut.
+ *
+ * @param text - The text.
+ * @param max - Longest length allowed.
+ * @returns The text, shortened if needed.
+ */
+function truncate(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+}
+
+/**
  * Formats a Major Order for the embed.
  *
  * @param order - The Major Order.
@@ -122,7 +160,7 @@ function toOrderEmbedData(
 
   return {
     title: order.title,
-    briefing: order.briefing,
+    briefing: truncate(order.briefing, MAX_BRIEFING_LENGTH),
     objectives:
       tasks
         .map(task => task.line)
@@ -149,6 +187,117 @@ export async function getHelldiversStatus(): Promise<HelldiversEmbedData> {
   return {
     orders: war.orders.map(order => toOrderEmbedData(order, war.planets)),
     players: numberFormat.format(war.playerCount),
+    image,
+  };
+}
+
+/**
+ * Formats a Discord timestamp.
+ *
+ * @param milliseconds - Moment, in milliseconds since epoch.
+ * @param style - Discord style (`R` = relative).
+ * @returns The text Discord renders as a date.
+ */
+const toTimestamp = (milliseconds: number, style = 'R'): string =>
+  `<t:${Math.floor(milliseconds / 1000)}:${style}>`;
+
+/**
+ * Draws a progress bar.
+ *
+ * @param percent - Progress, 0 to 100.
+ * @returns The bar, e.g. `▰▰▰▱▱▱▱▱▱▱`.
+ */
+function toBar(percent: number): string {
+  const filled = Math.round((percent / 100) * BAR_LENGTH);
+  return '▰'.repeat(filled) + '▱'.repeat(BAR_LENGTH - filled);
+}
+
+/**
+ * Formats a front for the embed.
+ *
+ * @param front - The front.
+ * @returns The front ready to show.
+ */
+function toFrontEmbedData(front: Front): FrontEmbedData {
+  const progress =
+    front.kind === 'defense' && front.defenseEndsAt
+      ? `🛡️ Defensa · termina ${toTimestamp(front.defenseEndsAt)}`
+      : `${toBar(front.liberated)} ${front.liberated}%`;
+
+  return {
+    name: front.name,
+    sector: front.sector,
+    enemy: ENEMY_LABELS[front.enemy] ?? front.enemy,
+    progress,
+    players: numberFormat.format(front.players),
+  };
+}
+
+/**
+ * Gets the fronts of the war, the busiest first.
+ * Throws an UpstreamError when the community API cannot be reached.
+ *
+ * @returns The fronts formatted for the embed.
+ */
+export async function getHelldiversFronts(): Promise<HelldiversFrontsEmbedData> {
+  const [fronts, image] = await Promise.all([
+    getFronts(),
+    getSteamBanner(HELLDIVERS_STEAM_APP_ID),
+  ]);
+  const busiest = fronts.toSorted((a, b) => b.players - a.players);
+
+  return {
+    fronts: busiest.slice(0, MAX_FRONTS).map(toFrontEmbedData),
+    hidden: Math.max(0, busiest.length - MAX_FRONTS),
+    image,
+  };
+}
+
+/**
+ * Gets the latest messages of High Command.
+ * Throws an UpstreamError when the community API cannot be reached.
+ *
+ * @returns The messages formatted for the embed.
+ */
+export async function getHelldiversDispatches(): Promise<HelldiversDispatchesEmbedData> {
+  const [dispatches, image] = await Promise.all([
+    getDispatches(),
+    getSteamBanner(HELLDIVERS_STEAM_APP_ID),
+  ]);
+
+  return {
+    dispatches: dispatches.slice(0, MAX_DISPATCHES).map(dispatch => ({
+      message: truncate(dispatch.message, MAX_DISPATCH_LENGTH),
+      published: toTimestamp(dispatch.publishedAt),
+    })),
+    image,
+  };
+}
+
+/**
+ * Gets what the Democracy Space Station is doing.
+ * Throws an UpstreamError when the community API cannot be reached.
+ *
+ * @returns The station formatted for the embed (without actions when there is none).
+ */
+export async function getHelldiversStation(): Promise<HelldiversStationEmbedData> {
+  const [station, image] = await Promise.all([
+    getSpaceStation(),
+    getSteamBanner(HELLDIVERS_STEAM_APP_ID),
+  ]);
+
+  return {
+    planet: station?.planet
+      ? `${station.planet.name} (${station.planet.sector})`
+      : undefined,
+    electionEnds: station?.electionEndsAt
+      ? toTimestamp(station.electionEndsAt)
+      : undefined,
+    actions: (station?.actions ?? []).map(action => ({
+      name: action.name,
+      description: truncate(action.description, MAX_ACTION_LENGTH),
+      endsAt: action.endsAt ? toTimestamp(action.endsAt) : undefined,
+    })),
     image,
   };
 }
