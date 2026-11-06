@@ -5,7 +5,7 @@ import type {
 import * as ping from './ping';
 import * as justWatch from './justwatch';
 import * as steam from './steam';
-import * as accuweather from './accuweather';
+import * as weather from './weather';
 import * as valorant from './valorant';
 import * as helldivers from './helldivers';
 import * as searchFamilyNameBDO from './bdo/search-family-name';
@@ -29,7 +29,7 @@ export const commandList: Command[] = [
   ping,
   justWatch,
   steam,
-  accuweather,
+  weather,
   valorant,
   helldivers,
   searchFamilyNameBDO,

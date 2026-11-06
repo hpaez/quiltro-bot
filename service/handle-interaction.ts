@@ -1,11 +1,13 @@
 import type { ChatInputCommandInteraction, Interaction } from 'discord.js';
-import { MessageFlags } from 'discord.js';
+import { EmbedBuilder, MessageFlags } from 'discord.js';
+import { getErrorGif } from './business-logic/error-gif';
 import { commands } from './commands';
 import { UserError } from './helper/errors';
 import { logger } from './helper/logger';
 
 const GENERIC_ERROR_MESSAGE =
-  'Algo salió mal ejecutando el comando :c Intenta de nuevo en un rato.';
+  'Algo salió mal ejecutando el comando y ya quedó registrado. Intenta de nuevo en un rato :c';
+const GENERIC_ERROR_GIF_TAG = 'computer explosion';
 
 /**
  * Tells the user that a command failed. UserErrors carry a message meant for
@@ -25,10 +27,16 @@ async function replyWithError(
   }
 
   const content = isUserError ? error.message : GENERIC_ERROR_MESSAGE;
+  const gif = await getErrorGif(
+    isUserError ? error.gifTag : GENERIC_ERROR_GIF_TAG,
+  );
 
   try {
     if (interaction.deferred || interaction.replied) {
-      await interaction.editReply({ content, embeds: [] });
+      await interaction.editReply({
+        content,
+        embeds: gif ? [new EmbedBuilder().setImage(gif)] : [],
+      });
     } else {
       await interaction.reply({ content, flags: MessageFlags.Ephemeral });
     }
@@ -55,7 +63,8 @@ export async function handleInteraction(
   if (!command) {
     logger.warn(`Unknown command: ${interaction.commandName}`);
     await interaction.reply({
-      content: 'No conozco ese comando :c',
+      content:
+        'No conozco ese comando. Puede que el bot se esté actualizando: intenta de nuevo en un minuto :c',
       flags: MessageFlags.Ephemeral,
     });
     return;

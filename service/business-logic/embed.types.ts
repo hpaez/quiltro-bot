@@ -3,6 +3,14 @@
  * the embed; optional fields are skipped when missing.
  */
 
+/** What the `/ping` reply shows. */
+export interface PingEmbedData {
+  /** The joke, with the latency. */
+  text: string;
+  /** Gif URL that goes with the joke, when there is one. */
+  gif?: string;
+}
+
 /** What the `/justwatch` embed shows about a movie or series. */
 export interface MovieEmbedData {
   /** Embed title (`¿Dónde ver …?`). */
@@ -29,8 +37,8 @@ export interface SteamGameEmbedData {
   developers: string;
   /** Publishers separated by commas (`N/D` when unknown). */
   publishers: string;
-  /** Capsule image URL. */
-  poster: string;
+  /** Banner image URL, when Steam has one. */
+  poster?: string;
   /** Link to the store page. */
   website: string;
 }
@@ -49,11 +57,11 @@ export interface WeatherEmbedData {
   windGustSpeed: string;
   /** Probability of precipitation. */
   precipitation: string;
-  /** Probability of thunderstorms. */
+  /** Whether thunderstorms are expected (`Sí` / `No`). */
   thunderstorm: string;
   /** UV index with its category (`N/D` when unknown). */
   uvIndex: string;
-  /** Link to the forecast on AccuWeather. */
+  /** Link to the weather provider. */
   website: string;
 }
 
@@ -115,4 +123,6 @@ export interface HelldiversEmbedData {
   orders: MajorOrderEmbedData[];
   /** Helldivers playing right now, formatted. */
   players: string;
+  /** Banner image of the game, when it could be fetched. */
+  image?: string;
 }

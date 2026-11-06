@@ -1,17 +1,19 @@
 import type { ChatInputCommandInteraction } from 'discord.js';
 import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
-import { getWeather } from '../business-logic/accuweather';
+import { getWeather } from '../business-logic/weather';
 import type { WeatherEmbedData } from '../business-logic/embed.types';
 import { getSearchTerm, SEARCH_OPTION } from './options';
 
 /** Definition of the `/weather` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('weather')
-  .setDescription('Search a weather in your city')
+  .setDescription(
+    "Show today's weather for a city: temperature, wind, chance of rain and UV index",
+  )
   .addStringOption(option =>
     option
       .setName(SEARCH_OPTION)
-      .setDescription('Write your city to search on AccuWeather')
+      .setDescription('City to check (e.g. Santiago)')
       .setRequired(true),
   );
 
@@ -25,13 +27,10 @@ function buildWeatherEmbed(weather: WeatherEmbedData): EmbedBuilder {
   return new EmbedBuilder()
     .setColor(0xf05514)
     .setURL(weather.website)
-    .setAuthor({
-      name: 'AccuWeather',
-      iconURL:
-        'https://www.vhv.rs/dpng/d/593-5930290_accuweather-icon-accuweather-logo-hd-png-download.png',
-      url: 'https://accuweather.com/',
-    })
-    .setDescription(`El tiempo en ${weather.cityName} esta ${weather.phrase}`)
+    .setAuthor({ name: 'Open-Meteo', url: 'https://open-meteo.com/' })
+    .setDescription(
+      `El tiempo hoy en ${weather.cityName} está ${weather.phrase}`,
+    )
     .addFields(
       { name: 'Temperatura (Día/Noche)', value: weather.temperature },
       { name: 'Viento', value: weather.windSpeed, inline: true },
@@ -41,13 +40,13 @@ function buildWeatherEmbed(weather: WeatherEmbedData): EmbedBuilder {
         value: weather.precipitation,
         inline: true,
       },
-      { name: 'Prob. de tormentas', value: weather.thunderstorm, inline: true },
+      { name: 'Tormenta eléctrica', value: weather.thunderstorm, inline: true },
       { name: 'Índice UV', value: weather.uvIndex },
     );
 }
 
 /**
- * Looks up today's weather in a city on AccuWeather.
+ * Looks up today's weather in a city on Open-Meteo.
  *
  * @param interaction - The interaction triggering the command (already deferred).
  * @returns The edited reply with the embed.
