@@ -85,6 +85,8 @@ export interface BdoPlayerEmbedData {
   characterLevel: string;
   /** Guild name (`Sin guild` when the player has none, `🔒 Privado` when hidden). */
   guildName: string;
+  /** URL of the class icon (SVG) on the official site, when available. */
+  classIcon?: string;
   /** Whether the character shown is the one marked as the main character. */
   isMainCharacter: boolean;
   /** Date the family (clan) was created (`21/11/2019`); `🔒 Privado` when hidden. */

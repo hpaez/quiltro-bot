@@ -1,7 +1,7 @@
 /** How the Black Desert Online site searches players (`searchType` query param). */
 export const SearchMethod = {
-  FamilyName: 1,
-  CharacterName: 2,
+  CharacterName: 1,
+  FamilyName: 2,
 } as const;
 
 /** One of the values of {@link SearchMethod}. */
@@ -17,6 +17,8 @@ export interface BdoMainCharacter {
   characterLevel: string;
   /** Absolute URL of the class portrait, when the page has one. */
   classImage?: string;
+  /** Absolute URL of the class icon (SVG), when the page has one. */
+  classIcon?: string;
 }
 
 /** Extra data read from the player's profile page (best effort). */
@@ -43,6 +45,8 @@ export interface BdoPlayer {
   guildName: string;
   /** Absolute URL of the class portrait the site shows next to the character. */
   classImage?: string;
+  /** Absolute URL of the class icon (SVG) the site shows next to the class name. */
+  classIcon?: string;
   /** Absolute link to the player's profile. */
   website: string;
 }

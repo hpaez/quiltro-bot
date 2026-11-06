@@ -10,7 +10,7 @@ const BLACK_DESERT_STEAM_APP_ID = '582660';
 /** The site writes the level as `Lv.61`. */
 const LEVEL_PREFIX = /^lv\.?\s*/i;
 /** Longest we wait for the profile page, which only adds extra data. */
-const PROFILE_TIMEOUT_MS = 5000;
+const PROFILE_TIMEOUT_MS = 12_000;
 const UNKNOWN_LABEL = 'Sin datos';
 
 /**
@@ -73,6 +73,7 @@ export async function getBdoPlayer(
       : levelText.replace(LEVEL_PREFIX, ''),
     guildName: guildHidden ? PRIVATE_LABEL : player.guildName || 'Sin guild',
     classImage: main?.classImage ?? player.classImage,
+    classIcon: main?.classIcon ?? player.classIcon,
     isMainCharacter: main !== undefined,
     createdAt: details?.createdAt ?? UNKNOWN_LABEL,
     gearScore: details ? formatGearScore(details.attackDefense) : UNKNOWN_LABEL,

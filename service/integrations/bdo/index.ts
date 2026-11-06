@@ -1,10 +1,14 @@
 import * as cheerio from 'cheerio';
 import { NotFoundError } from '../../helper/errors';
-import { http } from '../../helper/http';
+import { describeHttpError, http } from '../../helper/http';
+import { logger } from '../../helper/logger';
 import { callUpstream } from '../../helper/upstream';
 import type { BdoPlayer, BdoProfileDetails, SearchMethod } from './types';
 
 const BASE_URL = 'https://www.sa.playblackdesert.com/es-MX';
+
+/** The site answers in the language of the visitor's region (Portuguese here), so ask for Spanish. */
+const SPANISH = { 'accept-language': 'es-MX,es;q=0.9' };
 
 const FIRST_RESULT = '.box_list_area:first > .adventure_list_table > li';
 
@@ -26,6 +30,7 @@ export async function searchPlayer(
     async () => {
       const { data } = await http.get<string>(`${BASE_URL}/Adventure`, {
         params: { searchType: method, searchKeyword: playerName },
+        headers: SPANISH,
       });
       return data;
     },
@@ -46,6 +51,9 @@ export async function searchPlayer(
   const characterLevel = read('.character_desc>.text_area>.level:first');
   const guildName = read(`${FIRST_RESULT} > .state`);
   const profilePath = $(`${FIRST_RESULT} > .title > a`).first().attr('href');
+  const classIconPath = $(`${FIRST_RESULT} .icon_symbol_image`)
+    .first()
+    .attr('src');
   const classImagePath = $(`${FIRST_RESULT} .icon_character_image`)
     .first()
     .attr('src');
@@ -72,6 +80,9 @@ export async function searchPlayer(
     classImage: classImagePath
       ? new URL(classImagePath, `${BASE_URL}/`).toString()
       : undefined,
+    classIcon: classIconPath
+      ? new URL(classIconPath, `${BASE_URL}/`).toString()
+      : undefined,
     // The site links to profiles with a relative path.
     website: new URL(profilePath, `${BASE_URL}/`).toString(),
   };
@@ -82,13 +93,26 @@ export async function searchPlayer(
  * highest Attack + Defense (both can be missing; the latter is often private).
  *
  * @param profileUrl - Absolute link to the player's profile.
- * @returns The details found. Throws when the page cannot be fetched.
+ * @returns The details found, or `undefined` when the page cannot be fetched
+ * (the reason is logged, because the profile only adds extra data).
  */
 export async function getProfileDetails(
   profileUrl: string,
-): Promise<BdoProfileDetails> {
-  const { data } = await http.get<string>(profileUrl);
-  const $ = cheerio.load(data);
+): Promise<BdoProfileDetails | undefined> {
+  let html: string;
+  try {
+    // Same site, same page: only the language is added to the path (the search
+    // results link to profiles without it). Only the path is kept, so the
+    // request always goes to BASE_URL.
+    const { pathname, search } = new URL(profileUrl);
+    const localized = `${BASE_URL}${pathname.replace(/^\/es-MX/, '')}${search}`;
+    ({ data: html } = await http.get<string>(localized, { headers: SPANISH }));
+  } catch (error) {
+    logger.error('BDO profile failed:', describeHttpError(error));
+    return undefined;
+  }
+
+  const $ = cheerio.load(html);
 
   /**
    * Finds the value of an item of the profile's activity list.
@@ -120,6 +144,7 @@ export async function getProfileDetails(
     .text()
     .trim();
   const mainImage = mainRow.find('.character_area img').first().attr('src');
+  const mainIcon = mainRow.find('.character_symbol img').first().attr('src');
   const mainCharacter =
     mainName && mainClass
       ? {
@@ -133,6 +158,9 @@ export async function getProfileDetails(
           classImage: mainImage
             ? new URL(mainImage, profileUrl).toString()
             : undefined,
+          classIcon: mainIcon
+            ? new URL(mainIcon, profileUrl).toString()
+            : undefined,
         }
       : undefined;
 
@@ -142,6 +170,10 @@ export async function getProfileDetails(
     .trim();
   const attackDefenseText = readItem(/atq\+def/i) ?? '';
   const digits = attackDefenseText.replace(/\D/g, '');
+
+  if (!createdAt) {
+    logger.warn('BDO profile has no creation date (did the layout change?)');
+  }
 
   return {
     mainCharacter,

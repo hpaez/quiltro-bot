@@ -1,9 +1,14 @@
 import { SlashCommandBuilder } from 'discord.js';
 import { getBdoPlayer } from '../../business-logic/black-desert-online';
+import { orNothing } from '../../helper/optional';
 import type { SearchMethod } from '../../integrations/bdo/types';
 import type { Command } from '..';
 import { getSearchTerm, SEARCH_OPTION } from '../options';
+import { getClassEmoji } from './class-emoji';
 import { buildPlayerEmbed, buildProfileRow } from './player-embed';
+
+/** Longest we wait for the class emoji; the card goes without it after that. */
+const CLASS_EMOJI_TIMEOUT_MS = 8000;
 
 /** Texts and search method that make one Black Desert Online search command. */
 interface BdoSearchCommandConfig {
@@ -44,9 +49,15 @@ export function createBdoSearchCommand({
     data,
     execute: async interaction => {
       const player = await getBdoPlayer(getSearchTerm(interaction), method);
+      const classEmoji = player.classIcon
+        ? await orNothing(
+            getClassEmoji(interaction.client, player.classIcon),
+            CLASS_EMOJI_TIMEOUT_MS,
+          )
+        : undefined;
 
       return interaction.editReply({
-        embeds: [buildPlayerEmbed(player)],
+        embeds: [buildPlayerEmbed(player, classEmoji)],
         components: [buildProfileRow(player)],
       });
     },

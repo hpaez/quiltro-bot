@@ -15,9 +15,13 @@ const SITE_ICON_URL =
  * Builds the embed shown by both Black Desert Online search commands.
  *
  * @param player - The player data returned by the business logic.
+ * @param classEmoji - Emoji with the class icon, shown left of the class name.
  * @returns The embed ready to be sent.
  */
-export function buildPlayerEmbed(player: BdoPlayerEmbedData): EmbedBuilder {
+export function buildPlayerEmbed(
+  player: BdoPlayerEmbedData,
+  classEmoji?: string,
+): EmbedBuilder {
   const embed = new EmbedBuilder()
     .setColor(0xd35400)
     .setTitle(player.familyName)
@@ -34,12 +38,28 @@ export function buildPlayerEmbed(player: BdoPlayerEmbedData): EmbedBuilder {
     )
     .addFields(
       { name: '🧙 Nombre', value: player.characterName, inline: true },
-      { name: '⚔️ Clase', value: player.className, inline: true },
+      {
+        name: '⚔️ Clase',
+        value: classEmoji
+          ? `${classEmoji} ${player.className}`
+          : player.className,
+        inline: true,
+      },
       { name: '📊 Nivel', value: player.characterLevel, inline: true },
       { name: '🏰 Guild', value: player.guildName },
       { name: '📅 Registrado desde', value: player.createdAt, inline: true },
       { name: '💪 Gear Score', value: player.gearScore, inline: true },
     );
+
+  // Searching a specific character: say which family it belongs to.
+  if (!player.isMainCharacter) {
+    // After the guild, so it shares the row with the registration date and Gear Score.
+    embed.spliceFields(4, 0, {
+      name: '🏠 Familia',
+      value: player.familyName,
+      inline: true,
+    });
+  }
 
   if (player.isPrivate) {
     embed.setFooter({
