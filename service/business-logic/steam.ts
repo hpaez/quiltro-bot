@@ -28,7 +28,7 @@ export async function getSteamGame(query: string): Promise<SteamGameEmbedData> {
     genres: joinOrFallback(game.genres, NOT_AVAILABLE),
     developers: joinOrFallback(game.developers, NOT_AVAILABLE),
     publishers: joinOrFallback(game.publishers, NOT_AVAILABLE),
-    poster: game.headerImage || undefined,
+    poster: game.headerImage,
     website: `${STORE_URL}/${game.appId}`,
   };
 }

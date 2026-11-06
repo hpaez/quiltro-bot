@@ -1,5 +1,15 @@
-import { EmbedBuilder } from 'discord.js';
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder,
+} from 'discord.js';
 import type { BdoPlayerEmbedData } from '../../business-logic/embed.types';
+
+const SITE_URL = 'https://www.sa.playblackdesert.com/es-MX';
+/** PNG version of the site's favicon (Discord cannot render the site's .ico/.svg logo). */
+const SITE_ICON_URL =
+  'https://www.google.com/s2/favicons?domain=sa.playblackdesert.com&sz=256';
 
 /**
  * Builds the embed shown by both Black Desert Online search commands.
@@ -8,20 +18,59 @@ import type { BdoPlayerEmbedData } from '../../business-logic/embed.types';
  * @returns The embed ready to be sent.
  */
 export function buildPlayerEmbed(player: BdoPlayerEmbedData): EmbedBuilder {
-  return new EmbedBuilder()
-    .setColor(0xbeee11)
+  const embed = new EmbedBuilder()
+    .setColor(0xd35400)
     .setTitle(player.familyName)
     .setURL(player.website)
     .setAuthor({
       name: 'Black Desert Online SA',
-      url: 'https://www.sa.playblackdesertonline.com/',
+      url: SITE_URL,
+      iconURL: SITE_ICON_URL,
     })
-    .setDescription('Su personaje principal es:')
+    .setDescription(
+      player.isMainCharacter
+        ? '🎮 Su personaje principal es:'
+        : '🎮 Personaje encontrado:',
+    )
     .addFields(
-      { name: 'Nombre', value: player.characterName, inline: true },
-      { name: 'Clase', value: player.className, inline: true },
-      { name: '\u200B​', value: '\u200B​' },
-      { name: 'Level', value: player.characterLevel, inline: true },
-      { name: 'Guild', value: player.guildName },
+      { name: '🧙 Nombre', value: player.characterName, inline: true },
+      { name: '⚔️ Clase', value: player.className, inline: true },
+      { name: '📊 Nivel', value: player.characterLevel, inline: true },
+      { name: '🏰 Guild', value: player.guildName },
+      { name: '📅 Registrado desde', value: player.createdAt, inline: true },
+      { name: '💪 Gear Score', value: player.gearScore, inline: true },
     );
+
+  if (player.isPrivate) {
+    embed.setFooter({
+      text: '🔒 Este jugador mantiene parte de su perfil privada',
+    });
+  }
+
+  if (player.classImage) {
+    embed.setThumbnail(player.classImage);
+  }
+
+  if (player.image) {
+    embed.setImage(player.image);
+  }
+
+  return embed;
 }
+
+/**
+ * Builds the button that opens the player's profile on the official site.
+ *
+ * @param player - The player data returned by the business logic.
+ * @returns The row with the link button.
+ */
+export const buildProfileRow = (
+  player: BdoPlayerEmbedData,
+): ActionRowBuilder<ButtonBuilder> =>
+  new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder()
+      .setStyle(ButtonStyle.Link)
+      .setEmoji('🔗')
+      .setLabel('Ver perfil')
+      .setURL(player.website),
+  );

@@ -81,10 +81,22 @@ export interface BdoPlayerEmbedData {
   characterName: string;
   /** Class of the main character. */
   className: string;
-  /** Level of the main character, as the site writes it. */
+  /** Level of the main character (`61`, or `🔒 Privado`). */
   characterLevel: string;
-  /** Guild name (`Sin guild` when the player has none). */
+  /** Guild name (`Sin guild` when the player has none, `🔒 Privado` when hidden). */
   guildName: string;
+  /** Whether the character shown is the one marked as the main character. */
+  isMainCharacter: boolean;
+  /** Date the family (clan) was created (`21/11/2019`); `🔒 Privado` when hidden. */
+  createdAt: string;
+  /** Gear Score line: `half (full ATQ+DEF)`; `🔒 Privado` when hidden. */
+  gearScore: string;
+  /** Class portrait shown next to the class name (as thumbnail), when available. */
+  classImage?: string;
+  /** Whether the player hides their level or guild. */
+  isPrivate: boolean;
+  /** Banner image of the game, when it could be fetched. */
+  image?: string;
   /** Link to the player's profile. */
   website: string;
 }

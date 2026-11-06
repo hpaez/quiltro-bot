@@ -3,7 +3,7 @@ import { getBdoPlayer } from '../../business-logic/black-desert-online';
 import type { SearchMethod } from '../../integrations/bdo/types';
 import type { Command } from '..';
 import { getSearchTerm, SEARCH_OPTION } from '../options';
-import { buildPlayerEmbed } from './player-embed';
+import { buildPlayerEmbed, buildProfileRow } from './player-embed';
 
 /** Texts and search method that make one Black Desert Online search command. */
 interface BdoSearchCommandConfig {
@@ -45,7 +45,10 @@ export function createBdoSearchCommand({
     execute: async interaction => {
       const player = await getBdoPlayer(getSearchTerm(interaction), method);
 
-      return interaction.editReply({ embeds: [buildPlayerEmbed(player)] });
+      return interaction.editReply({
+        embeds: [buildPlayerEmbed(player)],
+        components: [buildProfileRow(player)],
+      });
     },
   };
 }
