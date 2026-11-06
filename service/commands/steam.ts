@@ -1,5 +1,11 @@
 import type { ChatInputCommandInteraction } from 'discord.js';
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder,
+  SlashCommandBuilder,
+} from 'discord.js';
 import { getSteamGame } from '../business-logic/steam';
 import type { SteamGameEmbedData } from '../business-logic/embed.types';
 import { getSearchTerm, SEARCH_OPTION } from './options';
@@ -49,6 +55,23 @@ function buildGameEmbed(game: SteamGameEmbedData): EmbedBuilder {
 }
 
 /**
+ * Builds the button that opens the game on the Steam store.
+ *
+ * @param game - The game, from the business logic.
+ * @returns The row with the link button.
+ */
+const buildGameLinkRow = (
+  game: SteamGameEmbedData,
+): ActionRowBuilder<ButtonBuilder> =>
+  new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder()
+      .setStyle(ButtonStyle.Link)
+      .setEmoji('🎮')
+      .setLabel('Ver en Steam')
+      .setURL(game.website),
+  );
+
+/**
  * Looks up a game or software on Steam and shows its details and price.
  *
  * @param interaction - The interaction triggering the command (already deferred).
@@ -57,5 +80,8 @@ function buildGameEmbed(game: SteamGameEmbedData): EmbedBuilder {
 export async function execute(interaction: ChatInputCommandInteraction) {
   const game = await getSteamGame(getSearchTerm(interaction));
 
-  return interaction.editReply({ embeds: [buildGameEmbed(game)] });
+  return interaction.editReply({
+    embeds: [buildGameEmbed(game)],
+    components: [buildGameLinkRow(game)],
+  });
 }

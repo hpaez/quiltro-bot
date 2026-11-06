@@ -1,8 +1,13 @@
 import type { ChatInputCommandInteraction } from 'discord.js';
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder,
+  SlashCommandBuilder,
+} from 'discord.js';
 import { getWeather } from '../business-logic/weather';
 import type { WeatherEmbedData } from '../business-logic/embed.types';
-import { buildLinkRow } from './link-row';
 import { getSearchTerm, SEARCH_OPTION } from './options';
 
 /** Logo of Open-Meteo (PNG with transparency, from Brandfetch's CDN). */
@@ -65,6 +70,23 @@ function buildWeatherEmbed(weather: WeatherEmbedData): EmbedBuilder {
 }
 
 /**
+ * Builds the button that opens the city on AccuWeather.
+ *
+ * @param weather - The weather, formatted by the business logic.
+ * @returns The row with the link button.
+ */
+const buildWeatherLinkRow = (
+  weather: WeatherEmbedData,
+): ActionRowBuilder<ButtonBuilder> =>
+  new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder()
+      .setStyle(ButtonStyle.Link)
+      .setEmoji('🌦️')
+      .setLabel('Ver en AccuWeather')
+      .setURL(weather.weatherUrl),
+  );
+
+/**
  * Looks up today's weather in a city on Open-Meteo.
  *
  * @param interaction - The interaction triggering the command (already deferred).
@@ -75,6 +97,6 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
   return interaction.editReply({
     embeds: [buildWeatherEmbed(weather)],
-    components: [buildLinkRow('Ver en AccuWeather', weather.weatherUrl, '🌦️')],
+    components: [buildWeatherLinkRow(weather)],
   });
 }

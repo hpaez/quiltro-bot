@@ -1,5 +1,11 @@
 import type { ChatInputCommandInteraction } from 'discord.js';
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder,
+  SlashCommandBuilder,
+} from 'discord.js';
 import { getMovieStreaming } from '../business-logic/justwatch';
 import type { MovieEmbedData } from '../business-logic/embed.types';
 import { getSearchTerm, SEARCH_OPTION } from './options';
@@ -49,6 +55,23 @@ function buildMovieEmbed({
 }
 
 /**
+ * Builds the button that opens the title on JustWatch.
+ *
+ * @param movie - The title and its platforms, from the business logic.
+ * @returns The row with the link button.
+ */
+const buildMovieLinkRow = (
+  movie: MovieEmbedData,
+): ActionRowBuilder<ButtonBuilder> =>
+  new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder()
+      .setStyle(ButtonStyle.Link)
+      .setEmoji('🍿')
+      .setLabel('Ver en JustWatch')
+      .setURL(movie.website),
+  );
+
+/**
  * Looks up a movie or series on JustWatch and shows where to watch it.
  *
  * @param interaction - The interaction triggering the command (already deferred).
@@ -57,5 +80,8 @@ function buildMovieEmbed({
 export async function execute(interaction: ChatInputCommandInteraction) {
   const movie = await getMovieStreaming(getSearchTerm(interaction));
 
-  return interaction.editReply({ embeds: [buildMovieEmbed(movie)] });
+  return interaction.editReply({
+    embeds: [buildMovieEmbed(movie)],
+    components: [buildMovieLinkRow(movie)],
+  });
 }
