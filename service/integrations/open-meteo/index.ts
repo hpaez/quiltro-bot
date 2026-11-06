@@ -32,7 +32,7 @@ const DAILY_FIELDS = [
 export async function searchCity(query: string): Promise<City> {
   const body = await callUpstream(
     'Open-Meteo geocoding',
-    'No pude buscar tu ciudad porque el servicio de clima (Open-Meteo) no está respondiendo. Intenta de nuevo en unos minutos :c',
+    '🌦️ El servicio de clima (Open-Meteo) no me está respondiendo. Prueba de nuevo en unos minutos.',
     async () => {
       const { data } = await http.get<GeocodingResponse>(GEOCODING_URL, {
         params: { name: query, count: 1, language: LANGUAGE, format: 'json' },
@@ -46,7 +46,7 @@ export async function searchCity(query: string): Promise<City> {
 
   if (!city) {
     throw new NotFoundError(
-      `No encontré ninguna ciudad llamada "${query}". Revisa cómo la escribiste (prueba sin tildes o agregando el país) :c`,
+      `🔍 No encontré ninguna ciudad llamada **${query}**. Prueba sin tildes o agregando el país.`,
       'lost confused map',
     );
   }
@@ -73,7 +73,7 @@ export async function getDailyForecast(
 ): Promise<DailyWeather> {
   const body = await callUpstream(
     'Open-Meteo forecast',
-    'Encontré tu ciudad, pero el servicio de clima (Open-Meteo) no me entregó el pronóstico. Intenta de nuevo en unos minutos :c',
+    '🌦️ Encontré tu ciudad, pero el pronóstico no me llegó. Prueba de nuevo en unos minutos.',
     async () => {
       const { data } = await http.get<ForecastResponse>(FORECAST_URL, {
         params: {
@@ -96,7 +96,7 @@ export async function getDailyForecast(
 
   if (!daily || code === undefined || max === undefined || min === undefined) {
     throw new UpstreamError(
-      'El servicio de clima respondió, pero sin pronóstico para tu ciudad. Intenta de nuevo en unos minutos :c',
+      '🌦️ El servicio de clima respondió, pero sin pronóstico para esa ciudad. Prueba de nuevo en unos minutos.',
       'storm thunder',
     );
   }

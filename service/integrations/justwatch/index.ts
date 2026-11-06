@@ -72,7 +72,7 @@ export async function searchTitles({
 }: JustWatchSearchOptions): Promise<JustWatchItem[]> {
   const body = await callUpstream(
     'JustWatch search',
-    'No pude consultar JustWatch en este momento. Intenta de nuevo en unos minutos :c',
+    '🛠️ JustWatch no me está respondiendo. Prueba de nuevo en unos minutos.',
     async () => {
       const { data } = await http.post<JustWatchGraphqlResponse>(GRAPHQL_URL, {
         operationName: 'SearchTitles',

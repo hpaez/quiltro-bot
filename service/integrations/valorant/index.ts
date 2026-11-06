@@ -31,7 +31,7 @@ async function getPayload<T>(
 ): Promise<T | undefined> {
   return callUpstream(
     label,
-    'No pude consultar Valorant (HenrikDev) en este momento. Intenta de nuevo en unos minutos :c',
+    '🛠️ Valorant (HenrikDev) no me está respondiendo. Prueba de nuevo en unos minutos.',
     async () => {
       try {
         const { data } = await http.get<HenrikResponse<T>>(
@@ -64,7 +64,7 @@ export async function getPlayer({
   const apiKey = config.HENRIKDEV_API_KEY;
   if (!apiKey) {
     throw new UserError(
-      'El comando de Valorant no está configurado en este bot (falta la API key de HenrikDev). Avísale al dueño del bot :c',
+      '⚙️ El comando de Valorant no está configurado (falta la API key de HenrikDev). Avísale al dueño del bot.',
     );
   }
 
@@ -78,7 +78,7 @@ export async function getPlayer({
 
   if (!account) {
     throw new NotFoundError(
-      `No encontré a ${name}#${tag}. Revisa que el nombre y el tag estén exactos, tal como aparecen en el juego :c`,
+      `🔍 No encontré a **${name}#${tag}**. Revisa que el nombre y el tag estén exactos, tal como salen en el juego.`,
       'where did he go',
     );
   }
