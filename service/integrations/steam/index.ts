@@ -90,7 +90,7 @@ function toSteamGame(app: SteamApp): SteamGame {
     appId: app.steam_appid,
     name: app.name,
     description: app.short_description ?? '',
-    headerImage: app.header_image ?? '',
+    headerImage: app.header_image,
     isFree: app.is_free,
     genres: (app.genres ?? []).map(genre => genre.description),
     developers: app.developers ?? [],

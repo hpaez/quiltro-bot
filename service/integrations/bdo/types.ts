@@ -7,6 +7,28 @@ export const SearchMethod = {
 /** One of the values of {@link SearchMethod}. */
 export type SearchMethod = (typeof SearchMethod)[keyof typeof SearchMethod];
 
+/** The character the player marked as `Personaje principal` on the profile. */
+export interface BdoMainCharacter {
+  /** Name of the character. */
+  characterName: string;
+  /** Class of the character. */
+  className: string;
+  /** Level as the site writes it (`61`, `Lv61` or `LvPrivado`); may be empty. */
+  characterLevel: string;
+  /** Absolute URL of the class portrait, when the page has one. */
+  classImage?: string;
+}
+
+/** Extra data read from the player's profile page (best effort). */
+export interface BdoProfileDetails {
+  /** Main character of the profile; `undefined` when the page does not mark one. */
+  mainCharacter?: BdoMainCharacter;
+  /** Date the family (clan) was created, as `21/11/2019` (without the site's time zone suffix). */
+  createdAt?: string;
+  /** Highest Attack + Defense of the player; `undefined` when private or missing. */
+  attackDefense?: number;
+}
+
 /** A player found on the Black Desert Online site (first search result). */
 export interface BdoPlayer {
   /** Family name (the account name). */
@@ -19,6 +41,8 @@ export interface BdoPlayer {
   characterLevel: string;
   /** Guild name; empty when the player has no guild. */
   guildName: string;
+  /** Absolute URL of the class portrait the site shows next to the character. */
+  classImage?: string;
   /** Absolute link to the player's profile. */
   website: string;
 }

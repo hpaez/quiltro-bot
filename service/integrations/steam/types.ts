@@ -46,8 +46,8 @@ export interface SteamGame {
   name: string;
   /** Short description; empty when the store page has none. */
   description: string;
-  /** Banner of the store page (full URL); empty when Steam sends none. */
-  headerImage: string;
+  /** Banner of the store page (full URL), when Steam sends one. */
+  headerImage?: string;
   /** Whether it is free to play. */
   isFree: boolean;
   /** Genre names (possibly none). */
