@@ -1,0 +1,109 @@
+name: Deploy to VPS
+
+# Por ahora solo manual (Actions -> Deploy to VPS -> Run workflow).
+# Cuando el VPS funcione: cambia el trigger a `push` en master y borra deploy.yml.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      APP_DIR: /opt/apps/jarvis
+      SSH_OPTS: -o BatchMode=yes -o StrictHostKeyChecking=yes
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Upload compose file
+        run: |
+          ssh $SSH_OPTS "deploy@${VPS_HOST}" "mkdir -p ${APP_DIR}"
+          scp $SSH_OPTS docker-compose.prod.yml "deploy@${VPS_HOST}:${APP_DIR}/docker-compose.yml"
+
+      # Genera .env en el directorio del proyecto en el VPS a partir de los secrets de GitHub.
+      # printf %s evita los problemas de escape que tenía el sed del deploy anterior.
+      - name: Write .env on VPS
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
+          ACCUWEATHER_KEY: ${{ secrets.ACCUWEATHER_KEY }}
+          HENRIKDEV_API_KEY: ${{ secrets.HENRIKDEV_API_KEY }}
+        run: |
+          printf 'DISCORD_TOKEN=%s\nDISCORD_CLIENT_ID=%s\nACCUWEATHER_API_KEY=%s\nHENRIKDEV_API_KEY=%s\n' \
+            "$DISCORD_TOKEN" "$DISCORD_CLIENT_ID" "$ACCUWEATHER_KEY" "$HENRIKDEV_API_KEY" \
+            | ssh $SSH_OPTS "deploy@${VPS_HOST}" "umask 077 && cat > ${APP_DIR}/.env"
+
+      - name: Pull and restart
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+          JARVIS_TAG: ${{ github.sha }}
+        run: |
+          # El token viaja por stdin (no queda en la línea de comandos).
+          printf '%s' "$GHCR_TOKEN" | ssh $SSH_OPTS "deploy@${VPS_HOST}" \
+            "docker login ghcr.io -u '${GHCR_USER}' --password-stdin"
+          ssh $SSH_OPTS "deploy@${VPS_HOST}" "bash -s" <<REMOTE
+          set -euo pipefail
+          cd ${APP_DIR}
+          export JARVIS_TAG=${JARVIS_TAG}
+          docker compose pull
+          docker compose up -d --remove-orphans
+          docker image prune -f
+          docker logout ghcr.io
+          docker compose ps
+          REMOTE
