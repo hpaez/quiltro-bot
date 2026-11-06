@@ -33,16 +33,12 @@ description = "List files that are not Prettier-formatted, without modifying the
 run = "npm run format:check"
 
 [tasks.audit]
-description = "Run both dependency audits: production, then development-only (needs network)"
-depends = ["audit-prod", "audit-dev"]
+description = "Audit all dependencies, production and development, for known vulnerabilities (needs network)"
+run = "npm audit --audit-level=high"
 
 [tasks.audit-prod]
-description = "Audit production dependencies for known vulnerabilities (npm audit --omit=dev)"
+description = "Audit production dependencies only for known vulnerabilities (needs network)"
 run = "npm run audit:prod"
-
-[tasks.audit-dev]
-description = "Audit development-only dependencies, ignoring anything that is also in production"
-run = "npm run audit:dev"
 
 [tasks.deploy-commands]
 description = "Register the slash commands with Discord in every server the bot is in"
