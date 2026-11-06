@@ -13,6 +13,8 @@ export interface SteamApp {
   is_free: boolean;
   /** Short description of the store page. */
   short_description?: string;
+  /** Banner of the store page (full URL). */
+  header_image?: string;
   /** Developer names (missing on some software). */
   developers?: string[];
   /** Publisher names (missing on some software). */
@@ -44,6 +46,8 @@ export interface SteamGame {
   name: string;
   /** Short description; empty when the store page has none. */
   description: string;
+  /** Banner of the store page (full URL); empty when Steam sends none. */
+  headerImage: string;
   /** Whether it is free to play. */
   isFree: boolean;
   /** Genre names (possibly none). */

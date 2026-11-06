@@ -22,7 +22,7 @@ export async function searchPlayer(
 ): Promise<BdoPlayer> {
   const html = await callUpstream(
     'BDO request',
-    `Hubo un error al buscar ${playerName} en Black Desert Online :c`,
+    'No pude consultar Black Desert Online en este momento. Intenta de nuevo en unos minutos :c',
     async () => {
       const { data } = await http.get<string>(`${BASE_URL}/Adventure`, {
         params: { searchType: method, searchKeyword: playerName },
@@ -55,7 +55,8 @@ export async function searchPlayer(
     !profilePath
   ) {
     throw new NotFoundError(
-      `No encontré a ${playerName} en Black Desert Online :c`,
+      `No encontré a "${playerName}" en Black Desert Online SA. Revisa el nombre (familia o personaje, según el comando que usaste) :c`,
+      'searching confused',
     );
   }
 
