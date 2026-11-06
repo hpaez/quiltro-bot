@@ -111,8 +111,38 @@ async function request<T>(
   };
 }
 
+/** Pictures take longer than API answers, so downloads get more time. */
+const DOWNLOAD_TIMEOUT_MS = 20_000;
+/** Biggest file we accept to download (the heaviest map screenshots are 7 MB). */
+const MAX_DOWNLOAD_BYTES = 16 * 1024 * 1024;
+
+/**
+ * Downloads a file as it is (an image, for instance).
+ *
+ * @param url - Address of the file.
+ * @returns The file contents.
+ * @throws {HttpError} When the response is not 2xx.
+ * @throws {Error} When the file is bigger than the limit.
+ */
+async function getBuffer(url: string): Promise<Buffer> {
+  const response = await fetch(url, {
+    headers: { 'user-agent': USER_AGENT },
+    signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
+  });
+
+  if (!response.ok) throw new HttpError(response.status);
+
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.length > MAX_DOWNLOAD_BYTES) {
+    throw new Error(`File too big (${bytes.length} bytes)`);
+  }
+  return bytes;
+}
+
 /** Shared HTTP client: every external call gets a timeout. */
 export const http = {
+  getBuffer,
+
   get: <T = unknown>(url: string, options?: RequestOptions) =>
     request<T>('GET', url, options),
 
