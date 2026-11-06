@@ -3,16 +3,16 @@ import {
   ButtonBuilder,
   ButtonStyle,
   EmbedBuilder,
+  hyperlink,
 } from 'discord.js';
 import type { BdoPlayerEmbedData } from '../../business-logic/embed.types';
-
-const SITE_URL = 'https://www.sa.playblackdesert.com/es-MX';
-/** PNG version of the site's favicon (Discord cannot render the site's .ico/.svg logo). */
-const SITE_ICON_URL =
-  'https://www.google.com/s2/favicons?domain=sa.playblackdesert.com&sz=256';
+import { EMBED_COLOR, SITE_ICON_URL, SITE_URL } from './site';
 
 /**
  * Builds the embed shown by both Black Desert Online search commands.
+ *
+ * The card has three levels: the family (title), the character (heading and
+ * first row of fields) and the account (second row of fields).
  *
  * @param player - The player data returned by the business logic.
  * @param classEmoji - Emoji with the class icon, shown left of the class name.
@@ -23,7 +23,7 @@ export function buildPlayerEmbed(
   classEmoji?: string,
 ): EmbedBuilder {
   const embed = new EmbedBuilder()
-    .setColor(0xd35400)
+    .setColor(EMBED_COLOR)
     .setTitle(player.familyName)
     .setURL(player.website)
     .setAuthor({
@@ -32,12 +32,13 @@ export function buildPlayerEmbed(
       iconURL: SITE_ICON_URL,
     })
     .setDescription(
-      player.isMainCharacter
-        ? '🎮 Su personaje principal es:'
-        : '🎮 Personaje encontrado:',
+      [
+        `### 🧙 ${player.characterName}`,
+        `-# ${player.isMainCharacter ? 'Personaje principal' : 'Personaje encontrado'}`,
+      ].join('\n'),
     )
     .addFields(
-      { name: '🧙 Nombre', value: player.characterName, inline: true },
+      // The character: what it is and how strong it is.
       {
         name: '⚔️ Clase',
         value: classEmoji
@@ -46,15 +47,21 @@ export function buildPlayerEmbed(
         inline: true,
       },
       { name: '📊 Nivel', value: player.characterLevel, inline: true },
-      { name: '🏰 Guild', value: player.guildName },
-      { name: '📅 Registrado desde', value: player.createdAt, inline: true },
       { name: '💪 Gear Score', value: player.gearScore, inline: true },
+      // The account: where the player belongs.
+      {
+        name: '🏰 Gremio',
+        value: player.guildUrl
+          ? hyperlink(player.guildName, player.guildUrl)
+          : player.guildName,
+        inline: true,
+      },
+      { name: '📅 Registrada desde', value: player.createdAt, inline: true },
     );
 
   // Searching a specific character: say which family it belongs to.
   if (!player.isMainCharacter) {
-    // After the guild, so it shares the row with the registration date and Gear Score.
-    embed.spliceFields(4, 0, {
+    embed.addFields({
       name: '🏠 Familia',
       value: player.familyName,
       inline: true,

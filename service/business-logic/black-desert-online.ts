@@ -1,7 +1,12 @@
 import { orNothing } from '../helper/optional';
-import { getProfileDetails, searchPlayer } from '../integrations/bdo';
+import {
+  getGuildUrl,
+  getProfileDetails,
+  searchGuild,
+  searchPlayer,
+} from '../integrations/bdo';
 import { SearchMethod } from '../integrations/bdo/types';
-import type { BdoPlayerEmbedData } from './embed.types';
+import type { BdoGuildEmbedData, BdoPlayerEmbedData } from './embed.types';
 import { getSteamBanner } from './steam-banner';
 
 const PRIVATE_LABEL = '🔒 Privado';
@@ -63,6 +68,7 @@ export async function getBdoPlayer(
     : player.characterLevel;
   const levelHidden = isHidden(levelText);
   const guildHidden = isHidden(player.guildName);
+  const hasGuild = player.guildName !== '' && !guildHidden;
 
   return {
     familyName: player.familyName,
@@ -72,6 +78,7 @@ export async function getBdoPlayer(
       ? PRIVATE_LABEL
       : levelText.replace(LEVEL_PREFIX, ''),
     guildName: guildHidden ? PRIVATE_LABEL : player.guildName || 'Sin guild',
+    guildUrl: hasGuild ? getGuildUrl(player.guildName) : undefined,
     classImage: main?.classImage ?? player.classImage,
     classIcon: main?.classIcon ?? player.classIcon,
     isMainCharacter: main !== undefined,
@@ -81,5 +88,39 @@ export async function getBdoPlayer(
       levelHidden || guildHidden || details?.attackDefense === undefined,
     image,
     website: player.website,
+  };
+}
+
+/**
+ * Gets a Black Desert Online guild.
+ * Throws a NotFoundError / UpstreamError when the guild cannot be fetched.
+ *
+ * @param guildName - Exact name of the guild (the site does not search partial names).
+ * @returns The guild, formatted for the embed.
+ */
+export async function getBdoGuild(
+  guildName: string,
+): Promise<BdoGuildEmbedData> {
+  const [guild, image] = await Promise.all([
+    searchGuild(guildName),
+    getSteamBanner(BLACK_DESERT_STEAM_APP_ID),
+  ]);
+  const leaderHidden = guild.leaderName === '' || isHidden(guild.leaderName);
+  const membersHidden = guild.memberCount === undefined;
+
+  return {
+    name: guild.name,
+    leaderName: leaderHidden ? PRIVATE_LABEL : guild.leaderName,
+    leaderUrl: leaderHidden ? undefined : guild.leaderUrl,
+    createdAt: guild.createdAt || UNKNOWN_LABEL,
+    memberCount: membersHidden ? PRIVATE_LABEL : String(guild.memberCount),
+    occupation:
+      guild.occupation === undefined
+        ? UNKNOWN_LABEL
+        : guild.occupation || 'Sin territorio',
+    hasTerritory: Boolean(guild.occupation),
+    isPrivate: leaderHidden || membersHidden,
+    image,
+    website: guild.website,
   };
 }

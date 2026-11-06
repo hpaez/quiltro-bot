@@ -27,6 +27,8 @@ WORKDIR /app
 
 # Copy only the necessary files from the builder stage
 COPY --from=builder /app/dist ./dist
+# Territory emblems that become emojis of the bot
+COPY --from=builder /app/assets ./assets
 COPY package*.json ./
 
 # Install only production dependencies
