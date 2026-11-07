@@ -1,5 +1,4 @@
 import {
-  getDispatches,
   getFronts,
   getGalacticWar,
   getSpaceStation,
@@ -12,7 +11,6 @@ import type {
 } from '../integrations/helldivers/types';
 import type {
   FrontEmbedData,
-  HelldiversDispatchesEmbedData,
   HelldiversEmbedData,
   HelldiversFrontsEmbedData,
   HelldiversStationEmbedData,
@@ -53,9 +51,7 @@ const ENEMY_LABELS: Record<string, string> = {
 };
 
 const MEDALS_REWARD = 1;
-const MAX_FRONTS = 8;
-const MAX_DISPATCHES = 5;
-const MAX_DISPATCH_LENGTH = 500;
+const MAX_FRONTS = 5;
 const MAX_ACTION_LENGTH = 300;
 const BAR_LENGTH = 10;
 const HELLDIVERS_STEAM_APP_ID = '553850';
@@ -202,14 +198,15 @@ const toTimestamp = (milliseconds: number, style = 'R'): string =>
   `<t:${Math.floor(milliseconds / 1000)}:${style}>`;
 
 /**
- * Draws a progress bar.
+ * Draws a progress bar of colored squares: blue for what the Helldivers have
+ * liberated, black for what is left.
  *
  * @param percent - Progress, 0 to 100.
- * @returns The bar, e.g. `▰▰▰▱▱▱▱▱▱▱`.
+ * @returns The bar, e.g. `🟦🟦🟦⬛⬛⬛⬛⬛⬛⬛`.
  */
 function toBar(percent: number): string {
   const filled = Math.round((percent / 100) * BAR_LENGTH);
-  return '▰'.repeat(filled) + '▱'.repeat(BAR_LENGTH - filled);
+  return '🟦'.repeat(filled) + '⬛'.repeat(BAR_LENGTH - filled);
 }
 
 /**
@@ -222,7 +219,7 @@ function toFrontEmbedData(front: Front): FrontEmbedData {
   const progress =
     front.kind === 'defense' && front.defenseEndsAt
       ? `🛡️ Defensa · termina ${toTimestamp(front.defenseEndsAt)}`
-      : `${toBar(front.liberated)} ${front.liberated}%`;
+      : `${toBar(front.liberated)} **${front.liberated}%**`;
 
   return {
     name: front.name,
@@ -234,42 +231,22 @@ function toFrontEmbedData(front: Front): FrontEmbedData {
 }
 
 /**
- * Gets the fronts of the war, the busiest first.
+ * Gets the busiest fronts of the war and how many Helldivers are in combat.
  * Throws an UpstreamError when the community API cannot be reached.
  *
- * @returns The fronts formatted for the embed.
+ * @returns The top fronts formatted for the embed.
  */
 export async function getHelldiversFronts(): Promise<HelldiversFrontsEmbedData> {
-  const [fronts, image] = await Promise.all([
+  const [fronts, war, image] = await Promise.all([
     getFronts(),
+    getGalacticWar(),
     getSteamBanner(HELLDIVERS_STEAM_APP_ID),
   ]);
   const busiest = fronts.toSorted((a, b) => b.players - a.players);
 
   return {
     fronts: busiest.slice(0, MAX_FRONTS).map(toFrontEmbedData),
-    hidden: Math.max(0, busiest.length - MAX_FRONTS),
-    image,
-  };
-}
-
-/**
- * Gets the latest messages of High Command.
- * Throws an UpstreamError when the community API cannot be reached.
- *
- * @returns The messages formatted for the embed.
- */
-export async function getHelldiversDispatches(): Promise<HelldiversDispatchesEmbedData> {
-  const [dispatches, image] = await Promise.all([
-    getDispatches(),
-    getSteamBanner(HELLDIVERS_STEAM_APP_ID),
-  ]);
-
-  return {
-    dispatches: dispatches.slice(0, MAX_DISPATCHES).map(dispatch => ({
-      message: truncate(dispatch.message, MAX_DISPATCH_LENGTH),
-      published: toTimestamp(dispatch.publishedAt),
-    })),
+    players: numberFormat.format(war.playerCount),
     image,
   };
 }
@@ -296,6 +273,7 @@ export async function getHelldiversStation(): Promise<HelldiversStationEmbedData
     actions: (station?.actions ?? []).map(action => ({
       name: action.name,
       description: truncate(action.description, MAX_ACTION_LENGTH),
+      state: action.state,
       endsAt: action.endsAt ? toTimestamp(action.endsAt) : undefined,
     })),
     image,

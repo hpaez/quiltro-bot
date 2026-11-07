@@ -1,6 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
 import type {
-  HelldiversDispatchesEmbedData,
   HelldiversEmbedData,
   HelldiversFrontsEmbedData,
   HelldiversStationEmbedData,
@@ -78,9 +77,13 @@ export function buildOrdersEmbed(status: HelldiversEmbedData): EmbedBuilder {
     .setFooter({ text: `👥 ${status.players} Helldivers en combate` });
 }
 
+/** Position of every front in the ranking, from first to last. */
+const RANK_MARKS = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣'];
+
 /**
- * Builds the embed of `/helldivers campaigns`: the busiest fronts, each with its
- * enemy, progress and the Helldivers fighting there.
+ * Builds the embed of `/helldivers campaigns`: the top fronts ranked by the
+ * Helldivers fighting there, each with its enemy and progress, and the total
+ * in combat in the footer.
  *
  * @param status - The fronts, from the business logic.
  * @returns The embed ready to be sent.
@@ -95,41 +98,21 @@ export function buildFrontsEmbed(
   }
 
   const sections = status.fronts.map(
-    front =>
-      `### ${front.enemy} · ${front.name}\n-# ${front.sector}\n${front.progress}  ·  👥 ${front.players}`,
+    (front, index) =>
+      `${RANK_MARKS[index] ?? '▪️'} ${front.enemy.split(' ')[0]} **${front.name}** · ${front.sector}\n${front.progress}  ·  👥 ${front.players}`,
   );
 
-  if (status.hidden > 0) {
-    embed.setFooter({ text: `y ${status.hidden} frentes más` });
-  }
-
-  return embed.setDescription(
-    sections.join('\n').slice(0, MAX_DESCRIPTION_LENGTH),
-  );
+  return embed
+    .setDescription(sections.join('\n\n').slice(0, MAX_DESCRIPTION_LENGTH))
+    .setFooter({ text: `👥 ${status.players} Helldivers en combate` });
 }
 
-/**
- * Builds the embed of `/helldivers dispatches`: the latest messages of High Command.
- *
- * @param status - The messages, from the business logic.
- * @returns The embed ready to be sent.
- */
-export function buildDispatchesEmbed(
-  status: HelldiversDispatchesEmbedData,
-): EmbedBuilder {
-  const embed = baseEmbed('Despachos del Alto Mando', status.image);
-
-  if (!status.dispatches.length) {
-    return embed.setDescription('El Alto Mando no ha enviado mensajes.');
-  }
-
-  return embed.setDescription(
-    status.dispatches
-      .map(dispatch => `📡 ${dispatch.published}\n> ${dispatch.message}`)
-      .join('\n\n')
-      .slice(0, MAX_DESCRIPTION_LENGTH),
-  );
-}
+/** How each state of a station action is shown, with what its date means. */
+const ACTION_STATES = {
+  active: { icon: '🟢', when: '⏳ Termina' },
+  cooldown: { icon: '🔴', when: '🔄 Disponible' },
+  preparing: { icon: '🟡', when: '⏳ Listo' },
+} as const;
 
 /**
  * Builds the embed of `/helldivers station`: where the Democracy Space Station
@@ -156,12 +139,17 @@ export function buildStationEmbed(
   }
 
   return embed.setDescription(lines.join('\n') || null).addFields(
-    status.actions.slice(0, 25).map(action => ({
-      name: action.endsAt ? `🟢 ${action.name}` : `⚪ ${action.name}`,
-      value: (
-        (action.description || 'Sin descripción') +
-        (action.endsAt ? `\n⏳ Termina ${action.endsAt}` : '')
-      ).slice(0, MAX_FIELD_LENGTH),
-    })),
+    status.actions.slice(0, 25).map(action => {
+      const state = ACTION_STATES[action.state];
+      const when = action.endsAt ? `\n${state.when} ${action.endsAt}` : '';
+
+      return {
+        name: `${state.icon} ${action.name}`,
+        value: `${action.description || 'Sin descripción'}${when}`.slice(
+          0,
+          MAX_FIELD_LENGTH,
+        ),
+      };
+    }),
   );
 }

@@ -203,26 +203,10 @@ export interface FrontEmbedData {
 
 /** What the `/helldivers campaigns` embed shows about the fronts. */
 export interface HelldiversFrontsEmbedData {
-  /** The busiest fronts first; empty when nothing is being fought. */
+  /** The busiest fronts first (the top of the ranking); empty when nothing is being fought. */
   fronts: FrontEmbedData[];
-  /** How many fronts were left out to fit the embed. */
-  hidden: number;
-  /** Banner image of the game, when it could be fetched. */
-  image?: string;
-}
-
-/** One message of the `/helldivers dispatches` embed. */
-export interface DispatchEmbedData {
-  /** Text of the message, shortened if it is very long. */
-  message: string;
-  /** When it was published, as a Discord timestamp that counts up. */
-  published: string;
-}
-
-/** What the `/helldivers dispatches` embed shows. */
-export interface HelldiversDispatchesEmbedData {
-  /** Latest messages, newest first; empty when there are none. */
-  dispatches: DispatchEmbedData[];
+  /** Helldivers in combat in the whole galaxy, formatted. */
+  players: string;
   /** Banner image of the game, when it could be fetched. */
   image?: string;
 }
@@ -233,7 +217,9 @@ export interface StationActionEmbedData {
   name: string;
   /** What it does, shortened if it is very long. */
   description: string;
-  /** When its effect ends, as a Discord timestamp; absent when it is not active. */
+  /** Where the action is in its cycle. */
+  state: 'preparing' | 'active' | 'cooldown';
+  /** When the current state ends, as a Discord timestamp (the effect, or the cooldown). */
   endsAt?: string;
 }
 
