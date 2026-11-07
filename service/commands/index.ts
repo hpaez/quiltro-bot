@@ -8,9 +8,13 @@ import * as steam from './steam';
 import * as weather from './weather';
 import * as valorant from './valorant';
 import * as helldivers from './helldivers';
-import * as searchFamilyNameBDO from './bdo/search-family-name';
-import * as searchCharacterNameBDO from './bdo/search-character-name';
-import * as searchGuildNameBDO from './bdo/search-guild-name';
+import * as rates from './rates';
+import * as status from './status';
+import * as domain from './domain';
+import * as earthquake from './earthquake';
+import * as tracking from './tracking';
+import * as airquality from './airquality';
+import * as bdo from './bdo';
 
 /** A slash command available to the bot. */
 export interface Command {
@@ -33,9 +37,13 @@ export const commandList: Command[] = [
   weather,
   valorant,
   helldivers,
-  searchFamilyNameBDO,
-  searchCharacterNameBDO,
-  searchGuildNameBDO,
+  rates,
+  status,
+  domain,
+  earthquake,
+  tracking,
+  airquality,
+  bdo,
 ];
 
 /** Commands indexed by the name Discord sends us (`data.name`). */

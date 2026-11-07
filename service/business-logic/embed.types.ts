@@ -3,6 +3,8 @@
  * the embed; optional fields are skipped when missing.
  */
 
+import type { ServiceHealth } from '../integrations/status/types';
+
 /** What the `/ping` reply shows. */
 export interface PingEmbedData {
   /** The joke, with the latency. */
@@ -233,4 +235,155 @@ export interface HelldiversStationEmbedData {
   actions: StationActionEmbedData[];
   /** Banner image of the game, when it could be fetched. */
   image?: string;
+}
+
+/** One indicator of the `/rates` embed, every value already formatted as text. */
+export interface RateEmbedData {
+  /** Name with its icon (`💵 Dólar observado`). */
+  name: string;
+  /** Value in pesos (`$927,34`). */
+  value: string;
+  /** Date of the value (`06/11/2026`). */
+  date: string;
+}
+
+/** What the `/rates` embed shows about the Chilean indicators. */
+export interface RatesEmbedData {
+  /** UF, dollar, euro and UTM, in that order. */
+  rates: RateEmbedData[];
+}
+
+/** What the `/rates` embed shows after converting an amount. */
+export interface ConversionEmbedData {
+  /** The amount asked for, with its currency (`US$100`). */
+  from: string;
+  /** The converted amount (`$92.734`). */
+  to: string;
+  /** What one unit of the source currency is worth in the target (`1 USD = $927,34`). */
+  rate: string;
+  /** Date(s) of the values used (`06/11/2026`); empty when no indicator was needed. */
+  date: string;
+}
+
+/** What the `/status` embed shows about one service. */
+export interface StatusEmbedData {
+  /** Name with its icon (`🤖 Claude`). */
+  title: string;
+  health: ServiceHealth;
+  /** Health in words (`🟢 Operativo`). */
+  label: string;
+  /** Extra lines: affected parts, open incidents, response time. */
+  details: string[];
+  /** Page where the state of the service is followed. */
+  pageUrl: string;
+  /** Where the data comes from, and its limits. */
+  source: string;
+}
+
+/** What the `/status` embed shows when no service is chosen. */
+export interface StatusOverviewEmbedData {
+  /** Worst health among the services; it sets the color. */
+  health: ServiceHealth;
+  /** One line per service (`🤖 **Claude** · 🟢 Operativo`). */
+  lines: string[];
+}
+
+/** How worrying the state of a domain is; it sets the color of the `/domain` embed. */
+export type DomainAlert = 'ok' | 'warning' | 'critical' | 'unknown';
+
+/** One block of the `/domain` embed. */
+export interface DomainSectionEmbedData {
+  /** Title with its icon (`🧭 DNS`). */
+  name: string;
+  /** Lines of the block, already formatted. */
+  lines: string[];
+}
+
+/** A link to another place where the domain can be looked up. */
+export interface DomainLinkEmbedData {
+  label: string;
+  url: string;
+}
+
+/** What the `/domain` embed shows about a domain. */
+export interface DomainEmbedData {
+  /** The domain, as the user would write it. */
+  domain: string;
+  alert: DomainAlert;
+  sections: DomainSectionEmbedData[];
+  links: DomainLinkEmbedData[];
+}
+
+/** One earthquake of the `/earthquake` embed, every value already formatted as text. */
+export interface EarthquakeItemEmbedData {
+  /** Magnitude with its color icon (`🟠 M 5.3 Ml`). */
+  title: string;
+  /** Lines of the block: where, region, depth, when, link. */
+  lines: string[];
+}
+
+/** What the `/earthquake` embed shows. */
+export interface EarthquakesEmbedData {
+  /** What the list is (`Últimos 5 sismos de M 4.5 o más · USGS`). */
+  title: string;
+  /** Biggest magnitude of the list; it sets the color. */
+  maxMagnitude: number;
+  items: EarthquakeItemEmbedData[];
+  /** Where the data comes from. */
+  source: string;
+}
+
+/** How a shipment is doing; it sets the color of the `/tracking` embed. */
+export type ShipmentHealth = 'moving' | 'delivered' | 'exception';
+
+/** What the `/tracking` embed shows about a shipment. */
+export interface TrackingEmbedData {
+  /** Courier with its icon (`📦 Blue Express`). */
+  carrier: string;
+  /** The tracking code. */
+  code: string;
+  /** Current step (`En reparto`). */
+  status: string;
+  /** What the courier says about the current step. */
+  message?: string;
+  health: ShipmentHealth;
+  /** One line per step of the journey, marking the ones done and the current one. */
+  stages: string;
+  /** Day the courier promises to deliver (`09/04/2026`); not shown once delivered. */
+  promised?: string;
+  /** Moment of the last movement, as a Discord timestamp. */
+  lastMovement?: string;
+  /** Kind of service (`Priority`). */
+  service?: string;
+  /** Latest movements, one line each; empty when the courier lists none. */
+  events: string[];
+  /** Page of the courier where the shipment is followed. */
+  url: string;
+  /** Where the data comes from, and its limits. */
+  source: string;
+}
+
+/** One pollutant of the `/airquality` embed, every value already formatted as text. */
+export interface AirQualityPollutantEmbedData {
+  /** Name with the icon of its severity (`🟢 MP 2,5`). */
+  title: string;
+  /** Lines of the field: value with unit, status, kind of average. */
+  value: string;
+}
+
+/** What the `/airquality` embed shows about a station. */
+export interface AirQualityEmbedData {
+  /** Commune of the station. */
+  place: string;
+  /** How the air is and which station says so; it also says how far it is when it is only nearby. */
+  description: string;
+  /** Color SINCA gives the worst status of the station. */
+  color: number;
+  pollutants: AirQualityPollutantEmbedData[];
+  /** Moment of the latest measurement, as a Discord timestamp. */
+  measuredAt: string;
+  /** Page of the station on SINCA. */
+  url: string;
+  /** Where the data comes from, and its limits. */
+  source: string;
 }
