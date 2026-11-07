@@ -57,17 +57,7 @@ export interface HelldiversCampaign {
   planet: HelldiversPlanet;
 }
 
-/** `GET /api/v1/dispatches` returns a list of these (messages from High Command). */
-export interface HelldiversDispatch {
-  /** Id of the message; higher means newer. */
-  id: number;
-  /** Text, with the game's own markup (`<i=3>...</i>`); `null` when empty. */
-  message: string | null;
-  /** When it was published (ISO date). */
-  published: string;
-}
-
-/** `GET /api/v1/space-stations` returns a list of these (the Democracy Space Station). */
+/** `GET /api/v2/space-stations` returns a list of these (the Democracy Space Station). */
 export interface HelldiversSpaceStation {
   /** Planet the station is over. */
   planet?: HelldiversPlanet | null;
@@ -78,7 +68,9 @@ export interface HelldiversSpaceStation {
     name?: string | null;
     description?: string | null;
     strategicDescription?: string | null;
-    /** When the effect ends (ISO date), while it is active. */
+    /** 1 = being prepared, 2 = active, 3 = cooling down. */
+    status?: number;
+    /** When the current status ends (ISO date): the effect, or the cooldown. */
     statusExpire?: string | null;
   }[];
 }
@@ -154,14 +146,6 @@ export interface Front {
   players: number;
 }
 
-/** A message of High Command, in our own shape. */
-export interface Dispatch {
-  /** Text without the game's markup. */
-  message: string;
-  /** When it was published, in milliseconds since epoch. */
-  publishedAt: number;
-}
-
 /** What the Democracy Space Station is doing, in our own shape. */
 export interface SpaceStation {
   /** Planet the station is over, when known. */
@@ -172,7 +156,9 @@ export interface SpaceStation {
   actions: {
     name: string;
     description: string;
-    /** When the effect ends, in milliseconds since epoch; absent when it is not active. */
+    /** Where the action is in its cycle. */
+    state: 'preparing' | 'active' | 'cooldown';
+    /** When the current state ends, in milliseconds since epoch (the effect, or the cooldown). */
     endsAt?: number;
   }[];
 }
