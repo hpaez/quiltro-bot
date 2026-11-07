@@ -52,3 +52,20 @@ export const formatPriceLabel = ({
     ? `~~${formatPrice(initial)}~~ ${finalPrice} (${discountPercent}% Off)`
     : finalPrice;
 };
+
+/**
+ * Formats a number the Chilean way: dots for thousands and a comma for decimals.
+ *
+ * @param value - The number to format.
+ * @param decimals - How many decimals to show (rounded, never trimmed).
+ * @returns For example `1.234,50`.
+ */
+export const formatNumber = (value: number, decimals: number): string => {
+  const [integer = '0', fraction] = Math.abs(value)
+    .toFixed(decimals)
+    .split('.');
+  const grouped = integer.replace(/\B(?=(\d{3})+$)/g, THOUSANDS_SEPARATOR);
+  const sign = value < 0 ? '-' : '';
+
+  return fraction ? `${sign}${grouped},${fraction}` : `${sign}${grouped}`;
+};

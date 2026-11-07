@@ -1,0 +1,118 @@
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * Writes a date the Chilean way.
+ *
+ * @param iso - ISO date or timestamp (`2026-11-06T03:00:00.000Z`).
+ * @returns The day as `06/11/2026`, taken from the text as it is (no time zone conversion).
+ */
+export function formatDate(iso: string): string {
+  const [year, month, day] = iso.slice(0, 10).split('-');
+  return `${day}/${month}/${year}`;
+}
+
+/**
+ * Counts the whole days from now until a date.
+ *
+ * @param iso - ISO date or timestamp.
+ * @param now - The current time (a parameter so it can be tested).
+ * @returns Days left, rounded down; negative once the date has passed.
+ *   `undefined` when the text is not a date.
+ */
+export function daysUntil(iso: string, now = Date.now()): number | undefined {
+  const time = Date.parse(iso);
+  return Number.isNaN(time) ? undefined : Math.floor((time - now) / MS_PER_DAY);
+}
+
+const CHILE_TIME_ZONE = 'America/Santiago';
+/** `DD-MM-YYYY`, optionally followed by ` HH:MM` or ` HH:MM:SS`, as Chilean sites write them. */
+const CHILE_DATE_TIME =
+  /^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/;
+
+/**
+ * Tells how far Chile's clock is from UTC at a moment (it changes with daylight saving time).
+ *
+ * @param utcMs - The moment, in milliseconds since 1970, a whole number of seconds.
+ * @returns Milliseconds to add to UTC to get the wall clock of Chile.
+ */
+function chileOffsetMs(utcMs: number): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: CHILE_TIME_ZONE,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+  }).formatToParts(utcMs);
+  const field = (type: string): number =>
+    Number(parts.find(part => part.type === type)?.value);
+
+  return (
+    Date.UTC(
+      field('year'),
+      field('month') - 1,
+      field('day'),
+      field('hour'),
+      field('minute'),
+      field('second'),
+    ) - utcMs
+  );
+}
+
+/**
+ * Reads a day written the Chilean way.
+ *
+ * @param text - `09-04-2026`, with or without a time after it.
+ * @returns The day as `2026-04-09`, or `undefined` when the text is not a real date.
+ */
+export function chileDateToIso(text: string): string | undefined {
+  const iso = chileDateTimeToIso(text)?.slice(0, 10);
+  const match = CHILE_DATE_TIME.exec(text);
+  // The time zone can move the day, so the day is taken from the text itself.
+  return iso && match ? `${match[3]}-${match[2]}-${match[1]}` : undefined;
+}
+
+/**
+ * Reads a date and time written by a Chilean site, which means the wall clock of Chile.
+ *
+ * @param text - `13-05-2026 13:08:20`, `13-05-2026 13:08`, or just `13-05-2026` (midnight).
+ * @returns The moment as an ISO timestamp in UTC, or `undefined` when the text is not a real date.
+ */
+export function chileDateTimeToIso(text: string): string | undefined {
+  const match = CHILE_DATE_TIME.exec(text.trim());
+  if (!match) return undefined;
+
+  const [day, month, year, hour, minute, second] = match
+    .slice(1)
+    .map(part => (part === undefined ? 0 : Number(part)));
+  if (
+    day === undefined ||
+    month === undefined ||
+    year === undefined ||
+    hour === undefined ||
+    minute === undefined ||
+    second === undefined
+  ) {
+    return undefined;
+  }
+
+  const wall = Date.UTC(year, month - 1, day, hour, minute, second);
+  const check = new Date(wall);
+  // `Date.UTC` rolls 31/02 over to March; a real date comes back unchanged.
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day ||
+    hour > 23 ||
+    minute > 59 ||
+    second > 59
+  ) {
+    return undefined;
+  }
+
+  // The offset is looked up at the wall time first and refined once, which settles the hours around a change.
+  const first = wall - chileOffsetMs(wall);
+  return new Date(wall - chileOffsetMs(first)).toISOString();
+}

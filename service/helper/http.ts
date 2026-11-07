@@ -139,9 +139,41 @@ async function getBuffer(url: string): Promise<Buffer> {
   return bytes;
 }
 
+/** Result of {@link probe}. */
+export interface ProbeResult {
+  /** HTTP status of the answer; `undefined` when the site did not answer at all. */
+  status?: number;
+  /** How long the site took to answer, in milliseconds. */
+  elapsedMs: number;
+}
+
+/**
+ * Checks whether a website answers. Unlike the other calls it never throws:
+ * a site that does not answer is the result we are looking for.
+ *
+ * @param url - Address to open.
+ * @returns The status of the answer (any, even an error) and the time it took.
+ */
+async function probe(url: string): Promise<ProbeResult> {
+  const startedAt = Date.now();
+
+  try {
+    const response = await fetch(url, {
+      headers: { 'user-agent': USER_AGENT },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    // Only the status matters, so the body is not downloaded.
+    await response.body?.cancel();
+    return { status: response.status, elapsedMs: Date.now() - startedAt };
+  } catch {
+    return { elapsedMs: Date.now() - startedAt };
+  }
+}
+
 /** Shared HTTP client: every external call gets a timeout. */
 export const http = {
   getBuffer,
+  probe,
 
   get: <T = unknown>(url: string, options?: RequestOptions) =>
     request<T>('GET', url, options),

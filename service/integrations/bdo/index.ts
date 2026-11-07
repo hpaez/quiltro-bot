@@ -87,7 +87,7 @@ export async function searchPlayer(
     !profilePath
   ) {
     throw new NotFoundError(
-      `🔍 No encontré a **${playerName}** en Black Desert Online SA. Revisa el nombre (familia o personaje, según el comando que usaste).`,
+      `🔍 No encontré a **${playerName}** en Black Desert Online SA. Revisa el nombre y que el tipo de búsqueda (familia o personaje) sea el correcto.`,
       'searching confused',
     );
   }
