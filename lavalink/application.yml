@@ -39,16 +39,21 @@ plugins:
     # YouTube blocks bots ("sign in to confirm you are not a bot"). OAuth makes the
     # server look like a signed-in user. USE A THROWAWAY GOOGLE ACCOUNT, never your own:
     # the plugin's authors warn that the account can get banned.
-    # First start: the log prints a link with the code already in it. Open that link exactly as
-    # printed (the bare youtube.com/device page does not work on its own).
-    # Sign in with the throwaway account and enter the code. Then copy the refresh token
-    # that the log prints into YOUTUBE_REFRESH_TOKEN (.env / GitHub secret), so the next
-    # restarts do not ask again.
+    # First start: the log prints "go to https://www.google.com/device and enter code XXX-XXX-XXXX".
+    # Open that page, sign in with the throwaway account and type the code (it expires after
+    # a while: restart the container to get a new one). Then copy the refresh token that the
+    # log prints into YOUTUBE_REFRESH_TOKEN (.env / GitHub secret), so the next restarts do
+    # not ask again.
+    # The token is only used by the clients that support OAuth (TV and TVHTML5EMBEDDED, see
+    # https://github.com/lavalink-devs/youtube-source#available-clients): without one of them
+    # Lavalink warns "OAuth has been enabled without registering any OAuth-compatible clients".
     oauth:
       enabled: true
       refreshToken: '${YOUTUBE_REFRESH_TOKEN:}'
     clients:
       - MUSIC
+      - TV
+      - TVHTML5EMBEDDED
       - WEB
       - WEBEMBEDDED
       - ANDROID_MUSIC
