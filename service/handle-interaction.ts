@@ -1,7 +1,12 @@
-import type { ChatInputCommandInteraction, Interaction } from 'discord.js';
+import type {
+  AutocompleteInteraction,
+  ChatInputCommandInteraction,
+  Interaction,
+} from 'discord.js';
 import { EmbedBuilder, MessageFlags } from 'discord.js';
 import { getOptionalGif } from './business-logic/gif';
 import { commands } from './commands';
+import { handleMusicButton } from './commands/shared/music-buttons';
 import { UserError } from './helper/errors';
 import { logger } from './helper/logger';
 
@@ -46,14 +51,44 @@ async function replyWithError(
 }
 
 /**
+ * Lets the command suggest values while the user types one of its options.
+ * An autocomplete cannot show an error, so a failure is only logged.
+ *
+ * @param interaction - The autocomplete request.
+ */
+async function handleAutocomplete(
+  interaction: AutocompleteInteraction,
+): Promise<void> {
+  const command = commands.get(interaction.commandName);
+  if (!command?.autocomplete) return;
+
+  try {
+    await command.autocomplete(interaction);
+  } catch (error) {
+    logger.error(`Autocomplete of "${interaction.commandName}" failed`, error);
+  }
+}
+
+/**
  * Finds the command behind a slash-command interaction, defers the reply and
  * runs it. Any failure is turned into a friendly message for the user.
+ * Autocomplete requests and the buttons of the music player go to their own handlers.
  *
  * @param interaction - Any interaction received from Discord.
  */
 export async function handleInteraction(
   interaction: Interaction,
 ): Promise<void> {
+  if (interaction.isAutocomplete()) {
+    await handleAutocomplete(interaction);
+    return;
+  }
+
+  if (interaction.isButton()) {
+    await handleMusicButton(interaction);
+    return;
+  }
+
   if (!interaction.isChatInputCommand()) {
     return;
   }

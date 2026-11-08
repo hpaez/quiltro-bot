@@ -1,4 +1,5 @@
 import type {
+  AutocompleteInteraction,
   ChatInputCommandInteraction,
   RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from 'discord.js';
@@ -14,4 +15,6 @@ export interface Command {
    * so commands must answer with `interaction.editReply(...)`.
    */
   execute: (interaction: ChatInputCommandInteraction) => Promise<unknown>;
+  /** Suggests values while the user types an option marked with `setAutocomplete(true)`. */
+  autocomplete?: (interaction: AutocompleteInteraction) => Promise<unknown>;
 }

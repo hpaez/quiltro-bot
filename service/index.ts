@@ -3,14 +3,20 @@ import { closeDatabase, initDatabase } from './database';
 import { registerEvents } from './events';
 import { config } from './helper/config';
 import { logger } from './helper/logger';
+import { setupLavalink } from './integrations/lavalink';
 
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.DirectMessages,
+    // Who is in which voice channel: needed by the music commands.
+    GatewayIntentBits.GuildVoiceStates,
   ],
 });
+
+// The music commands need Lavalink; without LAVALINK_PASSWORD the rest of the bot works as always.
+setupLavalink(client);
 
 try {
   initDatabase();

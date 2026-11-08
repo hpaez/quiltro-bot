@@ -1,0 +1,79 @@
+# Configuration of the Lavalink server that plays the audio of the music commands.
+# Spring resolves ${NAME:default} from the environment of the container (see the
+# compose files), so no secret lives in this file.
+#
+# Both plugin versions are a starting point: before the first run, bump them to the
+# latest release of each project (they keep changing to follow YouTube):
+#   https://github.com/lavalink-devs/youtube-source/releases
+#   https://github.com/topi314/LavaSrc/releases
+# Lavalink must be 4.2.0 or newer, the first release with DAVE (Discord's end-to-end
+# encrypted voice); the compose files use the `4` tag, which always is the latest 4.x.
+server:
+  port: 2333
+  address: 0.0.0.0
+
+lavalink:
+  plugins:
+    - dependency: 'dev.lavalink.youtube:youtube-plugin:1.18.2'
+      snapshot: false
+    - dependency: 'com.github.topi314.lavasrc:lavasrc-plugin:4.8.3'
+      repository: 'https://maven.lavalink.dev/releases'
+  server:
+    password: '${LAVALINK_PASSWORD}'
+    sources:
+      # The built-in YouTube source is deprecated: the youtube-plugin replaces it.
+      youtube: false
+      soundcloud: true
+      bandcamp: true
+      http: true
+    playerUpdateInterval: 5
+    youtubeSearchEnabled: true
+    soundcloudSearchEnabled: true
+
+plugins:
+  youtube:
+    enabled: true
+    allowSearch: true
+    allowDirectVideoIds: true
+    allowDirectPlaylistIds: true
+    # YouTube blocks bots ("sign in to confirm you are not a bot"). OAuth makes the
+    # server look like a signed-in user. USE A THROWAWAY GOOGLE ACCOUNT, never your own:
+    # the plugin's authors warn that the account can get banned.
+    # First start: the log prints a link with the code already in it. Open that link exactly as
+    # printed (the bare youtube.com/device page does not work on its own).
+    # Sign in with the throwaway account and enter the code. Then copy the refresh token
+    # that the log prints into YOUTUBE_REFRESH_TOKEN (.env / GitHub secret), so the next
+    # restarts do not ask again.
+    oauth:
+      enabled: true
+      refreshToken: '${YOUTUBE_REFRESH_TOKEN:}'
+    clients:
+      - MUSIC
+      - WEB
+      - WEBEMBEDDED
+      - ANDROID_MUSIC
+  lavasrc:
+    # Spotify cannot be played: LavaSrc reads the tracks of Spotify and plays the same
+    # recording from YouTube (first by ISRC, then by "title artist").
+    providers:
+      - 'ytsearch:"%ISRC%"'
+      - 'ytsearch:%QUERY%'
+    sources:
+      # Needs the Spotify app below. If you do not want Spotify, set it to false.
+      spotify: true
+      applemusic: false
+      deezer: false
+      yandexmusic: false
+    spotify:
+      clientId: '${SPOTIFY_CLIENT_ID:}'
+      clientSecret: '${SPOTIFY_CLIENT_SECRET:}'
+      countryCode: 'CL'
+      playlistLoadLimit: 6 # pages of 100 tracks
+      albumLoadLimit: 6
+
+logging:
+  file:
+    path: ./logs
+  level:
+    root: INFO
+    lavalink: INFO

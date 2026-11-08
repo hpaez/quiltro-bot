@@ -13,23 +13,28 @@ import { config } from './helper/config';
 import { logger } from './helper/logger';
 
 /**
- * Every command is available in servers, in the DM with the bot and in any other chat,
- * and it can be added to a server or installed by a single user.
+ * Unless a command says otherwise (the music commands only work inside a server), it is
+ * available in servers, in the DM with the bot and in any other chat, and it can be added to
+ * a server or installed by a single user.
  */
-const commandsData = commandList.map(command => ({
-  ...command.data.toJSON(),
-  /* eslint-disable camelcase */
-  integration_types: [
-    ApplicationIntegrationType.GuildInstall,
-    ApplicationIntegrationType.UserInstall,
-  ],
-  /* eslint-enable camelcase */
-  contexts: [
-    InteractionContextType.Guild,
-    InteractionContextType.BotDM,
-    InteractionContextType.PrivateChannel,
-  ],
-}));
+const commandsData = commandList.map(command => {
+  const data = command.data.toJSON();
+
+  return {
+    ...data,
+    /* eslint-disable camelcase */
+    integration_types: data.integration_types ?? [
+      ApplicationIntegrationType.GuildInstall,
+      ApplicationIntegrationType.UserInstall,
+    ],
+    /* eslint-enable camelcase */
+    contexts: data.contexts ?? [
+      InteractionContextType.Guild,
+      InteractionContextType.BotDM,
+      InteractionContextType.PrivateChannel,
+    ],
+  };
+});
 
 const rest = new REST({ version: '10' }).setToken(config.DISCORD_TOKEN);
 

@@ -17,6 +17,19 @@ const schema = z.object({
   HENRIKDEV_API_KEY: optionalText,
   /** GIFs of `/ping` and the error messages. Without it they go without GIF. */
   GIPHY_API_KEY: optionalText,
+  /** Lavalink password, the audio server of the music commands. Without it they say that music is not configured. */
+  LAVALINK_PASSWORD: optionalText,
+  /** Where Lavalink listens (`lavalink` in Docker, where it is another container). */
+  LAVALINK_HOST: z.string().min(1).default('localhost'),
+  LAVALINK_PORT: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(1).max(65_535).default(2333),
+  ),
+  /** Minutes the bot waits before leaving a voice channel with nobody in it, or with nothing left to play. */
+  MUSIC_IDLE_MINUTES: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().int().min(1).default(5),
+  ),
   /** SQLite file. In Docker it lives in a volume, so it survives the deploys. */
   DATABASE_PATH: z.string().min(1).default('data/jarvis.db'),
   /** Where the copies of the database go (daily, and before migrating). */

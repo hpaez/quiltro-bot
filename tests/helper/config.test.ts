@@ -42,6 +42,10 @@ describe('parseConfig', () => {
       DATABASE_PATH: 'data/jarvis.db',
       BACKUP_DIR: 'data/backups',
       BACKUP_KEEP: 7,
+      LAVALINK_PASSWORD: undefined,
+      LAVALINK_HOST: 'localhost',
+      LAVALINK_PORT: 2333,
+      MUSIC_IDLE_MINUTES: 5,
       LOG_LEVEL: 'info',
     });
   });

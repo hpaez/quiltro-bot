@@ -1,6 +1,11 @@
-import type { Interaction } from 'discord.js';
+import type {
+  AutocompleteInteraction,
+  ButtonInteraction,
+  Interaction,
+} from 'discord.js';
 import { describe, expect, it, vi } from 'vitest';
 import { getOptionalGif } from '../service/business-logic/gif';
+import { handleMusicButton } from '../service/commands/shared/music-buttons';
 import type { Command } from '../service/commands/types/command.types';
 import { commands } from '../service/commands';
 import { NotFoundError, UserError } from '../service/helper/errors';
@@ -11,11 +16,31 @@ import { fakeCommandInteraction } from './support/discord';
 vi.mock('../service/business-logic/gif', () => ({
   getOptionalGif: vi.fn(),
 }));
+vi.mock('../service/commands/shared/music-buttons', () => ({
+  handleMusicButton: vi.fn(() => Promise.resolve()),
+}));
 vi.mock('../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
 const GENERIC = 'algo se rompió';
+
+/** Builds the autocomplete request of a command. */
+const fakeAutocomplete = (commandName: string): Interaction =>
+  ({
+    commandName,
+    isAutocomplete: () => true,
+    isButton: () => false,
+    isChatInputCommand: () => false,
+  }) as unknown as AutocompleteInteraction;
+
+/** Builds the click on a button of the music player. */
+const fakeButton = (): Interaction =>
+  ({
+    isAutocomplete: () => false,
+    isButton: () => true,
+    isChatInputCommand: () => false,
+  }) as unknown as ButtonInteraction;
 
 /** Registers a fake command for the test and returns its `execute`. */
 const registerCommand = (
@@ -27,12 +52,42 @@ const registerCommand = (
 };
 
 describe('handleInteraction', () => {
-  it('[ERROR] ignores anything that is not a slash command', async () => {
-    const button = {
+  it('[ERROR] ignores anything that is not a slash command, an autocomplete or a button', async () => {
+    const other = {
+      isAutocomplete: () => false,
+      isButton: () => false,
       isChatInputCommand: () => false,
     } as unknown as Interaction;
 
-    await expect(handleInteraction(button)).resolves.toBeUndefined();
+    await expect(handleInteraction(other)).resolves.toBeUndefined();
+    expect(handleMusicButton).not.toHaveBeenCalled();
+  });
+
+  it('[ERROR] ignores an autocomplete of a command that does not suggest anything', async () => {
+    registerCommand('no-suggestions', () => Promise.resolve());
+    const autocomplete = fakeAutocomplete('no-suggestions');
+
+    await expect(handleInteraction(autocomplete)).resolves.toBeUndefined();
+  });
+
+  it('[ERROR] only logs a failed autocomplete: there is no way to show it', async () => {
+    const autocomplete = vi.fn(() =>
+      Promise.reject(new Error('lavalink down')),
+    );
+    commands.set('suggests', {
+      data: { name: 'suggests' },
+      execute: vi.fn(),
+      autocomplete,
+    } as unknown as Command);
+
+    await expect(
+      handleInteraction(fakeAutocomplete('suggests')),
+    ).resolves.toBeUndefined();
+
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.stringContaining('"suggests"') as unknown,
+      expect.any(Error) as unknown,
+    );
   });
 
   it('[ERROR] tells the user when the command does not exist, and only they see it', async () => {
@@ -157,5 +212,27 @@ describe('handleInteraction', () => {
 
     expect(deferReply).toHaveBeenCalledOnce();
     expect(execute).toHaveBeenCalledWith(interaction);
+  });
+
+  it('[SUCCESS] lets the command suggest values while the user types', async () => {
+    const autocomplete = vi.fn(() => Promise.resolve());
+    commands.set('suggests-ok', {
+      data: { name: 'suggests-ok' },
+      execute: vi.fn(),
+      autocomplete,
+    } as unknown as Command);
+    const request = fakeAutocomplete('suggests-ok');
+
+    await handleInteraction(request);
+
+    expect(autocomplete).toHaveBeenCalledWith(request);
+  });
+
+  it('[SUCCESS] hands the buttons to the music player', async () => {
+    const click = fakeButton();
+
+    await handleInteraction(click);
+
+    expect(handleMusicButton).toHaveBeenCalledWith(click);
   });
 });
