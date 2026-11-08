@@ -41,6 +41,13 @@ plugins:
     allowSearch: true
     allowDirectVideoIds: true
     allowDirectPlaylistIds: true
+    # YouTube scrambles the audio links with a script that changes all the time, and the
+    # plugin's own decoder cannot read the current one ("Must find sig function from script").
+    # This public service decodes them instead (kikkia/yt-cipher, 10 requests per second,
+    # no uptime guarantee). If it ever fails or goes away, host yt-cipher next to Lavalink.
+    remoteCipher:
+      url: 'https://cipher.kikkia.dev/'
+      userAgent: 'jarvis-discord-bot'
     # YouTube blocks bots ("sign in to confirm you are not a bot"). OAuth makes the
     # server look like a signed-in user. USE A THROWAWAY GOOGLE ACCOUNT, never your own:
     # the plugin's authors warn that the account can get banned.
