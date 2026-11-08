@@ -12,6 +12,8 @@ on:
       - '**/*.md'
       - '.github/dependabot.yml'
       - '.vscode/**'
+      # Tests are not part of the image: changing only them is not a reason to deploy.
+      - 'tests/**'
   workflow_dispatch:
 
 concurrency:

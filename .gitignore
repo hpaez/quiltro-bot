@@ -284,3 +284,5 @@ GitHub.sublime-settings
 .ionide
 
 # End of https://www.toptal.com/developers/gitignore/api/node,visualstudiocode,intellij+all,sublimetext,dotenv
+# SQLite database of the bot (local runs)
+data/

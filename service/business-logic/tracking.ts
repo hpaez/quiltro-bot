@@ -4,8 +4,8 @@ import {
   getBlueExpressShipment,
   isBlueExpressCode,
 } from '../integrations/tracking';
-import type { Shipment, ShipmentStage } from '../integrations/tracking/types';
-import type { ShipmentHealth, TrackingEmbedData } from './embed.types';
+import type { Shipment, ShipmentStage } from '../integrations/types/tracking';
+import type { ShipmentHealth, TrackingEmbedData } from './types/tracking';
 
 const CARRIER_NAME = '📦 Blue Express';
 const SOURCE =

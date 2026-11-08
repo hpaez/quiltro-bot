@@ -1,12 +1,12 @@
 import { NotFoundError } from '../helper/errors';
 import { getEarthquakes } from '../integrations/earthquake';
-import type { Earthquake } from '../integrations/earthquake/types';
-import { EarthquakeSource } from '../integrations/earthquake/types';
+import type { Earthquake } from '../integrations/types/earthquake';
+import { EarthquakeSource } from '../integrations/types/earthquake';
 import { reverseGeocode } from '../integrations/nominatim';
 import type {
   EarthquakeItemEmbedData,
   EarthquakesEmbedData,
-} from './embed.types';
+} from './types/earthquake';
 import { discordTimestamp } from '../helper/date';
 
 /** How many earthquakes the command lists. */

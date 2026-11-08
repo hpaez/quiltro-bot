@@ -1,5 +1,5 @@
 import { getGif } from '../integrations/giphy';
-import type { PingEmbedData } from './embed.types';
+import type { PingEmbedData } from './types/ping';
 
 /** A funny answer and what to search on Giphy to go with it. */
 interface PingReply {

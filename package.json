@@ -18,32 +18,44 @@
     "@resvg/resvg-js": "^2.6.2",
     "cheerio": "^1.2.0",
     "discord.js": "^14.28.1",
-    "sharp": "^0.35.5"
+    "pino": "^10.4.0",
+    "sharp": "^0.35.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@tsconfig/node24": "^24.0.5",
     "@types/node": "^26.6.6",
+    "@vitest/coverage-v8": "^5.1.0",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.14.0",
+    "pino-pretty": "^13.2.0",
     "prettier": "^3.9.10",
     "tsdown": "^0.23.5",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.1"
+    "typescript-eslint": "^8.72.1",
+    "vitest": "^5.1.0"
   },
   "scripts": {
-    "dev": "tsx watch service/index.ts",
+    "generate": "node service/build/generate-registry.mts",
+    "predev": "npm run generate",
+    "dev": "tsx watch service/index.ts | pino-pretty",
     "start": "node .",
+    "prebuild": "npm run generate",
     "build": "tsdown service/index.ts --format cjs --target node24 --minify --clean",
     "compile": "tsc",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
+    "predeploy": "npm run generate",
     "deploy": "tsx service/deploy.ts",
-    "prettify": "prettier --write ./service",
-    "format:check": "prettier --check ./service",
+    "prettify": "prettier --write ./service ./tests",
+    "format:check": "prettier --check ./service ./tests",
     "audit:prod": "npm audit --omit=dev --audit-level=high",
-    "lint": "eslint service"
+    "lint": "eslint service tests",
+    "test": "vitest run --config tests/vitest.config.mts",
+    "test:watch": "vitest --config tests/vitest.config.mts",
+    "test:coverage": "vitest run --coverage --config tests/vitest.config.mts"
   },
   "lint-staged": {
     "*.(j|t)s": [

@@ -8,14 +8,14 @@ import type {
   MajorOrder,
   MajorOrderTask,
   WarPlanet,
-} from '../integrations/helldivers/types';
+} from '../integrations/types/helldivers';
 import type {
   FrontEmbedData,
   HelldiversEmbedData,
   HelldiversFrontsEmbedData,
   HelldiversStationEmbedData,
   MajorOrderEmbedData,
-} from './embed.types';
+} from './types/helldivers';
 import { getSteamBanner } from './steam-banner';
 import { discordTimestamp } from '../helper/date';
 

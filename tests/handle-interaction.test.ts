@@ -1,0 +1,161 @@
+import type { Interaction } from 'discord.js';
+import { describe, expect, it, vi } from 'vitest';
+import { getOptionalGif } from '../service/business-logic/gif';
+import type { Command } from '../service/commands';
+import { commands } from '../service/commands';
+import { NotFoundError, UserError } from '../service/helper/errors';
+import { logger } from '../service/helper/logger';
+import { handleInteraction } from '../service/handle-interaction';
+import { fakeCommandInteraction } from './support/discord';
+
+vi.mock('../service/business-logic/gif', () => ({
+  getOptionalGif: vi.fn(),
+}));
+vi.mock('../service/helper/logger', () => ({
+  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+}));
+
+const GENERIC = 'algo se rompió';
+
+/** Registers a fake command for the test and returns its `execute`. */
+const registerCommand = (
+  name: string,
+  execute: Command['execute'],
+): Command['execute'] => {
+  commands.set(name, { data: { name }, execute } as unknown as Command);
+  return execute;
+};
+
+describe('handleInteraction', () => {
+  it('[ERROR] ignores anything that is not a slash command', async () => {
+    const button = {
+      isChatInputCommand: () => false,
+    } as unknown as Interaction;
+
+    await expect(handleInteraction(button)).resolves.toBeUndefined();
+  });
+
+  it('[ERROR] tells the user when the command does not exist, and only they see it', async () => {
+    const { interaction, reply, deferReply } = fakeCommandInteraction({
+      commandName: 'does-not-exist',
+    });
+
+    await handleInteraction(interaction);
+
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining('does-not-exist') as unknown,
+    );
+    expect(deferReply).not.toHaveBeenCalled();
+    expect(reply).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.stringContaining('No conozco') as unknown,
+        flags: expect.anything() as unknown,
+      }),
+    );
+  });
+
+  describe('when the command fails', () => {
+    it('[ERROR] shows the message of a UserError and does not log it as a bug', async () => {
+      vi.mocked(getOptionalGif).mockResolvedValue('https://gif.test/a.gif');
+      registerCommand('user-error', () =>
+        Promise.reject(new NotFoundError('🔍 No encontré eso.')),
+      );
+      const { interaction, editReply } = fakeCommandInteraction({
+        commandName: 'user-error',
+      });
+
+      await handleInteraction(interaction);
+
+      expect(logger.error).not.toHaveBeenCalled();
+      expect(getOptionalGif).toHaveBeenCalledWith('confused searching');
+      expect(editReply).toHaveBeenCalledWith(
+        expect.objectContaining({
+          content: '🔍 No encontré eso.',
+          embeds: [expect.anything() as unknown],
+        }),
+      );
+    });
+
+    it('[ERROR] hides the details of any other error and logs them', async () => {
+      vi.mocked(getOptionalGif).mockResolvedValue(undefined);
+      registerCommand('bug', () => Promise.reject(new Error('db password: x')));
+      const { interaction, editReply } = fakeCommandInteraction({
+        commandName: 'bug',
+      });
+
+      await handleInteraction(interaction);
+
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.stringContaining('"bug"') as unknown,
+        expect.any(Error) as unknown,
+      );
+      expect(getOptionalGif).toHaveBeenCalledWith('computer explosion');
+      const [options] = editReply.mock.calls[0] as unknown as [
+        { content: string; embeds: unknown[] },
+      ];
+      expect(options.content).toContain(GENERIC);
+      expect(options.content).not.toContain('password');
+      expect(options.embeds).toEqual([]);
+    });
+
+    it('[ERROR] uses the gif tag of the error', async () => {
+      vi.mocked(getOptionalGif).mockResolvedValue(undefined);
+      registerCommand('custom', () =>
+        Promise.reject(new UserError('Nope', 'shaking head')),
+      );
+      const { interaction } = fakeCommandInteraction({
+        commandName: 'custom',
+      });
+
+      await handleInteraction(interaction);
+
+      expect(getOptionalGif).toHaveBeenCalledWith('shaking head');
+    });
+
+    it('[ERROR] answers with a plain reply when it failed before deferring', async () => {
+      vi.mocked(getOptionalGif).mockResolvedValue(undefined);
+      registerCommand('early', () => Promise.resolve());
+      const { interaction, deferReply, reply, editReply } =
+        fakeCommandInteraction({ commandName: 'early' });
+      deferReply.mockRejectedValueOnce(new Error('discord is down'));
+
+      await handleInteraction(interaction);
+
+      expect(editReply).not.toHaveBeenCalled();
+      expect(reply).toHaveBeenCalledWith(
+        expect.objectContaining({
+          content: expect.stringContaining(GENERIC) as unknown,
+        }),
+      );
+    });
+
+    it('[ERROR] does not throw if even the error message cannot be sent', async () => {
+      vi.mocked(getOptionalGif).mockResolvedValue(undefined);
+      registerCommand('mute', () => Promise.reject(new Error('boom')));
+      const { interaction, editReply } = fakeCommandInteraction({
+        commandName: 'mute',
+      });
+      editReply.mockRejectedValue(new Error('interaction expired'));
+
+      await expect(handleInteraction(interaction)).resolves.toBeUndefined();
+
+      expect(logger.error).toHaveBeenCalledWith(
+        'Could not send the error message',
+        expect.any(Error) as unknown,
+      );
+    });
+  });
+
+  it('[SUCCESS] defers the reply and runs the command', async () => {
+    const execute = vi.fn(() => Promise.resolve());
+    registerCommand('works', execute);
+    const { interaction, deferReply } = fakeCommandInteraction({
+      commandName: 'works',
+    });
+
+    await handleInteraction(interaction);
+
+    expect(deferReply).toHaveBeenCalledOnce();
+    expect(execute).toHaveBeenCalledWith(interaction);
+  });
+});

@@ -1,8 +1,8 @@
 import { EmbedBuilder } from 'discord.js';
 import { getWeather } from '../business-logic/weather';
-import type { WeatherEmbedData } from '../business-logic/embed.types';
-import { buildLinkRow } from './link-row';
-import { defineSearchCommand } from './search-command';
+import type { WeatherEmbedData } from '../business-logic/types/weather';
+import { buildLinkRow } from './shared/link-row';
+import { defineSearchCommand } from './shared/search-command';
 
 /** Logo of Open-Meteo (PNG with transparency, from Brandfetch's CDN). */
 const ICON_URL =

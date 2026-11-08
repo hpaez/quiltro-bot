@@ -1,7 +1,7 @@
 import { formatPriceLabel } from '../helper/price';
 import { joinOrFallback } from '../helper/string';
 import { searchGame } from '../integrations/steam';
-import type { SteamGameEmbedData } from './embed.types';
+import type { SteamGameEmbedData } from './types/steam';
 
 const NOT_AVAILABLE = 'N/D';
 const STORE_URL = 'https://store.steampowered.com/app';

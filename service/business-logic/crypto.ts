@@ -3,7 +3,7 @@ import { formatCompact, formatMoney, formatPercent } from '../helper/money';
 import { coinUrl, findCoin } from '../integrations/coinmarketcap';
 import { getQuote } from '../integrations/yahoo';
 import type { Ticker } from '../integrations/yahoo';
-import type { MarketEmbedData, MarketEmbedField } from './embed.types';
+import type { MarketEmbedData, MarketEmbedField } from './types/market';
 import { NOT_ADVICE, trendOf } from './market';
 import { discordTimestamp } from '../helper/date';
 

@@ -1,8 +1,8 @@
 import { EmbedBuilder } from 'discord.js';
 import { getSteamGame } from '../business-logic/steam';
-import type { SteamGameEmbedData } from '../business-logic/embed.types';
-import { buildLinkRow } from './link-row';
-import { defineSearchCommand } from './search-command';
+import type { SteamGameEmbedData } from '../business-logic/types/steam';
+import { buildLinkRow } from './shared/link-row';
+import { defineSearchCommand } from './shared/search-command';
 
 /**
  * Builds the embed with the details and price of a Steam game.

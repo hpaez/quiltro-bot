@@ -3,7 +3,7 @@ import { UpstreamError } from '../helper/errors';
 import { logger } from '../helper/logger';
 import { formatNumber } from '../helper/price';
 import { getTeletonGoal, getTeletonTotal } from '../integrations/teleton';
-import type { TeletonEmbedData, TeletonGoalData } from './embed.types';
+import type { TeletonEmbedData, TeletonGoalData } from './types/teleton';
 
 const BAR_LENGTH = 15;
 const PERCENT = 100;

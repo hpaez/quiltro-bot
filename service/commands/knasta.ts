@@ -1,6 +1,6 @@
 import { getKnasta } from '../business-logic/knasta';
-import { defineSearchCommand } from './search-command';
-import { buildShoppingEmbed } from './shopping-embed';
+import { defineSearchCommand } from './shared/search-command';
+import { buildShoppingEmbed } from './shared/shopping-embed';
 
 /** The `/knasta` slash command: products Knasta lists for a search, with their price drops. */
 export const { data, execute } = defineSearchCommand({
