@@ -23,3 +23,30 @@ export const shorten = (text: string, maxLength: number): string => {
     ? `${oneLine.slice(0, maxLength - 1).trimEnd()}…`
     : oneLine;
 };
+
+/**
+ * Lowers the case and removes the accents, so texts can be compared loosely.
+ *
+ * @param text - Any text.
+ * @returns For example `Cámara RTX` becomes `camara rtx`.
+ */
+export const normalizeText = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+
+/**
+ * Tells whether a text contains every word of a search (in any order).
+ *
+ * @param text - Text to look into (a product name, for instance).
+ * @param search - Words written by the user.
+ * @returns `true` when each word appears in the text, ignoring case and accents.
+ */
+export const containsAllWords = (text: string, search: string): boolean => {
+  const haystack = normalizeText(text);
+  return normalizeText(search)
+    .split(/\s+/)
+    .filter(Boolean)
+    .every(word => haystack.includes(word));
+};

@@ -1,31 +1,12 @@
-import type { ChatInputCommandInteraction } from 'discord.js';
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  EmbedBuilder,
-  SlashCommandBuilder,
-} from 'discord.js';
+import { EmbedBuilder } from 'discord.js';
 import { getWeather } from '../business-logic/weather';
 import type { WeatherEmbedData } from '../business-logic/embed.types';
-import { getSearchTerm, SEARCH_OPTION } from './options';
+import { buildLinkRow } from './link-row';
+import { defineSearchCommand } from './search-command';
 
 /** Logo of Open-Meteo (PNG with transparency, from Brandfetch's CDN). */
 const ICON_URL =
   'https://cdn.brandfetch.io/idwKuBsLbs/w/180/h/180/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&t=1740803125139';
-
-/** Definition of the `/weather` slash command. */
-export const data = new SlashCommandBuilder()
-  .setName('weather')
-  .setDescription(
-    "Show today's weather for a city: temperature, wind, chance of rain and UV index",
-  )
-  .addStringOption(option =>
-    option
-      .setName(SEARCH_OPTION)
-      .setDescription('City to check (e.g. Santiago)')
-      .setRequired(true),
-  );
 
 /**
  * Builds the embed with today's weather in a city.
@@ -69,34 +50,24 @@ function buildWeatherEmbed(weather: WeatherEmbedData): EmbedBuilder {
   return embed;
 }
 
-/**
- * Builds the button that opens the city on AccuWeather.
- *
- * @param weather - The weather, formatted by the business logic.
- * @returns The row with the link button.
- */
-const buildWeatherLinkRow = (
-  weather: WeatherEmbedData,
-): ActionRowBuilder<ButtonBuilder> =>
-  new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder()
-      .setStyle(ButtonStyle.Link)
-      .setEmoji('🌦️')
-      .setLabel('Ver en AccuWeather')
-      .setURL(weather.weatherUrl),
-  );
+/** The `/weather` slash command: today's weather in a city. */
+export const { data, execute } = defineSearchCommand({
+  name: 'weather',
+  description:
+    "Show today's weather for a city: temperature, wind, chance of rain and UV index",
+  hint: 'City to check (e.g. Santiago)',
+  reply: async term => {
+    const weather = await getWeather(term);
 
-/**
- * Looks up today's weather in a city on Open-Meteo.
- *
- * @param interaction - The interaction triggering the command (already deferred).
- * @returns The edited reply with the embed.
- */
-export async function execute(interaction: ChatInputCommandInteraction) {
-  const weather = await getWeather(getSearchTerm(interaction));
-
-  return interaction.editReply({
-    embeds: [buildWeatherEmbed(weather)],
-    components: [buildWeatherLinkRow(weather)],
-  });
-}
+    return {
+      embeds: [buildWeatherEmbed(weather)],
+      components: [
+        buildLinkRow({
+          emoji: '🌦️',
+          label: 'Ver en AccuWeather',
+          url: weather.weatherUrl,
+        }),
+      ],
+    };
+  },
+});

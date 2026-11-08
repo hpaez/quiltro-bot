@@ -1,14 +1,10 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  EmbedBuilder,
-} from 'discord.js';
+import { EmbedBuilder } from 'discord.js';
 import type {
   StatusEmbedData,
   StatusOverviewEmbedData,
 } from '../../business-logic/embed.types';
 import { ServiceHealth } from '../../integrations/status/types';
+import { buildLinkRow } from '../link-row';
 
 const HEALTH_COLORS: Record<ServiceHealth, number> = {
   [ServiceHealth.Operational]: 0x2ecc71,
@@ -56,13 +52,5 @@ export function buildStatusOverviewEmbed(
  * @param data - The state of the service, from the business logic.
  * @returns The row with the button.
  */
-export function buildStatusRow(
-  data: StatusEmbedData,
-): ActionRowBuilder<ButtonBuilder> {
-  return new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder()
-      .setStyle(ButtonStyle.Link)
-      .setLabel('Página de estado')
-      .setURL(data.pageUrl),
-  );
-}
+export const buildStatusRow = (data: StatusEmbedData) =>
+  buildLinkRow({ label: 'Página de estado', url: data.pageUrl });

@@ -7,6 +7,7 @@ import type {
   EarthquakeItemEmbedData,
   EarthquakesEmbedData,
 } from './embed.types';
+import { discordTimestamp } from '../helper/date';
 
 /** How many earthquakes the command lists. */
 const COUNT = 5;
@@ -23,7 +24,6 @@ const SCOPES: Record<EarthquakeSource, string> = {
   [EarthquakeSource.Usgs]: 'todo el mundo',
   [EarthquakeSource.Csn]: 'Chile y alrededores',
 };
-const MS_PER_SECOND = 1000;
 const OPEN_SEA = 'Mar abierto (sin región cercana)';
 const PRELIMINARY = 'Datos preliminares: pueden cambiar al revisarse.';
 
@@ -143,7 +143,6 @@ async function describeEarthquake(
 ): Promise<EarthquakeItemEmbedData> {
   const reference = translateReference(quake.reference);
   const location = await describeLocation(quake, reference.tail);
-  const unix = Math.floor(Date.parse(quake.time) / MS_PER_SECOND);
   const type = quake.magnitudeType ? ` ${quake.magnitudeType}` : '';
 
   const lines = [`📍 ${reference.text}`];
@@ -151,7 +150,9 @@ async function describeEarthquake(
   if (quake.depthKm !== undefined) {
     lines.push(`⬇️ Profundidad: ${formatDepth(quake.depthKm)}`);
   }
-  lines.push(`🕒 <t:${unix}:R> · <t:${unix}:f>`);
+  lines.push(
+    `🕒 ${discordTimestamp(quake.time)} · ${discordTimestamp(quake.time, 'f')}`,
+  );
   if (quake.url) lines.push(`[Ver detalle](${quake.url})`);
 
   return {

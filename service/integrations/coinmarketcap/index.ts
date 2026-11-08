@@ -1,8 +1,7 @@
-import { cached } from '../../helper/cache';
 import { NotFoundError } from '../../helper/errors';
-import { isRecord } from '../../helper/guards';
+import { isRecord, numberOf } from '../../helper/guards';
 import { HttpError, http } from '../../helper/http';
-import { callUpstream } from '../../helper/upstream';
+import { cachedUpstream } from '../../helper/upstream';
 import type { Coin } from './types';
 
 export type { Coin } from './types';
@@ -14,15 +13,8 @@ const CACHE_TTL_MS = 2 * 60_000;
 /** Longest symbol or name worth asking about. */
 const MAX_QUERY_LENGTH = 40;
 const SYMBOL = /^[A-Za-z0-9]{1,12}$/;
-
-/**
- * Reads a number the API may or may not send.
- *
- * @param value - Anything.
- * @returns The number, or `undefined` when it is missing or not finite.
- */
-const numberOf = (value: unknown): number | undefined =>
-  typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+/** Longest text that is still taken for a symbol first (`MATIC`, `AVAX`). */
+const MAX_SYMBOL_LENGTH = 5;
 
 /**
  * Checks one coin of the answer.
@@ -111,16 +103,26 @@ async function lookUp(
 export async function findCoin(query: string): Promise<Coin> {
   const text = query.trim().slice(0, MAX_QUERY_LENGTH);
   const slug = text.toLowerCase().replace(/\s+/g, '-');
+  const looksLikeName = text.length > MAX_SYMBOL_LENGTH || /[\s-]/.test(text);
 
-  const coin = await cached(`coinmarketcap:${slug}`, CACHE_TTL_MS, () =>
-    callUpstream(
-      'CoinMarketCap',
-      '🛠️ No pude consultar CoinMarketCap: no responde o está limitando el acceso sin clave. Prueba en un minuto, o usa `/stock` con el nombre de la moneda (por ejemplo `bitcoin`).',
-      async () =>
-        (SYMBOL.test(text)
-          ? await lookUp('symbol', text.toUpperCase())
-          : undefined) ?? (await lookUp('slug', slug)),
-    ),
+  const coin = await cachedUpstream(
+    `coinmarketcap:${slug}`,
+    CACHE_TTL_MS,
+    'CoinMarketCap',
+    '🛠️ No pude consultar CoinMarketCap: no responde o está limitando el acceso sin clave. Prueba en un minuto, o usa `/stock` con el nombre de la moneda (por ejemplo `bitcoin`).',
+    async () => {
+      const bySymbol = () =>
+        SYMBOL.test(text)
+          ? lookUp('symbol', text.toUpperCase())
+          : Promise.resolve(undefined);
+      const bySlug = () => lookUp('slug', slug);
+
+      // Long words and names are slugs (`bitcoin`, `shiba inu`); a symbol of the same
+      // letters can belong to an unrelated token. Short texts are symbols (`BTC`, `ETH`).
+      return looksLikeName
+        ? ((await bySlug()) ?? (await bySymbol()))
+        : ((await bySymbol()) ?? (await bySlug()));
+    },
   );
 
   if (!coin) {

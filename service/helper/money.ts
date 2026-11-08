@@ -11,18 +11,19 @@ const ISO_CURRENCY = /^[A-Z]{3}$/;
  */
 export function formatMoney(amount: number, currency: string): string {
   const abs = Math.abs(amount);
-  const maximumFractionDigits = abs >= 100 ? 2 : abs >= 1 ? 4 : 8;
+  // Prices of 1 or more show cents; tiny ones keep digits so they do not read as zero.
+  const decimals = abs >= 1 ? 2 : 8;
 
   if (!ISO_CURRENCY.test(currency)) {
-    return `${formatNumber(amount, maximumFractionDigits)} ${currency}`;
+    return `${formatNumber(amount, decimals)} ${currency}`;
   }
 
   return new Intl.NumberFormat(LOCALE, {
     style: 'currency',
     currency,
-    // Currencies without cents (CLP) keep none; the others show at least two decimals.
+    // The peso has no cents, but a coin that costs a few pesos or less still needs them.
     maximumFractionDigits:
-      currency === 'CLP' ? 0 : Math.max(maximumFractionDigits, 2),
+      currency === 'CLP' ? (abs >= 100 ? 0 : abs >= 1 ? 2 : 4) : decimals,
   }).format(amount);
 }
 

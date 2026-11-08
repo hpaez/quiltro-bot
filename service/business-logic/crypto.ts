@@ -1,13 +1,21 @@
 import { logger } from '../helper/logger';
 import { formatCompact, formatMoney, formatPercent } from '../helper/money';
 import { coinUrl, findCoin } from '../integrations/coinmarketcap';
-import { getIndicators } from '../integrations/mindicador';
-import { IndicatorCode } from '../integrations/mindicador/types';
+import { getQuote } from '../integrations/yahoo';
+import type { Ticker } from '../integrations/yahoo';
 import type { MarketEmbedData, MarketEmbedField } from './embed.types';
 import { NOT_ADVICE, trendOf } from './market';
+import { discordTimestamp } from '../helper/date';
 
-const MS_PER_SECOND = 1000;
-const SOURCE = `Fuente: CoinMarketCap. El precio en pesos usa el dólar observado, es aproximado. ${NOT_ADVICE}`;
+const SOURCE = `Fuente: CoinMarketCap. El precio en pesos usa el tipo de cambio de Yahoo Finance, es aproximado. ${NOT_ADVICE}`;
+
+/** The dollar in pesos as Yahoo quotes it; it answers from the VPS, and it moves all day. */
+const USD_CLP: Ticker = {
+  symbol: 'USDCLP=X',
+  name: 'USD/CLP',
+  kind: 'CURRENCY',
+  exchange: '',
+};
 
 /**
  * Gets the value of a dollar in pesos, or nothing if it is not available: the
@@ -17,7 +25,7 @@ const SOURCE = `Fuente: CoinMarketCap. El precio en pesos usa el dólar observad
  */
 async function getDollarInPesos(): Promise<number | undefined> {
   try {
-    return (await getIndicators())[IndicatorCode.Dollar].value;
+    return (await getQuote(USD_CLP)).price;
   } catch {
     logger.warn('Dollar not available, the crypto price shows only dollars');
     return undefined;
@@ -46,8 +54,7 @@ export async function getCrypto(query: string): Promise<MarketEmbedData> {
   if (coin.change24h !== undefined) {
     lines.push(`${trend.icon} ${formatPercent(coin.change24h)} en 24 horas`);
   }
-  const seconds = Math.floor(Date.parse(coin.updatedAt) / MS_PER_SECOND);
-  lines.push(`🕒 Actualizado <t:${seconds}:R>`);
+  lines.push(`🕒 Actualizado ${discordTimestamp(coin.updatedAt)}`);
 
   const changes: [string, number | undefined][] = [
     ['Cambio 1 h', coin.change1h],

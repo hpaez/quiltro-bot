@@ -1,27 +1,8 @@
-import type { ChatInputCommandInteraction } from 'discord.js';
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  EmbedBuilder,
-  SlashCommandBuilder,
-} from 'discord.js';
+import { EmbedBuilder } from 'discord.js';
 import { getSteamGame } from '../business-logic/steam';
 import type { SteamGameEmbedData } from '../business-logic/embed.types';
-import { getSearchTerm, SEARCH_OPTION } from './options';
-
-/** Definition of the `/steam` slash command. */
-export const data = new SlashCommandBuilder()
-  .setName('steam')
-  .setDescription(
-    'Look up a game or software on Steam: price, genres, developer and publisher',
-  )
-  .addStringOption(option =>
-    option
-      .setName(SEARCH_OPTION)
-      .setDescription('Name of the game or software (e.g. Hades)')
-      .setRequired(true),
-  );
+import { buildLinkRow } from './link-row';
+import { defineSearchCommand } from './search-command';
 
 /**
  * Builds the embed with the details and price of a Steam game.
@@ -54,34 +35,24 @@ function buildGameEmbed(game: SteamGameEmbedData): EmbedBuilder {
   return embed;
 }
 
-/**
- * Builds the button that opens the game on the Steam store.
- *
- * @param game - The game, from the business logic.
- * @returns The row with the link button.
- */
-const buildGameLinkRow = (
-  game: SteamGameEmbedData,
-): ActionRowBuilder<ButtonBuilder> =>
-  new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder()
-      .setStyle(ButtonStyle.Link)
-      .setEmoji('🎮')
-      .setLabel('Ver en Steam')
-      .setURL(game.website),
-  );
+/** The `/steam` slash command: details and price of a game or software on Steam. */
+export const { data, execute } = defineSearchCommand({
+  name: 'steam',
+  description:
+    'Look up a game or software on Steam: price, genres, developer and publisher',
+  hint: 'Name of the game or software (e.g. Hades)',
+  reply: async term => {
+    const game = await getSteamGame(term);
 
-/**
- * Looks up a game or software on Steam and shows its details and price.
- *
- * @param interaction - The interaction triggering the command (already deferred).
- * @returns The edited reply with the embed.
- */
-export async function execute(interaction: ChatInputCommandInteraction) {
-  const game = await getSteamGame(getSearchTerm(interaction));
-
-  return interaction.editReply({
-    embeds: [buildGameEmbed(game)],
-    components: [buildGameLinkRow(game)],
-  });
-}
+    return {
+      embeds: [buildGameEmbed(game)],
+      components: [
+        buildLinkRow({
+          emoji: '🎮',
+          label: 'Ver en Steam',
+          url: game.website,
+        }),
+      ],
+    };
+  },
+});

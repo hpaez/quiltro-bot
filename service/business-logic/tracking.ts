@@ -1,4 +1,4 @@
-import { formatDate } from '../helper/date';
+import { formatDate, discordTimestamp } from '../helper/date';
 import { UserError } from '../helper/errors';
 import {
   getBlueExpressShipment,
@@ -10,7 +10,6 @@ import type { ShipmentHealth, TrackingEmbedData } from './embed.types';
 const CARRIER_NAME = '📦 Blue Express';
 const SOURCE =
   'Fuente: página de seguimiento de Blue Express. Los datos pueden cambiar.';
-const MS_PER_SECOND = 1000;
 /** Most movements shown, and most characters of them (a field of an embed holds 1024). */
 const MAX_EVENTS = 5;
 const MAX_EVENTS_LENGTH = 950;
@@ -88,9 +87,8 @@ function describeEvents(shipment: Shipment): string[] {
   let length = 0;
 
   for (const event of shipment.events.slice(0, MAX_EVENTS)) {
-    const unix = Math.floor(Date.parse(event.time) / MS_PER_SECOND);
     const place = event.location ? ` · ${event.location}` : '';
-    const line = `<t:${unix}:d> <t:${unix}:t> · **${event.title}**${place}`;
+    const line = `${discordTimestamp(event.time, 'd')} ${discordTimestamp(event.time, 't')} · **${event.title}**${place}`;
 
     length += line.length + 1;
     if (length > MAX_EVENTS_LENGTH) break;
@@ -119,7 +117,7 @@ export async function getShipmentInfo(
 
   const health = healthOf(current, current === shipment.stages.at(-1));
   const lastMovement = shipment.lastMovement
-    ? `<t:${Math.floor(Date.parse(shipment.lastMovement) / MS_PER_SECOND)}:R>`
+    ? discordTimestamp(shipment.lastMovement)
     : undefined;
   const service = shipment.serviceType
     ? shipment.serviceType.charAt(0).toUpperCase() +

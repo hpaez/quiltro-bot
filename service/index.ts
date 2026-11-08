@@ -1,5 +1,5 @@
 import { Client, Events, GatewayIntentBits } from 'discord.js';
-import { deployCommands, deployCommandsToGuilds } from './deploy-commands';
+import { deployCommands } from './deploy-commands';
 import { handleInteraction } from './handle-interaction';
 import { config } from './helper/config';
 import { logger } from './helper/logger';
@@ -16,12 +16,8 @@ client.once(Events.ClientReady, readyClient => {
   logger.info('Discord bot is ready! 🤖');
   logger.info(`${readyClient.user.tag} has logged in!`);
 
-  // Keeps the slash commands up to date in the guilds the bot already joined.
-  void deployCommandsToGuilds([...readyClient.guilds.cache.keys()]);
-});
-
-client.on(Events.GuildCreate, guild => {
-  void deployCommands(guild.id);
+  // Keeps the slash commands up to date (they are global, so they also reach new servers).
+  void deployCommands([...readyClient.guilds.cache.keys()]);
 });
 
 client.on(Events.InteractionCreate, interaction => {

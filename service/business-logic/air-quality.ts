@@ -9,6 +9,7 @@ import type {
   AirQualityEmbedData,
   AirQualityPollutantEmbedData,
 } from './embed.types';
+import { discordTimestamp } from '../helper/date';
 
 /** Pollutants in the order the embed lists them. */
 const ORDER: readonly Pollutant[] = [
@@ -36,7 +37,6 @@ const MIN_PARTIAL_LENGTH = 4;
 /** Farthest a station may be from the city the user asked for. */
 const MAX_DISTANCE_KM = 30;
 const EARTH_RADIUS_KM = 6371;
-const MS_PER_SECOND = 1000;
 const SOURCE =
   'Fuente: SINCA (Ministerio del Medio Ambiente). Datos preliminares: pueden cambiar al validarse.';
 const MODEL_SOURCE =
@@ -227,8 +227,7 @@ function describeReading(
 
   // A pollutant that stopped reporting should not look as fresh as the others.
   if (reading.measuredAt !== latest) {
-    const unix = Math.floor(Date.parse(reading.measuredAt) / MS_PER_SECOND);
-    lines.push(`⏳ Medido <t:${unix}:R>`);
+    lines.push(`⏳ Medido ${discordTimestamp(reading.measuredAt)}`);
   }
 
   return {
@@ -285,7 +284,7 @@ export async function getAirQuality(
     description: lines.join('\n'),
     color: worst.color || UNKNOWN_COLOR,
     pollutants: readings.map(reading => describeReading(reading, latest)),
-    measuredAt: `<t:${Math.floor(Date.parse(latest) / MS_PER_SECOND)}:R>`,
+    measuredAt: discordTimestamp(latest),
     url: stationUrl(station.key),
     source: SOURCE,
   };
@@ -366,7 +365,7 @@ async function getModelAirQualityEmbed(
     description: lines.join('\n'),
     color: level?.color ?? UNKNOWN_COLOR,
     pollutants,
-    measuredAt: `<t:${Math.floor(Date.parse(model.measuredAt) / MS_PER_SECOND)}:R>`,
+    measuredAt: discordTimestamp(model.measuredAt),
     source: MODEL_SOURCE,
   };
 }

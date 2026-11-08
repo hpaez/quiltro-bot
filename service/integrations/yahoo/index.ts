@@ -1,7 +1,6 @@
-import { cached } from '../../helper/cache';
 import { NotFoundError } from '../../helper/errors';
 import { http } from '../../helper/http';
-import { callUpstream } from '../../helper/upstream';
+import { cachedUpstream } from '../../helper/upstream';
 import type { ChartResponse, Quote, SearchResponse, Ticker } from './types';
 
 export type { Quote, Ticker } from './types';
@@ -37,20 +36,17 @@ export const quoteUrl = (symbol: string): string =>
 export async function findTicker(query: string): Promise<Ticker> {
   const text = query.trim();
 
-  const found = await cached(
+  const found = await cachedUpstream(
     `yahoo:search:${text.toLowerCase()}`,
     SEARCH_TTL_MS,
-    () =>
-      callUpstream(
-        'Yahoo search',
-        '🛠️ No pude consultar Yahoo Finance. Prueba de nuevo en unos minutos.',
-        async () => {
-          const { data } = await http.get<SearchResponse>(SEARCH_URL, {
-            params: { q: text, quotesCount: 8, newsCount: 0, lang: 'es-CL' },
-          });
-          return data;
-        },
-      ),
+    'Yahoo search',
+    '🛠️ No pude consultar Yahoo Finance. Prueba de nuevo en unos minutos.',
+    async () => {
+      const { data } = await http.get<SearchResponse>(SEARCH_URL, {
+        params: { q: text, quotesCount: 8, newsCount: 0, lang: 'es-CL' },
+      });
+      return data;
+    },
   );
 
   const match = found.quotes?.find(
@@ -79,41 +75,41 @@ export async function findTicker(query: string): Promise<Ticker> {
  * @throws {UpstreamError} When Yahoo fails or sends no price.
  */
 export const getQuote = (ticker: Ticker): Promise<Quote> =>
-  cached(`yahoo:quote:${ticker.symbol}`, QUOTE_TTL_MS, () =>
-    callUpstream(
-      'Yahoo chart',
-      '🛠️ Encontré el instrumento, pero Yahoo Finance no me dio su precio. Prueba de nuevo en unos minutos.',
-      async () => {
-        const { data } = await http.get<ChartResponse>(
-          `${CHART_URL}/${encodeURIComponent(ticker.symbol)}`,
-          { params: { interval: '1d', range: '1d' } },
-        );
+  cachedUpstream(
+    `yahoo:quote:${ticker.symbol}`,
+    QUOTE_TTL_MS,
+    'Yahoo chart',
+    '🛠️ Encontré el instrumento, pero Yahoo Finance no me dio su precio. Prueba de nuevo en unos minutos.',
+    async () => {
+      const { data } = await http.get<ChartResponse>(
+        `${CHART_URL}/${encodeURIComponent(ticker.symbol)}`,
+        { params: { interval: '1d', range: '1d' } },
+      );
 
-        const meta = data.chart?.result?.[0]?.meta;
-        if (
-          typeof meta?.regularMarketPrice !== 'number' ||
-          typeof meta.regularMarketTime !== 'number'
-        ) {
-          throw new Error('chart without price');
-        }
+      const meta = data.chart?.result?.[0]?.meta;
+      if (
+        typeof meta?.regularMarketPrice !== 'number' ||
+        typeof meta.regularMarketTime !== 'number'
+      ) {
+        throw new Error('chart without price');
+      }
 
-        return {
-          symbol: ticker.symbol,
-          name: meta.longName ?? meta.shortName ?? ticker.name,
-          kind: meta.instrumentType ?? ticker.kind,
-          exchange: meta.fullExchangeName ?? ticker.exchange,
-          currency: meta.currency ?? '',
-          price: meta.regularMarketPrice,
-          previousClose: meta.chartPreviousClose,
-          dayHigh: meta.regularMarketDayHigh,
-          dayLow: meta.regularMarketDayLow,
-          weekHigh52: meta.fiftyTwoWeekHigh,
-          weekLow52: meta.fiftyTwoWeekLow,
-          volume: meta.regularMarketVolume,
-          priceTime: new Date(
-            meta.regularMarketTime * MS_PER_SECOND,
-          ).toISOString(),
-        };
-      },
-    ),
+      return {
+        symbol: ticker.symbol,
+        name: meta.longName ?? meta.shortName ?? ticker.name,
+        kind: meta.instrumentType ?? ticker.kind,
+        exchange: meta.fullExchangeName ?? ticker.exchange,
+        currency: meta.currency ?? '',
+        price: meta.regularMarketPrice,
+        previousClose: meta.chartPreviousClose,
+        dayHigh: meta.regularMarketDayHigh,
+        dayLow: meta.regularMarketDayLow,
+        weekHigh52: meta.fiftyTwoWeekHigh,
+        weekLow52: meta.fiftyTwoWeekLow,
+        volume: meta.regularMarketVolume,
+        priceTime: new Date(
+          meta.regularMarketTime * MS_PER_SECOND,
+        ).toISOString(),
+      };
+    },
   );

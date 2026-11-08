@@ -3,8 +3,8 @@ import { findTicker, getQuote, quoteUrl } from '../integrations/yahoo';
 import type { Quote } from '../integrations/yahoo';
 import type { MarketEmbedData, MarketEmbedField } from './embed.types';
 import { NOT_ADVICE, trendOf } from './market';
+import { discordTimestamp } from '../helper/date';
 
-const MS_PER_SECOND = 1000;
 const SOURCE = `Fuente: Yahoo Finance. Los precios pueden venir con retraso. ${NOT_ADVICE}`;
 
 /** Names of the kinds of ticker, for the title. */
@@ -95,8 +95,7 @@ export async function getStock(query: string): Promise<MarketEmbedData> {
       `${trend.icon} ${formatMoney(change, quote.currency)} (${formatPercent(percent)}) respecto al cierre anterior`,
     );
   }
-  const seconds = Math.floor(Date.parse(quote.priceTime) / MS_PER_SECOND);
-  lines.push(`🕒 Último precio <t:${seconds}:R>`);
+  lines.push(`🕒 Último precio ${discordTimestamp(quote.priceTime)}`);
 
   const kind = KIND_LABELS[quote.kind] ?? quote.kind;
   const exchange = quote.exchange ? ` · ${quote.exchange}` : '';
