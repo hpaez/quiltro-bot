@@ -366,7 +366,7 @@ describe('/nowplaying', () => {
 });
 
 describe('/play', () => {
-  const stageChannel = { isVoiceBased: () => true, joinable: true };
+  const stageChannel = { isVoiceBased: (): boolean => true, joinable: true };
   const voiceChannel = { ...stageChannel, speakable: true };
 
   it.each([
@@ -397,7 +397,7 @@ describe('/play', () => {
   it.each([
     ['a voice channel', voiceChannel],
     ['a stage channel, which has no speakable', stageChannel],
-    ['a channel that is not for voice', { isVoiceBased: () => false }],
+    ['a channel that is not for voice', { isVoiceBased: (): boolean => false }],
     ['a channel the bot does not know', undefined],
   ])('[SUCCESS] plays in %s', async (_, channel) => {
     vi.mocked(playMusic).mockResolvedValue({
