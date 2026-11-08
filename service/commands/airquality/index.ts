@@ -26,8 +26,10 @@ export const data = new SlashCommandBuilder()
 export async function execute(interaction: ChatInputCommandInteraction) {
   const airQuality = await getAirQuality(getSearchTerm(interaction));
 
+  const linkRow = buildAirQualityLinkRow(airQuality);
+
   return interaction.editReply({
     embeds: [buildAirQualityEmbed(airQuality)],
-    components: [buildAirQualityLinkRow(airQuality)],
+    components: linkRow ? [linkRow] : [],
   });
 }

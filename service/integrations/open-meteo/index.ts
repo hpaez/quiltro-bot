@@ -2,15 +2,29 @@ import { NotFoundError, UpstreamError } from '../../helper/errors';
 import { http } from '../../helper/http';
 import { callUpstream } from '../../helper/upstream';
 import type {
+  AirQualityResponse,
   City,
   DailyWeather,
   ForecastResponse,
   GeocodingResponse,
+  ModelAirQuality,
 } from './types';
+
+export type { City, ModelAirQuality } from './types';
 
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
+const AIR_QUALITY_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality';
 const LANGUAGE = 'es';
+const AIR_QUALITY_FIELDS = [
+  'pm2_5',
+  'pm10',
+  'ozone',
+  'nitrogen_dioxide',
+  'sulphur_dioxide',
+  'carbon_monoxide',
+  'us_aqi',
+].join(',');
 const DAILY_FIELDS = [
   'weather_code',
   'temperature_2m_max',
@@ -111,5 +125,54 @@ export async function getDailyForecast(
     precipitationProbability:
       daily.precipitation_probability_max[0] ?? undefined,
     uvIndex: daily.uv_index_max[0] ?? undefined,
+  };
+}
+
+/**
+ * Gets the air quality the CAMS model estimates now for a place. It is a model, not
+ * a measurement, so it is only the backup of the official stations.
+ *
+ * @param latitude - Latitude of the place.
+ * @param longitude - Longitude of the place.
+ * @returns The estimated values of the current hour.
+ * @throws {UpstreamError} When Open-Meteo fails or has no values for the place.
+ */
+export async function getModelAirQuality(
+  latitude: number,
+  longitude: number,
+): Promise<ModelAirQuality> {
+  const body = await callUpstream(
+    'Open-Meteo air quality',
+    '🌬️ No pude consultar la calidad del aire: ni el SINCA ni el servicio de respaldo (Open-Meteo) responden. Prueba de nuevo en unos minutos.',
+    async () => {
+      const { data } = await http.get<AirQualityResponse>(AIR_QUALITY_URL, {
+        params: {
+          latitude,
+          longitude,
+          current: AIR_QUALITY_FIELDS,
+          timezone: 'GMT',
+        },
+      });
+      return data;
+    },
+  );
+
+  const { current } = body;
+  if (!current) {
+    throw new UpstreamError(
+      '🌬️ El servicio de respaldo (Open-Meteo) no tiene datos de calidad del aire para ese lugar.',
+    );
+  }
+
+  return {
+    // `timezone=GMT` makes the hour come in UTC but without the `Z`.
+    measuredAt: new Date(`${current.time}:00Z`).toISOString(),
+    usAqi: current.us_aqi ?? undefined,
+    pm25: current.pm2_5 ?? undefined,
+    pm10: current.pm10 ?? undefined,
+    ozone: current.ozone ?? undefined,
+    nitrogenDioxide: current.nitrogen_dioxide ?? undefined,
+    sulphurDioxide: current.sulphur_dioxide ?? undefined,
+    carbonMonoxide: current.carbon_monoxide ?? undefined,
   };
 }

@@ -122,6 +122,9 @@ async function describeLocation(
   quake: Earthquake,
   fallback: string | undefined,
 ): Promise<string | undefined> {
+  if (quake.latitude === undefined || quake.longitude === undefined) {
+    return fallback;
+  }
   const place = await reverseGeocode(quake.latitude, quake.longitude);
   if (place?.kind === 'land') {
     return [place.region, place.country].filter(Boolean).join(', ');
@@ -183,7 +186,7 @@ export async function getLatestEarthquakes(
   const items = await Promise.all(quakes.map(describeEarthquake));
 
   return {
-    title: `Últimos ${quakes.length} sismos de M ${String(min).replace('.', ',')} o más · ${SCOPES[source]}`,
+    title: `${quakes.length === 1 ? 'Último sismo' : `Últimos ${quakes.length} sismos`} de M ${String(min).replace('.', ',')} o más · ${SCOPES[source]}`,
     maxMagnitude: Math.max(...quakes.map(quake => quake.magnitude)),
     items,
     source: `Fuente: ${SOURCE_NAMES[source]}. ${PRELIMINARY}`,

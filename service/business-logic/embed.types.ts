@@ -377,13 +377,35 @@ export interface AirQualityEmbedData {
   place: string;
   /** How the air is and which station says so; it also says how far it is when it is only nearby. */
   description: string;
-  /** Color SINCA gives the worst status of the station. */
+  /** Color of the worst status (the one SINCA gives, or the one of the US AQI). */
   color: number;
   pollutants: AirQualityPollutantEmbedData[];
   /** Moment of the latest measurement, as a Discord timestamp. */
   measuredAt: string;
-  /** Page of the station on SINCA. */
+  /** Page of the station on SINCA; missing when the data comes from the backup model. */
+  url?: string;
+  /** Where the data comes from, and its limits. */
+  source: string;
+}
+
+/** A field of a market embed. */
+export interface MarketEmbedField {
+  name: string;
+  value: string;
+  inline?: boolean;
+}
+
+/** What the `/stock` and `/crypto` embeds show about an asset. */
+export interface MarketEmbedData {
+  /** Name of the asset with its ticker. */
+  title: string;
+  /** Page of the asset (Yahoo Finance, CoinMarketCap). */
   url: string;
+  /** Price, change and when it was taken. */
+  description: string;
+  /** Green when it goes up, red when it goes down. */
+  color: number;
+  fields: MarketEmbedField[];
   /** Where the data comes from, and its limits. */
   source: string;
 }
