@@ -2,6 +2,7 @@ import { Client, Events, GatewayIntentBits } from 'discord.js';
 import { deployCommands } from './deploy-commands';
 import { handleInteraction } from './handle-interaction';
 import { config } from './helper/config';
+import { startHealthHeartbeat } from './helper/health';
 import { logger } from './helper/logger';
 
 const client = new Client({
@@ -15,6 +16,9 @@ const client = new Client({
 client.once(Events.ClientReady, readyClient => {
   logger.info('Discord bot is ready! 🤖');
   logger.info(`${readyClient.user.tag} has logged in!`);
+
+  // Lets the Docker healthcheck know the bot is connected.
+  startHealthHeartbeat(readyClient);
 
   // Keeps the slash commands up to date (they are global, so they also reach new servers).
   void deployCommands([...readyClient.guilds.cache.keys()]);

@@ -3,14 +3,18 @@ name: Quality Checks
 on:
   pull_request:
     branches: [master]
-  push:
-    branches: [master]
   # Actions -> Quality Checks -> Run workflow.
   workflow_dispatch:
+  # Called by deploy.yml, which runs on every push to master: the checks run there,
+  # right before the deploy, so they are not repeated with a `push` trigger here.
+  workflow_call:
 
-# Cancel the previous run of the same PR when new commits are pushed.
+# Cancel the previous run of the same PR when new commits are pushed. The workflow
+# name is part of the group: when deploy.yml calls this file, github.workflow is
+# "Deploy to VPS", so a deploy never cancels (or gets cancelled by) a manual run
+# of these checks on the same branch.
 concurrency:
-  group: quality-checks-${{ github.ref }}
+  group: quality-checks-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:

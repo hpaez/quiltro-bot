@@ -1,8 +1,12 @@
-import * as cheerio from 'cheerio';
 import { NotFoundError } from '../../helper/errors';
 import { http } from '../../helper/http';
 import { callUpstream } from '../../helper/upstream';
-import type { SteamApp, SteamAppDetailsResponse, SteamGame } from './types';
+import type {
+  SteamApp,
+  SteamAppDetailsResponse,
+  SteamGame,
+  SteamStoreSearchResponse,
+} from './types';
 
 const BASE_URL = 'https://store.steampowered.com';
 const COUNTRY = 'CL';
@@ -15,31 +19,30 @@ const COUNTRY = 'CL';
  * @throws {NotFoundError} When the store has no result.
  */
 export async function searchGame(name: string): Promise<SteamGame> {
-  const html = await callUpstream(
+  const search = await callUpstream(
     'Steam search',
     `🛠️ Steam no me respondió al buscar **${name}**. Prueba de nuevo en unos minutos.`,
     async () => {
-      const { data } = await http.get<string>(`${BASE_URL}/search`, {
-        params: { term: name },
-      });
+      const { data } = await http.get<SteamStoreSearchResponse>(
+        `${BASE_URL}/api/storesearch/`,
+        { params: { term: name, cc: COUNTRY } },
+      );
       return data;
     },
   );
 
-  // Bundles list several ids ("1,2,3"); the first one is the main app.
-  const appId = cheerio
-    .load(html)('.search_result_row:first')
-    .attr('data-ds-appid')
-    ?.split(',')[0];
+  // Store packages ("sub") use a different id space than apps, and
+  // `appdetails` does not know them, so only apps are candidates.
+  const appId = search.items?.find(item => item.type === 'app')?.id;
 
-  if (!appId) {
+  if (appId === undefined) {
     throw new NotFoundError(
       `🔍 No encontré **${name}** en Steam. Prueba con el nombre completo del juego.`,
       'confused gamer',
     );
   }
 
-  return getGame(appId);
+  return getGame(String(appId));
 }
 
 /**

@@ -1,8 +1,17 @@
 name: Deploy to VPS
 
-# Manual only for now (Actions -> Deploy to VPS -> Run workflow).
-# Once the VPS deploy is verified, change the trigger to `push` on master.
+# Runs on every push to master, which is what merging a PR does, and can also be
+# started by hand (Actions -> Deploy to VPS -> Run workflow). The quality checks
+# run first (job `checks`), so a broken master never reaches the VPS.
 on:
+  push:
+    branches: [master]
+    # A push that only touches these files does not deploy. If it also touches
+    # anything else (code, Dockerfile, workflows...), it does.
+    paths-ignore:
+      - '**/*.md'
+      - '.github/dependabot.yml'
+      - '.vscode/**'
   workflow_dispatch:
 
 concurrency:
@@ -13,7 +22,16 @@ env:
   IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
+  # The same checks as every PR (lint, prettier, typecheck, build, audits).
+  # Nothing is built or deployed unless all of them pass.
+  checks:
+    name: Quality checks
+    permissions:
+      contents: read
+    uses: ./.github/workflows/quality-checks.yml
+
   build:
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -102,8 +120,15 @@ jobs:
           cd ${APP_DIR}
           export JARVIS_TAG=${JARVIS_TAG}
           docker compose pull
-          docker compose up -d --remove-orphans
-          docker image prune -f
           docker logout ghcr.io
+          # --wait blocks until the container reports healthy (HEALTHCHECK in the
+          # Dockerfile) and fails when it does not, so a bot that starts but never
+          # connects to Discord fails the deploy instead of looking successful.
+          if ! docker compose up -d --remove-orphans --wait --wait-timeout 120; then
+            docker compose ps
+            docker compose logs --tail 50
+            exit 1
+          fi
+          docker image prune -f
           docker compose ps
           REMOTE

@@ -2,33 +2,31 @@ import { UpstreamError } from '../helper/errors';
 import { logger } from '../helper/logger';
 import { formatNumber } from '../helper/price';
 import { shorten } from '../helper/string';
-import { findTitle, getDetails } from '../integrations/imdb';
-import type { ImdbDetails } from '../integrations/imdb';
+import { searchDetails } from '../integrations/justwatch';
+import type { JustWatchDetails } from '../integrations/justwatch';
+import { findTitle } from '../integrations/imdb';
+import type { ImdbTitle } from '../integrations/imdb';
 import type { ImdbEmbedData, MarketEmbedField } from './embed.types';
 
+const JUSTWATCH_URL = 'https://www.justwatch.com';
 const MAX_PLOT_LENGTH = 400;
-const SECONDS_PER_MINUTE = 60;
+/** How many JustWatch results to look through for the title IMDb found. */
+const DETAILS_CANDIDATES = 10;
 const MINUTES_PER_HOUR = 60;
 
 /** Names of the kinds of title, for the embed. */
-const KIND_LABELS: Record<string, string> = {
+const KIND_LABELS: Record<JustWatchDetails['kind'], string> = {
   movie: 'Película',
-  tvSeries: 'Serie',
-  tvMiniSeries: 'Miniserie',
-  tvMovie: 'Película para TV',
-  tvSpecial: 'Especial de TV',
-  tvShort: 'Corto de TV',
-  short: 'Cortometraje',
+  series: 'Serie',
 };
 
 /**
  * Writes a length the way people say it.
  *
- * @param seconds - Length in seconds.
+ * @param minutes - Length in minutes.
  * @returns For example `2 h 28 min`, or `45 min`.
  */
-function formatRuntime(seconds: number): string {
-  const minutes = Math.round(seconds / SECONDS_PER_MINUTE);
+function formatRuntime(minutes: number): string {
   const hours = Math.floor(minutes / MINUTES_PER_HOUR);
   const rest = minutes % MINUTES_PER_HOUR;
 
@@ -37,48 +35,40 @@ function formatRuntime(seconds: number): string {
 }
 
 /**
- * Builds the fields, leaving out what IMDb did not send.
+ * Builds the fields, leaving out what is not known.
  *
- * @param details - What IMDb knows about the title.
- * @param cast - Main actors from the search box.
+ * @param details - What JustWatch knows about the title.
+ * @param cast - Main actors from the IMDb search box.
  * @returns The fields in the order the embed shows them.
  */
 function buildFields(
-  details: ImdbDetails | undefined,
+  details: JustWatchDetails | undefined,
   cast: string | undefined,
 ): MarketEmbedField[] {
   const rating =
-    details?.rating === undefined
+    details?.imdbScore === undefined
       ? undefined
-      : `⭐ **${formatNumber(details.rating, 1)}** / 10${
-          details.votes === undefined
+      : `⭐ **${formatNumber(details.imdbScore, 1)}** / 10${
+          details.imdbVotes === undefined
             ? ''
-            : ` · ${formatNumber(details.votes, 0)} votos`
+            : ` · ${formatNumber(details.imdbVotes, 0)} votos`
+        }`;
+  const runtime =
+    details?.runtimeMinutes === undefined || details.runtimeMinutes === 0
+      ? undefined
+      : `${formatRuntime(details.runtimeMinutes)}${
+          details.kind === 'series' ? ' por episodio' : ''
         }`;
   const candidates: [string, string | undefined, boolean][] = [
-    ['Puntaje', rating, false],
-    [
-      'Tipo',
-      details?.kind ? (KIND_LABELS[details.kind] ?? details.kind) : undefined,
-      true,
-    ],
-    [
-      'Duración',
-      details?.runtimeSeconds === undefined
-        ? undefined
-        : `${formatRuntime(details.runtimeSeconds)}${
-            details.kind === 'tvSeries' || details.kind === 'tvMiniSeries'
-              ? ' por episodio'
-              : ''
-          }`,
-      true,
-    ],
+    ['Puntaje', rating, true],
+    ['Tipo', details ? KIND_LABELS[details.kind] : undefined, true],
+    ['Duración', runtime, true],
     [
       'Géneros',
       details && details.genres.length > 0
         ? details.genres.join(', ')
         : undefined,
-      true,
+      false,
     ],
     ['Reparto', cast, false],
   ];
@@ -89,38 +79,51 @@ function buildFields(
 }
 
 /**
+ * Looks for the title on JustWatch to get its score, length, genres and plot.
+ * The match is by IMDb id, so a title with the same name is never mixed up.
+ *
+ * @param title - The title found on IMDb.
+ * @returns The details, or `undefined` when JustWatch fails or does not list it.
+ */
+async function findDetails(
+  title: ImdbTitle,
+): Promise<JustWatchDetails | undefined> {
+  try {
+    const candidates = await searchDetails({
+      count: DETAILS_CANDIDATES,
+      query: title.name,
+    });
+    return candidates.find(candidate => candidate.imdbId === title.id);
+  } catch (error) {
+    // Without the details the title is still worth showing.
+    if (!(error instanceof UpstreamError)) throw error;
+    logger.warn(
+      'JustWatch details unavailable, showing the search result only',
+    );
+    return undefined;
+  }
+}
+
+/**
  * Finds a movie or series and gathers its IMDb rating and details.
  *
  * @param query - Title written by the user.
  * @returns What the embed shows.
  * @throws {NotFoundError} When nothing matches.
- * @throws {UpstreamError} When the search fails.
+ * @throws {UpstreamError} When the IMDb search fails.
  */
 export async function getImdb(query: string): Promise<ImdbEmbedData> {
   const title = await findTitle(query);
-
-  // Without the details the title is still worth showing.
-  let details: ImdbDetails | undefined;
-  try {
-    details = await getDetails(title.id);
-  } catch (error) {
-    if (!(error instanceof UpstreamError)) throw error;
-    logger.warn('IMDb details unavailable, showing the search result only');
-  }
-
-  const years = title.year
-    ? details?.endYear && details.endYear !== title.year
-      ? ` (${title.year}–${details.endYear})`
-      : ` (${title.year})`
-    : '';
+  const details = await findDetails(title);
 
   return {
-    title: `${title.name}${years}`,
+    title: title.year ? `${title.name} (${title.year})` : title.name,
     url: `https://www.imdb.com/title/${title.id}/`,
-    description: details?.plot
-      ? shorten(details.plot, MAX_PLOT_LENGTH)
-      : 'IMDb no entregó la sinopsis.',
+    description: details?.description
+      ? shorten(details.description, MAX_PLOT_LENGTH)
+      : undefined,
     poster: title.poster,
     fields: buildFields(details, title.cast),
+    justWatchUrl: details ? `${JUSTWATCH_URL}${details.fullPath}` : undefined,
   };
 }

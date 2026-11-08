@@ -2,14 +2,12 @@ import { NotFoundError } from '../../helper/errors';
 import { dig, isRecord, numberOf, stringOf } from '../../helper/guards';
 import { http } from '../../helper/http';
 import { cachedUpstream } from '../../helper/upstream';
-import type { ImdbDetails, ImdbTitle } from './types';
+import type { ImdbTitle } from './types';
 
-export type { ImdbDetails, ImdbTitle } from './types';
+export type { ImdbTitle } from './types';
 
 const SUGGESTION_URL = 'https://v3.sg.media-imdb.com/suggestion/x';
-const GRAPHQL_URL = 'https://api.graphql.imdb.com/';
 const SEARCH_TTL_MS = 60 * 60_000;
-const DETAILS_TTL_MS = 60 * 60_000;
 const TITLE_ID = /^tt\d+$/;
 /** Kinds of title the command shows (people, franchises and the like are left out). */
 const TITLE_KINDS = new Set([
@@ -21,18 +19,6 @@ const TITLE_KINDS = new Set([
   'tvShort',
   'short',
 ]);
-
-const DETAILS_QUERY = `
-query Title($id: ID!) {
-  title(id: $id) {
-    titleType { id }
-    releaseYear { endYear }
-    ratingsSummary { aggregateRating voteCount }
-    runtime { seconds }
-    genres { genres { text } }
-    plot { plotText { plainText } }
-  }
-}`;
 
 /**
  * Checks one suggestion of the search box.
@@ -95,41 +81,3 @@ export async function findTitle(query: string): Promise<ImdbTitle> {
   }
   return first;
 }
-
-/**
- * Gets the rating, length, genres and plot of a title.
- *
- * @param id - IMDb id of the title (`tt1375666`).
- * @returns What IMDb knows about it.
- * @throws {UpstreamError} When IMDb fails or does not know the title.
- */
-export const getDetails = (id: string): Promise<ImdbDetails> =>
-  cachedUpstream(
-    `imdb:details:${id}`,
-    DETAILS_TTL_MS,
-    'IMDb details',
-    '🛠️ Encontré el título, pero IMDb no me dio sus detalles.',
-    async () => {
-      const { data } = await http.post<unknown>(GRAPHQL_URL, {
-        query: DETAILS_QUERY,
-        variables: { id },
-      });
-      const title = dig(data, 'data', 'title');
-      if (!isRecord(title)) throw new Error('Unexpected IMDb details');
-
-      const genres = dig(title, 'genres', 'genres');
-      return {
-        kind: stringOf(dig(title, 'titleType', 'id')),
-        rating: numberOf(dig(title, 'ratingsSummary', 'aggregateRating')),
-        votes: numberOf(dig(title, 'ratingsSummary', 'voteCount')),
-        runtimeSeconds: numberOf(dig(title, 'runtime', 'seconds')),
-        endYear: numberOf(dig(title, 'releaseYear', 'endYear')),
-        genres: Array.isArray(genres)
-          ? (genres as unknown[]).flatMap(
-              genre => stringOf(dig(genre, 'text')) ?? [],
-            )
-          : [],
-        plot: stringOf(dig(title, 'plot', 'plotText', 'plainText')),
-      };
-    },
-  );

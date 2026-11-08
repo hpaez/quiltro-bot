@@ -39,15 +39,51 @@ export interface JustWatchGraphqlNode {
   offers?: JustWatchGraphqlOffer[] | null;
 }
 
+/** A title node of the details search (scores, length, genres and plot). */
+export interface JustWatchGraphqlDetailsNode {
+  /** `Movie` or `Show`. */
+  __typename: string;
+  content: {
+    shortDescription?: string | null;
+    runtime?: number | null;
+    genres?: { translation?: string | null }[] | null;
+    externalIds?: { imdbId?: string | null } | null;
+    scoring?: {
+      imdbScore?: number | null;
+      imdbVotes?: number | null;
+    } | null;
+    fullPath: string;
+  };
+}
+
 /** Response of the JustWatch GraphQL search. */
-export interface JustWatchGraphqlResponse {
+export interface JustWatchGraphqlResponse<Node = JustWatchGraphqlNode> {
   /** Present when the query itself was rejected. */
   errors?: { message: string }[];
   data?: {
     popularTitles?: {
-      edges?: { node: JustWatchGraphqlNode }[];
+      edges?: { node: Node }[];
     };
   };
+}
+
+/** What JustWatch knows about a title, besides where to watch it. */
+export interface JustWatchDetails {
+  /** IMDb id of the title (`tt0141842`), to tell titles with the same name apart. */
+  imdbId?: string;
+  /** Whether it is a movie or a series. */
+  kind: 'movie' | 'series';
+  /** Path of the title page on JustWatch. */
+  fullPath: string;
+  /** Plot, in the requested language. */
+  description?: string;
+  /** Minutes of the movie, or of each episode of a series. */
+  runtimeMinutes?: number;
+  /** Genres, in the requested language. */
+  genres: string[];
+  /** IMDb average vote, from 1 to 10. */
+  imdbScore?: number;
+  imdbVotes?: number;
 }
 
 /** Parameters of a JustWatch title search. */
