@@ -13,10 +13,9 @@ import type { AirQualityEmbedData } from '../../business-logic/embed.types';
  * @returns The embed ready to be sent.
  */
 export function buildAirQualityEmbed(data: AirQualityEmbedData): EmbedBuilder {
-  return new EmbedBuilder()
+  const embed = new EmbedBuilder()
     .setColor(data.color)
     .setTitle(`🌬️ Calidad del aire · ${data.place}`)
-    .setURL(data.url)
     .setDescription(
       `${data.description}\n🕒 Última medición ${data.measuredAt}`,
     )
@@ -28,21 +27,25 @@ export function buildAirQualityEmbed(data: AirQualityEmbedData): EmbedBuilder {
       })),
     )
     .setFooter({ text: data.source });
+
+  return data.url ? embed.setURL(data.url) : embed;
 }
 
 /**
  * Builds the button that opens the station on SINCA.
  *
  * @param data - The measurements, from the business logic.
- * @returns The row with the link button.
+ * @returns The row with the link button, or nothing when the data has no station page.
  */
 export const buildAirQualityLinkRow = (
   data: AirQualityEmbedData,
-): ActionRowBuilder<ButtonBuilder> =>
-  new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder()
-      .setStyle(ButtonStyle.Link)
-      .setEmoji('🌬️')
-      .setLabel('Ver en SINCA')
-      .setURL(data.url),
-  );
+): ActionRowBuilder<ButtonBuilder> | undefined =>
+  data.url
+    ? new ActionRowBuilder<ButtonBuilder>().addComponents(
+        new ButtonBuilder()
+          .setStyle(ButtonStyle.Link)
+          .setEmoji('🌬️')
+          .setLabel('Ver en SINCA')
+          .setURL(data.url),
+      )
+    : undefined;

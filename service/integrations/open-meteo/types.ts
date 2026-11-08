@@ -67,3 +67,34 @@ export interface DailyWeather {
   /** UV index, when known. */
   uvIndex?: number;
 }
+
+/** `GET air-quality-api.open-meteo.com/v1/air-quality` asking for the current values (times in GMT). */
+export interface AirQualityResponse {
+  current?: {
+    /** Hour of the values, in GMT and without offset (`2026-11-07T22:00`). */
+    time: string;
+    /** Every pollutant is in µg/m³; the field is `null` when the model has no value. */
+    pm2_5: number | null;
+    pm10: number | null;
+    ozone: number | null;
+    nitrogen_dioxide: number | null;
+    sulphur_dioxide: number | null;
+    carbon_monoxide: number | null;
+    /** US Air Quality Index (0-500). */
+    us_aqi: number | null;
+  };
+}
+
+/** Air quality the CAMS model estimates for a place, in our own shape (µg/m³). */
+export interface ModelAirQuality {
+  /** ISO date of the hour the values are for. */
+  measuredAt: string;
+  /** US Air Quality Index, when known. */
+  usAqi?: number;
+  pm25?: number;
+  pm10?: number;
+  ozone?: number;
+  nitrogenDioxide?: number;
+  sulphurDioxide?: number;
+  carbonMonoxide?: number;
+}

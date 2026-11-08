@@ -17,8 +17,9 @@ export interface Earthquake {
   magnitudeType?: string;
   /** Depth of the focus in kilometers, when the source says it. */
   depthKm?: number;
-  latitude: number;
-  longitude: number;
+  /** Where it happened; the CSN list does not say it until the report of the event is read. */
+  latitude?: number;
+  longitude?: number;
   /**
    * Where it happened, in the words and language of the source
    * (`45 km SW of Valparaíso, Chile` or `54 km al O de Tongoy`).

@@ -1,48 +1,19 @@
 import * as cheerio from 'cheerio';
+import { chileDateTimeToIso } from '../../helper/date';
 import { http } from '../../helper/http';
 import { callUpstream } from '../../helper/upstream';
 import type { Earthquake } from './types';
 
 /** Page of the Centro Sismológico Nacional (U. de Chile) with its latest earthquakes. */
-const URL = 'https://www.sismologia.cl/';
-const UTC_DATE = /(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/;
+const SITE = 'https://www.sismologia.cl';
+/** Every earthquake of the list links to its own report under this path. */
+const REPORT_PATH = '/sismicidad/informes/';
+/** `2026-11-07 18:48:49`, the local time the list shows. */
+const LOCAL_TIME = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2}(?::\d{2})?)$/;
+/** `21:48:49 07/11/2026`, the UTC time a report shows. */
+const UTC_TIME = /(\d{2}):(\d{2}):(\d{2})\s+(\d{2})\/(\d{2})\/(\d{4})/;
+/** `2.6 MLv`: the value and, in the reports, the kind of magnitude. */
 const MAGNITUDE = /(-?\d+(?:[.,]\d+)?)\s*([A-Za-z]+)?/;
-
-/** Columns we need, found by the words of their header (the order may change). */
-interface Columns {
-  utc: number;
-  latitude: number;
-  longitude: number;
-  depth: number;
-  magnitude: number;
-  reference: number;
-}
-
-/**
- * Finds the columns of the table by their header.
- *
- * @param headers - Text of the header cells.
- * @returns The position of each column, or `undefined` when one is missing.
- */
-function findColumns(headers: string[]): Columns | undefined {
-  const find = (word: string, ...also: string[]) =>
-    headers.findIndex(
-      header =>
-        header.includes(word) && also.every(other => header.includes(other)),
-    );
-
-  const columns: Columns = {
-    utc: find('utc'),
-    latitude: find('latitud'),
-    longitude: find('longitud'),
-    depth: find('profundidad'),
-    magnitude: find('magnitud'),
-    reference: find('referencia'),
-  };
-  return Object.values(columns).every(index => index >= 0)
-    ? columns
-    : undefined;
-}
 
 /**
  * Turns a number written with a comma or a dot into a number.
@@ -56,98 +27,130 @@ function parseNumber(text: string): number | undefined {
 }
 
 /**
- * Reads one row of the table.
+ * Reads the list of latest earthquakes out of the home page. Each row has the local
+ * time (linked to the report), the place under it, the depth and the magnitude; the
+ * coordinates and the kind of magnitude are only in the report.
  *
- * @param cells - Text of the cells of the row.
- * @param columns - Where each value is.
- * @param link - Link of the row to its detail page, when it has one.
- * @returns The earthquake, or `undefined` when the row is not an event.
+ * @param html - The home page.
+ * @returns The earthquakes found, newest first, without coordinates.
+ * @throws {Error} When the page has no earthquakes in the shape we expect.
  */
-function parseRow(
-  cells: string[],
-  columns: Columns,
-  link: string | undefined,
-): Earthquake | undefined {
-  const date = UTC_DATE.exec(cells[columns.utc] ?? '');
-  const magnitude = MAGNITUDE.exec(cells[columns.magnitude] ?? '');
-  const latitude = parseNumber(cells[columns.latitude] ?? '');
-  const longitude = parseNumber(cells[columns.longitude] ?? '');
-  const reference = cells[columns.reference]?.trim();
-  const magnitudeValue = magnitude?.[1] ? parseNumber(magnitude[1]) : undefined;
+export function parseCsnList(html: string): Earthquake[] {
+  const $ = cheerio.load(html);
 
-  if (
-    !date ||
-    magnitudeValue === undefined ||
-    latitude === undefined ||
-    longitude === undefined ||
-    !reference
-  ) {
-    return undefined;
-  }
+  const quakes = $('tr')
+    .toArray()
+    .flatMap(row => {
+      const cells = $(row).children('td').toArray();
+      const link = $(row).find(`a[href*="${REPORT_PATH}"]`).first();
+      const href = link.attr('href');
+      const local = LOCAL_TIME.exec(link.text().trim());
+      if (cells.length < 3 || !href || !local) return [];
 
-  const [, year, month, day, hour, minute, second] = date;
-  return {
-    time: `${year}-${month}-${day}T${hour}:${minute}:${second}Z`,
-    magnitude: magnitudeValue,
-    magnitudeType: magnitude?.[2],
-    depthKm: parseNumber(cells[columns.depth] ?? ''),
-    latitude,
-    longitude,
-    reference,
-    url: link ? new globalThis.URL(link, URL).toString() : undefined,
-  };
+      const [, year, month, day, time] = local;
+      const place = $(cells[0]).clone();
+      place.find('a').remove();
+      const reference = place.text().replace(/\s+/g, ' ').trim();
+      const magnitude = MAGNITUDE.exec($(cells[2]).text());
+      const magnitudeValue = magnitude?.[1]
+        ? parseNumber(magnitude[1])
+        : undefined;
+      const moment = chileDateTimeToIso(`${day}-${month}-${year} ${time}`);
+
+      if (!moment || !reference || magnitudeValue === undefined) return [];
+      return [
+        {
+          time: moment,
+          magnitude: magnitudeValue,
+          depthKm: parseNumber($(cells[1]).text()),
+          reference,
+          url: new globalThis.URL(href, SITE).toString(),
+        } satisfies Earthquake,
+      ];
+    })
+    .sort((first, second) => second.time.localeCompare(first.time));
+
+  if (quakes.length === 0) throw new Error('earthquake table not found');
+  return quakes;
 }
 
 /**
- * Reads the table of latest earthquakes out of the page.
+ * Adds to an earthquake what only its report says: the exact UTC time, the
+ * coordinates and the kind of magnitude.
  *
- * @param html - The page.
- * @returns The earthquakes found, newest first.
- * @throws {Error} When there is no table with the columns we need.
+ * @param quake - An earthquake of the list.
+ * @param html - The report page of that earthquake.
+ * @returns The earthquake with the extra data.
+ * @throws {Error} When the report has no coordinates.
  */
-export function parseCsnPage(html: string): Earthquake[] {
+export function completeFromReport(
+  quake: Earthquake,
+  html: string,
+): Earthquake {
   const $ = cheerio.load(html);
 
-  for (const table of $('table').toArray()) {
-    const headers = $(table)
-      .find('th')
-      .toArray()
-      .map(cell => $(cell).text().trim().toLowerCase());
-    const columns = findColumns(headers);
-    if (!columns) continue;
+  const values = new Map<string, string>();
+  $('table.informe tr').each((_index, row) => {
+    const cells = $(row).children('td');
+    if (cells.length < 2) return;
+    values.set(
+      $(cells[0]).text().trim().toLowerCase(),
+      $(cells[1]).text().replace(/\s+/g, ' ').trim(),
+    );
+  });
 
-    return $(table)
-      .find('tr')
-      .toArray()
-      .flatMap(row => {
-        const cells = $(row)
-          .children('td')
-          .toArray()
-          .map(cell => $(cell).text().replace(/\s+/g, ' ').trim());
-        if (cells.length === 0) return [];
-        const link = $(row).find('a[href]').first().attr('href');
-        const quake = parseRow(cells, columns, link);
-        return quake ? [quake] : [];
-      })
-      .sort((first, second) => second.time.localeCompare(first.time));
+  const latitude = parseNumber(values.get('latitud') ?? '');
+  const longitude = parseNumber(values.get('longitud') ?? '');
+  if (latitude === undefined || longitude === undefined) {
+    throw new Error('report without coordinates');
   }
 
-  throw new Error('earthquake table not found');
+  const utc = UTC_TIME.exec(values.get('hora utc') ?? '');
+  const magnitude = MAGNITUDE.exec(values.get('magnitud') ?? '');
+
+  return {
+    ...quake,
+    time: utc
+      ? `${utc[6]}-${utc[5]}-${utc[4]}T${utc[1]}:${utc[2]}:${utc[3]}Z`
+      : quake.time,
+    magnitudeType: magnitude?.[2] ?? quake.magnitudeType,
+    latitude,
+    longitude,
+  };
 }
 
 /**
  * Gets the latest earthquakes in Chile from the Centro Sismológico Nacional.
  *
- * @returns The earthquakes, newest first (all of the page; filtering is up to the caller).
- * @throws {UpstreamError} When the page fails or its table changed.
+ * @returns The earthquakes, newest first, without coordinates (see {@link completeCsnEarthquake}).
+ * @throws {UpstreamError} When the page fails or its list changed.
  */
 export const fetchCsnEarthquakes = (): Promise<Earthquake[]> =>
   callUpstream(
     'CSN earthquakes',
     '🛠️ No pude traer los sismos del Centro Sismológico: su página no responde o cambió. Prueba con `source: USGS`.',
     async () => {
-      const { data } = await http.get<unknown>(URL);
+      const { data } = await http.get<unknown>(`${SITE}/`);
       if (typeof data !== 'string') throw new Error('unexpected answer');
-      return parseCsnPage(data);
+      return parseCsnList(data);
+    },
+  );
+
+/**
+ * Reads the report of an earthquake to get its coordinates and its kind of magnitude.
+ *
+ * @param quake - An earthquake of the list (it must have the address of its report).
+ * @returns The earthquake with the extra data.
+ * @throws {UpstreamError} When the report fails or has no coordinates.
+ */
+export const completeCsnEarthquake = (quake: Earthquake): Promise<Earthquake> =>
+  callUpstream(
+    'CSN earthquake report',
+    '🛠️ No pude leer el informe del sismo en el Centro Sismológico.',
+    async () => {
+      if (!quake.url) throw new Error('earthquake without report');
+      const { data } = await http.get<unknown>(quake.url);
+      if (typeof data !== 'string') throw new Error('unexpected answer');
+      return completeFromReport(quake, data);
     },
   );

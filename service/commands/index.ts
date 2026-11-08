@@ -14,6 +14,8 @@ import * as domain from './domain';
 import * as earthquake from './earthquake';
 import * as tracking from './tracking';
 import * as airquality from './airquality';
+import * as stock from './stock';
+import * as crypto from './crypto';
 import * as bdo from './bdo';
 
 /** A slash command available to the bot. */
@@ -43,6 +45,8 @@ export const commandList: Command[] = [
   earthquake,
   tracking,
   airquality,
+  stock,
+  crypto,
   bdo,
 ];
 
