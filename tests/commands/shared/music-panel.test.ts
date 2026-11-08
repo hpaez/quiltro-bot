@@ -1,0 +1,353 @@
+import type { Client } from 'discord.js';
+import type { LavalinkManager } from 'lavalink-client';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  cancelIdleLeave,
+  getNowPlaying,
+} from '../../../service/business-logic/music';
+import {
+  clearPanel,
+  watchPlayers,
+} from '../../../service/commands/shared/music-panel';
+import { logger } from '../../../service/helper/logger';
+import { peekLavalink } from '../../../service/integrations/lavalink';
+import {
+  type FakePlayer,
+  asPlayer,
+  makeMusicTrack,
+  makePlayer,
+  makeTrack,
+} from '../../support/music';
+
+vi.mock('../../../service/business-logic/music');
+vi.mock('../../../service/integrations/lavalink');
+vi.mock('../../../service/helper/logger', () => ({
+  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+}));
+
+type Handler = (...args: unknown[]) => void;
+
+/** Lets the work that the handlers start in the background finish. */
+const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+
+/** A message the bot sent, which remembers how it was edited. */
+const fakeMessage = () => ({ edit: vi.fn(() => Promise.resolve()) });
+
+/** A channel the bot can write in (or not), found by the client when it is asked for. */
+function fakeClient(channel: unknown) {
+  const send = vi.fn();
+  const fetch = vi.fn(() => Promise.resolve(channel));
+
+  return {
+    client: { channels: { fetch } } as unknown as Client,
+    fetch,
+    send,
+  };
+}
+
+/** Starts watching and gives back the handler of each event of the Lavalink client. */
+function watch(client: Client) {
+  const handlers = new Map<string, Handler>();
+  const on = vi.fn((event: string, handler: Handler) => {
+    handlers.set(event, handler);
+  });
+  vi.mocked(peekLavalink).mockReturnValue({ on } as unknown as LavalinkManager);
+
+  watchPlayers(client);
+
+  return {
+    on,
+    emit: (event: string, ...args: unknown[]) => {
+      handlers.get(event)?.(...args);
+      return settle();
+    },
+  };
+}
+
+let guildCounter = 0;
+/** A player in a server nobody used yet, as the panels outlive each test. */
+function freshPlayer(overrides: Partial<FakePlayer> = {}) {
+  guildCounter += 1;
+  const player = makePlayer({
+    guildId: `panel-guild-${guildCounter}`,
+    ...overrides,
+  });
+  player.queue.current = makeTrack({ uri: 'https://youtu.be/one' });
+
+  return player;
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.mocked(getNowPlaying).mockReturnValue({
+    track: makeMusicTrack(),
+    positionMs: 0,
+    paused: false,
+    volume: 50,
+    loop: 'off',
+    upNext: 0,
+  });
+});
+
+describe('watchPlayers', () => {
+  it('[ERROR] does nothing when music is not configured', () => {
+    vi.mocked(peekLavalink).mockReturnValue(undefined);
+    const { client } = fakeClient(undefined);
+
+    expect(() => {
+      watchPlayers(client);
+    }).not.toThrow();
+  });
+
+  it('[SUCCESS] listens to the events of the players', () => {
+    const { client } = fakeClient(undefined);
+
+    const { on } = watch(client);
+
+    expect(on.mock.calls.map(([event]) => event).sort()).toEqual([
+      'playerDestroy',
+      'queueEnd',
+      'trackError',
+      'trackStart',
+      'trackStuck',
+    ]);
+  });
+});
+
+describe('when a song starts', () => {
+  it('[ERROR] shows nothing when the player has no song', async () => {
+    const channel = { isSendable: () => true, send: vi.fn() };
+    const { client, fetch } = fakeClient(channel);
+    const { emit } = watch(client);
+    const player = freshPlayer();
+    player.queue.current = null;
+
+    await emit('trackStart', asPlayer(player));
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('[ERROR] shows nothing when the player has no text channel', async () => {
+    const { client, fetch } = fakeClient(undefined);
+    const { emit } = watch(client);
+
+    await emit('trackStart', asPlayer(freshPlayer({ textChannelId: null })));
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['the channel is gone', undefined],
+    ['the bot cannot write in the channel', { isSendable: () => false }],
+  ])('[ERROR] shows nothing when %s', async (_, channel) => {
+    const { client } = fakeClient(channel);
+    const { emit } = watch(client);
+
+    await emit('trackStart', asPlayer(freshPlayer()));
+
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+
+  it('[ERROR] shows nothing when the channel cannot be fetched', async () => {
+    const client = {
+      channels: { fetch: vi.fn(() => Promise.reject(new Error('Unknown'))) },
+    } as unknown as Client;
+    const { emit } = watch(client);
+
+    await emit('trackStart', asPlayer(freshPlayer()));
+
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+
+  it('[ERROR] logs it when the message cannot be sent', async () => {
+    const failure = new Error('Missing Permissions');
+    const channel = {
+      isSendable: () => true,
+      send: vi.fn(() => Promise.reject(failure)),
+    };
+    const { client } = fakeClient(channel);
+    const { emit } = watch(client);
+
+    await emit('trackStart', asPlayer(freshPlayer()));
+
+    expect(logger.error).toHaveBeenCalledWith(
+      'Could not show the player',
+      failure,
+    );
+  });
+
+  it('[SUCCESS] sends the player with its buttons', async () => {
+    const send = vi.fn(() => Promise.resolve(fakeMessage()));
+    const { client, fetch } = fakeClient({ isSendable: () => true, send });
+    const { emit } = watch(client);
+
+    await emit('trackStart', asPlayer(freshPlayer()));
+
+    expect(fetch).toHaveBeenCalledWith('text-1');
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        embeds: expect.any(Array) as unknown[],
+        components: expect.any(Array) as unknown[],
+      }),
+    );
+  });
+
+  it('[SUCCESS] retires the previous message when the next song starts', async () => {
+    const first = fakeMessage();
+    const send = vi
+      .fn()
+      .mockResolvedValueOnce(first)
+      .mockResolvedValueOnce(fakeMessage());
+    const { client } = fakeClient({ isSendable: () => true, send });
+    const { emit } = watch(client);
+    const player = freshPlayer();
+
+    await emit('trackStart', asPlayer(player));
+    await emit('trackStart', asPlayer(player));
+
+    expect(first.edit).toHaveBeenCalledWith({ components: [] });
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it('[SUCCESS] keeps the same message while one song repeats', async () => {
+    const send = vi.fn(() => Promise.resolve(fakeMessage()));
+    const { client } = fakeClient({ isSendable: () => true, send });
+    const { emit } = watch(client);
+    const player = freshPlayer({ repeatMode: 'track' });
+
+    await emit('trackStart', asPlayer(player));
+    await emit('trackStart', asPlayer(player));
+
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('when a song fails', () => {
+  const sendable = () => {
+    const send = vi.fn();
+    return { send, channel: { isSendable: () => true, send } };
+  };
+
+  it('[SUCCESS] logs the problem and tells the channel the song is skipped', async () => {
+    const { send, channel } = sendable();
+    const { client } = fakeClient(channel);
+    const { emit } = watch(client);
+    const exception = { message: 'blocked' };
+
+    await emit(
+      'trackError',
+      asPlayer(freshPlayer()),
+      makeTrack({ title: 'Broken song' }),
+      { exception },
+    );
+
+    expect(logger.warn).toHaveBeenCalledWith(
+      'A song could not be played',
+      exception,
+    );
+    expect(send).toHaveBeenCalledWith(
+      '⚠️ No pude reproducir **Broken song**. Paso a la siguiente.',
+    );
+  });
+
+  it('[SUCCESS] says "la canción" when it does not know which song failed', async () => {
+    const { send, channel } = sendable();
+    const { client } = fakeClient(channel);
+    const { emit } = watch(client);
+
+    await emit('trackError', asPlayer(freshPlayer()), null, { exception: {} });
+
+    expect(send).toHaveBeenCalledWith(
+      expect.stringContaining('**la canción**'),
+    );
+  });
+
+  it('[SUCCESS] tells the channel when a song gets stuck', async () => {
+    const { send, channel } = sendable();
+    const { client } = fakeClient(channel);
+    const { emit } = watch(client);
+
+    await emit(
+      'trackStuck',
+      asPlayer(freshPlayer()),
+      makeTrack({ title: 'Slow song' }),
+    );
+
+    expect(send).toHaveBeenCalledWith(
+      '⚠️ Se trabó **Slow song**. Paso a la siguiente.',
+    );
+  });
+
+  it('[SUCCESS] stays quiet when there is nowhere to write', async () => {
+    const { client } = fakeClient(undefined);
+    const { emit } = watch(client);
+
+    await emit('trackStuck', asPlayer(freshPlayer()), makeTrack());
+
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+});
+
+describe('when the music ends', () => {
+  async function withPanel(player: FakePlayer) {
+    const message = fakeMessage();
+    const send = vi.fn(() => Promise.resolve(message));
+    const { client } = fakeClient({ isSendable: () => true, send });
+    const watcher = watch(client);
+    await watcher.emit('trackStart', asPlayer(player));
+
+    return { ...watcher, message };
+  }
+
+  it('[SUCCESS] takes the buttons off when the queue ends', async () => {
+    const player = freshPlayer();
+    const { emit, message } = await withPanel(player);
+
+    await emit('queueEnd', asPlayer(player));
+
+    expect(message.edit).toHaveBeenCalledWith({ components: [] });
+  });
+
+  it('[SUCCESS] cancels the idle leave and takes the buttons off when the player is destroyed', async () => {
+    const player = freshPlayer();
+    const { emit, message } = await withPanel(player);
+
+    await emit('playerDestroy', asPlayer(player));
+
+    expect(cancelIdleLeave).toHaveBeenCalledWith(player.guildId);
+    expect(message.edit).toHaveBeenCalledWith({ components: [] });
+  });
+});
+
+describe('clearPanel', () => {
+  it('[ERROR] does nothing for a server with no player on screen', async () => {
+    await expect(clearPanel('nobody-here')).resolves.toBeUndefined();
+  });
+
+  it('[ERROR] does not fail when the message is already gone', async () => {
+    const message = {
+      edit: vi.fn(() => Promise.reject(new Error('Unknown Message'))),
+    };
+    const send = vi.fn(() => Promise.resolve(message));
+    const { client } = fakeClient({ isSendable: () => true, send });
+    const { emit } = watch(client);
+    const player = freshPlayer();
+    await emit('trackStart', asPlayer(player));
+
+    await expect(clearPanel(player.guildId)).resolves.toBeUndefined();
+  });
+
+  it('[SUCCESS] takes the buttons off only once', async () => {
+    const message = fakeMessage();
+    const send = vi.fn(() => Promise.resolve(message));
+    const { client } = fakeClient({ isSendable: () => true, send });
+    const { emit } = watch(client);
+    const player = freshPlayer();
+    await emit('trackStart', asPlayer(player));
+
+    await clearPanel(player.guildId);
+    await clearPanel(player.guildId);
+
+    expect(message.edit).toHaveBeenCalledTimes(1);
+  });
+});

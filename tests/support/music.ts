@@ -1,5 +1,10 @@
+import type {
+  AutocompleteInteraction,
+  ChatInputCommandInteraction,
+} from 'discord.js';
 import type { LavalinkManager, Player, Track } from 'lavalink-client';
 import { vi } from 'vitest';
+import type { MusicTrack } from '../../service/business-logic/types/music.types';
 
 type TrackInfo = Track['info'];
 
@@ -137,3 +142,96 @@ export function makeManager(players: Record<string, FakePlayer> = {}) {
  */
 export const asPlayer = (player: FakePlayer): Player =>
   player as unknown as Player;
+
+/**
+ * Builds a song as the embeds show it; each test only says what matters to it.
+ *
+ * @param overrides - Fields to change.
+ * @returns The song.
+ */
+export const makeMusicTrack = (
+  overrides: Partial<MusicTrack> = {},
+): MusicTrack => ({
+  title: 'Song',
+  author: 'Artist',
+  url: 'https://youtu.be/id',
+  durationMs: 180_000,
+  artworkUrl: undefined,
+  isStream: false,
+  requesterId: undefined,
+  ...overrides,
+});
+
+/** What a test says about who uses a music command and from where. */
+interface FakeMusicInteractionOptions {
+  /** `null` means the command was used outside a server. */
+  guildId?: string | null;
+  channelId?: string | null;
+  userId?: string;
+  /** Voice channel the user is in; `null` for none. */
+  voiceChannelId?: string | null;
+  /** What the server knows about that voice channel (its type and permissions). */
+  voiceChannel?: unknown;
+  strings?: Record<string, string | null>;
+  integers?: Record<string, number | null>;
+  /** What the user has typed in the option being completed. */
+  focused?: string;
+}
+
+/**
+ * Builds the interaction of a music command (or of its autocomplete) that only remembers how it
+ * was answered. By default the user `user-1` is in the voice channel `voice-1` of `guild-1`.
+ *
+ * @param options - Who asks, from where, and the values of the options.
+ * @returns The interaction (as a command and as an autocomplete) and its answers.
+ */
+export function fakeMusicInteraction({
+  guildId = 'guild-1',
+  channelId = 'text-1',
+  userId = 'user-1',
+  voiceChannelId = 'voice-1',
+  voiceChannel,
+  strings = {},
+  integers = {},
+  focused = '',
+}: FakeMusicInteractionOptions = {}) {
+  const editReply = vi.fn(() => Promise.resolve());
+  const respond = vi.fn(() => Promise.resolve());
+
+  const states = new Map<string, unknown>(
+    voiceChannelId ? [[userId, { channelId: voiceChannelId }]] : [],
+  );
+  const channels = new Map<string, unknown>(
+    voiceChannel && voiceChannelId ? [[voiceChannelId, voiceChannel]] : [],
+  );
+  const interaction = {
+    guildId,
+    channelId,
+    guild:
+      guildId === null
+        ? null
+        : { voiceStates: { cache: states }, channels: { cache: channels } },
+    user: { id: userId },
+    options: {
+      getString: vi.fn((name: string) => strings[name] ?? null),
+      getInteger: vi.fn((name: string) => integers[name] ?? null),
+      getFocused: vi.fn(() => focused),
+    },
+    editReply,
+    respond,
+  };
+
+  return {
+    interaction: interaction as unknown as ChatInputCommandInteraction,
+    autocomplete: interaction as unknown as AutocompleteInteraction,
+    editReply,
+    respond,
+  };
+}
+
+/**
+ * @param editReply - The `editReply` of a fake interaction.
+ * @returns What the command answered the first time.
+ */
+export const repliedWith = (editReply: ReturnType<typeof vi.fn>): unknown =>
+  (editReply.mock.calls as unknown as [unknown][])[0]?.[0];
