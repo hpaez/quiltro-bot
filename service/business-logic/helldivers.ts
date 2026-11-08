@@ -17,6 +17,7 @@ import type {
   MajorOrderEmbedData,
 } from './embed.types';
 import { getSteamBanner } from './steam-banner';
+import { discordTimestamp } from '../helper/date';
 
 /** Meaning of the entries of `valueTypes`. */
 const ValueType = { Faction: 1, Goal: 3, Planet: 12 } as const;
@@ -163,7 +164,7 @@ function toOrderEmbedData(
         .join('\n')
         .slice(0, MAX_FIELD_LENGTH) || 'Sin objetivos',
     reward: formatReward(order),
-    expires: `<t:${Math.floor(order.expiresAt / 1000)}:R>`,
+    expires: discordTimestamp(order.expiresAt),
     isComplete: tasks.length > 0 && tasks.every(task => task.isDone),
   };
 }
@@ -188,16 +189,6 @@ export async function getHelldiversStatus(): Promise<HelldiversEmbedData> {
 }
 
 /**
- * Formats a Discord timestamp.
- *
- * @param milliseconds - Moment, in milliseconds since epoch.
- * @param style - Discord style (`R` = relative).
- * @returns The text Discord renders as a date.
- */
-const toTimestamp = (milliseconds: number, style = 'R'): string =>
-  `<t:${Math.floor(milliseconds / 1000)}:${style}>`;
-
-/**
  * Draws a progress bar of colored squares: blue for what the Helldivers have
  * liberated, black for what is left.
  *
@@ -218,7 +209,7 @@ function toBar(percent: number): string {
 function toFrontEmbedData(front: Front): FrontEmbedData {
   const progress =
     front.kind === 'defense' && front.defenseEndsAt
-      ? `🛡️ Defensa · termina ${toTimestamp(front.defenseEndsAt)}`
+      ? `🛡️ Defensa · termina ${discordTimestamp(front.defenseEndsAt)}`
       : `${toBar(front.liberated)} **${front.liberated}%**`;
 
   return {
@@ -268,13 +259,13 @@ export async function getHelldiversStation(): Promise<HelldiversStationEmbedData
       ? `${station.planet.name} (${station.planet.sector})`
       : undefined,
     electionEnds: station?.electionEndsAt
-      ? toTimestamp(station.electionEndsAt)
+      ? discordTimestamp(station.electionEndsAt)
       : undefined,
     actions: (station?.actions ?? []).map(action => ({
       name: action.name,
       description: truncate(action.description, MAX_ACTION_LENGTH),
       state: action.state,
-      endsAt: action.endsAt ? toTimestamp(action.endsAt) : undefined,
+      endsAt: action.endsAt ? discordTimestamp(action.endsAt) : undefined,
     })),
     image,
   };

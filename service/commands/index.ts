@@ -16,6 +16,10 @@ import * as tracking from './tracking';
 import * as airquality from './airquality';
 import * as stock from './stock';
 import * as crypto from './crypto';
+import * as teleton from './teleton';
+import * as solotodo from './solotodo';
+import * as knasta from './knasta';
+import * as imdb from './imdb';
 import * as bdo from './bdo';
 
 /** A slash command available to the bot. */
@@ -47,6 +51,10 @@ export const commandList: Command[] = [
   airquality,
   stock,
   crypto,
+  teleton,
+  solotodo,
+  knasta,
+  imdb,
   bdo,
 ];
 

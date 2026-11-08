@@ -1,13 +1,9 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  EmbedBuilder,
-} from 'discord.js';
+import { EmbedBuilder } from 'discord.js';
 import type {
   ShipmentHealth,
   TrackingEmbedData,
 } from '../../business-logic/embed.types';
+import { buildLinkRow } from '../link-row';
 
 const COLORS: Record<ShipmentHealth, number> = {
   moving: 0x3498db,
@@ -63,13 +59,5 @@ export function buildTrackingEmbed(data: TrackingEmbedData): EmbedBuilder {
  * @param data - The shipment, from the business logic.
  * @returns The row with the link button.
  */
-export function buildTrackingRow(
-  data: TrackingEmbedData,
-): ActionRowBuilder<ButtonBuilder> {
-  return new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder()
-      .setStyle(ButtonStyle.Link)
-      .setLabel('Ver en Blue Express')
-      .setURL(data.url),
-  );
-}
+export const buildTrackingRow = (data: TrackingEmbedData) =>
+  buildLinkRow({ label: 'Ver en Blue Express', url: data.url });

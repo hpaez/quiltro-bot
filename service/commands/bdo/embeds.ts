@@ -1,15 +1,10 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  EmbedBuilder,
-  hyperlink,
-} from 'discord.js';
+import { EmbedBuilder, hyperlink } from 'discord.js';
 import type {
   BdoGuildEmbedData,
   BdoPlayerEmbedData,
 } from '../../business-logic/embed.types';
 import { EMBED_COLOR, SITE_ICON_URL, SITE_URL } from './site';
+import { buildLinkRow } from '../link-row';
 
 /**
  * Builds the embed shown when searching a player (by family or character name).
@@ -94,16 +89,8 @@ export function buildPlayerEmbed(
  * @param player - The player data returned by the business logic.
  * @returns The row with the link button.
  */
-export const buildProfileRow = (
-  player: BdoPlayerEmbedData,
-): ActionRowBuilder<ButtonBuilder> =>
-  new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder()
-      .setStyle(ButtonStyle.Link)
-      .setEmoji('👤')
-      .setLabel('Ver perfil')
-      .setURL(player.website),
-  );
+export const buildProfileRow = (player: BdoPlayerEmbedData) =>
+  buildLinkRow({ emoji: '👤', label: 'Ver perfil', url: player.website });
 
 /**
  * Builds the embed shown when searching a guild.
@@ -168,13 +155,5 @@ export function buildGuildEmbed(
  * @param guild - The guild data returned by the business logic.
  * @returns The row with the link button.
  */
-export const buildGuildRow = (
-  guild: BdoGuildEmbedData,
-): ActionRowBuilder<ButtonBuilder> =>
-  new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder()
-      .setStyle(ButtonStyle.Link)
-      .setEmoji('🏰')
-      .setLabel('Ver gremio')
-      .setURL(guild.website),
-  );
+export const buildGuildRow = (guild: BdoGuildEmbedData) =>
+  buildLinkRow({ emoji: '🏰', label: 'Ver gremio', url: guild.website });

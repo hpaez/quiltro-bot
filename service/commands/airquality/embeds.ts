@@ -1,10 +1,6 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  EmbedBuilder,
-} from 'discord.js';
+import { EmbedBuilder } from 'discord.js';
 import type { AirQualityEmbedData } from '../../business-logic/embed.types';
+import { buildLinkRow } from '../link-row';
 
 /**
  * Builds the embed with the air quality of a place.
@@ -37,15 +33,7 @@ export function buildAirQualityEmbed(data: AirQualityEmbedData): EmbedBuilder {
  * @param data - The measurements, from the business logic.
  * @returns The row with the link button, or nothing when the data has no station page.
  */
-export const buildAirQualityLinkRow = (
-  data: AirQualityEmbedData,
-): ActionRowBuilder<ButtonBuilder> | undefined =>
+export const buildAirQualityLinkRow = (data: AirQualityEmbedData) =>
   data.url
-    ? new ActionRowBuilder<ButtonBuilder>().addComponents(
-        new ButtonBuilder()
-          .setStyle(ButtonStyle.Link)
-          .setEmoji('🌬️')
-          .setLabel('Ver en SINCA')
-          .setURL(data.url),
-      )
+    ? buildLinkRow({ emoji: '🌬️', label: 'Ver en SINCA', url: data.url })
     : undefined;

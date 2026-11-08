@@ -1,13 +1,9 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  EmbedBuilder,
-} from 'discord.js';
+import { EmbedBuilder } from 'discord.js';
 import type {
   DomainAlert,
   DomainEmbedData,
 } from '../../business-logic/embed.types';
+import { buildLinkRow } from '../link-row';
 
 const ALERT_COLORS: Record<DomainAlert, number> = {
   ok: 0x2ecc71,
@@ -42,15 +38,5 @@ export function buildDomainEmbed(data: DomainEmbedData): EmbedBuilder {
  * @param data - The domain data, from the business logic.
  * @returns The row with the buttons.
  */
-export function buildDomainRow(
-  data: DomainEmbedData,
-): ActionRowBuilder<ButtonBuilder> {
-  return new ActionRowBuilder<ButtonBuilder>().addComponents(
-    data.links.map(link =>
-      new ButtonBuilder()
-        .setStyle(ButtonStyle.Link)
-        .setLabel(link.label)
-        .setURL(link.url),
-    ),
-  );
-}
+export const buildDomainRow = (data: DomainEmbedData) =>
+  buildLinkRow(...data.links);

@@ -409,3 +409,39 @@ export interface MarketEmbedData {
   /** Where the data comes from, and its limits. */
   source: string;
 }
+
+/** What the `/teleton` embed shows. */
+export interface TeletonEmbedData {
+  /** Total raised so far, already formatted (`$21.493.010.747`). */
+  amount: string;
+  /** Moment the figure was read, as a Discord timestamp. */
+  checkedAt: string;
+}
+
+/** What the `/solotodo` and `/knasta` embeds show: a short list of offers. */
+export interface ShoppingEmbedData {
+  /** What was searched. */
+  title: string;
+  /** Page with the full search on the shopping site. */
+  url?: string;
+  /** How many results there are and how they were picked. */
+  description: string;
+  color: number;
+  /** One field per offer. */
+  fields: MarketEmbedField[];
+  /** Where the data comes from, and its limits. */
+  source: string;
+}
+
+/** What the `/imdb` embed shows about a movie or series. */
+export interface ImdbEmbedData {
+  /** Title with its year (`Inception (2010)`). */
+  title: string;
+  /** Page of the title on IMDb. */
+  url: string;
+  /** Plot, in English as IMDb writes it. */
+  description: string;
+  /** Poster, when IMDb has one. */
+  poster?: string;
+  fields: MarketEmbedField[];
+}

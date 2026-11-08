@@ -1,4 +1,20 @@
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const MS_PER_SECOND = 1000;
+
+/**
+ * Writes a moment as a Discord timestamp, which Discord shows in the reader's time zone.
+ *
+ * @param moment - Milliseconds since 1970, or an ISO date or timestamp.
+ * @param style - Discord style: `R` relative (default), `f` date and time, `d` date, `t` time.
+ * @returns For example `<t:1794100670:R>`.
+ */
+export const discordTimestamp = (
+  moment: number | string,
+  style: 'R' | 'f' | 'd' | 't' = 'R',
+): string => {
+  const ms = typeof moment === 'number' ? moment : Date.parse(moment);
+  return `<t:${Math.floor(ms / MS_PER_SECOND)}:${style}>`;
+};
 
 /**
  * Writes a date the Chilean way.
