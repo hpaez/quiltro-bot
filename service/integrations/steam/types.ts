@@ -38,6 +38,17 @@ export type SteamAppDetailsResponse = Record<
   { success: boolean; data?: SteamApp } | undefined
 >;
 
+/** Response of the store search (`/api/storesearch/`), most relevant first. */
+export interface SteamStoreSearchResponse {
+  /** Matches; missing when the store has none. */
+  items?: {
+    /** `app` for games and software, `sub` for store packages. */
+    type: string;
+    /** Steam app id (or package id when `type` is `sub`). */
+    id: number;
+  }[];
+}
+
 /** A Steam game or software, in our own shape. */
 export interface SteamGame {
   /** Steam app id. */

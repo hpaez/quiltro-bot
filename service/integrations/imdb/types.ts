@@ -9,18 +9,3 @@ export interface ImdbTitle {
   /** Poster address. */
   poster?: string;
 }
-
-/** What IMDb knows about a title besides its name. */
-export interface ImdbDetails {
-  /** Kind of title in English as IMDb names it (`movie`, `tvSeries`). */
-  kind?: string;
-  /** Average vote, from 1 to 10. */
-  rating?: number;
-  votes?: number;
-  runtimeSeconds?: number;
-  /** Last year of a series that already ended. */
-  endYear?: number;
-  genres: string[];
-  /** Plot in English. */
-  plot?: string;
-}

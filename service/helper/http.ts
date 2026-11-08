@@ -20,6 +20,8 @@ interface HttpResponse<T> {
   data: T;
   /** HTTP status code (always 2xx). */
   status: number;
+  /** Response headers (`last-modified`, for instance). */
+  headers: Headers;
 }
 
 /** Non-2xx response from an upstream API. */
@@ -108,6 +110,7 @@ async function request<T>(
   return {
     data: parseBody(await response.text()) as T,
     status: response.status,
+    headers: response.headers,
   };
 }
 
