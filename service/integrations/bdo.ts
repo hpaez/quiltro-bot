@@ -9,7 +9,7 @@ import type {
   BdoPlayer,
   BdoProfileDetails,
   SearchMethod,
-} from './types/bdo';
+} from './types/bdo.types';
 
 const BASE_URL = 'https://www.sa.playblackdesert.com/es-MX';
 

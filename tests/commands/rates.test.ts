@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as Rates from '../../service/business-logic/rates';
 import { convertCurrency, getRates } from '../../service/business-logic/rates';
-import { Currency } from '../../service/business-logic/types/rates';
+import { Currency } from '../../service/business-logic/types/rates.types';
 import * as command from '../../service/commands/rates';
 import {
   buildConversionEmbed,

@@ -1,7 +1,7 @@
 import { isRecord } from '../helper/guards';
 import { describeHttpError, http, HttpError } from '../helper/http';
 import { logger } from '../helper/logger';
-import type { RdapInfo, RdapResult } from './types/domain';
+import type { RdapInfo, RdapResult } from './types/domain.types';
 
 /** Public redirector: it sends each query to the registry of the domain's TLD. */
 const RDAP_URL = 'https://rdap.org/domain';

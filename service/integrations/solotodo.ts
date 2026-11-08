@@ -1,9 +1,9 @@
 import { dig, isRecord, numberOf, stringOf } from '../helper/guards';
 import { http } from '../helper/http';
 import { cachedUpstream } from '../helper/upstream';
-import type { Offer } from './types/solotodo';
+import type { Offer } from './types/solotodo.types';
 
-export type { Offer } from './types/solotodo';
+export type { Offer } from './types/solotodo.types';
 
 const API_URL = 'https://publicapi.solotodo.com';
 /** The most results the API gives in one page. */

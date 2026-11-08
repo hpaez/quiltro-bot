@@ -5,7 +5,7 @@ import {
   getBdoPlayer,
 } from '../business-logic/black-desert-online';
 import { orNothing } from '../helper/optional';
-import { SearchMethod } from '../integrations/types/bdo';
+import { SearchMethod } from '../integrations/types/bdo.types';
 import { getSearchTerm, SEARCH_OPTION } from './shared/options';
 import { getClassEmoji } from './shared/bdo-class-emoji';
 import {

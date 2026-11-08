@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { getLatestEarthquakes } from '../../service/business-logic/earthquake';
 import * as command from '../../service/commands/earthquake';
 import { buildEarthquakesEmbed } from '../../service/commands/embeds/earthquake';
-import { EarthquakeSource } from '../../service/integrations/types/earthquake';
+import { EarthquakeSource } from '../../service/integrations/types/earthquake.types';
 import { fakeOptionsInteraction } from '../support/discord';
 
 vi.mock('../../service/business-logic/earthquake');

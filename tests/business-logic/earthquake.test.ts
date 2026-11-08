@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { getLatestEarthquakes } from '../../service/business-logic/earthquake';
 import { NotFoundError, UpstreamError } from '../../service/helper/errors';
 import { getEarthquakes } from '../../service/integrations/earthquake';
-import type { Earthquake } from '../../service/integrations/types/earthquake';
-import { EarthquakeSource } from '../../service/integrations/types/earthquake';
+import type { Earthquake } from '../../service/integrations/types/earthquake.types';
+import { EarthquakeSource } from '../../service/integrations/types/earthquake.types';
 import { reverseGeocode } from '../../service/integrations/nominatim';
 
 vi.mock('../../service/integrations/earthquake', () => ({

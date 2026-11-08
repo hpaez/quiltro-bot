@@ -1,9 +1,9 @@
 import { dig, isRecord, numberOf, stringOf } from '../helper/guards';
 import { http } from '../helper/http';
 import { cachedUpstream } from '../helper/upstream';
-import type { KnastaProduct } from './types/knasta';
+import type { KnastaProduct } from './types/knasta.types';
 
-export type { KnastaProduct } from './types/knasta';
+export type { KnastaProduct } from './types/knasta.types';
 
 const RESULTS_URL = 'https://knasta.cl/results';
 const CACHE_TTL_MS = 5 * 60_000;

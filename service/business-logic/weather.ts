@@ -1,6 +1,6 @@
 import { getDailyForecast, searchCity } from '../integrations/open-meteo';
 import { getOptionalGif } from './gif';
-import type { WeatherEmbedData } from './types/weather';
+import type { WeatherEmbedData } from './types/weather.types';
 
 const NOT_AVAILABLE = 'N/D';
 const SITE_URL = 'https://open-meteo.com/';

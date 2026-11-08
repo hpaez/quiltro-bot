@@ -8,7 +8,7 @@ import type { Reading, Station } from '../integrations/sinca';
 import type {
   AirQualityEmbedData,
   AirQualityPollutantEmbedData,
-} from './types/air-quality';
+} from './types/air-quality.types';
 import { discordTimestamp } from '../helper/date';
 
 /** Pollutants in the order the embed lists them. */

@@ -2,9 +2,9 @@ import { NotFoundError } from '../helper/errors';
 import { isRecord, numberOf } from '../helper/guards';
 import { HttpError, http } from '../helper/http';
 import { cachedUpstream } from '../helper/upstream';
-import type { Coin } from './types/coinmarketcap';
+import type { Coin } from './types/coinmarketcap.types';
 
-export type { Coin } from './types/coinmarketcap';
+export type { Coin } from './types/coinmarketcap.types';
 
 /** Public endpoint that needs no key. Its terms are for evaluation, and it limits anonymous use. */
 const URL =

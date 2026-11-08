@@ -5,7 +5,7 @@ import type {
   CertificateIssue,
   DomainReport,
   DnsRecords,
-} from './types/domain';
+} from './types/domain.types';
 
 /**
  * Finds out which address to read the certificate from.

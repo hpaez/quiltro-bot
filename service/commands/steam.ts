@@ -1,6 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import { getSteamGame } from '../business-logic/steam';
-import type { SteamGameEmbedData } from '../business-logic/types/steam';
+import type { SteamGameEmbedData } from '../business-logic/types/steam.types';
 import { buildLinkRow } from './shared/link-row';
 import { defineSearchCommand } from './shared/search-command';
 

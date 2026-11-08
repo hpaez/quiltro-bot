@@ -27,7 +27,7 @@ export default defineConfig({
         'service/**/*.generated.ts',
         'service/build/**',
         // Types only (and the constants that go with them), nothing runs.
-        'service/**/types/**',
+        'service/**/*.types.ts',
         // Entry points that only start the bot or register its commands.
         'service/index.ts',
         'service/deploy.ts',

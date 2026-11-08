@@ -11,7 +11,7 @@ import type {
   ValorantApiMap,
   ValorantPlayer,
   ValorantRecord,
-} from './types/valorant';
+} from './types/valorant.types';
 
 const BASE_URL = 'https://api.henrikdev.xyz/valorant';
 /** Public game assets (maps, ranks, player cards); needs no key. */

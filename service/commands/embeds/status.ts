@@ -2,8 +2,8 @@ import { EmbedBuilder } from 'discord.js';
 import type {
   StatusEmbedData,
   StatusOverviewEmbedData,
-} from '../../business-logic/types/status';
-import { ServiceHealth } from '../../integrations/types/status';
+} from '../../business-logic/types/status.types';
+import { ServiceHealth } from '../../integrations/types/status.types';
 import { buildLinkRow } from '../shared/link-row';
 
 const HEALTH_COLORS: Record<ServiceHealth, number> = {

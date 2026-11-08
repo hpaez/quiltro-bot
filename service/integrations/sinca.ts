@@ -2,11 +2,11 @@ import { cached } from '../helper/cache';
 import { http } from '../helper/http';
 import { isRecord } from '../helper/guards';
 import { callUpstream } from '../helper/upstream';
-import type { Reading, Station } from './types/sinca';
-import { Pollutant } from './types/sinca';
+import type { Reading, Station } from './types/sinca.types';
+import { Pollutant } from './types/sinca.types';
 
-export { Pollutant } from './types/sinca';
-export type { Reading, Station } from './types/sinca';
+export { Pollutant } from './types/sinca.types';
+export type { Reading, Station } from './types/sinca.types';
 
 const STATIONS_URL = 'https://sinca.mma.gob.cl/index.php/json/listadomapa2k19/';
 /** SINCA writes the hours of its data in Chile's standard time all year round (UTC-4). */

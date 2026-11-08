@@ -4,7 +4,7 @@ import type {
   HelldiversFrontsEmbedData,
   HelldiversStationEmbedData,
   MajorOrderEmbedData,
-} from '../../business-logic/types/helldivers';
+} from '../../business-logic/types/helldivers.types';
 
 const COLOR = 0xffe710;
 /** Discord's limit for the description of an embed. */

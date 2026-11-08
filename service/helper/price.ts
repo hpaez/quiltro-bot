@@ -1,4 +1,4 @@
-import type { PriceLabelInput } from './types/price';
+import type { PriceLabelInput } from './types/price.types';
 const THOUSANDS_SEPARATOR = '.';
 
 /**

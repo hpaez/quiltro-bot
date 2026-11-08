@@ -1,5 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
-import type { AirQualityEmbedData } from '../../business-logic/types/air-quality';
+import type { AirQualityEmbedData } from '../../business-logic/types/air-quality.types';
 import { buildLinkRow } from '../shared/link-row';
 
 /**

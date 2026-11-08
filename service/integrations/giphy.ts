@@ -1,7 +1,7 @@
 import { config } from '../helper/config';
 import { http } from '../helper/http';
 import { callUpstream } from '../helper/upstream';
-import type { GiphySearchResponse } from './types/giphy';
+import type { GiphySearchResponse } from './types/giphy.types';
 
 const BASE_URL = 'https://api.giphy.com/v1/gifs';
 const RATING = 'pg-13';

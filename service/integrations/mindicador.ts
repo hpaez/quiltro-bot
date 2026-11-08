@@ -2,8 +2,8 @@ import { cached } from '../helper/cache';
 import { isRecord } from '../helper/guards';
 import { http } from '../helper/http';
 import { callUpstream } from '../helper/upstream';
-import type { Indicator, Indicators } from './types/mindicador';
-import { IndicatorCode } from './types/mindicador';
+import type { Indicator, Indicators } from './types/mindicador.types';
+import { IndicatorCode } from './types/mindicador.types';
 
 const URL = 'https://mindicador.cl/api';
 /** The values change once a day, so a few minutes of memory loses nothing. */

@@ -1,5 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
-import type { MarketEmbedData } from '../../business-logic/types/market';
+import type { MarketEmbedData } from '../../business-logic/types/market.types';
 
 /**
  * Builds the embed with the price of an asset (stock, fund, index or crypto).

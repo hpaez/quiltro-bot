@@ -1,7 +1,7 @@
 import { cached } from '../helper/cache';
 import { completeCsnEarthquake, fetchCsnEarthquakes } from './csn';
-import type { Earthquake } from './types/earthquake';
-import { EarthquakeSource } from './types/earthquake';
+import type { Earthquake } from './types/earthquake.types';
+import { EarthquakeSource } from './types/earthquake.types';
 import { fetchUsgsEarthquakes } from './usgs';
 
 /** Earthquakes are news within minutes, but asking every second would be rude. */

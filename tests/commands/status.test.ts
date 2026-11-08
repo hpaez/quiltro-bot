@@ -10,7 +10,7 @@ import {
   buildStatusOverviewEmbed,
   buildStatusRow,
 } from '../../service/commands/embeds/status';
-import { ServiceHealth } from '../../service/integrations/types/status';
+import { ServiceHealth } from '../../service/integrations/types/status.types';
 import { fakeOptionsInteraction } from '../support/discord';
 
 vi.mock('../../service/business-logic/status', async importOriginal => ({

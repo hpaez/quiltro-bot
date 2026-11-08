@@ -7,7 +7,7 @@ import {
   fetchCsnEarthquakes,
   parseCsnList,
 } from '../../service/integrations/csn';
-import type { Earthquake } from '../../service/integrations/types/earthquake';
+import type { Earthquake } from '../../service/integrations/types/earthquake.types';
 
 vi.mock('../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },

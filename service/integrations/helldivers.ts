@@ -12,7 +12,7 @@ import type {
   MajorOrder,
   SpaceStation,
   WarPlanet,
-} from './types/helldivers';
+} from './types/helldivers.types';
 
 /** Every endpoint is `${BASE_URL}/v1/...` (or `v2` for the ones that changed). */
 const BASE_URL = 'https://api.helldivers2.dev/api';

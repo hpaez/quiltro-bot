@@ -7,9 +7,9 @@ import type {
   JustWatchGraphqlResponse,
   JustWatchItem,
   JustWatchSearchOptions,
-} from './types/justwatch';
+} from './types/justwatch.types';
 
-export type { JustWatchDetails, JustWatchItem } from './types/justwatch';
+export type { JustWatchDetails, JustWatchItem } from './types/justwatch.types';
 
 const GRAPHQL_URL = 'https://apis.justwatch.com/graphql';
 const IMAGES_URL = 'https://images.justwatch.com';

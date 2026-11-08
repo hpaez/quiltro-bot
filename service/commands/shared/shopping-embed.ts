@@ -1,5 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
-import type { ShoppingEmbedData } from '../../business-logic/types/shopping';
+import type { ShoppingEmbedData } from '../../business-logic/types/shopping.types';
 
 /**
  * Builds the embed with the offers found by a shopping command.

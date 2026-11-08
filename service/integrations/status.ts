@@ -7,8 +7,8 @@ import type {
   OpenIncident,
   StatusReport,
   StatusService,
-} from './types/status';
-import { ServiceHealth } from './types/status';
+} from './types/status.types';
+import { ServiceHealth } from './types/status.types';
 
 /** An outage is news within minutes, but asking every second would be rude. */
 const CACHE_TTL_MS = 60_000;

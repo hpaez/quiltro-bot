@@ -10,8 +10,8 @@ import {
   getStatusReport,
   STATUS_SERVICES,
 } from '../../service/integrations/status';
-import type { StatusReport } from '../../service/integrations/types/status';
-import { ServiceHealth } from '../../service/integrations/types/status';
+import type { StatusReport } from '../../service/integrations/types/status.types';
+import { ServiceHealth } from '../../service/integrations/types/status.types';
 
 // The list of services lives in the same module as the request: only the request is faked.
 vi.mock('../../service/integrations/status', async importOriginal => ({

@@ -2,9 +2,9 @@ import { NotFoundError } from '../helper/errors';
 import { dig, isRecord, numberOf, stringOf } from '../helper/guards';
 import { http } from '../helper/http';
 import { cachedUpstream } from '../helper/upstream';
-import type { ImdbTitle } from './types/imdb';
+import type { ImdbTitle } from './types/imdb.types';
 
-export type { ImdbTitle } from './types/imdb';
+export type { ImdbTitle } from './types/imdb.types';
 
 const SUGGESTION_URL = 'https://v3.sg.media-imdb.com/suggestion/x';
 const SEARCH_TTL_MS = 60 * 60_000;

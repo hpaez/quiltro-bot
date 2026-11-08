@@ -2,7 +2,7 @@ import * as cheerio from 'cheerio';
 import { chileDateTimeToIso } from '../helper/date';
 import { http } from '../helper/http';
 import { callUpstream } from '../helper/upstream';
-import type { Earthquake } from './types/earthquake';
+import type { Earthquake } from './types/earthquake.types';
 
 /** Page of the Centro Sismológico Nacional (U. de Chile) with its latest earthquakes. */
 const SITE = 'https://www.sismologia.cl';

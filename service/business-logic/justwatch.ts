@@ -1,6 +1,6 @@
 import { NotFoundError } from '../helper/errors';
 import { searchTitles } from '../integrations/justwatch';
-import type { MovieEmbedData } from './types/justwatch';
+import type { MovieEmbedData } from './types/justwatch.types';
 
 const SITE_URL = 'https://www.justwatch.com';
 

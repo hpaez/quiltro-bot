@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { logger } from '../helper/logger';
 import { createPreMigrationBackup } from './backup';
 import { migrate, migrations, schemaVersion } from './migrations';
-import type { OpenOptions } from './types/connection';
+import type { OpenOptions } from './types/connection.types';
 
 /** Path that keeps the database only in memory (tests). */
 export const IN_MEMORY = ':memory:';

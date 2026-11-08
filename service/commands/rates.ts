@@ -1,7 +1,7 @@
 import type { ChatInputCommandInteraction } from 'discord.js';
 import { SlashCommandBuilder } from 'discord.js';
 import { convertCurrency, getRates } from '../business-logic/rates';
-import { Currency } from '../business-logic/types/rates';
+import { Currency } from '../business-logic/types/rates.types';
 import { UserError } from '../helper/errors';
 import { buildConversionEmbed, buildRatesEmbed } from './embeds/rates';
 

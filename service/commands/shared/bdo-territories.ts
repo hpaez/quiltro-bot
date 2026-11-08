@@ -1,4 +1,4 @@
-import type { Territory } from './../types/bdo';
+import type { Territory } from '../types/bdo.types';
 /** Black Desert Online territories and where to find their emblem. */
 
 const WIKI_IMAGES = 'https://static.wikia.nocookie.net/blackdesert/images';

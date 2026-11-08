@@ -5,7 +5,7 @@ import { getBlueExpressShipment } from '../../service/integrations/tracking';
 import type {
   Shipment,
   ShipmentStage,
-} from '../../service/integrations/types/tracking';
+} from '../../service/integrations/types/tracking.types';
 import { getShipmentInfo } from '../../service/business-logic/tracking';
 
 vi.mock('../../service/integrations/tracking', async importOriginal => ({

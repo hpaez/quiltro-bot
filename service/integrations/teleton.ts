@@ -1,7 +1,7 @@
 import { dig, stringOf } from '../helper/guards';
 import { http } from '../helper/http';
 import { cachedUpstream } from '../helper/upstream';
-import type { TeletonTotal } from './types/teleton';
+import type { TeletonTotal } from './types/teleton.types';
 
 const TOTAL_URL = 'https://computo-cdn.teleton.cl/computo.json';
 /** The goal is not in any API: the page of the event has it written in its script. */

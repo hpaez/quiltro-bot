@@ -1,5 +1,5 @@
 import { commandModules } from './commands.generated';
-import type { Command } from './types/command';
+import type { Command } from './types/command.types';
 
 /** Every command available to the bot: each file of `commands/` that exports `data` and `execute` (embeds and helpers live in `embeds/` and `shared/`). */
 export const commandList: Command[] = commandModules;

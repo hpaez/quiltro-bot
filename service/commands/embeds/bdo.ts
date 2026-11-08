@@ -2,7 +2,7 @@ import { EmbedBuilder, hyperlink } from 'discord.js';
 import type {
   BdoGuildEmbedData,
   BdoPlayerEmbedData,
-} from '../../business-logic/types/bdo';
+} from '../../business-logic/types/bdo.types';
 import { EMBED_COLOR, SITE_ICON_URL, SITE_URL } from '../shared/bdo-site';
 import { buildLinkRow } from '../shared/link-row';
 

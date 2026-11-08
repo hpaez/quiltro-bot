@@ -5,8 +5,12 @@ import { isRecord } from '../helper/guards';
 import { HttpError, http } from '../helper/http';
 import { shorten } from '../helper/string';
 import { callUpstream } from '../helper/upstream';
-import type { Shipment, ShipmentEvent, ShipmentStage } from './types/tracking';
-import { Carrier } from './types/tracking';
+import type {
+  Shipment,
+  ShipmentEvent,
+  ShipmentStage,
+} from './types/tracking.types';
+import { Carrier } from './types/tracking.types';
 
 const API_URL = 'https://www.blue.cl/api';
 const PAGE_URL = 'https://www.blue.cl/enviar/seguimiento';

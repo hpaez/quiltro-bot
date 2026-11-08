@@ -1,7 +1,7 @@
 import type { ChatInputCommandInteraction } from 'discord.js';
 import { SlashCommandBuilder } from 'discord.js';
 import { getLatestEarthquakes } from '../business-logic/earthquake';
-import { EarthquakeSource } from '../integrations/types/earthquake';
+import { EarthquakeSource } from '../integrations/types/earthquake.types';
 import { buildEarthquakesEmbed } from './embeds/earthquake';
 
 const SOURCE_OPTION = 'source';

@@ -17,7 +17,7 @@ import type {
   MajorOrder,
   SpaceStation,
   WarPlanet,
-} from '../../service/integrations/types/helldivers';
+} from '../../service/integrations/types/helldivers.types';
 
 vi.mock('../../service/integrations/helldivers', () => ({
   getGalacticWar: vi.fn(),

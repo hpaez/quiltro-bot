@@ -1,4 +1,4 @@
-import type { ProbeResult } from './types/http';
+import type { ProbeResult } from './types/http.types';
 const TIMEOUT_MS = 10_000;
 const USER_AGENT = 'jarvis-discord-bot';
 /** How much of an error response body is kept for the logs. */

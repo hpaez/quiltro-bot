@@ -1,5 +1,5 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-import type { LinkButton } from './../types/link-row';
+import type { LinkButton } from '../types/link-row.types';
 
 /**
  * Builds a row of buttons that open web pages.

@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { GuildConfigStore } from './types/guild-config';
+import type { GuildConfigStore } from './types/guild-config.types';
 
 /**
  * Builds the access to the `guild_config` table.

@@ -10,7 +10,7 @@ import {
   searchGuild,
   searchPlayer,
 } from '../../service/integrations/bdo';
-import { SearchMethod } from '../../service/integrations/types/bdo';
+import { SearchMethod } from '../../service/integrations/types/bdo.types';
 
 vi.mock('../../service/integrations/bdo', () => ({
   searchPlayer: vi.fn(),

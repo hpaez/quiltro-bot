@@ -2,7 +2,7 @@ import { EmbedBuilder } from 'discord.js';
 import type {
   ShipmentHealth,
   TrackingEmbedData,
-} from '../../business-logic/types/tracking';
+} from '../../business-logic/types/tracking.types';
 import { buildLinkRow } from '../shared/link-row';
 
 const COLORS: Record<ShipmentHealth, number> = {

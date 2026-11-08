@@ -9,7 +9,7 @@ import { lookupDomain } from '../../service/integrations/domain';
 import type {
   DnsRecords,
   DomainReport,
-} from '../../service/integrations/types/domain';
+} from '../../service/integrations/types/domain.types';
 
 vi.mock('../../service/integrations/domain', () => ({
   lookupDomain: vi.fn(),

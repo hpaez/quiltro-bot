@@ -8,9 +8,9 @@ import type {
   ForecastResponse,
   GeocodingResponse,
   ModelAirQuality,
-} from './types/open-meteo';
+} from './types/open-meteo.types';
 
-export type { City, ModelAirQuality } from './types/open-meteo';
+export type { City, ModelAirQuality } from './types/open-meteo.types';
 
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';

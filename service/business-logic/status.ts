@@ -4,11 +4,14 @@ import type {
   AffectedComponent,
   StatusReport,
   StatusService,
-} from '../integrations/types/status';
-import { ServiceHealth } from '../integrations/types/status';
+} from '../integrations/types/status.types';
+import { ServiceHealth } from '../integrations/types/status.types';
 import { NotFoundError } from '../helper/errors';
 import { shorten } from '../helper/string';
-import type { StatusEmbedData, StatusOverviewEmbedData } from './types/status';
+import type {
+  StatusEmbedData,
+  StatusOverviewEmbedData,
+} from './types/status.types';
 
 const HEALTH_LABELS: Record<ServiceHealth, string> = {
   [ServiceHealth.Operational]: '🟢 Operativo',

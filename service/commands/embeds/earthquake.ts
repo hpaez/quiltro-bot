@@ -1,5 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
-import type { EarthquakesEmbedData } from '../../business-logic/types/earthquake';
+import type { EarthquakesEmbedData } from '../../business-logic/types/earthquake.types';
 
 const COLOR_MILD = 0x2ecc71;
 const COLOR_MODERATE = 0xf1c40f;

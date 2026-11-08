@@ -2,7 +2,7 @@ import { EmbedBuilder } from 'discord.js';
 import type {
   ConversionEmbedData,
   RatesEmbedData,
-} from '../../business-logic/types/rates';
+} from '../../business-logic/types/rates.types';
 
 const COLOR = 0xd52b1e;
 const SOURCE = 'Fuente: mindicador.cl (Banco Central de Chile y SII)';

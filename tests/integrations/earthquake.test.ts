@@ -6,8 +6,8 @@ import {
   completeCsnEarthquake,
   fetchCsnEarthquakes,
 } from '../../service/integrations/csn';
-import type { Earthquake } from '../../service/integrations/types/earthquake';
-import { EarthquakeSource } from '../../service/integrations/types/earthquake';
+import type { Earthquake } from '../../service/integrations/types/earthquake.types';
+import { EarthquakeSource } from '../../service/integrations/types/earthquake.types';
 import { fetchUsgsEarthquakes } from '../../service/integrations/usgs';
 
 vi.mock('../../service/integrations/csn', () => ({

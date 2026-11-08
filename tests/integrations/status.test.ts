@@ -5,8 +5,8 @@ import {
   getStatusReport,
   parseStatuspage,
 } from '../../service/integrations/status';
-import type { StatusService } from '../../service/integrations/types/status';
-import { ServiceHealth } from '../../service/integrations/types/status';
+import type { StatusService } from '../../service/integrations/types/status.types';
+import { ServiceHealth } from '../../service/integrations/types/status.types';
 
 vi.mock('../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },

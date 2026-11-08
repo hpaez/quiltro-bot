@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UpstreamError } from '../../service/helper/errors';
 import { getIndicators } from '../../service/integrations/mindicador';
-import type { Indicators } from '../../service/integrations/types/mindicador';
+import type { Indicators } from '../../service/integrations/types/mindicador.types';
 import { convertCurrency, getRates } from '../../service/business-logic/rates';
-import { Currency } from '../../service/business-logic/types/rates';
+import { Currency } from '../../service/business-logic/types/rates.types';
 
 vi.mock('../../service/integrations/mindicador', () => ({
   getIndicators: vi.fn(),

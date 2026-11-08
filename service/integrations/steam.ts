@@ -6,7 +6,7 @@ import type {
   SteamAppDetailsResponse,
   SteamGame,
   SteamStoreSearchResponse,
-} from './types/steam';
+} from './types/steam.types';
 
 const BASE_URL = 'https://store.steampowered.com';
 const COUNTRY = 'CL';

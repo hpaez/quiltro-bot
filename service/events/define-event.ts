@@ -1,5 +1,5 @@
 import type { ClientEvents } from 'discord.js';
-import type { BotEvent } from './types/event';
+import type { BotEvent } from './types/event.types';
 
 /**
  * Checks the event against its name, so `execute` gets the right arguments.

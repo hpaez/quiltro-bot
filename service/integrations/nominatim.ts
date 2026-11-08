@@ -2,7 +2,7 @@ import { cached } from '../helper/cache';
 import { isRecord } from '../helper/guards';
 import { describeHttpError, http, HttpError } from '../helper/http';
 import { logger } from '../helper/logger';
-import type { Place } from './types/nominatim';
+import type { Place } from './types/nominatim.types';
 
 const URL = 'https://nominatim.openstreetmap.org/reverse';
 /** Places do not move: a day of memory is plenty. */

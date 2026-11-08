@@ -11,7 +11,7 @@ import {
   getMapSplashes,
   getPlayer,
 } from '../../service/integrations/valorant';
-import type { ValorantPlayer } from '../../service/integrations/types/valorant';
+import type { ValorantPlayer } from '../../service/integrations/types/valorant.types';
 
 vi.mock('../../service/integrations/valorant', () => ({
   getPlayer: vi.fn(),

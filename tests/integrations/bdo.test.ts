@@ -8,7 +8,7 @@ import {
   searchGuild,
   searchPlayer,
 } from '../../service/integrations/bdo';
-import { SearchMethod } from '../../service/integrations/types/bdo';
+import { SearchMethod } from '../../service/integrations/types/bdo.types';
 
 vi.mock('../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },

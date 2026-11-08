@@ -5,8 +5,8 @@ import {
   searchGuild,
   searchPlayer,
 } from '../integrations/bdo';
-import { SearchMethod } from '../integrations/types/bdo';
-import type { BdoGuildEmbedData, BdoPlayerEmbedData } from './types/bdo';
+import { SearchMethod } from '../integrations/types/bdo.types';
+import type { BdoGuildEmbedData, BdoPlayerEmbedData } from './types/bdo.types';
 import { getSteamBanner } from './steam-banner';
 
 const PRIVATE_LABEL = '🔒 Privado';

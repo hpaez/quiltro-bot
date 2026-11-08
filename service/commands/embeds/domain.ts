@@ -2,7 +2,7 @@ import { EmbedBuilder } from 'discord.js';
 import type {
   DomainAlert,
   DomainEmbedData,
-} from '../../business-logic/types/domain';
+} from '../../business-logic/types/domain.types';
 import { buildLinkRow } from '../shared/link-row';
 
 const ALERT_COLORS: Record<DomainAlert, number> = {

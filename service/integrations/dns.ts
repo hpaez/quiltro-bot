@@ -1,5 +1,5 @@
 import { Resolver } from 'node:dns/promises';
-import type { DnsRecords } from './types/domain';
+import type { DnsRecords } from './types/domain.types';
 
 const TIMEOUT_MS = 4000;
 

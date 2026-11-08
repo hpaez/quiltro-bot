@@ -7,7 +7,7 @@ import {
 import { getValorantPlayer } from '../business-logic/valorant';
 import { getApplicationEmoji } from '../helper/application-emoji';
 import { orNothing } from '../helper/optional';
-import type { ValorantPlayerEmbedData } from '../business-logic/types/valorant';
+import type { ValorantPlayerEmbedData } from '../business-logic/types/valorant.types';
 import { getSearchTerm, SEARCH_OPTION } from './shared/options';
 
 /** Definition of the `/valorant` slash command. */

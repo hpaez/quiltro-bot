@@ -1,6 +1,6 @@
 import { BlockList, isIPv6 } from 'node:net';
 import tls from 'node:tls';
-import type { CertificateInfo } from './types/domain';
+import type { CertificateInfo } from './types/domain.types';
 
 const PORT = 443;
 const TIMEOUT_MS = 5000;

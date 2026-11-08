@@ -1,10 +1,13 @@
 import { formatDate } from '../helper/date';
 import { formatNumber } from '../helper/price';
 import { getIndicators } from '../integrations/mindicador';
-import type { Indicator, Indicators } from '../integrations/types/mindicador';
-import { IndicatorCode } from '../integrations/types/mindicador';
-import type { ConversionEmbedData, RatesEmbedData } from './types/rates';
-import { Currency } from './types/rates';
+import type {
+  Indicator,
+  Indicators,
+} from '../integrations/types/mindicador.types';
+import { IndicatorCode } from '../integrations/types/mindicador.types';
+import type { ConversionEmbedData, RatesEmbedData } from './types/rates.types';
+import { Currency } from './types/rates.types';
 
 /** Currencies that need an indicator to know their value in pesos. */
 type IndicatorCurrency = Exclude<Currency, typeof Currency.Clp>;

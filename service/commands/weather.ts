@@ -1,6 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import { getWeather } from '../business-logic/weather';
-import type { WeatherEmbedData } from '../business-logic/types/weather';
+import type { WeatherEmbedData } from '../business-logic/types/weather.types';
 import { buildLinkRow } from './shared/link-row';
 import { defineSearchCommand } from './shared/search-command';
 

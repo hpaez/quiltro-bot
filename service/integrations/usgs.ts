@@ -1,7 +1,7 @@
 import { isRecord } from '../helper/guards';
 import { http } from '../helper/http';
 import { callUpstream } from '../helper/upstream';
-import type { Earthquake } from './types/earthquake';
+import type { Earthquake } from './types/earthquake.types';
 
 const URL = 'https://earthquake.usgs.gov/fdsnws/event/1/query';
 

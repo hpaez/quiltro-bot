@@ -12,7 +12,7 @@ import {
   buildProfileRow,
 } from '../../service/commands/embeds/bdo';
 import { getTerritoryEmoji } from '../../service/commands/shared/bdo-territory-emoji';
-import { SearchMethod } from '../../service/integrations/types/bdo';
+import { SearchMethod } from '../../service/integrations/types/bdo.types';
 import { fakeOptionsInteraction } from '../support/discord';
 
 vi.mock('../../service/business-logic/black-desert-online');

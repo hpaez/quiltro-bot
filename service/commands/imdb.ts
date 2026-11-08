@@ -1,6 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import { getImdb } from '../business-logic/imdb';
-import type { ImdbEmbedData } from '../business-logic/types/imdb';
+import type { ImdbEmbedData } from '../business-logic/types/imdb.types';
 import { buildLinkRow } from './shared/link-row';
 import { defineSearchCommand } from './shared/search-command';
 
