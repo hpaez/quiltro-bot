@@ -14,8 +14,13 @@ server:
 
 lavalink:
   plugins:
-    - dependency: 'dev.lavalink.youtube:youtube-plugin:1.18.2'
-      snapshot: false
+    # Release 1.18.2 fails with "TVHTML5 failed: The page needs to be reloaded" (youtube-source
+    # issue #226): YouTube refuses its TV client, the only one that uses the OAuth account.
+    # The fix (#233) is not in a release yet, so this pins a build of master. Go back to a
+    # release as soon as one after 1.18.2 includes it.
+    - dependency: 'dev.lavalink.youtube:youtube-plugin:2be8e542d3f6f178e048dca565892684c2e40177'
+      repository: 'https://maven.lavalink.dev/snapshots'
+      snapshot: true
     - dependency: 'com.github.topi314.lavasrc:lavasrc-plugin:4.8.3'
       repository: 'https://maven.lavalink.dev/releases'
   server:
@@ -44,7 +49,7 @@ plugins:
     # a while: restart the container to get a new one). Then copy the refresh token that the
     # log prints into YOUTUBE_REFRESH_TOKEN (.env / GitHub secret), so the next restarts do
     # not ask again.
-    # The token is only used by the clients that support OAuth (TV and TVHTML5EMBEDDED, see
+    # The token is only used by the clients that support OAuth (TV, see
     # https://github.com/lavalink-devs/youtube-source#available-clients): without one of them
     # Lavalink warns "OAuth has been enabled without registering any OAuth-compatible clients".
     oauth:
@@ -53,7 +58,6 @@ plugins:
     clients:
       - MUSIC
       - TV
-      - TVHTML5EMBEDDED
       - WEB
       - WEBEMBEDDED
       - ANDROID_MUSIC
