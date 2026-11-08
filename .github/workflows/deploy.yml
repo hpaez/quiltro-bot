@@ -94,6 +94,9 @@ jobs:
         run: |
           ssh $SSH_OPTS "deploy@${VPS_HOST}" "mkdir -p ${APP_DIR}"
           scp $SSH_OPTS docker-compose.prod.yml "deploy@${VPS_HOST}:${APP_DIR}/docker-compose.yml"
+          # Configuration of Lavalink (the music server), mounted by the compose file.
+          ssh $SSH_OPTS "deploy@${VPS_HOST}" "mkdir -p ${APP_DIR}/lavalink"
+          scp $SSH_OPTS lavalink/application.yml "deploy@${VPS_HOST}:${APP_DIR}/lavalink/application.yml"
 
       # Writes .env into the project directory on the VPS from the GitHub secrets.
       # printf %s avoids the escaping problems of the old sed-based approach.
@@ -103,9 +106,14 @@ jobs:
           DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
           HENRIKDEV_API_KEY: ${{ secrets.HENRIKDEV_API_KEY }}
           GIPHY_API_KEY: ${{ secrets.GIPHY_API_KEY }}
+          LAVALINK_PASSWORD: ${{ secrets.LAVALINK_PASSWORD }}
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
-          printf 'DISCORD_TOKEN=%s\nDISCORD_CLIENT_ID=%s\nHENRIKDEV_API_KEY=%s\nGIPHY_API_KEY=%s\n' \
+          printf 'DISCORD_TOKEN=%s\nDISCORD_CLIENT_ID=%s\nHENRIKDEV_API_KEY=%s\nGIPHY_API_KEY=%s\nLAVALINK_PASSWORD=%s\nSPOTIFY_CLIENT_ID=%s\nSPOTIFY_CLIENT_SECRET=%s\nYOUTUBE_REFRESH_TOKEN=%s\n' \
             "$DISCORD_TOKEN" "$DISCORD_CLIENT_ID" "$HENRIKDEV_API_KEY" "$GIPHY_API_KEY" \
+            "$LAVALINK_PASSWORD" "$SPOTIFY_CLIENT_ID" "$SPOTIFY_CLIENT_SECRET" "$YOUTUBE_REFRESH_TOKEN" \
             | ssh $SSH_OPTS "deploy@${VPS_HOST}" "umask 077 && cat > ${APP_DIR}/.env"
 
       - name: Pull and restart

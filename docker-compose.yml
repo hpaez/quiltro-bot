@@ -9,8 +9,31 @@ services:
       dockerfile: Dockerfile
     env_file:
       - .env
+    environment:
+      # Inside Docker, Lavalink is the other container (the .env says localhost, for `npm run dev`).
+      LAVALINK_HOST: lavalink
+    depends_on:
+      - lavalink
     volumes:
       - jarvis-data:/app/data
 
+  lavalink:
+    container_name: jarvis-lavalink
+    image: ghcr.io/lavalink-devs/lavalink:4 # 4.2.0 or newer (DAVE)
+    restart: always
+    environment:
+      _JAVA_OPTIONS: -Xmx512m
+      LAVALINK_PASSWORD: ${LAVALINK_PASSWORD:?Set LAVALINK_PASSWORD in the .env}
+      SPOTIFY_CLIENT_ID: ${SPOTIFY_CLIENT_ID:-}
+      SPOTIFY_CLIENT_SECRET: ${SPOTIFY_CLIENT_SECRET:-}
+      YOUTUBE_REFRESH_TOKEN: ${YOUTUBE_REFRESH_TOKEN:-}
+    volumes:
+      - ./lavalink/application.yml:/opt/Lavalink/application.yml:ro
+      - lavalink-plugins:/opt/Lavalink/plugins
+    # Only for `npm run dev` on this machine: the bot reaches Lavalink on localhost:2333.
+    ports:
+      - '127.0.0.1:2333:2333'
+
 volumes:
   jarvis-data:
+  lavalink-plugins:

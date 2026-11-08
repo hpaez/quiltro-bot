@@ -1,6 +1,6 @@
 # Production compose: uses the image built by GitHub Actions (GHCR)
 # instead of building on the VPS. On the server it is stored as
-# /opt/apps/jarvis/docker-compose.yml next to its .env.
+# /opt/apps/jarvis/docker-compose.yml next to its .env and lavalink/application.yml.
 services:
   node:
     container_name: jarvis-node
@@ -9,6 +9,11 @@ services:
     init: true
     env_file:
       - .env
+    environment:
+      # The other container of this file (the .env does not say where it is).
+      LAVALINK_HOST: lavalink
+    depends_on:
+      - lavalink
     # SQLite database (DATABASE_PATH, /app/data by default): kept between deploys.
     volumes:
       - jarvis-data:/app/data
@@ -19,5 +24,31 @@ services:
         max-size: '10m'
         max-file: '3'
 
+  # Audio server of the music commands (plugins, YouTube OAuth and Spotify: see lavalink/application.yml).
+  # Only the bot reaches it, through the network of this file: its port is not published.
+  # The Java heap is 512 MB and the container may use 768 MB: with the bot that is about 1.2 GB,
+  # so check the plan of the VPS (`free -h`) before deploying.
+  lavalink:
+    container_name: jarvis-lavalink
+    image: ghcr.io/lavalink-devs/lavalink:4 # 4.2.0 or newer (DAVE)
+    restart: unless-stopped
+    environment:
+      _JAVA_OPTIONS: -Xmx512m
+      # A deploy without the password fails here instead of starting Lavalink open to the network.
+      LAVALINK_PASSWORD: ${LAVALINK_PASSWORD:?Set the LAVALINK_PASSWORD secret}
+      SPOTIFY_CLIENT_ID: ${SPOTIFY_CLIENT_ID:-}
+      SPOTIFY_CLIENT_SECRET: ${SPOTIFY_CLIENT_SECRET:-}
+      YOUTUBE_REFRESH_TOKEN: ${YOUTUBE_REFRESH_TOKEN:-}
+    volumes:
+      - ./lavalink/application.yml:/opt/Lavalink/application.yml:ro
+      - lavalink-plugins:/opt/Lavalink/plugins
+    mem_limit: 768m
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
 volumes:
   jarvis-data:
+  lavalink-plugins:

@@ -10,15 +10,27 @@ import * as commandHelldivers from './helldivers';
 import * as commandImdb from './imdb';
 import * as commandJustwatch from './justwatch';
 import * as commandKnasta from './knasta';
+import * as commandLeave from './leave';
+import * as commandLoop from './loop';
+import * as commandNowplaying from './nowplaying';
+import * as commandPause from './pause';
 import * as commandPing from './ping';
+import * as commandPlay from './play';
+import * as commandQueue from './queue';
 import * as commandRates from './rates';
+import * as commandRemove from './remove';
+import * as commandResume from './resume';
+import * as commandShuffle from './shuffle';
+import * as commandSkip from './skip';
 import * as commandSolotodo from './solotodo';
 import * as commandStatus from './status';
 import * as commandSteam from './steam';
 import * as commandStock from './stock';
+import * as commandStop from './stop';
 import * as commandTeleton from './teleton';
 import * as commandTracking from './tracking';
 import * as commandValorant from './valorant';
+import * as commandVolume from './volume';
 import * as commandWeather from './weather';
 
 export const commandModules = [
@@ -31,14 +43,26 @@ export const commandModules = [
   commandImdb,
   commandJustwatch,
   commandKnasta,
+  commandLeave,
+  commandLoop,
+  commandNowplaying,
+  commandPause,
   commandPing,
+  commandPlay,
+  commandQueue,
   commandRates,
+  commandRemove,
+  commandResume,
+  commandShuffle,
+  commandSkip,
   commandSolotodo,
   commandStatus,
   commandSteam,
   commandStock,
+  commandStop,
   commandTeleton,
   commandTracking,
   commandValorant,
+  commandVolume,
   commandWeather,
 ] satisfies Command[];

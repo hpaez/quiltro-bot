@@ -1,5 +1,7 @@
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const MS_PER_SECOND = 1000;
+const SECONDS_PER_MINUTE = 60;
+const MINUTES_PER_HOUR = 60;
 
 /**
  * Writes a moment as a Discord timestamp, which Discord shows in the reader's time zone.
@@ -15,6 +17,25 @@ export const discordTimestamp = (
   const ms = typeof moment === 'number' ? moment : Date.parse(moment);
   return `<t:${Math.floor(ms / MS_PER_SECOND)}:${style}>`;
 };
+
+/**
+ * Writes a length of time the way a player shows it.
+ *
+ * @param ms - Milliseconds (a negative or missing amount counts as zero).
+ * @returns `3:45`, or `1:02:07` from one hour on.
+ */
+export function formatDuration(ms: number): string {
+  const totalSeconds = Math.floor(Math.max(0, ms) / MS_PER_SECOND);
+  const seconds = totalSeconds % SECONDS_PER_MINUTE;
+  const totalMinutes = Math.floor(totalSeconds / SECONDS_PER_MINUTE);
+  const minutes = totalMinutes % MINUTES_PER_HOUR;
+  const hours = Math.floor(totalMinutes / MINUTES_PER_HOUR);
+  const pad = (value: number): string => String(value).padStart(2, '0');
+
+  return hours > 0
+    ? `${hours}:${pad(minutes)}:${pad(seconds)}`
+    : `${minutes}:${pad(seconds)}`;
+}
 
 /**
  * Writes a date the Chilean way.

@@ -37,6 +37,8 @@ export function fakeCommandInteraction({
   const interaction = {
     commandName,
     isChatInputCommand: () => true,
+    isAutocomplete: () => false,
+    isButton: () => false,
     get deferred() {
       return state.deferred;
     },
