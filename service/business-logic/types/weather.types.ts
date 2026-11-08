@@ -1,0 +1,31 @@
+/** Data of the weather embeds, ready to show. */
+
+/** What the `/weather` embed shows, every value already formatted as text. */
+export interface WeatherEmbedData {
+  /** City and country (`Santiago, Chile`). */
+  cityName: string;
+  /** Short description of the day, written to follow "está" (`nublado`). */
+  phrase: string;
+  /** Emoji that matches the weather. */
+  emoji: string;
+  /** Embed color that matches the weather. */
+  color: number;
+  /** Gif that illustrates the weather, when it could be fetched. */
+  image?: string;
+  /** Maximum and minimum temperature, with icons. */
+  temperature: string;
+  /** Wind arrow and speed (`➡️ 12 km/h`). */
+  windSpeed: string;
+  /** Gust arrow, origin and speed. */
+  windGustSpeed: string;
+  /** Probability of precipitation. */
+  precipitation: string;
+  /** Whether thunderstorms are expected (`Sí` / `No`). */
+  thunderstorm: string;
+  /** UV index with its risk icon and category (`N/D` when unknown). */
+  uvIndex: string;
+  /** Link to the weather provider. */
+  website: string;
+  /** Link where the city's weather can be seen in more detail (AccuWeather search). */
+  weatherUrl: string;
+}

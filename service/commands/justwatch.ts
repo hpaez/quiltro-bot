@@ -1,8 +1,8 @@
 import { EmbedBuilder } from 'discord.js';
 import { getMovieStreaming } from '../business-logic/justwatch';
-import type { MovieEmbedData } from '../business-logic/embed.types';
-import { buildLinkRow } from './link-row';
-import { defineSearchCommand } from './search-command';
+import type { MovieEmbedData } from '../business-logic/types/justwatch.types';
+import { buildLinkRow } from './shared/link-row';
+import { defineSearchCommand } from './shared/search-command';
 
 /**
  * Builds the embed that tells where a movie or series can be watched.

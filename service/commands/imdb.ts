@@ -1,8 +1,8 @@
 import { EmbedBuilder } from 'discord.js';
 import { getImdb } from '../business-logic/imdb';
-import type { ImdbEmbedData } from '../business-logic/embed.types';
-import { buildLinkRow } from './link-row';
-import { defineSearchCommand } from './search-command';
+import type { ImdbEmbedData } from '../business-logic/types/imdb.types';
+import { buildLinkRow } from './shared/link-row';
+import { defineSearchCommand } from './shared/search-command';
 
 /**
  * Builds the embed with the IMDb card of a movie or series.

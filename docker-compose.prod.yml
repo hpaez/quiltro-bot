@@ -9,9 +9,15 @@ services:
     init: true
     env_file:
       - .env
+    # SQLite database (DATABASE_PATH, /app/data by default): kept between deploys.
+    volumes:
+      - jarvis-data:/app/data
     mem_limit: 384m
     logging:
       driver: json-file
       options:
         max-size: '10m'
         max-file: '3'
+
+volumes:
+  jarvis-data:

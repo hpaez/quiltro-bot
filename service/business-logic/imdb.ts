@@ -6,7 +6,8 @@ import { searchDetails } from '../integrations/justwatch';
 import type { JustWatchDetails } from '../integrations/justwatch';
 import { findTitle } from '../integrations/imdb';
 import type { ImdbTitle } from '../integrations/imdb';
-import type { ImdbEmbedData, MarketEmbedField } from './embed.types';
+import type { ImdbEmbedData } from './types/imdb.types';
+import type { MarketEmbedField } from './types/market.types';
 
 const JUSTWATCH_URL = 'https://www.justwatch.com';
 const MAX_PLOT_LENGTH = 400;

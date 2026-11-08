@@ -1,21 +1,13 @@
 import { formatDate } from '../helper/date';
 import { formatNumber } from '../helper/price';
 import { getIndicators } from '../integrations/mindicador';
-import type { Indicator, Indicators } from '../integrations/mindicador/types';
-import { IndicatorCode } from '../integrations/mindicador/types';
-import type { ConversionEmbedData, RatesEmbedData } from './embed.types';
-
-/** Currencies and units the converter understands. */
-export const Currency = {
-  Clp: 'CLP',
-  Usd: 'USD',
-  Eur: 'EUR',
-  Uf: 'UF',
-  Utm: 'UTM',
-} as const;
-
-/** One of the values of {@link Currency}. */
-export type Currency = (typeof Currency)[keyof typeof Currency];
+import type {
+  Indicator,
+  Indicators,
+} from '../integrations/types/mindicador.types';
+import { IndicatorCode } from '../integrations/types/mindicador.types';
+import type { ConversionEmbedData, RatesEmbedData } from './types/rates.types';
+import { Currency } from './types/rates.types';
 
 /** Currencies that need an indicator to know their value in pesos. */
 type IndicatorCurrency = Exclude<Currency, typeof Currency.Clp>;

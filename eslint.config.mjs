@@ -28,4 +28,9 @@ export default tseslint.config(
       'no-await-in-loop': 'error',
     },
   },
+  {
+    // The fixtures copy what the external APIs really send (`steam_appid`, `incident_updates`...).
+    files: ['tests/**/*.ts'],
+    rules: { camelcase: 'off' },
+  },
 );

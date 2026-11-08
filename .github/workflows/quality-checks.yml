@@ -82,8 +82,89 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      # The lists of commands and events are generated and committed: they must match the files.
+      - name: Check the generated command and event lists are up to date
+        run: |
+          npm run generate
+          if [ -n "$(git status --porcelain -- service/commands/commands.generated.ts service/events/events.generated.ts)" ]; then
+            echo "The generated lists are out of date. Run 'npm run generate' and commit the result."
+            git diff
+            exit 1
+          fi
+
       - name: Typecheck
         run: npm run typecheck
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      # Keep in sync with mise.toml and the Dockerfile.
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26.13.0
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+  # Runs the tests again, measuring which code they execute. It fails when the
+  # coverage falls under the minimums in tests/vitest.config.mts, so a PR cannot
+  # lower it by adding code without tests. Separate from "Tests" so a PR shows
+  # whether the tests fail or only the coverage does.
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26.13.0
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run tests with coverage
+        run: npm run test:coverage
+
+      # Shown on the summary page of the run, even when the minimums were not met.
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ ! -f coverage/coverage-summary.json ]; then
+            echo "The coverage report was not written."
+            exit 0
+          fi
+          {
+            echo "### Coverage"
+            echo
+            echo "| Statements | Branches | Functions | Lines |"
+            echo "| ---: | ---: | ---: | ---: |"
+            jq -r '.total | "| \(.statements.pct)% | \(.branches.pct)% | \(.functions.pct)% | \(.lines.pct)% |"' coverage/coverage-summary.json
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The HTML report shows line by line what no test runs.
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 7
+          if-no-files-found: ignore
 
   build:
     name: Build
@@ -171,3 +252,33 @@ jobs:
             exit 1
           fi
           echo "No high or critical vulnerabilities exclusive to development."
+
+  # One check that stands for all the others. Require only this one in the branch
+  # protection of `master` (Settings -> Branches -> Require status checks): it
+  # fails when any job above fails or is cancelled, so adding a job to this file
+  # never means touching the protection again. `if: always()` makes it run (and
+  # fail) instead of being skipped when a job it depends on fails.
+  checks-passed:
+    name: Checks passed
+    if: always()
+    needs:
+      - lint
+      - format
+      - typecheck
+      - tests
+      - coverage
+      - build
+      - audit-production
+      - audit-development
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail if any check did not succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          if echo "$RESULTS" | jq -e 'any(.[]; .result != "success")' > /dev/null; then
+            echo "At least one check did not succeed."
+            exit 1
+          fi

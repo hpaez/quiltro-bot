@@ -7,8 +7,11 @@ import {
   getMapSplashes,
   getPlayer,
 } from '../integrations/valorant';
-import type { RiotId, ValorantRecord } from '../integrations/valorant/types';
-import type { ValorantPlayerEmbedData } from './embed.types';
+import type {
+  RiotId,
+  ValorantRecord,
+} from '../integrations/types/valorant.types';
+import type { ValorantPlayerEmbedData } from './types/valorant.types';
 
 const NOT_AVAILABLE = 'N/D';
 const CARD_URL = 'https://media.valorant-api.com/playercards';

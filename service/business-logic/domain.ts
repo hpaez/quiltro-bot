@@ -8,13 +8,13 @@ import type {
   DnsRecords,
   DomainReport,
   RdapResult,
-} from '../integrations/domain/types';
+} from '../integrations/types/domain.types';
 import type {
   DomainAlert,
   DomainEmbedData,
   DomainLinkEmbedData,
   DomainSectionEmbedData,
-} from './embed.types';
+} from './types/domain.types';
 
 const MAX_DOMAIN_LENGTH = 253;
 /** Letters, digits and hyphens, not starting or ending with a hyphen. */

@@ -17,8 +17,8 @@ description = "Bundle the bot into dist/ (the build the Docker image runs)"
 run = "npm run build"
 
 [tasks.check]
-description = "Run typecheck, lint, Prettier check and build: everything a PR must pass (audits excluded, they need network)"
-depends = ["typecheck", "lint", "format-check", "build"]
+description = "Run typecheck, lint, Prettier check, tests with their coverage minimums, and build: everything a PR must pass (audits excluded, they need network)"
+depends = ["typecheck", "lint", "format-check", "coverage", "build"]
 
 [tasks.typecheck]
 description = "Type-check the code with tsc, without emitting files"
@@ -31,6 +31,18 @@ run = "npm run lint"
 [tasks.format-check]
 description = "List files that are not Prettier-formatted, without modifying them (use `npm run prettify` to fix)"
 run = "npm run format:check"
+
+[tasks.test]
+description = "Run the tests once with Vitest (`npm run test:watch` re-runs them on every change)"
+run = "npm test"
+
+[tasks.coverage]
+description = "Run the tests and check the coverage minimums (the report is in coverage/index.html)"
+run = "npm run test:coverage"
+
+[tasks.generate]
+description = "Regenerate the lists of commands and events (it also runs before dev, build and deploy; commit the result)"
+run = "npm run generate"
 
 [tasks.audit]
 description = "Audit all dependencies, production and development, for known vulnerabilities (needs network)"

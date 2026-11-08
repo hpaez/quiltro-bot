@@ -43,3 +43,9 @@ export async function cached<T>(
   loading.set(key, request);
   return request;
 }
+
+/** Forgets every remembered result. Only meant for tests, which must not see each other's data. */
+export function clearCache(): void {
+  entries.clear();
+  loading.clear();
+}
