@@ -1,3 +1,4 @@
+import type { ProbeResult } from './types/http';
 const TIMEOUT_MS = 10_000;
 const USER_AGENT = 'jarvis-discord-bot';
 /** How much of an error response body is kept for the logs. */
@@ -140,14 +141,6 @@ async function getBuffer(url: string): Promise<Buffer> {
     throw new Error(`File too big (${bytes.length} bytes)`);
   }
   return bytes;
-}
-
-/** Result of {@link probe}. */
-export interface ProbeResult {
-  /** HTTP status of the answer; `undefined` when the site did not answer at all. */
-  status?: number;
-  /** How long the site took to answer, in milliseconds. */
-  elapsedMs: number;
 }
 
 /**

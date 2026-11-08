@@ -1,7 +1,8 @@
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { DatabaseSync } from 'node:sqlite';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openDatabase } from '../../service/database/connection';
 import { createGuildConfigStore } from '../../service/database/guild-config';
 import { migrations } from '../../service/database/migrations';
@@ -28,6 +29,19 @@ describe('openDatabase', () => {
     db.close();
 
     expect(() => openDatabase(file)).toThrow(/only knows up to/);
+  });
+
+  it('[ERROR] closes the file when it refuses the database, so it can be deleted', () => {
+    const file = join(dir, 'jarvis.db');
+    const db = openDatabase(file);
+    db.exec(`PRAGMA user_version = ${migrations.length + 1}`);
+    db.close();
+    const close = vi.spyOn(DatabaseSync.prototype, 'close');
+
+    expect(() => openDatabase(file)).toThrow(/only knows up to/);
+
+    // Windows cannot delete a file that is still open: this is what failed there.
+    expect(close).toHaveBeenCalledTimes(1);
   });
 
   it('[SUCCESS] creates the file and its folder, and brings the schema up to date', () => {

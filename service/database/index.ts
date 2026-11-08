@@ -3,7 +3,7 @@ import { config } from '../helper/config';
 import { logger } from '../helper/logger';
 import { scheduleBackups } from './backup';
 import { openDatabase } from './connection';
-import type { GuildConfigStore } from './guild-config';
+import type { GuildConfigStore } from './types/guild-config';
 import { createGuildConfigStore } from './guild-config';
 
 let database: DatabaseSync | undefined;

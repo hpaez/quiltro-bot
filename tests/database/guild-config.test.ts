@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { IN_MEMORY, openDatabase } from '../../service/database/connection';
-import type { GuildConfigStore } from '../../service/database/guild-config';
+import type { GuildConfigStore } from '../../service/database/types/guild-config';
 import { createGuildConfigStore } from '../../service/database/guild-config';
 
 describe('guild config store', () => {

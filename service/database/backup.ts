@@ -2,6 +2,7 @@ import { mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
 import { dirname, join } from 'node:path';
 import { logger } from '../helper/logger';
+import type { BackupSchedule } from './types/backup';
 
 /** `jarvis-2026-11-08.db`: one copy a day. */
 const DAILY_NAME = /^jarvis-\d{4}-\d{2}-\d{2}\.db$/;
@@ -116,12 +117,6 @@ export function isBackupDue(dir: string, now = Date.now()): boolean {
   if (!newest) return true;
 
   return now - statSync(join(dir, newest)).mtimeMs >= DAILY_INTERVAL_MS;
-}
-
-/** Where the copies go and how many are kept. */
-export interface BackupSchedule {
-  dir: string;
-  keep: number;
 }
 
 /**

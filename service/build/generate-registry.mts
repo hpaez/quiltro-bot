@@ -117,7 +117,7 @@ function writeList(
 }
 
 const commandCount = writeList('commands', ['data', 'execute'], modules => [
-  "import type { Command } from './index';",
+  "import type { Command } from './types/command';",
   ...modules.map(
     ({ name }) =>
       `import * as ${identifier('command', name)} from './${name}';`,
@@ -129,7 +129,7 @@ const commandCount = writeList('commands', ['data', 'execute'], modules => [
 ]);
 
 const eventCount = writeList('events', ['event'], modules => [
-  "import type { AnyBotEvent } from './define-event';",
+  "import type { AnyBotEvent } from './types/event';",
   ...modules.map(
     ({ name }) => `import * as ${identifier('event', name)} from './${name}';`,
   ),

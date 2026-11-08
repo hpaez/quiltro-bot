@@ -1,6 +1,7 @@
 import { dig, stringOf } from '../helper/guards';
 import { http } from '../helper/http';
 import { cachedUpstream } from '../helper/upstream';
+import type { TeletonTotal } from './types/teleton';
 
 const TOTAL_URL = 'https://computo-cdn.teleton.cl/computo.json';
 /** The goal is not in any API: the page of the event has it written in its script. */
@@ -31,14 +32,6 @@ function parseAmount(figure: unknown): number | undefined {
     Number.isSafeInteger(amount)
     ? amount
     : undefined;
-}
-
-/** The total raised and when Teletón last updated it. */
-export interface TeletonTotal {
-  /** Amount in pesos. */
-  amount: number;
-  /** When Teletón saved the figure (milliseconds); missing if the server does not say. */
-  updatedAt?: number;
 }
 
 /**

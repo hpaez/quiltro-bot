@@ -1,7 +1,7 @@
 import type { Interaction } from 'discord.js';
 import { describe, expect, it, vi } from 'vitest';
 import { getOptionalGif } from '../service/business-logic/gif';
-import type { Command } from '../service/commands';
+import type { Command } from '../service/commands/types/command';
 import { commands } from '../service/commands';
 import { NotFoundError, UserError } from '../service/helper/errors';
 import { logger } from '../service/helper/logger';

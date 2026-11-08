@@ -2,6 +2,7 @@ import { cached } from '../helper/cache';
 import { isRecord } from '../helper/guards';
 import { describeHttpError, http, HttpError } from '../helper/http';
 import { logger } from '../helper/logger';
+import type { Place } from './types/nominatim';
 
 const URL = 'https://nominatim.openstreetmap.org/reverse';
 /** Places do not move: a day of memory is plenty. */
@@ -13,12 +14,6 @@ const KEY_DECIMALS = 1;
 /** Level of detail asked for: 5 is the state or region. */
 const ZOOM = 5;
 const REGION_PREFIX = /^Regi[oó]n (de la |del |de los |de las |de )?/i;
-
-/** What is under a point of the map. */
-export type Place =
-  | { kind: 'land'; region?: string; country: string }
-  /** Nothing there: the open sea. */
-  | { kind: 'sea' };
 
 let queue: Promise<unknown> = Promise.resolve();
 

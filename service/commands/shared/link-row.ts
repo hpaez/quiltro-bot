@@ -1,11 +1,5 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-
-/** A button that opens a web page. */
-export interface LinkButton {
-  label: string;
-  url: string;
-  emoji?: string;
-}
+import type { LinkButton } from './../types/link-row';
 
 /**
  * Builds a row of buttons that open web pages.
