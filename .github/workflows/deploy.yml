@@ -134,7 +134,9 @@ jobs:
           # Lavalink runs as its own user and downloads its plugins into a volume. A new or
           # recreated volume belongs to root, and Lavalink then fails with "Permission denied":
           # hand it to that user before starting (the name comes from the image itself).
-          docker compose run --rm --no-deps --user root --entrypoint chown lavalink -R lavalink:lavalink /opt/Lavalink/plugins
+          # -T and </dev/null keep it away from stdin: this script arrives through stdin, and
+          # without them the command swallows the rest of it (the deploy then stops here, green).
+          docker compose run -T --rm --no-deps --user root --entrypoint chown lavalink -R lavalink:lavalink /opt/Lavalink/plugins </dev/null
           # --wait blocks until the container reports healthy (HEALTHCHECK in the
           # Dockerfile) and fails when it does not, so a bot that starts but never
           # connects to Discord fails the deploy instead of looking successful.
