@@ -5,9 +5,6 @@ import { callUpstream } from '../helper/upstream';
 import type { Reading, Station } from './types/sinca.types';
 import { Pollutant } from './types/sinca.types';
 
-export { Pollutant } from './types/sinca.types';
-export type { Reading, Station } from './types/sinca.types';
-
 const STATIONS_URL = 'https://sinca.mma.gob.cl/index.php/json/listadomapa2k19/';
 /** SINCA writes the hours of its data in Chile's standard time all year round (UTC-4). */
 const SINCA_UTC_OFFSET = '-04:00';

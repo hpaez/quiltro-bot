@@ -42,6 +42,19 @@ vi.mock('../../service/integrations/lavalink', () => ({
   getLavalink: lavalink.getLavalink,
   peekLavalink: lavalink.peekLavalink,
 }));
+const lists = vi.hoisted(() => ({
+  getSpotifyCollection: vi.fn(),
+  getYoutubePlaylist: vi.fn(),
+  getYoutubeVideoInfo: vi.fn(),
+}));
+
+vi.mock('../../service/integrations/spotify-embed', () => ({
+  getSpotifyCollection: lists.getSpotifyCollection,
+}));
+vi.mock('../../service/integrations/youtube', () => ({
+  getYoutubePlaylist: lists.getYoutubePlaylist,
+  getYoutubeVideoInfo: lists.getYoutubeVideoInfo,
+}));
 vi.mock('../../service/helper/config', () => ({
   config: { MUSIC_IDLE_MINUTES: 5 },
 }));
@@ -331,6 +344,338 @@ describe('playMusic', () => {
     await vi.advanceTimersByTimeAsync(FIVE_MINUTES * 2);
 
     expect(player.destroy).not.toHaveBeenCalled();
+  });
+});
+
+describe('playMusic with links that the bot reads by itself', () => {
+  const PLAYLIST_ID = '37i9dQZF1DWWOaP4H0w5b0';
+  const ALBUM_ID = '4LH4d3cOWNNsVw41Gqt2kv';
+  const VIDEO_ID = 'dQw4w9WgXcQ';
+  const sourceError = {
+    loadType: 'error',
+    exception: { message: 'This video requires login.' },
+    tracks: [],
+  };
+
+  /** A song as the embedded player of Spotify lists it. */
+  const spotifySong = (title: string, durationMs?: number) => ({
+    title,
+    artist: 'Slayer',
+    durationMs,
+    url: `https://open.spotify.com/track/${title}`,
+  });
+
+  beforeEach(() => {
+    lists.getSpotifyCollection.mockReset();
+    lists.getYoutubePlaylist.mockReset();
+    lists.getYoutubeVideoInfo.mockReset();
+  });
+
+  it('[ERROR] says a Spotify list without songs has nothing to play', async () => {
+    lists.getSpotifyCollection.mockResolvedValue({ name: 'Empty', tracks: [] });
+
+    await expect(
+      playMusic(context, `https://open.spotify.com/playlist/${PLAYLIST_ID}`),
+    ).rejects.toThrow(/no tiene canciones/);
+    expect(player.queue.add).not.toHaveBeenCalled();
+  });
+
+  it('[ERROR] passes on the failure of Spotify without asking Lavalink', async () => {
+    lists.getSpotifyCollection.mockRejectedValue(new UpstreamError('down'));
+
+    await expect(
+      playMusic(context, `https://open.spotify.com/album/${ALBUM_ID}`),
+    ).rejects.toThrow(UpstreamError);
+    expect(setup.node.search).not.toHaveBeenCalled();
+  });
+
+  it('[ERROR] says YouTube blocked the bot when the search of a video fails too', async () => {
+    setup.node.search.mockResolvedValueOnce(sourceError).mockResolvedValueOnce({
+      loadType: 'error',
+      exception: { message: "Sign in to confirm you're not a bot" },
+      tracks: [],
+    });
+    lists.getYoutubeVideoInfo.mockResolvedValue({
+      title: 'Never Gonna Give You Up',
+      channel: 'Rick Astley',
+    });
+
+    await expect(
+      playMusic(context, `https://youtu.be/${VIDEO_ID}`),
+    ).rejects.toThrow(/YouTube me bloqueó/);
+  });
+
+  it('[ERROR] gives a generic message when the search of a video fails without a reason', async () => {
+    setup.node.search.mockResolvedValueOnce(sourceError).mockResolvedValueOnce({
+      loadType: 'error',
+      exception: null,
+      tracks: [],
+    });
+    lists.getYoutubeVideoInfo.mockResolvedValue({
+      title: 'Never Gonna Give You Up',
+      channel: undefined,
+    });
+
+    await expect(
+      playMusic(context, `https://youtu.be/${VIDEO_ID}`),
+    ).rejects.toThrow(/respondió con un error/);
+  });
+
+  it('[ERROR] says the video was not found when its title finds nothing', async () => {
+    setup.node.search
+      .mockResolvedValueOnce(sourceError)
+      .mockResolvedValueOnce({ loadType: 'search', tracks: [] });
+    lists.getYoutubeVideoInfo.mockResolvedValue({
+      title: 'Never Gonna Give You Up',
+      channel: 'Rick Astley',
+    });
+
+    await expect(
+      playMusic(context, `https://www.youtube.com/watch?v=${VIDEO_ID}`),
+    ).rejects.toThrow(/No encontré «Never Gonna Give You Up» en YouTube/);
+  });
+
+  it('[ERROR] only searches by title the links of YouTube videos', async () => {
+    setup.node.search.mockResolvedValue({
+      loadType: 'error',
+      exception: { message: 'Unknown file format' },
+      tracks: [],
+    });
+
+    await expect(
+      playMusic(context, 'https://soundcloud.com/artist/song'),
+    ).rejects.toThrow(/respondió con un error/);
+    expect(lists.getYoutubeVideoInfo).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a Spotify song', 'https://open.spotify.com/track/4fiOTntQKr24p07FvQDHZE'],
+    [
+      'a Spotify list with a broken id',
+      'https://open.spotify.com/playlist/abc',
+    ],
+    ['a Spotify page that is no list', 'https://open.spotify.com/artist/x'],
+    [
+      'a YouTube playlist page without a list',
+      'https://www.youtube.com/playlist',
+    ],
+    ['a YouTube video page without a video', 'https://www.youtube.com/watch'],
+    ['a YouTube channel', 'https://www.youtube.com/@Musicadders'],
+    ['a short link without an id', 'https://youtu.be/'],
+    ['a link that is not a valid address', 'https://exa mple'],
+  ])('[SUCCESS] hands %s to Lavalink', async (_, link) => {
+    const song = makeTrack();
+    setup.node.search.mockResolvedValue({ loadType: 'track', tracks: [song] });
+
+    await playMusic(context, link);
+
+    expect(setup.node.search).toHaveBeenCalledWith({ query: link }, 'user-1');
+    expect(lists.getSpotifyCollection).not.toHaveBeenCalled();
+    expect(lists.getYoutubePlaylist).not.toHaveBeenCalled();
+  });
+
+  it('[SUCCESS] adds the songs of a Spotify playlist with their Spotify links, searched when their turn comes', async () => {
+    lists.getSpotifyCollection.mockResolvedValue({
+      name: 'Metal Essentials',
+      tracks: [spotifySong('Raining Blood', 255_000), spotifySong('Angel')],
+    });
+
+    const result = await playMusic(
+      context,
+      `https://open.spotify.com/playlist/${PLAYLIST_ID}?si=abc`,
+    );
+
+    expect(lists.getSpotifyCollection).toHaveBeenCalledWith(
+      'playlist',
+      PLAYLIST_ID,
+    );
+    expect(setup.node.search).not.toHaveBeenCalled();
+    expect(setup.mocks.utils.buildUnresolvedTrack).toHaveBeenCalledWith(
+      {
+        title: 'Raining Blood',
+        author: 'Slayer',
+        duration: 255_000,
+        uri: 'https://open.spotify.com/track/Raining Blood',
+      },
+      'user-1',
+    );
+    expect(player.queue.add).toHaveBeenCalledOnce();
+    expect(player.queue.tracks).toHaveLength(2);
+    expect(result).toMatchObject({
+      kind: 'playlist',
+      added: 2,
+      playlistName: 'Metal Essentials',
+      totalDurationMs: 255_000,
+      truncated: false,
+      first: {
+        title: 'Raining Blood',
+        author: 'Slayer',
+        requesterId: 'user-1',
+      },
+    });
+  });
+
+  it.each([
+    [
+      'album',
+      `https://open.spotify.com/intl-es/album/${ALBUM_ID}`,
+      'Álbum de Spotify',
+    ],
+    [
+      'playlist',
+      `https://open.spotify.com/playlist/${PLAYLIST_ID}`,
+      'Playlist de Spotify',
+    ],
+  ])(
+    '[SUCCESS] names a Spotify %s that has no name',
+    async (kind, link, name) => {
+      lists.getSpotifyCollection.mockResolvedValue({
+        name: undefined,
+        tracks: [spotifySong('Time')],
+      });
+
+      const result = await playMusic(context, link);
+
+      expect(lists.getSpotifyCollection).toHaveBeenCalledWith(
+        kind,
+        expect.any(String),
+      );
+      expect(result.playlistName).toBe(name);
+    },
+  );
+
+  it('[SUCCESS] warns that a list of 100 songs may be cut', async () => {
+    lists.getSpotifyCollection.mockResolvedValue({
+      name: 'Huge',
+      tracks: Array.from({ length: 100 }, (_, index) =>
+        spotifySong(`S${index}`),
+      ),
+    });
+
+    const result = await playMusic(
+      context,
+      `https://open.spotify.com/playlist/${PLAYLIST_ID}`,
+    );
+
+    expect(result).toMatchObject({ added: 100, truncated: true });
+  });
+
+  it.each([
+    [
+      'www.youtube.com',
+      'https://www.youtube.com/playlist?list=PLViQmDLtoN0DdS63mEpW4w80mSYheuMMS&si=x',
+    ],
+    [
+      'music.youtube.com',
+      'https://music.youtube.com/playlist?list=PLViQmDLtoN0DdS63mEpW4w80mSYheuMMS',
+    ],
+  ])(
+    '[SUCCESS] adds the videos of a YouTube playlist from %s, without their link',
+    async (_, link) => {
+      lists.getYoutubePlaylist.mockResolvedValue({
+        name: 'Reggae Cypher',
+        videos: [
+          {
+            id: 'bMipbYswx1o',
+            title: 'Cypher V1',
+            channel: 'MusicAdders',
+            durationMs: 294_000,
+          },
+        ],
+      });
+
+      const result = await playMusic(context, link);
+
+      expect(lists.getYoutubePlaylist).toHaveBeenCalledWith(
+        'PLViQmDLtoN0DdS63mEpW4w80mSYheuMMS',
+      );
+      expect(setup.node.search).not.toHaveBeenCalled();
+      expect(setup.mocks.utils.buildUnresolvedTrack).toHaveBeenCalledWith(
+        {
+          title: 'Cypher V1',
+          author: 'MusicAdders',
+          duration: 294_000,
+          artworkUrl: 'https://i.ytimg.com/vi/bMipbYswx1o/hqdefault.jpg',
+        },
+        'user-1',
+      );
+      expect(result).toMatchObject({
+        kind: 'playlist',
+        added: 1,
+        playlistName: 'Reggae Cypher',
+        totalDurationMs: 294_000,
+      });
+    },
+  );
+
+  it('[SUCCESS] names a YouTube playlist that has no name', async () => {
+    lists.getYoutubePlaylist.mockResolvedValue({
+      name: undefined,
+      videos: [
+        {
+          id: 'bMipbYswx1o',
+          title: 'Cypher V1',
+          channel: undefined,
+          durationMs: undefined,
+        },
+      ],
+    });
+
+    const result = await playMusic(
+      context,
+      'https://m.youtube.com/playlist?list=PLViQmDLtoN0DdS63mEpW4w80mSYheuMMS',
+    );
+
+    expect(result.playlistName).toBe('Playlist de YouTube');
+    expect(result.first.author).toBe('Desconocido');
+  });
+
+  it.each([
+    ['a watch link', `https://www.youtube.com/watch?v=${VIDEO_ID}&list=RDx`],
+    ['a short link', `https://youtu.be/${VIDEO_ID}?si=x`],
+    ['a Shorts link', `https://www.youtube.com/shorts/${VIDEO_ID}`],
+  ])(
+    '[SUCCESS] plays %s that Lavalink cannot load by searching its title, preferring the same video',
+    async (_, link) => {
+      const other = makeTrack({ identifier: 'other', title: 'Cover' });
+      const same = makeTrack({ identifier: VIDEO_ID, title: 'Original' });
+      setup.node.search
+        .mockResolvedValueOnce(sourceError)
+        .mockResolvedValueOnce({ loadType: 'search', tracks: [other, same] });
+      lists.getYoutubeVideoInfo.mockResolvedValue({
+        title: 'Never Gonna Give You Up',
+        channel: 'Rick Astley',
+      });
+
+      const result = await playMusic(context, link);
+
+      expect(lists.getYoutubeVideoInfo).toHaveBeenCalledWith(VIDEO_ID);
+      expect(setup.node.search).toHaveBeenLastCalledWith(
+        { query: 'Never Gonna Give You Up', source: 'ytsearch' },
+        'user-1',
+      );
+      expect(player.queue.add).toHaveBeenCalledWith([same]);
+      expect(result).toMatchObject({
+        kind: 'track',
+        added: 1,
+        first: { title: 'Original' },
+      });
+    },
+  );
+
+  it('[SUCCESS] plays the first result when the same video is not among them', async () => {
+    const first = makeTrack({ identifier: 'other', title: 'Lyrics video' });
+    setup.node.search
+      .mockResolvedValueOnce(sourceError)
+      .mockResolvedValueOnce({ loadType: 'search', tracks: [first] });
+    lists.getYoutubeVideoInfo.mockResolvedValue({
+      title: 'Never Gonna Give You Up',
+      channel: 'Rick Astley',
+    });
+
+    await playMusic(context, `https://youtu.be/${VIDEO_ID}`);
+
+    expect(player.queue.add).toHaveBeenCalledWith([first]);
   });
 });
 

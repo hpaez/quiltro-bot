@@ -3,7 +3,7 @@ import { logger } from '../helper/logger';
 import { formatPrice } from '../helper/price';
 import { containsAllWords, shorten } from '../helper/string';
 import { getStoreNames, searchOffers } from '../integrations/solotodo';
-import type { Offer } from '../integrations/solotodo';
+import type { Offer } from '../integrations/types/solotodo.types';
 import type { ShoppingEmbedData } from './types/shopping.types';
 
 const COLOR = 0xff6b00;

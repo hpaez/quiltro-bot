@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { getStock } from '../../service/business-logic/stock';
 import { NotFoundError } from '../../service/helper/errors';
-import type { Quote } from '../../service/integrations/yahoo';
+import type { Quote } from '../../service/integrations/types/yahoo.types';
 import { findTicker, getQuote } from '../../service/integrations/yahoo';
 
 vi.mock('../../service/integrations/yahoo', () => ({

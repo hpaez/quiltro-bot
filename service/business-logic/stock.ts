@@ -1,6 +1,6 @@
 import { formatCompact, formatMoney, formatPercent } from '../helper/money';
 import { findTicker, getQuote, quoteUrl } from '../integrations/yahoo';
-import type { Quote } from '../integrations/yahoo';
+import type { Quote } from '../integrations/types/yahoo.types';
 import type { MarketEmbedData, MarketEmbedField } from './types/market.types';
 import { NOT_ADVICE, trendOf } from './market';
 import { discordTimestamp } from '../helper/date';

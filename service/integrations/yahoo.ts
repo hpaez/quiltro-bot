@@ -8,8 +8,6 @@ import type {
   Ticker,
 } from './types/yahoo.types';
 
-export type { Quote, Ticker } from './types/yahoo.types';
-
 const SEARCH_URL = 'https://query1.finance.yahoo.com/v1/finance/search';
 const CHART_URL = 'https://query1.finance.yahoo.com/v8/finance/chart';
 const MS_PER_SECOND = 1000;

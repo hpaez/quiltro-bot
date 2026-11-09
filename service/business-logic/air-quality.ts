@@ -2,9 +2,10 @@ import { NotFoundError, UpstreamError } from '../helper/errors';
 import { logger } from '../helper/logger';
 import { cached } from '../helper/cache';
 import { getModelAirQuality, searchCity } from '../integrations/open-meteo';
-import type { ModelAirQuality } from '../integrations/open-meteo';
-import { getStations, Pollutant, stationUrl } from '../integrations/sinca';
-import type { Reading, Station } from '../integrations/sinca';
+import type { ModelAirQuality } from '../integrations/types/open-meteo.types';
+import { getStations, stationUrl } from '../integrations/sinca';
+import { Pollutant } from '../integrations/types/sinca.types';
+import type { Reading, Station } from '../integrations/types/sinca.types';
 import type {
   AirQualityEmbedData,
   AirQualityPollutantEmbedData,

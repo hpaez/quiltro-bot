@@ -2,7 +2,12 @@ import type {
   AutocompleteInteraction,
   ChatInputCommandInteraction,
 } from 'discord.js';
-import type { LavalinkManager, Player, Track } from 'lavalink-client';
+import type {
+  LavalinkManager,
+  Player,
+  Track,
+  UnresolvedQuery,
+} from 'lavalink-client';
 import { vi } from 'vitest';
 import type { MusicTrack } from '../../service/business-logic/types/music.types';
 
@@ -127,6 +132,17 @@ export function makeManager(players: Record<string, FakePlayer> = {}) {
     getPlayer: vi.fn((guildId: string) => players[guildId]),
     createPlayer: vi.fn(),
     nodeManager: { leastUsedNodes: vi.fn(() => [node]) },
+    utils: {
+      // Like the real one: an unresolved song keeps what it was built with.
+      buildUnresolvedTrack: vi.fn(
+        (query: UnresolvedQuery, requester: unknown) => ({
+          info: query,
+          pluginInfo: {},
+          requester,
+          resolve: vi.fn(),
+        }),
+      ),
+    },
   };
 
   return {

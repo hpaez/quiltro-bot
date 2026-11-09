@@ -3,9 +3,9 @@ import { logger } from '../helper/logger';
 import { formatNumber } from '../helper/price';
 import { shorten } from '../helper/string';
 import { searchDetails } from '../integrations/justwatch';
-import type { JustWatchDetails } from '../integrations/justwatch';
+import type { JustWatchDetails } from '../integrations/types/justwatch.types';
 import { findTitle } from '../integrations/imdb';
-import type { ImdbTitle } from '../integrations/imdb';
+import type { ImdbTitle } from '../integrations/types/imdb.types';
 import type { ImdbEmbedData } from './types/imdb.types';
 import type { MarketEmbedField } from './types/market.types';
 

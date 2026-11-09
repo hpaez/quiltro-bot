@@ -2,6 +2,7 @@ import type {
   LavalinkNode,
   Player,
   Track,
+  UnresolvedQuery,
   UnresolvedTrack,
 } from 'lavalink-client';
 import { cached } from '../helper/cache';
@@ -15,6 +16,12 @@ import {
   getLavalink,
   peekLavalink,
 } from '../integrations/lavalink';
+import type { SpotifyCollectionKind } from '../integrations/types/spotify-embed.types';
+import { getSpotifyCollection } from '../integrations/spotify-embed';
+import {
+  getYoutubePlaylist,
+  getYoutubeVideoInfo,
+} from '../integrations/youtube';
 import type {
   LoopMode,
   MusicContext,
@@ -41,6 +48,28 @@ const MAX_CHOICE_LENGTH = 100;
 const MS_PER_MINUTE = 60_000;
 const LINK_PATTERN = /^https?:\/\//i;
 const SOURCE_BLOCKED_PATTERN = /sign in|not a bot|login/i;
+/** The embedded player of Spotify and the page of a YouTube playlist show about this many songs. */
+const LIST_PAGE_SIZE = 100;
+const SPOTIFY_ID = /^[A-Za-z0-9]{22}$/;
+const YOUTUBE_VIDEO_ID = /^[\w-]{11}$/;
+const YOUTUBE_LIST_ID = /^[\w-]{10,}$/;
+
+/** A link that Lavalink cannot load from the server, which the bot reads by itself. */
+type ReadableLink =
+  | { kind: 'spotify'; collection: SpotifyCollectionKind; id: string }
+  | { kind: 'youtube-playlist'; id: string }
+  | { kind: 'youtube-video'; id: string };
+
+/** The songs behind a link or a name, ready for the queue. */
+interface FoundTracks {
+  /** The song, or the first song of the playlist. */
+  first: Track | UnresolvedTrack;
+  tracks: (Track | UnresolvedTrack)[];
+  kind: PlayResult['kind'];
+  playlistName: string | undefined;
+  /** Whether the list may be longer than what could be read. */
+  truncated: boolean;
+}
 
 const NOTHING_PLAYING = '🔇 No estoy reproduciendo nada en este servidor.';
 
@@ -138,7 +167,219 @@ function pickNode(manager: ReturnType<typeof getLavalink>): LavalinkNode {
 }
 
 /**
- * Asks Lavalink for the songs behind a link or a name.
+ * Recognizes the links that the bot reads by itself: Spotify albums and playlists (the Web
+ * API no longer gives them), and YouTube playlists and videos (YouTube refuses to load them
+ * from a datacenter).
+ *
+ * @param query - What the user wrote.
+ * @returns The kind of link and its id, or `undefined` for anything else.
+ */
+function readLink(query: string): ReadableLink | undefined {
+  if (!LINK_PATTERN.test(query)) return undefined;
+
+  let url: URL;
+  try {
+    url = new URL(query.trim());
+  } catch {
+    return undefined;
+  }
+  const host = url.hostname.replace(/^(?:www|m|music)\./, '');
+  const parts = url.pathname.split('/').filter(Boolean);
+
+  if (host === 'open.spotify.com') {
+    const index = parts.findIndex(
+      part => part === 'album' || part === 'playlist',
+    );
+    const id = parts[index + 1];
+    if (index < 0 || !id || !SPOTIFY_ID.test(id)) return undefined;
+    return {
+      kind: 'spotify',
+      collection: parts[index] === 'album' ? 'album' : 'playlist',
+      id,
+    };
+  }
+
+  if (host === 'youtube.com') {
+    const list = url.searchParams.get('list');
+    if (parts[0] === 'playlist') {
+      return list && YOUTUBE_LIST_ID.test(list)
+        ? { kind: 'youtube-playlist', id: list }
+        : undefined;
+    }
+    const id =
+      parts[0] === 'watch'
+        ? url.searchParams.get('v')
+        : parts[0] === 'shorts'
+          ? parts[1]
+          : undefined;
+    return id && YOUTUBE_VIDEO_ID.test(id)
+      ? { kind: 'youtube-video', id }
+      : undefined;
+  }
+
+  if (host === 'youtu.be') {
+    const [id] = parts;
+    return id && YOUTUBE_VIDEO_ID.test(id)
+      ? { kind: 'youtube-video', id }
+      : undefined;
+  }
+
+  return undefined;
+}
+
+/**
+ * @param query - What was being loaded.
+ * @param reason - What Lavalink answered.
+ * @returns The error that tells the user why it could not be loaded.
+ */
+function loadFailure(query: string, reason: string): UpstreamError {
+  logger.warn(`Lavalink could not load "${query}"`, reason);
+  return new UpstreamError(
+    SOURCE_BLOCKED_PATTERN.test(reason)
+      ? '🚧 YouTube me bloqueó esta vez. Prueba con otra canción o más tarde.'
+      : '⚠️ No pude cargar eso: la fuente respondió con un error. Prueba con otro enlace o búsqueda.',
+  );
+}
+
+/**
+ * Turns a list that the bot read by itself into songs for the queue. They stay unresolved:
+ * each one is searched when its turn comes, so a long list is added at once.
+ *
+ * @param name - Name of the list.
+ * @param songs - Its songs.
+ * @param userId - Who asks, kept as the requester of the songs.
+ * @returns The songs.
+ * @throws {NotFoundError} When the list has no songs.
+ */
+function listOf(
+  name: string,
+  songs: UnresolvedQuery[],
+  userId: string,
+): FoundTracks {
+  const { utils } = getLavalink();
+  const tracks = songs.map(song => utils.buildUnresolvedTrack(song, userId));
+  const [first] = tracks;
+  if (!first) {
+    throw new NotFoundError(
+      '🔍 Esa lista no tiene canciones que pueda reproducir.',
+    );
+  }
+
+  return {
+    first,
+    tracks,
+    kind: 'playlist',
+    playlistName: name,
+    truncated: tracks.length >= LIST_PAGE_SIZE,
+  };
+}
+
+/**
+ * Reads a Spotify album or playlist from the embedded player of Spotify. Each song keeps its
+ * Spotify link, which Lavalink plays by itself (Spotify → ISRC → YouTube).
+ *
+ * @param link - The album or playlist.
+ * @param userId - Who asks.
+ * @returns Its songs.
+ * @throws {UpstreamError} When Spotify fails.
+ * @throws {NotFoundError} When it has no songs.
+ */
+async function spotifyList(
+  link: Extract<ReadableLink, { kind: 'spotify' }>,
+  userId: string,
+): Promise<FoundTracks> {
+  const collection = await getSpotifyCollection(link.collection, link.id);
+
+  return listOf(
+    collection.name ??
+      (link.collection === 'album'
+        ? 'Álbum de Spotify'
+        : 'Playlist de Spotify'),
+    collection.tracks.map(track => ({
+      title: track.title,
+      author: track.artist,
+      duration: track.durationMs,
+      uri: track.url,
+    })),
+    userId,
+  );
+}
+
+/**
+ * Reads a YouTube playlist from its public page. The videos have no link on purpose: loading
+ * it is what YouTube refuses, so each one is searched by its title and channel.
+ *
+ * @param id - The value of `list=`.
+ * @param userId - Who asks.
+ * @returns Its videos.
+ * @throws {UpstreamError} When YouTube fails.
+ * @throws {NotFoundError} When it has no videos.
+ */
+async function youtubePlaylist(
+  id: string,
+  userId: string,
+): Promise<FoundTracks> {
+  const playlist = await getYoutubePlaylist(id);
+
+  return listOf(
+    playlist.name ?? 'Playlist de YouTube',
+    playlist.videos.map(video => ({
+      title: video.title,
+      author: video.channel,
+      duration: video.durationMs,
+      artworkUrl: `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`,
+    })),
+    userId,
+  );
+}
+
+/**
+ * Plays a YouTube video that Lavalink could not load: asks YouTube its title and searches
+ * it, preferring the result that is the same video.
+ *
+ * @param node - The Lavalink server.
+ * @param id - The 11 characters after `watch?v=`.
+ * @param userId - Who asks.
+ * @returns The song.
+ * @throws {UpstreamError} When YouTube fails.
+ * @throws {NotFoundError} When the search finds nothing.
+ */
+async function youtubeVideo(
+  node: LavalinkNode,
+  id: string,
+  userId: string,
+): Promise<FoundTracks> {
+  const video = await getYoutubeVideoInfo(id);
+  const result = await node.search(
+    { query: video.title, source: DEFAULT_SEARCH_PLATFORM },
+    userId,
+  );
+  if (result.loadType === 'error') {
+    throw loadFailure(video.title, result.exception?.message ?? '');
+  }
+
+  const match =
+    result.tracks.find(track => track.info.identifier === id) ??
+    result.tracks[0];
+  if (!match) {
+    throw new NotFoundError(
+      `🔍 No encontré «${shorten(video.title, 80)}» en YouTube.`,
+    );
+  }
+
+  logger.info(`YouTube video ${id} was played through a search`);
+  return {
+    first: match,
+    tracks: [match],
+    kind: 'track',
+    playlistName: undefined,
+    truncated: false,
+  };
+}
+
+/**
+ * Finds the songs behind a link or a name: Lavalink loads most of them, and the bot reads by
+ * itself the links that Lavalink cannot load from the server.
  *
  * @param query - A link (YouTube, Spotify, SoundCloud...) or what to search for.
  * @param userId - Who asks, kept as the requester of the songs.
@@ -146,26 +387,20 @@ function pickNode(manager: ReturnType<typeof getLavalink>): LavalinkNode {
  * @throws {NotFoundError} When nothing matches.
  * @throws {UpstreamError} When the source refuses or fails.
  */
-async function findTracks(
-  query: string,
-  userId: string,
-): Promise<{
-  /** The song, or the first song of the playlist. */
-  first: Track;
-  tracks: Track[];
-  kind: PlayResult['kind'];
-  playlistName: string | undefined;
-}> {
-  const result = await pickNode(getLavalink()).search({ query }, userId);
+async function findTracks(query: string, userId: string): Promise<FoundTracks> {
+  const node = pickNode(getLavalink());
+  const link = readLink(query);
+
+  if (link?.kind === 'spotify') return spotifyList(link, userId);
+  if (link?.kind === 'youtube-playlist')
+    return youtubePlaylist(link.id, userId);
+
+  const result = await node.search({ query }, userId);
 
   if (result.loadType === 'error') {
-    const reason = result.exception?.message ?? '';
-    logger.warn(`Lavalink could not load "${query}"`, reason);
-    throw new UpstreamError(
-      SOURCE_BLOCKED_PATTERN.test(reason)
-        ? '🚧 YouTube me bloqueó esta vez. Prueba con otra canción o más tarde.'
-        : '⚠️ No pude cargar eso: la fuente respondió con un error. Prueba con otro enlace o búsqueda.',
-    );
+    if (link?.kind === 'youtube-video')
+      return youtubeVideo(node, link.id, userId);
+    throw loadFailure(query, result.exception?.message ?? '');
   }
 
   const [first] = result.tracks;
@@ -181,11 +416,18 @@ async function findTracks(
       tracks: result.tracks,
       kind: 'playlist',
       playlistName: result.playlist?.name,
+      truncated: false,
     };
   }
 
   // A search returns many songs and the user wants the first.
-  return { first, tracks: [first], kind: 'track', playlistName: undefined };
+  return {
+    first,
+    tracks: [first],
+    kind: 'track',
+    playlistName: undefined,
+    truncated: false,
+  };
 }
 
 /**
@@ -256,10 +498,11 @@ export async function playMusic(
     added: tracks.length,
     playlistName: found.playlistName,
     totalDurationMs: tracks.reduce(
-      (sum, track) => sum + track.info.duration,
+      (sum, track) => sum + (track.info.duration ?? 0),
       0,
     ),
     queuePosition: active ? waiting + 1 : 0,
+    truncated: found.truncated,
   };
 }
 

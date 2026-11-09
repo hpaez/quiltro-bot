@@ -36,6 +36,8 @@ export interface PlayResult {
   totalDurationMs: number;
   /** Place in the queue (1 plays next), or 0 when it starts right away. */
   queuePosition: number;
+  /** Whether the playlist may have more songs than the ones added (only the first ~100 are read). */
+  truncated?: boolean;
 }
 
 /** The song that plays now. */

@@ -2,11 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearCache } from '../../service/helper/cache';
 import { UpstreamError } from '../../service/helper/errors';
 import { HttpError, http } from '../../service/helper/http';
-import {
-  getStations,
-  Pollutant,
-  stationUrl,
-} from '../../service/integrations/sinca';
+import { getStations, stationUrl } from '../../service/integrations/sinca';
+import { Pollutant } from '../../service/integrations/types/sinca.types';
 import { fetchStations } from '../../service/integrations/sinca';
 
 vi.mock('../../service/helper/logger', () => ({

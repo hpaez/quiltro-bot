@@ -50,9 +50,14 @@ export function setupLavalink(client: Client): LavalinkManager | undefined {
     },
     // Plays the next track by itself when one ends or fails.
     autoSkip: true,
+    // Lists read by the bot (Spotify, YouTube playlists) are searched song by song when their
+    // turn comes: one that cannot be found is skipped instead of stopping the queue.
+    autoSkipOnResolveError: true,
     client: { id: config.DISCORD_CLIENT_ID, username: 'Jarvis' },
     playerOptions: {
       defaultSearchPlatform: DEFAULT_SEARCH_PLATFORM,
+      // A song found by searching keeps the title and artist of the list it came from.
+      useUnresolvedData: true,
       onDisconnect: { autoReconnect: true, destroyPlayer: false },
       // The player is destroyed (the bot leaves) when the queue ends and nobody adds anything.
       onEmptyQueue: {
