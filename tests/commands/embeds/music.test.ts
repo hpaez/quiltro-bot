@@ -119,6 +119,17 @@ describe('buildAddedEmbed', () => {
     const embed = buildAddedEmbed(played({ kind: 'playlist', added: 3 }));
 
     expect(embed.toJSON().description).toContain('**Playlist**');
+    expect(embed.toJSON().description).not.toContain('✂️');
+  });
+
+  it('[SUCCESS] warns when only the first songs of a long playlist were read', () => {
+    const embed = buildAddedEmbed(
+      played({ kind: 'playlist', added: 100, truncated: true }),
+    );
+
+    expect(embed.toJSON().description).toContain(
+      '✂️ La lista es larga: solo pude leer las primeras canciones.',
+    );
   });
 });
 

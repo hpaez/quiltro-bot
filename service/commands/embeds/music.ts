@@ -78,7 +78,7 @@ export function buildAddedEmbed(result: PlayResult): EmbedBuilder {
     embed
       .setTitle('📚 Playlist agregada')
       .setDescription(
-        `**${shorten(result.playlistName ?? 'Playlist', TITLE_LENGTH)}**\n${result.added} canciones · ${formatDuration(result.totalDurationMs)}\n\nEmpieza con ${trackLink(first)}`,
+        `**${shorten(result.playlistName ?? 'Playlist', TITLE_LENGTH)}**\n${result.added} canciones · ${formatDuration(result.totalDurationMs)}\n\nEmpieza con ${trackLink(first)}${result.truncated ? '\n\n✂️ La lista es larga: solo pude leer las primeras canciones.' : ''}`,
       );
   } else {
     embed

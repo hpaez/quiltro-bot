@@ -3,8 +3,6 @@ import { http } from '../helper/http';
 import { cachedUpstream } from '../helper/upstream';
 import type { KnastaProduct } from './types/knasta.types';
 
-export type { KnastaProduct } from './types/knasta.types';
-
 const RESULTS_URL = 'https://knasta.cl/results';
 const CACHE_TTL_MS = 5 * 60_000;
 /** Knasta renders its pages with Next.js, which leaves the data in this script tag. */

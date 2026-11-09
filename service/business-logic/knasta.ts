@@ -2,7 +2,7 @@ import { NotFoundError } from '../helper/errors';
 import { formatPrice } from '../helper/price';
 import { containsAllWords, shorten } from '../helper/string';
 import { searchProducts, searchUrl } from '../integrations/knasta';
-import type { KnastaProduct } from '../integrations/knasta';
+import type { KnastaProduct } from '../integrations/types/knasta.types';
 import type { ShoppingEmbedData } from './types/shopping.types';
 
 const COLOR = 0x00a5e0;

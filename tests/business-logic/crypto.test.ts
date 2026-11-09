@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotFoundError } from '../../service/helper/errors';
-import type { Coin } from '../../service/integrations/coinmarketcap';
+import type { Coin } from '../../service/integrations/types/coinmarketcap.types';
 import { findCoin } from '../../service/integrations/coinmarketcap';
 import { getQuote } from '../../service/integrations/yahoo';
-import type { Quote } from '../../service/integrations/yahoo';
+import type { Quote } from '../../service/integrations/types/yahoo.types';
 import { getCrypto } from '../../service/business-logic/crypto';
 
 vi.mock('../../service/integrations/coinmarketcap', () => ({

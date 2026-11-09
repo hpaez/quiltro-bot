@@ -3,8 +3,6 @@ import { http } from '../helper/http';
 import { cachedUpstream } from '../helper/upstream';
 import type { Offer } from './types/solotodo.types';
 
-export type { Offer } from './types/solotodo.types';
-
 const API_URL = 'https://publicapi.solotodo.com';
 /** The most results the API gives in one page. */
 const PAGE_SIZE = 200;

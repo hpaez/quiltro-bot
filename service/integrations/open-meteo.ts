@@ -10,8 +10,6 @@ import type {
   ModelAirQuality,
 } from './types/open-meteo.types';
 
-export type { City, ModelAirQuality } from './types/open-meteo.types';
-
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const AIR_QUALITY_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality';

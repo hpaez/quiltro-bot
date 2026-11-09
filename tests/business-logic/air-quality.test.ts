@@ -7,8 +7,12 @@ import {
   searchCity,
 } from '../../service/integrations/open-meteo';
 import type * as Sinca from '../../service/integrations/sinca';
-import type { Reading, Station } from '../../service/integrations/sinca';
-import { getStations, Pollutant } from '../../service/integrations/sinca';
+import type {
+  Reading,
+  Station,
+} from '../../service/integrations/types/sinca.types';
+import { Pollutant } from '../../service/integrations/types/sinca.types';
+import { getStations } from '../../service/integrations/sinca';
 
 vi.mock('../../service/integrations/sinca', async importOriginal => ({
   ...(await importOriginal<typeof Sinca>()),

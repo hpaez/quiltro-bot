@@ -135,9 +135,11 @@ describe('setupLavalink', () => {
         },
       ],
       autoSkip: true,
+      autoSkipOnResolveError: true,
       client: { id: 'client-id', username: 'Jarvis' },
       playerOptions: {
         defaultSearchPlatform: 'ytsearch',
+        useUnresolvedData: true,
         onEmptyQueue: { destroyAfterMs: 300_000 },
       },
     });
