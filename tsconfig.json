@@ -1,7 +1,7 @@
 {
   "extends": "@tsconfig/node24/tsconfig.json",
   "compilerOptions": {
-    "rootDir": "./service",
+    "rootDir": ".",
     "outDir": "./dist",
     "removeComments": true,
     "resolveJsonModule": true,
@@ -12,5 +12,5 @@
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["service"]
+  "include": ["service", "api"]
 }

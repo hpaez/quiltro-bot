@@ -12,6 +12,12 @@ services:
     environment:
       # Inside Docker, Lavalink is the other container (the .env says localhost, for `npm run dev`).
       LAVALINK_HOST: lavalink
+      # Inside the container the web API must listen on every interface so Docker can publish it.
+      API_HOST: 0.0.0.0
+      API_PORT: 3000
+    ports:
+      # Web API (off without its settings in the .env): only on this machine.
+      - '127.0.0.1:3000:3000'
     depends_on:
       - lavalink
     volumes:

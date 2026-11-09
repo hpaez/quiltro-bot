@@ -60,6 +60,7 @@ export interface FakePlayer {
     add: ReturnType<typeof vi.fn>;
     splice: ReturnType<typeof vi.fn>;
     shuffle: ReturnType<typeof vi.fn>;
+    shiftPrevious: ReturnType<typeof vi.fn>;
     utils: { totalDuration: ReturnType<typeof vi.fn> };
   };
   connect: ReturnType<typeof vi.fn>;
@@ -71,6 +72,16 @@ export interface FakePlayer {
   setVolume: ReturnType<typeof vi.fn>;
   setRepeatMode: ReturnType<typeof vi.fn>;
   destroy: ReturnType<typeof vi.fn>;
+  seek: ReturnType<typeof vi.fn>;
+  setSponsorBlock: ReturnType<typeof vi.fn>;
+  filterManager: {
+    resetFilters: ReturnType<typeof vi.fn>;
+    setEQPreset: ReturnType<typeof vi.fn>;
+    toggleNightcore: ReturnType<typeof vi.fn>;
+    toggleVaporwave: ReturnType<typeof vi.fn>;
+    toggleRotation: ReturnType<typeof vi.fn>;
+    toggleKaraoke: ReturnType<typeof vi.fn>;
+  };
 }
 
 /**
@@ -91,6 +102,7 @@ export function makePlayer(overrides: Partial<FakePlayer> = {}): FakePlayer {
       Promise.resolve(queue.tracks.splice(index, amount)),
     ),
     shuffle: vi.fn(() => Promise.resolve(queue.tracks.length)),
+    shiftPrevious: vi.fn(() => Promise.resolve(null)),
     utils: { totalDuration: vi.fn(() => 0) },
   };
   const player: FakePlayer = {
@@ -113,6 +125,16 @@ export function makePlayer(overrides: Partial<FakePlayer> = {}): FakePlayer {
     setVolume: vi.fn(() => Promise.resolve(player)),
     setRepeatMode: vi.fn(() => Promise.resolve(player)),
     destroy: vi.fn(() => Promise.resolve(player)),
+    seek: vi.fn(() => Promise.resolve(player)),
+    setSponsorBlock: vi.fn(() => Promise.resolve()),
+    filterManager: {
+      resetFilters: vi.fn(() => Promise.resolve()),
+      setEQPreset: vi.fn(() => Promise.resolve()),
+      toggleNightcore: vi.fn(() => Promise.resolve()),
+      toggleVaporwave: vi.fn(() => Promise.resolve()),
+      toggleRotation: vi.fn(() => Promise.resolve()),
+      toggleKaraoke: vi.fn(() => Promise.resolve()),
+    },
     ...overrides,
   };
 
@@ -190,6 +212,12 @@ interface FakeMusicInteractionOptions {
   voiceChannel?: unknown;
   strings?: Record<string, string | null>;
   integers?: Record<string, number | null>;
+  booleans?: Record<string, boolean | null>;
+  roles?: Record<string, { id: string } | null>;
+  /** Roles of the member, as the API gives them (a list) or as the cache does (a map). */
+  memberRoles?: string[] | { cache: Map<string, unknown> };
+  /** Whether the member can manage the server; leave it out for an interaction without permissions. */
+  canManage?: boolean;
   /** What the user has typed in the option being completed. */
   focused?: string;
 }
@@ -209,6 +237,10 @@ export function fakeMusicInteraction({
   voiceChannel,
   strings = {},
   integers = {},
+  booleans = {},
+  roles = {},
+  memberRoles,
+  canManage,
   focused = '',
 }: FakeMusicInteractionOptions = {}) {
   const editReply = vi.fn(() => Promise.resolve());
@@ -228,7 +260,12 @@ export function fakeMusicInteraction({
         ? null
         : { voiceStates: { cache: states }, channels: { cache: channels } },
     user: { id: userId },
+    member: memberRoles ? { roles: memberRoles } : null,
+    memberPermissions:
+      canManage === undefined ? null : { has: vi.fn(() => canManage) },
     options: {
+      getBoolean: vi.fn((name: string) => booleans[name] ?? null),
+      getRole: vi.fn((name: string) => roles[name] ?? null),
       getString: vi.fn((name: string) => strings[name] ?? null),
       getInteger: vi.fn((name: string) => integers[name] ?? null),
       getFocused: vi.fn(() => focused),

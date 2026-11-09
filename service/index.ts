@@ -12,6 +12,8 @@ const client = new Client({
     GatewayIntentBits.DirectMessages,
     // Who is in which voice channel: needed by the music commands.
     GatewayIntentBits.GuildVoiceStates,
+    // Privileged: only asked for when the owner enabled it in the Developer Portal and in .env.
+    ...(config.GUILD_MEMBERS_INTENT ? [GatewayIntentBits.GuildMembers] : []),
   ],
 });
 

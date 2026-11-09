@@ -19,10 +19,16 @@ export type { MusicSubcommand } from '../types/music.types';
  * @param subcommands - The actions: name, texts, options and the function that does the work.
  * @returns The `data` and `execute` that `commands/index.ts` expects from a command.
  */
-export function defineMusicCommand(subcommands: MusicSubcommand[]) {
+export function defineMusicCommand(
+  subcommands: MusicSubcommand[],
+  {
+    name: commandName = 'music',
+    description = 'Play music in your voice channel',
+  } = {},
+) {
   const data = new SlashCommandBuilder()
-    .setName('music')
-    .setDescription('Play music in your voice channel')
+    .setName(commandName)
+    .setDescription(description)
     .setContexts(InteractionContextType.Guild)
     .setIntegrationTypes(ApplicationIntegrationType.GuildInstall);
 
@@ -42,7 +48,9 @@ export function defineMusicCommand(subcommands: MusicSubcommand[]) {
       const name = interaction.options.getSubcommand();
       const subcommand = subcommands.find(action => action.name === name);
       if (!subcommand) {
-        throw new UserError(`🤔 No conozco la acción «${name}» de /music.`);
+        throw new UserError(
+          `🤔 No conozco la acción «${name}» de /${commandName}.`,
+        );
       }
 
       const reply = await interaction.editReply(

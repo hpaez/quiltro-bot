@@ -79,7 +79,7 @@ const parseBody = (text: string): unknown => {
  * @param method - HTTP method.
  * @param url - URL without query string parameters.
  * @param options - Query string parameters and extra headers.
- * @param body - Body to send as JSON (`POST` only).
+ * @param body - Body of a `POST`: sent as JSON, or as a form when it is `URLSearchParams`.
  * @returns The response status and its body, typed as `T` by the caller.
  * @throws {HttpError} When the response is not 2xx.
  */
@@ -91,14 +91,16 @@ async function request<T>(
 ): Promise<HttpResponse<T>> {
   const requestHeaders = new Headers({ 'user-agent': USER_AGENT, ...headers });
 
-  if (body !== undefined && !requestHeaders.has('content-type')) {
+  const isForm = body instanceof URLSearchParams;
+
+  if (body !== undefined && !isForm && !requestHeaders.has('content-type')) {
     requestHeaders.set('content-type', 'application/json');
   }
 
   const response = await fetch(buildUrl(url, params), {
     method,
     headers: requestHeaders,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: isForm || body === undefined ? body : JSON.stringify(body),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
 
@@ -176,6 +178,13 @@ export const http = {
 
   post: <T = unknown>(url: string, body: unknown, options?: RequestOptions) =>
     request<T>('POST', url, options, body),
+
+  /** Sends the fields as an `application/x-www-form-urlencoded` form (what OAuth2 servers expect). */
+  postForm: <T = unknown>(
+    url: string,
+    fields: Record<string, string>,
+    options?: RequestOptions,
+  ) => request<T>('POST', url, options, new URLSearchParams(fields)),
 };
 
 /**

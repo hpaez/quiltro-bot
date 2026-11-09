@@ -12,6 +12,10 @@ services:
     environment:
       # The other container of this file (the .env does not say where it is).
       LAVALINK_HOST: lavalink
+      # The web API (off without its settings in the .env) listens on every interface of the
+      # container, so the Cloudflare tunnel below can reach it. No port is published to the VPS.
+      API_HOST: 0.0.0.0
+      API_PORT: 3000
     depends_on:
       - lavalink
     # SQLite database (DATABASE_PATH, /app/data by default): kept between deploys.
@@ -43,6 +47,27 @@ services:
       - ./lavalink/application.yml:/opt/Lavalink/application.yml:ro
       - lavalink-plugins:/opt/Lavalink/plugins
     mem_limit: 768m
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+  # The public door of the web API (api-jarvis.hpaez.dev). It connects out to Cloudflare, so the
+  # VPS opens no port and needs no certificate. The deploy turns it on (COMPOSE_PROFILES=tunnel)
+  # only when the CLOUDFLARE_TUNNEL_TOKEN secret exists. In Cloudflare Zero Trust, the public
+  # hostname of the tunnel must point to http://node:3000.
+  cloudflared:
+    container_name: jarvis-cloudflared
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - node
+    mem_limit: 128m
     logging:
       driver: json-file
       options:

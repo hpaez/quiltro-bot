@@ -2,6 +2,8 @@ import type { Client, SendableChannels } from 'discord.js';
 import type { Message } from 'discord.js';
 import type { Player, Track, UnresolvedTrack } from 'lavalink-client';
 import { cancelIdleLeave, getNowPlaying } from '../../business-logic/music';
+import { clearSkipVotes } from '../../business-logic/music-access';
+import { recordHistory } from '../../business-logic/music-extras';
 import { LEAVE_REASONS } from '../../business-logic/types/music.types';
 import { logger } from '../../helper/logger';
 import { shorten } from '../../helper/string';
@@ -201,7 +203,15 @@ export function watchPlayers(client: Client): void {
   const manager = peekLavalink();
   if (!manager) return;
 
-  manager.on('trackStart', player => {
+  manager.on('trackStart', (player, track) => {
+    clearSkipVotes(player.guildId);
+    if (track) {
+      try {
+        recordHistory(player.guildId, track);
+      } catch (error) {
+        logger.warn('Could not save a song in the history', error);
+      }
+    }
     inBackground('show the player', showPanel(client, player));
   });
 
@@ -226,6 +236,7 @@ export function watchPlayers(client: Client): void {
 
   manager.on('playerDestroy', (player, reason) => {
     cancelIdleLeave(player.guildId);
+    clearSkipVotes(player.guildId);
     inBackground('tidy the player', clearPanel(player.guildId));
     inBackground('say goodbye', sayGoodbye(client, player, reason));
   });

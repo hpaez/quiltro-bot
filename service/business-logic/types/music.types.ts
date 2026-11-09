@@ -31,6 +31,22 @@ export interface MusicContext {
   /** Channel where the command was used: the bot writes there. */
   textChannelId: string;
   userId: string;
+  /** Ids of the roles of the user. */
+  roleIds?: string[];
+  /** Whether the user can manage the server, which makes them a DJ everywhere. */
+  canManage?: boolean;
+  /** People listening in the voice channel of the user (bots do not count). */
+  listeners?: number;
+}
+
+/** Who may control the music of a server. */
+export interface MusicSettings {
+  /** Role that controls the music; when set, everybody else can only listen and add songs. */
+  djRoleId: string | undefined;
+  /** Whether `/music skip` needs the vote of most listeners. */
+  voteSkip: boolean;
+  /** Whether the parts of a video that are not music are skipped. */
+  sponsorBlock: boolean;
 }
 
 /** What `/play` added to the queue. */
@@ -76,6 +92,8 @@ export interface SkipResult {
   skipped: MusicTrack;
   /** What plays now, `undefined` when it was the last song. */
   next: MusicTrack | undefined;
+  /** Set when the song was not skipped yet because more votes are needed. */
+  vote?: { votes: number; needed: number };
 }
 
 /** A choice of the autocomplete of `/play`. */
@@ -84,4 +102,25 @@ export interface MusicSuggestion {
   name: string;
   /** What `/play` receives (up to 100 characters): the link of the song when it fits. */
   value: string;
+}
+
+/** A song of the history, as `/music history` shows it. */
+export interface HistoryEntry {
+  track: MusicTrack;
+  requesterId: string | undefined;
+  /** ISO timestamp. */
+  playedAt: string;
+}
+
+/** What `/playlist save` kept. */
+export interface SavedPlaylistResult {
+  name: string;
+  songs: number;
+  /** Whether it replaced one with the same name. */
+  replaced: boolean;
+}
+
+/** What `/playlist load` added to the queue. */
+export interface LoadedPlaylistResult extends PlayResult {
+  name: string;
 }

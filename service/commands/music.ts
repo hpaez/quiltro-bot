@@ -14,11 +14,26 @@ import {
   skipMusic,
   stopMusic,
 } from '../business-logic/music';
+import {
+  getHistory,
+  lyricsOf,
+  MUSIC_FILTERS,
+  previousMusic,
+  seekMusic,
+  setMusicFilter,
+  setSponsorBlock,
+} from '../business-logic/music-extras';
+import type { MusicFilter } from '../business-logic/music-extras';
+import { updateMusicSettings } from '../business-logic/music-access';
 import type { LoopMode } from '../business-logic/types/music.types';
+import { parseClock } from '../helper/duration';
+import { formatDuration } from '../helper/date';
 import { UserError } from '../helper/errors';
 import { shorten } from '../helper/string';
 import {
   buildAddedEmbed,
+  buildHistoryEmbed,
+  buildLyricsEmbed,
   buildPlayerMessage,
   buildQueueEmbed,
 } from './embeds/music';
@@ -32,6 +47,13 @@ const LEVEL_OPTION = 'level';
 const MODE_OPTION = 'mode';
 const POSITION_OPTION = 'position';
 const TITLE_LENGTH = 70;
+const TIME_OPTION = 'time';
+const SONG_OPTION = 'song';
+const FILTER_OPTION = 'effect';
+const DJ_ROLE_OPTION = 'dj-role';
+const CLEAR_DJ_OPTION = 'clear-dj';
+const VOTE_SKIP_OPTION = 'vote-skip';
+const SPONSORBLOCK_OPTION = 'sponsorblock';
 
 const LOOP_TEXT: Record<LoopMode, string> = {
   off: '➡️ Sin repetición: cada canción suena una vez.',
@@ -95,8 +117,12 @@ const skip: MusicSubcommand = {
   name: 'skip',
   description: 'Skip the song that is playing',
   run: async context => {
-    const { skipped, next } = await skipMusic(context);
+    const { skipped, next, vote } = await skipMusic(context);
     const title = shorten(skipped.title, TITLE_LENGTH);
+
+    if (vote) {
+      return `🗳️ Voto para saltar **${title}**: ${vote.votes}/${vote.needed}.`;
+    }
 
     if (!next) {
       // After the last song there is no next message to take over the player.
@@ -225,6 +251,161 @@ const leave: MusicSubcommand = {
   },
 };
 
+const seek: MusicSubcommand = {
+  name: 'seek',
+  description: 'Jump to another moment of the song',
+  options: builder =>
+    builder.addStringOption(option =>
+      option
+        .setName(TIME_OPTION)
+        .setDescription('Where to go: 1:30, 90 (seconds) or 1m30s')
+        .setRequired(true),
+    ),
+  run: async (context, interaction) => {
+    const text = interaction.options.getString(TIME_OPTION, true);
+    const position = parseClock(text);
+    if (position === undefined) {
+      throw new UserError(
+        '⏩ No entendí ese momento. Prueba con `1:30`, `90` (segundos) o `1m30s`.',
+      );
+    }
+
+    const result = await seekMusic(context, position);
+    return `⏩ Fui al minuto **${formatDuration(result.positionMs)}** de **${shorten(result.track.title, TITLE_LENGTH)}**.`;
+  },
+};
+
+const previous: MusicSubcommand = {
+  name: 'previous',
+  description: 'Go back to the song that played before',
+  run: async context => {
+    const track = await previousMusic(context);
+    return `⏮️ Volví a **${shorten(track.title, TITLE_LENGTH)}**.`;
+  },
+};
+
+const history: MusicSubcommand = {
+  name: 'history',
+  description: 'Show the songs that played lately in this server',
+  run: context =>
+    Promise.resolve({
+      embeds: [buildHistoryEmbed(getHistory(context.guildId))],
+    }),
+};
+
+const lyrics: MusicSubcommand = {
+  name: 'lyrics',
+  description: 'Show the lyrics of the song that plays, or of one you name',
+  options: builder =>
+    builder.addStringOption(option =>
+      option
+        .setName(SONG_OPTION)
+        .setDescription('Song to look for (by default, the one that plays)'),
+    ),
+  run: async (context, interaction) => ({
+    embeds: [
+      buildLyricsEmbed(
+        await lyricsOf(
+          context,
+          interaction.options.getString(SONG_OPTION) ?? undefined,
+        ),
+      ),
+    ],
+  }),
+};
+
+const FILTER_NAMES: Record<MusicFilter, string> = {
+  'off': 'Sin filtro',
+  'bassboost': 'Graves potenciados',
+  'nightcore': 'Nightcore',
+  'vaporwave': 'Vaporwave',
+  '8d': 'Audio 8D',
+  'karaoke': 'Karaoke',
+};
+
+const filter: MusicSubcommand = {
+  name: 'filter',
+  description: 'Change how the music sounds',
+  options: builder =>
+    builder.addStringOption(option =>
+      option
+        .setName(FILTER_OPTION)
+        .setDescription('The effect')
+        .setRequired(true)
+        .addChoices(
+          ...MUSIC_FILTERS.map(value => ({
+            name: FILTER_NAMES[value],
+            value,
+          })),
+        ),
+    ),
+  run: async (context, interaction) => {
+    const name = interaction.options.getString(
+      FILTER_OPTION,
+      true,
+    ) as MusicFilter;
+    await setMusicFilter(context, name);
+    return name === 'off'
+      ? '🎚️ Quité el filtro.'
+      : `🎚️ Filtro activado: **${FILTER_NAMES[name]}**.`;
+  },
+};
+
+const setup: MusicSubcommand = {
+  name: 'setup',
+  description:
+    'Choose who controls the music and how songs are skipped (needs Manage Server)',
+  options: builder =>
+    builder
+      .addRoleOption(option =>
+        option
+          .setName(DJ_ROLE_OPTION)
+          .setDescription(
+            'Only this role (and managers) can control the music',
+          ),
+      )
+      .addBooleanOption(option =>
+        option
+          .setName(CLEAR_DJ_OPTION)
+          .setDescription('Remove the DJ role: everybody controls the music'),
+      )
+      .addBooleanOption(option =>
+        option
+          .setName(VOTE_SKIP_OPTION)
+          .setDescription('Skipping needs the vote of most listeners'),
+      )
+      .addBooleanOption(option =>
+        option
+          .setName(SPONSORBLOCK_OPTION)
+          .setDescription('Skip the parts of a video that are not music'),
+      ),
+  run: async (context, interaction) => {
+    if (!context.canManage) {
+      throw new UserError(
+        '🔒 Necesitas el permiso «Administrar servidor» para cambiar esto.',
+      );
+    }
+
+    const role = interaction.options.getRole(DJ_ROLE_OPTION);
+    const clear = interaction.options.getBoolean(CLEAR_DJ_OPTION);
+    const votes = interaction.options.getBoolean(VOTE_SKIP_OPTION);
+    const sponsor = interaction.options.getBoolean(SPONSORBLOCK_OPTION);
+
+    if (sponsor !== null) await setSponsorBlock(context, sponsor);
+    const settings = updateMusicSettings(context.guildId, {
+      djRoleId: clear ? null : (role?.id ?? undefined),
+      voteSkip: votes ?? undefined,
+    });
+
+    return [
+      '⚙️ **Ajustes de música**',
+      `• Rol DJ: ${settings.djRoleId ? `<@&${settings.djRoleId}>` : 'nadie (todos controlan)'}`,
+      `• Saltar con votos: ${settings.voteSkip ? 'sí' : 'no'}`,
+      `• SponsorBlock: ${settings.sponsorBlock ? 'sí' : 'no'}`,
+    ].join('\n');
+  },
+};
+
 /** The `/music` slash command: every music action, in the order Discord lists them. */
 export const { data, execute } = defineMusicCommand([
   play,
@@ -238,6 +419,12 @@ export const { data, execute } = defineMusicCommand([
   loop,
   shuffle,
   remove,
+  seek,
+  previous,
+  history,
+  lyrics,
+  filter,
+  setup,
   leave,
 ]);
 

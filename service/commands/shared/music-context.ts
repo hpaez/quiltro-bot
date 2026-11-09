@@ -1,6 +1,18 @@
 import type { BaseInteraction } from 'discord.js';
+import { PermissionFlagsBits } from 'discord.js';
 import type { MusicContext } from '../../business-logic/types/music.types';
 import { UserError } from '../../helper/errors';
+
+/**
+ * @param member - The member of the interaction, as Discord gives it.
+ * @returns The ids of their roles.
+ */
+function rolesOf(member: BaseInteraction['member']): string[] {
+  if (!member) return [];
+  return Array.isArray(member.roles)
+    ? member.roles
+    : [...member.roles.cache.keys()];
+}
 
 /**
  * Reads who asks for music and from where.
@@ -12,19 +24,31 @@ import { UserError } from '../../helper/errors';
 export function buildMusicContext(
   interaction: Pick<
     BaseInteraction,
-    'guildId' | 'channelId' | 'guild' | 'user'
+    'guildId' | 'channelId' | 'guild' | 'user' | 'member' | 'memberPermissions'
   >,
 ): MusicContext {
-  const { guildId, channelId, guild, user } = interaction;
+  const { guildId, channelId, guild, user, member, memberPermissions } =
+    interaction;
 
   if (!guildId || !guild || !channelId) {
     throw new UserError('🎵 La música solo funciona dentro de un servidor.');
   }
 
+  const voiceChannelId =
+    guild.voiceStates.cache.get(user.id)?.channelId ?? null;
+
   return {
     guildId,
     textChannelId: channelId,
     userId: user.id,
-    voiceChannelId: guild.voiceStates.cache.get(user.id)?.channelId ?? null,
+    voiceChannelId,
+    roleIds: rolesOf(member),
+    canManage: memberPermissions?.has(PermissionFlagsBits.ManageGuild) ?? false,
+    listeners: voiceChannelId
+      ? [...guild.voiceStates.cache.values()].filter(
+          state =>
+            state.channelId === voiceChannelId && !state.member?.user.bot,
+        ).length
+      : 0,
   };
 }

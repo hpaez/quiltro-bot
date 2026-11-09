@@ -78,3 +78,130 @@ export function fakeOptionsInteraction(values: OptionValues = {}) {
 
   return { interaction, editReply };
 }
+
+/** What a test says about a command used in a server. */
+interface FakeSlashOptions {
+  subcommand?: string;
+  strings?: Record<string, string | null>;
+  integers?: Record<string, number | null>;
+  booleans?: Record<string, boolean | null>;
+  users?: Record<string, unknown>;
+  roles?: Record<string, unknown>;
+  channels?: Record<string, unknown>;
+  userId?: string;
+  /** `null` means the command was used in a private chat. */
+  guildId?: string | null;
+  channelId?: string;
+  /** Permissions of who uses it. */
+  permissions?: bigint[];
+  /** What the server is like; leave it out for a simple one. */
+  guild?: Record<string, unknown>;
+  client?: Record<string, unknown>;
+  /** Who uses it, as a member of the server. */
+  member?: Record<string, unknown>;
+  /** The channel where it is used. */
+  channel?: Record<string, unknown>;
+}
+
+/**
+ * Builds a slash command used in a server, that only remembers how it was answered.
+ * `editReply` answers with a message whose id is `reply-1`.
+ *
+ * @param options - Who uses it, from where, and the values of the options.
+ * @returns The interaction and its answers.
+ */
+export function fakeSlash({
+  subcommand = '',
+  strings = {},
+  integers = {},
+  booleans = {},
+  users = {},
+  roles = {},
+  channels = {},
+  userId = 'user-1',
+  guildId = 'guild-1',
+  channelId = 'chan-1',
+  permissions = [],
+  guild = {},
+  client = {},
+  member = { roles: { highest: { position: 5 } } },
+  channel = undefined,
+}: FakeSlashOptions = {}) {
+  const editReply = vi.fn<(reply?: unknown) => Promise<{ id: string }>>(() =>
+    Promise.resolve({ id: 'reply-1' }),
+  );
+  const followUp = vi.fn<(reply?: unknown) => Promise<void>>(() =>
+    Promise.resolve(),
+  );
+  const displayAvatarURL = vi.fn(() => 'https://cdn.test/ana.png');
+
+  const interaction = {
+    guildId,
+    channelId,
+    guild:
+      guildId === null
+        ? null
+        : {
+            id: guildId,
+            name: 'Casa',
+            roles: { cache: new Map() },
+            members: {
+              me: { roles: { highest: { position: 10 } } },
+              cache: new Map(),
+            },
+            ...guild,
+          },
+    client,
+    member,
+    channel,
+    user: {
+      id: userId,
+      username: 'ana',
+      displayName: 'Ana',
+      bot: false,
+      createdTimestamp: 1_000_000,
+      displayAvatarURL,
+    },
+    memberPermissions: {
+      has: (permission: bigint) => permissions.includes(permission),
+    },
+    options: {
+      getSubcommand: vi.fn(() => subcommand),
+      getString: vi.fn((name: string) => strings[name] ?? null),
+      getInteger: vi.fn((name: string) => integers[name] ?? null),
+      getBoolean: vi.fn((name: string) => booleans[name] ?? null),
+      getUser: vi.fn((name: string) => users[name] ?? null),
+      getRole: vi.fn((name: string) => roles[name] ?? null),
+      getChannel: vi.fn((name: string) => channels[name] ?? null),
+    },
+    editReply,
+    followUp,
+  };
+
+  return {
+    interaction: interaction as unknown as ChatInputCommandInteraction,
+    editReply,
+    followUp,
+    displayAvatarURL,
+  };
+}
+
+/**
+ * @param editReply - The `editReply` of a fake interaction.
+ * @returns What the command answered the first time.
+ */
+export const firstReply = (editReply: ReturnType<typeof vi.fn>): unknown =>
+  (editReply.mock.calls as unknown as [unknown][])[0]?.[0];
+
+/** Roles as the checks see them: harmless unless the test says otherwise. */
+export const fakeRole = (
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> => ({
+  id: 'role-1',
+  name: 'Gamers',
+  managed: false,
+  position: 2,
+  guild: { id: 'guild-1' },
+  permissions: { has: () => false },
+  ...overrides,
+});

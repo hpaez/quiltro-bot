@@ -5,6 +5,14 @@ import {
   EmbedBuilder,
 } from 'discord.js';
 import type {
+  PlaylistSummary,
+  Playlist,
+} from '../../database/types/music-store.types';
+import type { LyricsResult } from '../../business-logic/types/lyrics.types';
+import type {
+  HistoryEntry,
+  LoadedPlaylistResult,
+  SavedPlaylistResult,
   LoopMode,
   MusicTrack,
   NowPlayingData,
@@ -211,3 +219,99 @@ export const buildPlayerMessage = (data: NowPlayingData) => ({
   embeds: [buildNowPlayingEmbed(data)],
   components: [buildPlayerButtons(data)],
 });
+
+const LYRICS_LIMIT = 3800;
+const SONGS_SHOWN = 15;
+
+/**
+ * @param result - The lyrics found.
+ * @returns The embed with the lyrics, cut if they are too long for Discord.
+ */
+export function buildLyricsEmbed(result: LyricsResult): EmbedBuilder {
+  return new EmbedBuilder()
+    .setColor(COLOR)
+    .setTitle(shorten(`📝 ${result.title} — ${result.artist}`, 250))
+    .setDescription(
+      result.instrumental
+        ? '🎻 Esta canción es instrumental: no tiene letra.'
+        : shorten(result.lyrics, LYRICS_LIMIT),
+    )
+    .setFooter({ text: 'Letras: LRCLIB' });
+}
+
+/**
+ * @param entries - The songs the server played lately, newest first.
+ * @returns The embed with the list.
+ */
+export function buildHistoryEmbed(entries: HistoryEntry[]): EmbedBuilder {
+  const lines = entries.map(({ track, requesterId, playedAt }, index) => {
+    const when = Math.floor(new Date(playedAt).getTime() / 1000);
+    const who = requesterId ? ` · pedida por <@${requesterId}>` : '';
+    return `\`${index + 1}.\` ${trackLink(track)} · ${track.author}${who} · <t:${when}:R>`;
+  });
+
+  return new EmbedBuilder()
+    .setColor(COLOR)
+    .setTitle('🕘 Lo último que sonó')
+    .setDescription(
+      lines.length > 0 ? lines.join('\n') : '_Todavía no sonó nada aquí._',
+    );
+}
+
+/**
+ * @param playlists - The playlists of a user.
+ * @returns The embed with their names and sizes.
+ */
+export function buildPlaylistListEmbed(
+  playlists: PlaylistSummary[],
+): EmbedBuilder {
+  return new EmbedBuilder()
+    .setColor(COLOR)
+    .setTitle('💾 Tus playlists')
+    .setDescription(
+      playlists.length > 0
+        ? playlists
+            .map(
+              ({ name, trackCount }) =>
+                `• **${name}** · ${trackCount} canciones`,
+            )
+            .join('\n')
+        : '_No tienes playlists. Guarda la cola con `/playlist save`._',
+    );
+}
+
+/**
+ * @param playlist - A playlist with its songs.
+ * @returns The embed with its first songs.
+ */
+export function buildPlaylistEmbed(playlist: Playlist): EmbedBuilder {
+  const shown = playlist.tracks.slice(0, SONGS_SHOWN);
+  const lines = shown.map(
+    (song, index) =>
+      `\`${index + 1}.\` ${shorten(song.title, TITLE_LENGTH)} · ${song.author}`,
+  );
+  if (playlist.tracks.length > shown.length) {
+    lines.push(`… y ${playlist.tracks.length - shown.length} más`);
+  }
+
+  return new EmbedBuilder()
+    .setColor(COLOR)
+    .setTitle(`💾 ${playlist.name}`)
+    .setDescription(lines.join('\n') || '_Está vacía._')
+    .setFooter({ text: `${playlist.tracks.length} canciones` });
+}
+
+/**
+ * @param result - What `/playlist load` added.
+ * @returns The embed that says so.
+ */
+export const buildLoadedPlaylistEmbed = (
+  result: LoadedPlaylistResult,
+): EmbedBuilder => buildAddedEmbed({ ...result, playlistName: result.name });
+
+/**
+ * @param result - What `/playlist save` kept.
+ * @returns The message that says so.
+ */
+export const savedPlaylistText = (result: SavedPlaylistResult): string =>
+  `💾 ${result.replaced ? 'Reemplacé' : 'Guardé'} la playlist **${result.name}** con ${result.songs} canciones.`;

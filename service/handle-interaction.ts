@@ -6,7 +6,7 @@ import type {
 import { EmbedBuilder, MessageFlags } from 'discord.js';
 import { getOptionalGif } from './business-logic/gif';
 import { commands } from './commands';
-import { handleMusicButton } from './commands/shared/music-buttons';
+import { handleButton } from './commands/shared/buttons';
 import { UserError } from './helper/errors';
 import { logger } from './helper/logger';
 
@@ -72,7 +72,7 @@ async function handleAutocomplete(
 /**
  * Finds the command behind a slash-command interaction, defers the reply and
  * runs it. Any failure is turned into a friendly message for the user.
- * Autocomplete requests and the buttons of the music player go to their own handlers.
+ * Autocomplete requests and the buttons (music player, events, menus of roles) go to their own handlers.
  *
  * @param interaction - Any interaction received from Discord.
  */
@@ -85,7 +85,7 @@ export async function handleInteraction(
   }
 
   if (interaction.isButton()) {
-    await handleMusicButton(interaction);
+    await handleButton(interaction);
     return;
   }
 

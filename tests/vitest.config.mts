@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  // The project root, not this folder: the tests import the code of `service/`.
+  // The project root, not this folder: the tests import the code of `service/` and `api/`.
   root: join(import.meta.dirname, '..'),
   test: {
     include: ['tests/**/*.test.ts'],
@@ -21,13 +21,14 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       // Every file of the bot, tested or not, so the numbers are honest.
-      include: ['service/**/*.ts'],
+      include: ['service/**/*.ts', 'api/**/*.ts'],
       exclude: [
         // Written by `npm run generate`, and the script that writes them.
         'service/**/*.generated.ts',
         'service/build/**',
         // Types only (and the constants that go with them), nothing runs.
         'service/**/*.types.ts',
+        'api/**/*.types.ts',
         // Entry points that only start the bot or register its commands.
         'service/index.ts',
         'service/deploy.ts',
@@ -43,6 +44,12 @@ export default defineConfig({
         'branches': 92,
         'functions': 97,
         'lines': 97,
+        'api/**': {
+          statements: 97,
+          branches: 92,
+          functions: 97,
+          lines: 97,
+        },
         'service/commands/**': {
           statements: 98,
           branches: 98,

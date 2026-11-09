@@ -22,6 +22,7 @@ import {
   getYoutubePlaylist,
   getYoutubeVideoInfo,
 } from '../integrations/youtube';
+import { assertMayControl, decideSkip, getMusicSettings } from './music-access';
 import type {
   LoopMode,
   MusicContext,
@@ -90,7 +91,7 @@ const idleTimers = new Map<string, NodeJS.Timeout>();
  * @param track - A song, resolved or not.
  * @returns The song with plain values.
  */
-function toMusicTrack(track: Track | UnresolvedTrack): MusicTrack {
+export function toMusicTrack(track: Track | UnresolvedTrack): MusicTrack {
   const { info } = track;
 
   return {
@@ -119,7 +120,10 @@ const isBusy = (player: Player): boolean =>
  * @returns The player.
  * @throws {UserError} When nothing is playing there, or the user is somewhere else.
  */
-function controlledPlayer(context: MusicContext): Player {
+export function controlledPlayer(
+  context: MusicContext,
+  checkDj = true,
+): Player {
   const player = getLavalink().getPlayer(context.guildId);
 
   if (!player) throw new UserError(NOTHING_PLAYING);
@@ -128,6 +132,7 @@ function controlledPlayer(context: MusicContext): Player {
       '🎧 Tienes que estar en mi canal de voz para controlar la música.',
     );
   }
+  if (checkDj) assertMayControl(context);
 
   return player;
 }
@@ -140,7 +145,7 @@ function controlledPlayer(context: MusicContext): Player {
  * @returns The player.
  * @throws {UserError} When no song is playing, or the user is somewhere else.
  */
-function playingPlayer(context: MusicContext): Player {
+export function playingPlayer(context: MusicContext): Player {
   const player = controlledPlayer(context);
   if (!player.queue.current) throw new UserError(NOTHING_PLAYING);
 
@@ -457,9 +462,41 @@ async function findTracks(query: string, userId: string): Promise<FoundTracks> {
  * @throws {NotFoundError} When nothing matches.
  * @throws {UpstreamError} When the source refuses or fails.
  */
-export async function playMusic(
+export const playMusic = (
   context: MusicContext,
   query: string,
+): Promise<PlayResult> =>
+  playFrom(context, () => findTracks(query, context.userId));
+
+/**
+ * Plays the songs of a saved playlist: they are searched one by one when their turn comes.
+ *
+ * @param context - Who asks, and from where.
+ * @param name - Name of the playlist.
+ * @param songs - Its songs.
+ * @returns What was added and where.
+ * @throws {UserError} When the user is not in a voice channel, or the bot plays in another one.
+ * @throws {NotFoundError} When the playlist has no songs.
+ */
+export const playSaved = (
+  context: MusicContext,
+  name: string,
+  songs: UnresolvedQuery[],
+): Promise<PlayResult> =>
+  playFrom(context, () => Promise.resolve(listOf(name, songs, context.userId)));
+
+/**
+ * Joins the voice channel of the user, adds the songs that `load` finds to the queue and
+ * starts playing when nothing was.
+ *
+ * @param context - Who asks, and from where.
+ * @param load - Finds the songs, once it is known that the bot can play for the user.
+ * @returns What was added and where.
+ * @throws {UserError} When the user is not in a voice channel, or the bot plays in another one.
+ */
+async function playFrom(
+  context: MusicContext,
+  load: () => Promise<FoundTracks>,
 ): Promise<PlayResult> {
   const { voiceChannelId } = context;
   if (!voiceChannelId) {
@@ -482,7 +519,7 @@ export async function playMusic(
     player = undefined;
   }
 
-  const found = await findTracks(query, context.userId);
+  const found = await load();
 
   const active = player ? isBusy(player) : false;
   const waiting = player?.queue.tracks.length ?? 0;
@@ -505,6 +542,7 @@ export async function playMusic(
   cancelIdleLeave(context.guildId);
 
   if (!player.connected) await player.connect();
+  await applySponsorBlock(player);
   await player.queue.add(tracks);
   if (!player.playing && !player.paused) await player.play();
 
@@ -612,9 +650,22 @@ export async function togglePause(context: MusicContext): Promise<void> {
  * @throws {UserError} When nothing plays or the user is elsewhere.
  */
 export async function skipMusic(context: MusicContext): Promise<SkipResult> {
-  const player = controlledPlayer(context);
+  const player = controlledPlayer(context, false);
   const current = player.queue.current;
   if (!current) throw new UserError(NOTHING_PLAYING);
+
+  const decision = decideSkip(
+    context,
+    `${current.info.identifier}:${current.info.title}`,
+    stringOf(current.requester),
+  );
+  if (!decision.allowed) {
+    return {
+      skipped: toMusicTrack(current),
+      next: undefined,
+      vote: { votes: decision.votes, needed: decision.needed },
+    };
+  }
 
   const [next] = player.queue.tracks;
   if (next) {
@@ -841,3 +892,29 @@ export async function searchSuggestions(
     return [];
   }
 }
+
+/**
+ * Makes the player skip the parts of a video that are not music, when the server asked for it.
+ * Without the SponsorBlock plugin in Lavalink it does nothing, because playing matters more.
+ *
+ * @param player - The player of the server.
+ */
+export async function applySponsorBlock(player: Player): Promise<void> {
+  if (!getMusicSettings(player.guildId).sponsorBlock) return;
+
+  try {
+    await player.setSponsorBlock([...SKIPPED_SEGMENTS]);
+  } catch (error) {
+    logger.warn('Could not turn SponsorBlock on', error);
+  }
+}
+
+/** Parts of a video that SponsorBlock skips. */
+export const SKIPPED_SEGMENTS = [
+  'sponsor',
+  'selfpromo',
+  'interaction',
+  'intro',
+  'outro',
+  'music_offtopic',
+] as const;
