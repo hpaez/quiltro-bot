@@ -1,3 +1,11 @@
+/** Why the bot left a voice channel by itself, as the player says when it is destroyed. */
+export const LEAVE_REASONS = {
+  /** Nobody was left listening: the timer of the bot ran out. */
+  alone: 'Alone',
+  /** The queue ended and nothing was added: the timer of lavalink-client ran out. */
+  queueEmpty: 'QueueEmpty',
+} as const;
+
 /** How the queue repeats. */
 export type LoopMode = 'off' | 'track' | 'queue';
 

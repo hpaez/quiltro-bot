@@ -32,9 +32,10 @@ import type {
   QueuePage,
   SkipResult,
 } from './types/music.types';
+import { LEAVE_REASONS } from './types/music.types';
 
 /** Volume of a new player, in percent. */
-const DEFAULT_VOLUME = 50;
+const DEFAULT_VOLUME = 100;
 /** Songs the queue holds at most, so a huge playlist cannot fill the memory. */
 const MAX_QUEUE_SIZE = 500;
 /** Songs shown in each page of `/queue`. */
@@ -127,6 +128,21 @@ function controlledPlayer(context: MusicContext): Player {
       '🎧 Tienes que estar en mi canal de voz para controlar la música.',
     );
   }
+
+  return player;
+}
+
+/**
+ * Like {@link controlledPlayer}, but also needs a song: after `/stop` the bot stays in the
+ * channel with an empty player, and there is nothing to pause or resume.
+ *
+ * @param context - Who asks.
+ * @returns The player.
+ * @throws {UserError} When no song is playing, or the user is somewhere else.
+ */
+function playingPlayer(context: MusicContext): Player {
+  const player = controlledPlayer(context);
+  if (!player.queue.current) throw new UserError(NOTHING_PLAYING);
 
   return player;
 }
@@ -557,7 +573,7 @@ export function getQueue(guildId: string, page = 1): QueuePage {
  * @throws {UserError} When nothing plays, the user is elsewhere or it is already paused.
  */
 export async function pauseMusic(context: MusicContext): Promise<void> {
-  const player = controlledPlayer(context);
+  const player = playingPlayer(context);
   if (player.paused) throw new UserError('⏸️ Ya está en pausa.');
 
   await player.pause();
@@ -570,7 +586,7 @@ export async function pauseMusic(context: MusicContext): Promise<void> {
  * @throws {UserError} When nothing plays, the user is elsewhere or it is not paused.
  */
 export async function resumeMusic(context: MusicContext): Promise<void> {
-  const player = controlledPlayer(context);
+  const player = playingPlayer(context);
   if (!player.paused) throw new UserError('▶️ Ya está sonando.');
 
   await player.resume();
@@ -583,7 +599,7 @@ export async function resumeMusic(context: MusicContext): Promise<void> {
  * @throws {UserError} When nothing plays or the user is elsewhere.
  */
 export async function togglePause(context: MusicContext): Promise<void> {
-  const player = controlledPlayer(context);
+  const player = playingPlayer(context);
 
   await (player.paused ? player.resume() : player.pause());
 }
@@ -704,7 +720,7 @@ export async function removeFromQueue(
   const track = player.queue.tracks[position - 1];
   if (!track) {
     throw new UserError(
-      `🔢 No hay ninguna canción en la posición ${position}. Mira /queue para ver los números.`,
+      `🔢 No hay ninguna canción en la posición ${position}. Mira /music queue para ver los números.`,
     );
   }
 
@@ -736,7 +752,7 @@ export function scheduleIdleLeave(guildId: string): void {
     idleTimers.delete(guildId);
     peekLavalink()
       ?.getPlayer(guildId)
-      ?.destroy('Idle')
+      ?.destroy(LEAVE_REASONS.alone)
       .catch((error: unknown) => {
         logger.error(`Could not leave the voice channel of ${guildId}`, error);
       });

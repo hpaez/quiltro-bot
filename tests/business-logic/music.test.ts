@@ -199,7 +199,7 @@ describe('playMusic', () => {
       voiceChannelId: 'voice-1',
       textChannelId: 'text-1',
       selfDeaf: true,
-      volume: 50,
+      volume: 100,
     });
     expect(created.connect).toHaveBeenCalledOnce();
     expect(created.queue.add).toHaveBeenCalledWith([first]);
@@ -856,6 +856,22 @@ describe('pauseMusic and resumeMusic', () => {
     await expect(resumeMusic(context)).rejects.toThrow(/Ya está sonando/);
     expect(player.resume).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['pauseMusic', pauseMusic],
+    ['resumeMusic', resumeMusic],
+    ['togglePause', togglePause],
+  ])(
+    '[ERROR] %s says nothing plays after /stop left the player empty',
+    async (_, act) => {
+      player.queue.current = null;
+      player.playing = false;
+
+      await expect(act(context)).rejects.toThrow(/No estoy reproduciendo nada/);
+      expect(player.pause).not.toHaveBeenCalled();
+      expect(player.resume).not.toHaveBeenCalled();
+    },
+  );
 
   it('[SUCCESS] pauses', async () => {
     await pauseMusic(context);

@@ -232,6 +232,7 @@ export function fakeMusicInteraction({
       getString: vi.fn((name: string) => strings[name] ?? null),
       getInteger: vi.fn((name: string) => integers[name] ?? null),
       getFocused: vi.fn(() => focused),
+      getSubcommand: vi.fn(() => ''),
     },
     editReply,
     respond,

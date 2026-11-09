@@ -2,6 +2,7 @@ import type { Client, SendableChannels } from 'discord.js';
 import type { Message } from 'discord.js';
 import type { Player, Track, UnresolvedTrack } from 'lavalink-client';
 import { cancelIdleLeave, getNowPlaying } from '../../business-logic/music';
+import { LEAVE_REASONS } from '../../business-logic/types/music.types';
 import { logger } from '../../helper/logger';
 import { shorten } from '../../helper/string';
 import { peekLavalink } from '../../integrations/lavalink';
@@ -12,10 +13,17 @@ interface Panel {
   message: Message;
   /** Page of the song it shows. */
   uri: string | undefined;
+  /** Redraws the message while the song plays, so the bar moves. */
+  timer: NodeJS.Timeout;
 }
 
 const panels = new Map<string, Panel>();
 const TITLE_LENGTH = 60;
+/**
+ * How often the message is redrawn. Discord limits the edits of a channel, and every few
+ * seconds is enough for a bar of a few minutes.
+ */
+export const PANEL_REFRESH_MS = 15_000;
 
 /**
  * Finds the channel where the bot writes about the music of a server.
@@ -44,9 +52,37 @@ async function textChannelOf(
 export async function clearPanel(guildId: string): Promise<void> {
   const panel = panels.get(guildId);
   panels.delete(guildId);
+  clearInterval(panel?.timer);
 
   // The message may be gone or the channel closed: then there is nothing left to tidy.
   await panel?.message.edit({ components: [] }).catch(() => undefined);
+}
+
+/**
+ * Redraws the message of the player with how it is now: where the song goes, the volume, the
+ * pause and the queue. It never throws; a message that is gone stops being redrawn.
+ *
+ * @param guildId - The server.
+ */
+export async function refreshPanel(guildId: string): Promise<void> {
+  const panel = panels.get(guildId);
+  if (!panel) return;
+
+  let data: ReturnType<typeof getNowPlaying>;
+  try {
+    data = getNowPlaying(guildId);
+  } catch {
+    // Nothing plays right now: the message stays as it is until the next song or the end.
+    return;
+  }
+
+  await panel.message.edit(buildPlayerMessage(data)).catch(() => {
+    // Someone deleted the message, or the bot lost access to the channel.
+    if (panels.get(guildId) === panel) {
+      clearInterval(panel.timer);
+      panels.delete(guildId);
+    }
+  });
 }
 
 /**
@@ -74,7 +110,12 @@ async function showPanel(client: Client, player: Player): Promise<void> {
   const message = await channel.send(
     buildPlayerMessage(getNowPlaying(player.guildId)),
   );
-  panels.set(player.guildId, { message, uri: current.info.uri });
+  const timer = setInterval(() => {
+    void refreshPanel(player.guildId);
+  }, PANEL_REFRESH_MS);
+  // The timer alone must never keep the process alive.
+  timer.unref();
+  panels.set(player.guildId, { message, uri: current.info.uri, timer });
 }
 
 /**
@@ -95,6 +136,47 @@ async function warnAboutTrack(
   const title = track ? shorten(track.info.title, TITLE_LENGTH) : 'la canción';
 
   await channel?.send(`⚠️ ${problem} **${title}**. Paso a la siguiente.`);
+}
+
+/**
+ * @param player - The player that was destroyed.
+ * @param reason - Why, as lavalink-client tells it.
+ * @returns What to tell the channel when the bot left by itself, or `undefined` when someone
+ *   made it leave (that command already answers).
+ */
+function goodbyeFor(
+  player: Player,
+  reason: string | undefined,
+): string | undefined {
+  if (reason === LEAVE_REASONS.alone) {
+    const from = player.voiceChannelId
+      ? `de <#${player.voiceChannelId}>`
+      : 'del canal de voz';
+    return `👋 Me desconecté ${from} porque no quedó nadie escuchando.`;
+  }
+  if (reason === LEAVE_REASONS.queueEmpty) {
+    return '👋 Me desconecté porque se acabó la música de la cola. Usa `/music play` cuando quieras más.';
+  }
+  return undefined;
+}
+
+/**
+ * Tells the text channel that the bot left the voice channel by itself, and why.
+ *
+ * @param client - The Discord client.
+ * @param player - The player that was destroyed.
+ * @param reason - Why, as lavalink-client tells it.
+ */
+async function sayGoodbye(
+  client: Client,
+  player: Player,
+  reason: string | undefined,
+): Promise<void> {
+  const text = goodbyeFor(player, reason);
+  if (!text) return;
+
+  const channel = await textChannelOf(client, player);
+  await channel?.send(text);
 }
 
 /**
@@ -142,8 +224,9 @@ export function watchPlayers(client: Client): void {
     inBackground('tidy the player', clearPanel(player.guildId));
   });
 
-  manager.on('playerDestroy', player => {
+  manager.on('playerDestroy', (player, reason) => {
     cancelIdleLeave(player.guildId);
     inBackground('tidy the player', clearPanel(player.guildId));
+    inBackground('say goodbye', sayGoodbye(client, player, reason));
   });
 }
