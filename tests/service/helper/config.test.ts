@@ -134,4 +134,28 @@ describe('parseConfig', () => {
     expect(config.GIPHY_API_KEY).toBeUndefined();
     expect(config.BACKUP_KEEP).toBe(7);
   });
+
+  it('[SUCCESS] counts a <PLACEHOLDER> of .env.example as not set', () => {
+    const config = parseConfig({
+      ...required,
+      GIPHY_API_KEY: '<GIPHY_API_KEY>',
+      LAVALINK_PASSWORD: '<LAVALINK_PASSWORD>',
+      AI_DAILY_LIMIT: '<AI_DAILY_LIMIT>',
+      DISCORD_CLIENT_SECRET: '<DISCORD_CLIENT_SECRET>',
+      API_PUBLIC_URL: '<API_PUBLIC_URL>',
+      WEB_ORIGIN: '<WEB_ORIGIN>',
+    });
+
+    expect(config.GIPHY_API_KEY).toBeUndefined();
+    expect(config.LAVALINK_PASSWORD).toBeUndefined();
+    expect(config.AI_DAILY_LIMIT).toBe(20);
+    expect(config.API_PUBLIC_URL).toBeUndefined();
+  });
+
+  it('[SUCCESS] keeps a value that only looks like a placeholder', () => {
+    expect(
+      parseConfig({ ...required, GIPHY_API_KEY: '<not a placeholder>' })
+        .GIPHY_API_KEY,
+    ).toBe('<not a placeholder>');
+  });
 });
