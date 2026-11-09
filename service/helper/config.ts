@@ -4,9 +4,14 @@ import { z } from 'zod';
 // Docker and CI inject the variables directly, so the .env file is optional.
 if (existsSync('.env')) process.loadEnvFile();
 
-/** A variable left empty (`KEY=`) counts as not set. */
+/** What `.env.example` has where a secret goes (`<GEMINI_API_KEY>`): a value nobody filled in. */
+const PLACEHOLDER = /^<[A-Z][A-Z0-9_]*>$/;
+
+/** A variable left empty (`KEY=`), or still with its `<PLACEHOLDER>`, counts as not set. */
 const emptyToUndefined = (value: unknown): unknown =>
-  value === '' ? undefined : value;
+  value === '' || (typeof value === 'string' && PLACEHOLDER.test(value))
+    ? undefined
+    : value;
 
 const optionalText = z.preprocess(emptyToUndefined, z.string().optional());
 
