@@ -1,14 +1,17 @@
 import type { Client } from 'discord.js';
 import type { LavalinkManager } from 'lavalink-client';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   cancelIdleLeave,
   getNowPlaying,
 } from '../../../service/business-logic/music';
 import {
   clearPanel,
+  PANEL_REFRESH_MS,
+  refreshPanel,
   watchPlayers,
 } from '../../../service/commands/shared/music-panel';
+import { LEAVE_REASONS } from '../../../service/business-logic/types/music.types';
 import { logger } from '../../../service/helper/logger';
 import { peekLavalink } from '../../../service/integrations/lavalink';
 import {
@@ -296,8 +299,19 @@ describe('when the music ends', () => {
     const watcher = watch(client);
     await watcher.emit('trackStart', asPlayer(player));
 
-    return { ...watcher, message };
+    return { ...watcher, message, send };
   }
+
+  it('[ERROR] only logs it when the goodbye cannot be sent', async () => {
+    const failure = new Error('Missing Access');
+    const send = vi.fn(() => Promise.reject(failure));
+    const { client } = fakeClient({ isSendable: () => true, send });
+    const { emit } = watch(client);
+
+    await emit('playerDestroy', asPlayer(freshPlayer()), LEAVE_REASONS.alone);
+
+    expect(logger.error).toHaveBeenCalledWith('Could not say goodbye', failure);
+  });
 
   it('[SUCCESS] takes the buttons off when the queue ends', async () => {
     const player = freshPlayer();
@@ -316,6 +330,119 @@ describe('when the music ends', () => {
 
     expect(cancelIdleLeave).toHaveBeenCalledWith(player.guildId);
     expect(message.edit).toHaveBeenCalledWith({ components: [] });
+  });
+
+  it('[SUCCESS] says it left because nobody was listening', async () => {
+    const player = freshPlayer({ voiceChannelId: 'voice-7' });
+    const { emit, send } = await withPanel(player);
+
+    await emit('playerDestroy', asPlayer(player), LEAVE_REASONS.alone);
+
+    expect(send).toHaveBeenLastCalledWith(
+      '👋 Me desconecté de <#voice-7> porque no quedó nadie escuchando.',
+    );
+  });
+
+  it('[SUCCESS] names no channel when the player has none', async () => {
+    const player = freshPlayer({ voiceChannelId: null as unknown as string });
+    const { emit, send } = await withPanel(player);
+
+    await emit('playerDestroy', asPlayer(player), LEAVE_REASONS.alone);
+
+    expect(send).toHaveBeenLastCalledWith(
+      '👋 Me desconecté del canal de voz porque no quedó nadie escuchando.',
+    );
+  });
+
+  it('[SUCCESS] says it left because the queue ran out of music', async () => {
+    const player = freshPlayer();
+    const { emit, send } = await withPanel(player);
+
+    await emit('playerDestroy', asPlayer(player), LEAVE_REASONS.queueEmpty);
+
+    expect(send).toHaveBeenLastCalledWith(
+      '👋 Me desconecté porque se acabó la música de la cola. Usa `/music play` cuando quieras más.',
+    );
+  });
+
+  it.each([
+    ['/leave', 'Left by command'],
+    ['no reason', undefined],
+  ])('[SUCCESS] says nothing more when it left by %s', async (_, reason) => {
+    const player = freshPlayer();
+    const { emit, send } = await withPanel(player);
+    send.mockClear();
+
+    await emit('playerDestroy', asPlayer(player), reason);
+
+    expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe('refreshing the player', () => {
+  async function onScreen() {
+    const player = freshPlayer();
+    const message = fakeMessage();
+    const send = vi.fn(() => Promise.resolve(message));
+    const { client } = fakeClient({ isSendable: () => true, send });
+    await watch(client).emit('trackStart', asPlayer(player));
+    message.edit.mockClear();
+
+    return { player, message };
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('[ERROR] does nothing when the server has no player on screen', async () => {
+    await expect(refreshPanel('nobody-here')).resolves.toBeUndefined();
+    expect(getNowPlaying).not.toHaveBeenCalled();
+  });
+
+  it('[ERROR] leaves the message as it is when nothing plays', async () => {
+    const { player, message } = await onScreen();
+    vi.mocked(getNowPlaying).mockImplementation(() => {
+      throw new Error('Nothing plays');
+    });
+
+    await refreshPanel(player.guildId);
+
+    expect(message.edit).not.toHaveBeenCalled();
+  });
+
+  it('[ERROR] stops redrawing a message that is gone', async () => {
+    const { player, message } = await onScreen();
+    message.edit.mockRejectedValueOnce(new Error('Unknown Message'));
+
+    await refreshPanel(player.guildId);
+    await refreshPanel(player.guildId);
+
+    expect(message.edit).toHaveBeenCalledOnce();
+  });
+
+  it('[SUCCESS] redraws the message with how the player is now', async () => {
+    const { player, message } = await onScreen();
+
+    await refreshPanel(player.guildId);
+
+    expect(getNowPlaying).toHaveBeenCalledWith(player.guildId);
+    expect(message.edit).toHaveBeenCalledWith(
+      expect.objectContaining({ embeds: expect.any(Array) as unknown }),
+    );
+  });
+
+  it('[SUCCESS] redraws it by itself while the song plays, until it is cleared', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const { player, message } = await onScreen();
+
+    await vi.advanceTimersByTimeAsync(PANEL_REFRESH_MS * 2);
+    expect(message.edit).toHaveBeenCalledTimes(2);
+
+    await clearPanel(player.guildId);
+    message.edit.mockClear();
+    await vi.advanceTimersByTimeAsync(PANEL_REFRESH_MS * 2);
+    expect(message.edit).not.toHaveBeenCalled();
   });
 });
 

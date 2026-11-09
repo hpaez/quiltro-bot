@@ -17,6 +17,7 @@ import { fakeMusicInteraction, makeMusicTrack } from '../../support/music';
 vi.mock('../../../service/business-logic/music');
 vi.mock('../../../service/commands/shared/music-panel', () => ({
   clearPanel: vi.fn(() => Promise.resolve()),
+  refreshPanel: vi.fn(() => Promise.resolve()),
 }));
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },

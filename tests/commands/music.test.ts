@@ -1,4 +1,6 @@
+import type { ChatInputCommandInteraction } from 'discord.js';
 import { ApplicationIntegrationType, InteractionContextType } from 'discord.js';
+import type { Mock } from 'vitest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getNowPlaying,
@@ -16,19 +18,11 @@ import {
   stopMusic,
 } from '../../service/business-logic/music';
 import type { QueuePage } from '../../service/business-logic/types/music.types';
-import * as leave from '../../service/commands/leave';
-import * as loop from '../../service/commands/loop';
-import * as nowplaying from '../../service/commands/nowplaying';
-import * as pause from '../../service/commands/pause';
-import * as play from '../../service/commands/play';
-import * as queue from '../../service/commands/queue';
-import * as remove from '../../service/commands/remove';
-import * as resume from '../../service/commands/resume';
-import { clearPanel } from '../../service/commands/shared/music-panel';
-import * as shuffle from '../../service/commands/shuffle';
-import * as skip from '../../service/commands/skip';
-import * as stop from '../../service/commands/stop';
-import * as volume from '../../service/commands/volume';
+import * as music from '../../service/commands/music';
+import {
+  clearPanel,
+  refreshPanel,
+} from '../../service/commands/shared/music-panel';
 import { UserError } from '../../service/helper/errors';
 import {
   fakeMusicInteraction,
@@ -39,6 +33,7 @@ import {
 vi.mock('../../service/business-logic/music');
 vi.mock('../../service/commands/shared/music-panel', () => ({
   clearPanel: vi.fn(() => Promise.resolve()),
+  refreshPanel: vi.fn(() => Promise.resolve()),
 }));
 
 // Automocked functions keep a rejection set by one test unless it is reset here.
@@ -46,18 +41,35 @@ beforeEach(() => {
   vi.resetAllMocks();
 });
 
-interface MusicCommand {
-  data: {
-    toJSON: () => {
-      contexts?: number[];
-      integration_types?: number[];
-      options?: { name: string; autocomplete?: boolean }[];
-    };
-  };
-  execute: (interaction: never) => Promise<unknown>;
-}
+/**
+ * One action of `/music`, run the way Discord does it: `/music` with that subcommand.
+ *
+ * @param name - The subcommand.
+ * @returns Something that runs it on a fake interaction.
+ */
+const action = (name: string) => ({
+  execute: (interaction: ChatInputCommandInteraction) => {
+    (
+      interaction.options as unknown as { getSubcommand: Mock }
+    ).getSubcommand.mockReturnValue(name);
+    return music.execute(interaction);
+  },
+});
 
-const COMMANDS: [string, MusicCommand][] = [
+const leave = action('leave');
+const loop = action('loop');
+const nowplaying = action('nowplaying');
+const pause = action('pause');
+const play = action('play');
+const queue = action('queue');
+const remove = action('remove');
+const resume = action('resume');
+const shuffle = action('shuffle');
+const skip = action('skip');
+const stop = action('stop');
+const volume = action('volume');
+
+const ACTIONS: [string, ReturnType<typeof action>][] = [
   ['leave', leave],
   ['loop', loop],
   ['nowplaying', nowplaying],
@@ -71,6 +83,18 @@ const COMMANDS: [string, MusicCommand][] = [
   ['stop', stop],
   ['volume', volume],
 ];
+
+/** What Discord gets from `/music`, with only the fields the tests read. */
+const musicJson = () =>
+  music.data.toJSON() as unknown as {
+    name: string;
+    contexts?: number[];
+    integration_types?: number[];
+    options?: {
+      name: string;
+      options?: { name: string; autocomplete?: boolean }[];
+    }[];
+  };
 
 const CONTEXT = {
   guildId: 'guild-1',
@@ -89,33 +113,56 @@ const emptyQueue: QueuePage = {
   loop: 'off',
 };
 
-describe('every music command', () => {
-  it.each(COMMANDS)(
-    '[ERROR] /%s only works inside a server',
+describe('/music', () => {
+  it.each(ACTIONS)(
+    '[ERROR] /music %s only works inside a server',
     async (_, command) => {
       const { interaction, editReply } = fakeMusicInteraction({
         guildId: null,
       });
 
-      await expect(command.execute(interaction as never)).rejects.toThrow(
-        UserError,
-      );
+      await expect(command.execute(interaction)).rejects.toThrow(UserError);
 
       expect(editReply).not.toHaveBeenCalled();
     },
   );
 
-  it.each(COMMANDS)(
-    '[SUCCESS] /%s can only be used in servers where the bot was added',
-    (_, command) => {
-      const json = command.data.toJSON();
+  it('[ERROR] refuses an action it does not know', async () => {
+    const { interaction, editReply } = fakeMusicInteraction();
 
-      expect(json.contexts).toEqual([InteractionContextType.Guild]);
-      expect(json.integration_types).toEqual([
-        ApplicationIntegrationType.GuildInstall,
-      ]);
-    },
-  );
+    await expect(action('dance').execute(interaction)).rejects.toThrow(/dance/);
+
+    expect(editReply).not.toHaveBeenCalled();
+  });
+
+  it('[SUCCESS] groups every music action under one command', () => {
+    const json = musicJson();
+
+    expect(json.name).toBe('music');
+    expect(json.options?.map(({ name }) => name)).toEqual([
+      'play',
+      'pause',
+      'resume',
+      'skip',
+      'stop',
+      'queue',
+      'nowplaying',
+      'volume',
+      'loop',
+      'shuffle',
+      'remove',
+      'leave',
+    ]);
+  });
+
+  it('[SUCCESS] can only be used in servers where the bot was added', () => {
+    const json = musicJson();
+
+    expect(json.contexts).toEqual([InteractionContextType.Guild]);
+    expect(json.integration_types).toEqual([
+      ApplicationIntegrationType.GuildInstall,
+    ]);
+  });
 });
 
 describe('/pause, /resume and /leave', () => {
@@ -271,6 +318,19 @@ describe('/volume', () => {
     expect(setMusicVolume).toHaveBeenCalledWith(CONTEXT, 70);
     expect(repliedWith(editReply)).toContain('**70%**');
   });
+
+  it('[SUCCESS] redraws the player on screen after answering', async () => {
+    const { interaction, editReply } = fakeMusicInteraction({
+      integers: { level: 70 },
+    });
+
+    await volume.execute(interaction);
+
+    expect(refreshPanel).toHaveBeenCalledWith('guild-1');
+    expect(editReply.mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(refreshPanel).mock.invocationCallOrder[0] ?? 0,
+    );
+  });
 });
 
 describe('/remove', () => {
@@ -424,9 +484,9 @@ describe('/play', () => {
   });
 
   it('[SUCCESS] asks Discord to suggest songs while the user types', () => {
-    const option = play.data
-      .toJSON()
-      .options?.find(({ name }) => name === 'query');
+    const option = musicJson()
+      .options?.find(({ name }) => name === 'play')
+      ?.options?.find(({ name }) => name === 'query');
 
     expect(option).toMatchObject({ autocomplete: true });
   });
@@ -438,7 +498,7 @@ describe('/play', () => {
       focused: 'daft',
     });
 
-    await play.autocomplete(autocomplete);
+    await music.autocomplete(autocomplete);
 
     expect(searchSuggestions).toHaveBeenCalledWith('daft', 'user-1');
     expect(respond).toHaveBeenCalledWith(suggestions);
