@@ -10,7 +10,6 @@ import { handleMusicButton } from './music-buttons';
 import { handleRoleButton } from './role-buttons';
 import { handleTicketButton } from './ticket-buttons';
 
-/** Who answers each kind of button, found by the start of its id. */
 const HANDLERS: [string, (interaction: ButtonInteraction) => Promise<void>][] =
   [
     [MUSIC_BUTTON_PREFIX, handleMusicButton],
@@ -31,5 +30,7 @@ export async function handleButton(
   const handler = HANDLERS.find(([prefix]) =>
     interaction.customId.startsWith(prefix),
   );
-  if (handler) await handler[1](interaction);
+  if (handler) {
+    await handler[1](interaction);
+  }
 }

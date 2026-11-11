@@ -8,7 +8,6 @@ const SOURCE_OPTION = 'source';
 const MIN_MAGNITUDE_OPTION = 'min_magnitude';
 const MAX_MAGNITUDE = 9.9;
 
-/** Definition of the `/earthquake` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('earthquake')
   .setDescription('The 5 latest earthquakes, from the USGS or the Chilean CSN')

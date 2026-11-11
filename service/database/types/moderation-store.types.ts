@@ -46,3 +46,31 @@ export interface ModerationStore {
   addAiUse(userId: string, day: string): number;
   aiUsesOf(userId: string, day: string): number;
 }
+
+/** A row of `mod_cases`, as SQLite returns it. */
+export interface CaseDbRow {
+  id: number;
+  guild_id: string;
+  /** Discord id of the member the action was taken on. */
+  user_id: string;
+  /** Discord id of who took it. */
+  moderator_id: string;
+  /** `warn`, `timeout`, `kick`, `ban`... */
+  action: string;
+  reason: string | null;
+  /** ISO timestamp. */
+  created_at: string;
+}
+
+/** A row of `tickets`, as SQLite returns it. */
+export interface TicketDbRow {
+  id: number;
+  guild_id: string;
+  /** The private channel of the ticket. */
+  channel_id: string;
+  /** Discord id of who opened it. */
+  user_id: string;
+  status: 'open' | 'closed';
+  /** ISO timestamp. */
+  created_at: string;
+}

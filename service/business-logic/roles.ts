@@ -1,7 +1,6 @@
 import { PermissionFlagsBits } from 'discord.js';
 import type { RoleInfo } from './types/community.types';
 
-/** Permissions that make a role too powerful to give out with a button or by itself. */
 const RISKY_PERMISSIONS = [
   PermissionFlagsBits.Administrator,
   PermissionFlagsBits.ManageGuild,
@@ -27,7 +26,9 @@ export function roleProblem(
   role: RoleInfo,
   botPosition: number,
 ): string | undefined {
-  if (role.id === role.guildId) return '🚫 No puedo repartir el rol @everyone.';
+  if (role.id === role.guildId) {
+    return '🚫 No puedo repartir el rol @everyone.';
+  }
   if (role.managed) {
     return '🤖 Ese rol lo administra una integración o un bot: no se puede dar a mano.';
   }

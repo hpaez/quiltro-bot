@@ -8,10 +8,9 @@ import type {
   EarthquakesEmbedData,
 } from './types/earthquake.types';
 import { discordTimestamp } from '../helper/date';
+import type { Reference } from './types/earthquake.types';
 
-/** How many earthquakes the command lists. */
 const COUNT = 5;
-/** Smallest magnitude shown when the user does not choose: the world has many tiny ones. */
 const DEFAULT_MIN_MAGNITUDE: Record<EarthquakeSource, number> = {
   [EarthquakeSource.Usgs]: 4.5,
   [EarthquakeSource.Csn]: 3,
@@ -27,7 +26,6 @@ const SCOPES: Record<EarthquakeSource, string> = {
 const OPEN_SEA = 'Mar abierto (sin región cercana)';
 const PRELIMINARY = 'Datos preliminares: pueden cambiar al revisarse.';
 
-/** Compass points as the sources write them (English for USGS, Spanish for CSN). */
 const DIRECTIONS: Record<string, string> = {
   N: 'norte',
   NNE: 'nor-noreste',
@@ -54,17 +52,8 @@ const DIRECTIONS: Record<string, string> = {
   NNO: 'nor-noroeste',
 };
 
-/** `45 km SW of Valparaíso, Chile` (USGS) and `54 km al O de Tongoy` (CSN). */
 const REFERENCE =
   /^(\d+(?:[.,]\d+)?)\s*km\s+(?:al\s+)?([A-Za-z]{1,3})\s+(?:of|de)\s+(.+)$/i;
-
-/** What a reference says once it is in Spanish. */
-interface Reference {
-  /** `50 km al noroeste de Ovalle`. */
-  text: string;
-  /** What came after the first comma (usually the country), if anything. */
-  tail?: string;
-}
 
 /**
  * Puts the "where" of a source in Spanish, with the full name of the direction.
@@ -78,7 +67,9 @@ function translateReference(reference: string): Reference {
   const direction = match?.[2] ? DIRECTIONS[match[2].toUpperCase()] : undefined;
   const place = match?.[3];
 
-  if (!distance || !direction || !place) return { text: reference.trim() };
+  if (!distance || !direction || !place) {
+    return { text: reference.trim() };
+  }
 
   const [city, ...rest] = place.split(',');
   const tail = rest.join(',').trim();
@@ -95,8 +86,12 @@ function translateReference(reference: string): Reference {
  * @returns Green below 4, yellow below 5, orange below 6, red from 6.
  */
 function iconOf(magnitude: number): string {
-  if (magnitude < 4) return '🟢';
-  if (magnitude < 5) return '🟡';
+  if (magnitude < 4) {
+    return '🟢';
+  }
+  if (magnitude < 5) {
+    return '🟡';
+  }
   return magnitude < 6 ? '🟠' : '🔴';
 }
 
@@ -146,14 +141,18 @@ async function describeEarthquake(
   const type = quake.magnitudeType ? ` ${quake.magnitudeType}` : '';
 
   const lines = [`📍 ${reference.text}`];
-  if (location) lines.push(`🗺️ ${location}`);
+  if (location) {
+    lines.push(`🗺️ ${location}`);
+  }
   if (quake.depthKm !== undefined) {
     lines.push(`⬇️ Profundidad: ${formatDepth(quake.depthKm)}`);
   }
   lines.push(
     `🕒 ${discordTimestamp(quake.time)} · ${discordTimestamp(quake.time, 'f')}`,
   );
-  if (quake.url) lines.push(`[Ver detalle](${quake.url})`);
+  if (quake.url) {
+    lines.push(`[Ver detalle](${quake.url})`);
+  }
 
   return {
     title: `${iconOf(quake.magnitude)} M ${quake.magnitude.toFixed(1).replace('.', ',')}${type}`,
@@ -183,7 +182,6 @@ export async function getLatestEarthquakes(
     );
   }
 
-  // The place lookup queues its own requests (one per second), so they can start together.
   const items = await Promise.all(quakes.map(describeEarthquake));
 
   return {

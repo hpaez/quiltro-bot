@@ -1,9 +1,7 @@
 import type { Client } from 'discord.js';
 import { logger } from './logger';
 
-/** Emojis being resolved (or already resolved), by emoji name. */
 const emojiByName = new Map<string, Promise<string | undefined>>();
-/** Loads the emojis the bot already owns, once. */
 let ownedEmojis: Promise<unknown> | undefined;
 
 /**
@@ -25,9 +23,10 @@ async function findOrCreate(
   const existing = client.application.emojis.cache.find(
     emoji => emoji.name === name,
   );
-  if (existing) return existing.toString();
+  if (existing) {
+    return existing.toString();
+  }
 
-  // discord.js downloads the image itself when it is given a URL.
   const created = await client.application.emojis.create({
     attachment: imageUrl,
     name,
@@ -51,11 +50,12 @@ export function getApplicationEmoji(
   imageUrl: string,
 ): Promise<string | undefined> {
   const cached = emojiByName.get(name);
-  if (cached) return cached;
+  if (cached) {
+    return cached;
+  }
 
   const pending = findOrCreate(client, name, imageUrl).catch(
     (error: unknown) => {
-      // Try again next time instead of remembering the failure.
       emojiByName.delete(name);
       ownedEmojis = undefined;
       logger.warn(

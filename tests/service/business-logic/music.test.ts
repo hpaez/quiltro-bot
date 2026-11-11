@@ -65,7 +65,6 @@ vi.mock('../../../service/integrations/youtube', () => ({
 vi.mock('../../../service/helper/config', () => ({
   config: { MUSIC_IDLE_MINUTES: 5 },
 }));
-// The settings of the server (DJ role, votes): none by default.
 const database = vi.hoisted(() => ({ saved: {} }));
 vi.mock('../../../service/database', () => ({
   getGuildConfig: () => ({ all: () => database.saved }),

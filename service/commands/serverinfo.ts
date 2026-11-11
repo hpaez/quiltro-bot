@@ -3,7 +3,6 @@ import { ChannelType, SlashCommandBuilder } from 'discord.js';
 import { buildServerInfoEmbed } from './embeds/community';
 import { requireGuild } from './shared/guild';
 
-/** Definition of the `/serverinfo` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('serverinfo')
   .setDescription('Show information about this server');

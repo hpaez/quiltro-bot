@@ -23,7 +23,9 @@ const PLAIN_SECONDS = /^\d+$/;
  */
 export function parseSpan(text: string): number | undefined {
   const clean = text.trim().toLowerCase().replace(/\s+/g, '');
-  if (!SPAN.test(clean)) return undefined;
+  if (!SPAN.test(clean)) {
+    return undefined;
+  }
 
   let seconds = 0;
   for (const [, amount, unit] of clean.matchAll(SPAN_PART)) {
@@ -45,7 +47,9 @@ export function parseClock(text: string): number | undefined {
 
   if (clock) {
     const [, hours, minutes, seconds] = clock;
-    if (Number(seconds) >= SECONDS_PER_MINUTE) return undefined;
+    if (Number(seconds) >= SECONDS_PER_MINUTE) {
+      return undefined;
+    }
     return (
       (Number(hours ?? 0) * SECONDS_PER_HOUR +
         Number(minutes) * SECONDS_PER_MINUTE +
@@ -54,7 +58,9 @@ export function parseClock(text: string): number | undefined {
     );
   }
 
-  if (PLAIN_SECONDS.test(clean)) return Number(clean) * MS_PER_SECOND;
+  if (PLAIN_SECONDS.test(clean)) {
+    return Number(clean) * MS_PER_SECOND;
+  }
   return parseSpan(clean);
 }
 

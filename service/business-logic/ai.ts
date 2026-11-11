@@ -3,14 +3,10 @@ import { config } from '../helper/config';
 import { UserError } from '../helper/errors';
 import { askGemini } from '../integrations/gemini';
 
-/** Longest question. */
 export const MAX_QUESTION = 1000;
-/** Time a person must wait between two questions. */
 export const COOLDOWN_MS = 10_000;
-/** Longest answer shown, so the message fits in Discord. */
 export const MAX_ANSWER = 1700;
 
-/** When each person asked last, to make them wait between questions. */
 const lastQuestion = new Map<string, number>();
 
 /** Forgets who asked lately (for the tests). */
@@ -38,7 +34,9 @@ export async function askAi(request: {
   }
 
   const question = request.question.trim();
-  if (!question) throw new UserError('✏️ Escribe tu pregunta.');
+  if (!question) {
+    throw new UserError('✏️ Escribe tu pregunta.');
+  }
   if (question.length > MAX_QUESTION) {
     throw new UserError(
       `✏️ La pregunta es muy larga: máximo ${MAX_QUESTION} caracteres.`,
@@ -60,9 +58,10 @@ export async function askAi(request: {
     );
   }
 
-  // Marked before the call, so two questions sent together count as one wait.
   for (const [user, at] of lastQuestion) {
-    if (request.now - at >= COOLDOWN_MS) lastQuestion.delete(user);
+    if (request.now - at >= COOLDOWN_MS) {
+      lastQuestion.delete(user);
+    }
   }
   lastQuestion.set(request.userId, request.now);
 

@@ -4,11 +4,8 @@ import type { Earthquake } from './types/earthquake.types';
 import { EarthquakeSource } from './types/earthquake.types';
 import { fetchUsgsEarthquakes } from './usgs';
 
-/** Earthquakes are news within minutes, but asking every second would be rude. */
 const CACHE_TTL_MS = 2 * 60_000;
-/** The report of an earthquake does not change once it is out (the magnitude is the only thing revised). */
 const REPORT_CACHE_TTL_MS = 60 * 60_000;
-/** Events asked from the USGS: more than shown, to leave room after filtering. */
 const USGS_LIMIT = 20;
 
 /**

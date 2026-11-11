@@ -3,7 +3,6 @@ import { PermissionFlagsBits } from 'discord.js';
 import type { RoleInfo } from '../../business-logic/types/community.types';
 import { UserError } from '../../helper/errors';
 
-/** Names of the permissions, as the messages say them. */
 const PERMISSION_NAMES = new Map<bigint, string>([
   [PermissionFlagsBits.ManageGuild, 'Administrar servidor'],
   [PermissionFlagsBits.ManageRoles, 'Administrar roles'],
@@ -40,7 +39,9 @@ export function requirePermission(
   interaction: Pick<BaseInteraction, 'memberPermissions'>,
   permission: bigint,
 ): void {
-  if (interaction.memberPermissions?.has(permission)) return;
+  if (interaction.memberPermissions?.has(permission)) {
+    return;
+  }
 
   const name = PERMISSION_NAMES.get(permission) ?? 'necesario';
   throw new UserError(`🔒 Necesitas el permiso «${name}» para hacer esto.`);

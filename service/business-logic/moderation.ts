@@ -6,14 +6,10 @@ import type { ActionPeople } from './types/moderation.types';
 
 const LOG_CHANNEL_KEY = 'mod.log_channel';
 const MIN_TIMEOUT_MS = 60_000;
-/** Discord does not allow a timeout longer than 28 days. */
 const MAX_TIMEOUT_MS = 28 * 24 * 60 * 60_000;
-/** Longest reason of a sanction. */
 export const MAX_REASON = 300;
-/** Cases shown in a history. */
 export const HISTORY_SHOWN = 10;
 
-/** How each action is called. */
 export const ACTION_NAMES: Record<string, string> = {
   warn: '⚠️ Advertencia',
   timeout: '🔇 Aislamiento',
@@ -39,8 +35,9 @@ export function actionProblem(people: ActionPeople): string | undefined {
   if (people.targetId === people.ownerId) {
     return '👑 No se puede sancionar al dueño del servidor.';
   }
-  // Somebody who is not in the server has no roles to compare.
-  if (people.targetPosition === undefined) return undefined;
+  if (people.targetPosition === undefined) {
+    return undefined;
+  }
 
   if (
     people.actorId !== people.ownerId &&
@@ -83,7 +80,9 @@ export function cleanReason(
   reason: string | null | undefined,
 ): string | undefined {
   const text = reason?.trim();
-  if (!text) return undefined;
+  if (!text) {
+    return undefined;
+  }
   if (text.length > MAX_REASON) {
     throw new UserError(
       `✏️ La razón es muy larga: máximo ${MAX_REASON} caracteres.`,
@@ -111,7 +110,9 @@ export function recordCase(entry: {
   const saved = store
     .casesOf(entry.guildId, entry.userId)
     .find(c => c.id === id);
-  if (!saved) throw new Error(`The case ${id} was not saved`);
+  if (!saved) {
+    throw new Error(`The case ${id} was not saved`);
+  }
 
   return saved;
 }
@@ -148,6 +149,9 @@ export const getLogChannel = (guildId: string): string | undefined =>
  * @param channelId - The channel, or `null` to stop writing them.
  */
 export function setLogChannel(guildId: string, channelId: string | null): void {
-  if (channelId === null) getGuildConfig().remove(guildId, LOG_CHANNEL_KEY);
-  else getGuildConfig().set(guildId, LOG_CHANNEL_KEY, channelId);
+  if (channelId === null) {
+    getGuildConfig().remove(guildId, LOG_CHANNEL_KEY);
+  } else {
+    getGuildConfig().set(guildId, LOG_CHANNEL_KEY, channelId);
+  }
 }

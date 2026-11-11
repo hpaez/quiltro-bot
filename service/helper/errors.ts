@@ -4,7 +4,6 @@
  * user only sees a generic message.
  */
 export class UserError extends Error {
-  /** What to search on Giphy to illustrate the error. */
   readonly gifTag: string;
 
   constructor(message: string, gifTag = 'oops facepalm') {

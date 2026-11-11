@@ -40,7 +40,6 @@ async function runAction(
       await (action === 'pause'
         ? togglePause(context)
         : cycleLoopMode(context));
-      // The same message, now with the new state.
       await interaction.update(
         buildPlayerMessage(getNowPlaying(context.guildId)),
       );
@@ -48,8 +47,9 @@ async function runAction(
 
     case 'skip': {
       const { next } = await skipMusic(context);
-      // The next song brings its own message; after the last one there is none.
-      if (!next) await clearPanel(context.guildId);
+      if (!next) {
+        await clearPanel(context.guildId);
+      }
       await interaction.deferUpdate();
       return;
     }
@@ -73,7 +73,9 @@ export async function handleMusicButton(
   const action = MUSIC_BUTTON_ACTIONS.find(
     name => interaction.customId === `${MUSIC_BUTTON_PREFIX}${name}`,
   );
-  if (!action) return;
+  if (!action) {
+    return;
+  }
 
   try {
     await runAction(action, buildMusicContext(interaction), interaction);

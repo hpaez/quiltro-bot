@@ -6,14 +6,12 @@ import { event as interactionCreate } from '../../../service/events/interaction-
 import { event as ready } from '../../../service/events/ready';
 import { startHealthHeartbeat } from '../../../service/helper/health';
 import { handleInteraction } from '../../../service/handle-interaction';
-import { startApi } from '../../../api/server';
 import { startJobs } from '../../../service/jobs';
 
 vi.mock('../../../service/deploy-commands', () => ({
   deployCommands: vi.fn(() => Promise.resolve()),
 }));
 vi.mock('../../../service/jobs', () => ({ startJobs: vi.fn() }));
-vi.mock('../../../api/server', () => ({ startApi: vi.fn() }));
 vi.mock('../../../service/helper/health', () => ({
   startHealthHeartbeat: vi.fn(),
 }));
@@ -55,14 +53,6 @@ describe('ready', () => {
     ready.execute(client as Client<true>);
 
     expect(startJobs).toHaveBeenCalledWith(client);
-  });
-
-  it('[SUCCESS] starts the web API', () => {
-    const client = clientWith([]);
-
-    ready.execute(client as Client<true>);
-
-    expect(startApi).toHaveBeenCalledWith(client);
   });
 
   it('[SUCCESS] updates the slash commands, telling which servers the bot is in', () => {

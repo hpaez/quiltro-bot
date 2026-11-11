@@ -29,3 +29,13 @@ export interface WeatherEmbedData {
   /** Link where the city's weather can be seen in more detail (AccuWeather search). */
   weatherUrl: string;
 }
+
+/** How a kind of weather looks in the embed. */
+export interface WeatherStyle {
+  /** Emoji of the weather. */
+  emoji: string;
+  /** What to search on Giphy for a picture of this weather. */
+  gifTag: string;
+  /** Embed color. */
+  color: number;
+}

@@ -17,7 +17,6 @@ const CHANNEL_OPTION = 'channel';
 const STAFF_OPTION = 'staff-role';
 const CATEGORY_OPTION = 'category';
 
-/** Definition of the `/ticket` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('ticket')
   .setDescription('Private channels to talk with the staff')

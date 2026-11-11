@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cached } from '../../../service/helper/cache';
 
-// The cache is shared by the whole module, so every test uses its own key.
 let counter = 0;
 const newKey = (): string => `test-key-${(counter += 1)}`;
 

@@ -2,7 +2,6 @@ import type { ChatInputCommandInteraction } from 'discord.js';
 import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
 import { getTeleton } from '../business-logic/teleton';
 
-/** Definition of the `/teleton` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('teleton')
   .setDescription(

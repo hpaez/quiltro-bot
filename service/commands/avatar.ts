@@ -5,7 +5,6 @@ import { buildAvatarEmbed } from './embeds/community';
 const USER_OPTION = 'user';
 const AVATAR_SIZE = 1024;
 
-/** Definition of the `/avatar` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('avatar')
   .setDescription('Show the picture of a member in full size')

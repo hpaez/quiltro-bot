@@ -7,9 +7,7 @@ import type {
 } from '../../business-logic/types/helldivers.types';
 
 const COLOR = 0xffe710;
-/** Discord's limit for the description of an embed. */
 const MAX_DESCRIPTION_LENGTH = 4096;
-/** Discord's limit for the value of a field. */
 const MAX_FIELD_LENGTH = 1024;
 
 /**
@@ -25,7 +23,9 @@ function baseEmbed(title: string, image?: string): EmbedBuilder {
     .setAuthor({ name: 'Helldivers 2' })
     .setTitle(title);
 
-  if (image) embed.setImage(image);
+  if (image) {
+    embed.setImage(image);
+  }
   return embed;
 }
 
@@ -51,7 +51,9 @@ function buildOrderSection(order: MajorOrderEmbedData): string {
   lines.push(order.objectives);
 
   const details = [`⏳ Termina ${order.expires}`];
-  if (order.reward) details.unshift(`🎖️ ${order.reward}`);
+  if (order.reward) {
+    details.unshift(`🎖️ ${order.reward}`);
+  }
   lines.push(details.join('  ·  '));
 
   return lines.join('\n');
@@ -77,7 +79,6 @@ export function buildOrdersEmbed(status: HelldiversEmbedData): EmbedBuilder {
     .setFooter({ text: `👥 ${status.players} Helldivers en combate` });
 }
 
-/** Position of every front in the ranking, from first to last. */
 const RANK_MARKS = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣'];
 
 /**
@@ -107,7 +108,6 @@ export function buildFrontsEmbed(
     .setFooter({ text: `👥 ${status.players} Helldivers en combate` });
 }
 
-/** How each state of a station action is shown, with what its date means. */
 const ACTION_STATES = {
   active: { icon: '🟢', when: '⏳ Termina' },
   cooldown: { icon: '🔴', when: '🔄 Disponible' },
@@ -133,7 +133,9 @@ export function buildStationEmbed(
   }
 
   const lines = [];
-  if (status.planet) lines.push(`📍 Sobre **${status.planet}**`);
+  if (status.planet) {
+    lines.push(`📍 Sobre **${status.planet}**`);
+  }
   if (status.electionEnds) {
     lines.push(`🗳️ La votación termina ${status.electionEnds}`);
   }

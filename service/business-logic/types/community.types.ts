@@ -1,7 +1,4 @@
-import type {
-  RsvpStatus,
-  ServerEvent,
-} from '../../database/types/community-store.types';
+import type { ServerEvent } from '../../database/types/community-store.types';
 
 /** What a server chose for its welcome. */
 export interface WelcomeSettings {
@@ -88,5 +85,3 @@ export interface EventReminder {
   event: ServerEvent;
   going: string[];
 }
-
-export type { RsvpStatus };

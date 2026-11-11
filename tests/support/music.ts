@@ -155,7 +155,6 @@ export function makeManager(players: Record<string, FakePlayer> = {}) {
     createPlayer: vi.fn(),
     nodeManager: { leastUsedNodes: vi.fn(() => [node]) },
     utils: {
-      // Like the real one: an unresolved song keeps what it was built with.
       buildUnresolvedTrack: vi.fn(
         (query: UnresolvedQuery, requester: unknown) => ({
           info: query,

@@ -1,18 +1,12 @@
 name: Deploy to VPS
 
-# Runs on every push to master, which is what merging a PR does, and can also be
-# started by hand (Actions -> Deploy to VPS -> Run workflow). The quality checks
-# run first (job `checks`), so a broken master never reaches the VPS.
 on:
   push:
     branches: [master]
-    # A push that only touches these files does not deploy. If it also touches
-    # anything else (code, Dockerfile, workflows...), it does.
     paths-ignore:
       - '**/*.md'
       - '.github/dependabot.yml'
       - '.vscode/**'
-      # Tests are not part of the image: changing only them is not a reason to deploy.
       - 'tests/**'
   workflow_dispatch:
 
@@ -24,8 +18,6 @@ env:
   IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
-  # The same checks as every PR (lint, prettier, typecheck, build, audits).
-  # Nothing is built or deployed unless all of them pass.
   checks:
     name: Quality checks
     permissions:
@@ -74,7 +66,7 @@ jobs:
       packages: read
     env:
       VPS_HOST: ${{ secrets.VPS_HOST }}
-      APP_DIR: /opt/apps/jarvis
+      APP_DIR: /opt/apps/jarvis-bot
       SSH_OPTS: -o BatchMode=yes -o StrictHostKeyChecking=yes
     steps:
       - name: Checkout Repository
@@ -94,12 +86,9 @@ jobs:
         run: |
           ssh $SSH_OPTS "deploy@${VPS_HOST}" "mkdir -p ${APP_DIR}"
           scp $SSH_OPTS docker-compose.prod.yml "deploy@${VPS_HOST}:${APP_DIR}/docker-compose.yml"
-          # Configuration of Lavalink (the music server), mounted by the compose file.
           ssh $SSH_OPTS "deploy@${VPS_HOST}" "mkdir -p ${APP_DIR}/lavalink"
           scp $SSH_OPTS lavalink/application.yml "deploy@${VPS_HOST}:${APP_DIR}/lavalink/application.yml"
 
-      # Writes .env into the project directory on the VPS from the GitHub secrets.
-      # printf %s avoids the escaping problems of the old sed-based approach.
       - name: Write .env on VPS
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
@@ -115,47 +104,35 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
           AI_DAILY_LIMIT: ${{ secrets.AI_DAILY_LIMIT }}
-          DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
-          API_PUBLIC_URL: ${{ secrets.API_PUBLIC_URL }}
-          WEB_ORIGIN: ${{ secrets.WEB_ORIGIN }}
-          CLOUDFLARE_TUNNEL_TOKEN: ${{ secrets.CLOUDFLARE_TUNNEL_TOKEN }}
           GUILD_MEMBERS_INTENT: ${{ secrets.GUILD_MEMBERS_INTENT }}
         run: |
-          # The Cloudflare tunnel (the public door of the web API) only starts when its token is set.
-          PROFILES=""
-          if [ -n "$CLOUDFLARE_TUNNEL_TOKEN" ]; then PROFILES="tunnel"; fi
-          printf 'DISCORD_TOKEN=%s\nDISCORD_CLIENT_ID=%s\nHENRIKDEV_API_KEY=%s\nGIPHY_API_KEY=%s\nLAVALINK_PASSWORD=%s\nSPOTIFY_CLIENT_ID=%s\nSPOTIFY_CLIENT_SECRET=%s\nYOUTUBE_REFRESH_TOKEN=%s\nTWITCH_CLIENT_ID=%s\nTWITCH_CLIENT_SECRET=%s\nGEMINI_API_KEY=%s\nGEMINI_MODEL=%s\nAI_DAILY_LIMIT=%s\nGUILD_MEMBERS_INTENT=%s\nDISCORD_CLIENT_SECRET=%s\nAPI_PUBLIC_URL=%s\nWEB_ORIGIN=%s\nCLOUDFLARE_TUNNEL_TOKEN=%s\nCOMPOSE_PROFILES=%s\n' \
+          printf 'DISCORD_TOKEN=%s\nDISCORD_CLIENT_ID=%s\nHENRIKDEV_API_KEY=%s\nGIPHY_API_KEY=%s\nLAVALINK_PASSWORD=%s\nSPOTIFY_CLIENT_ID=%s\nSPOTIFY_CLIENT_SECRET=%s\nYOUTUBE_REFRESH_TOKEN=%s\nTWITCH_CLIENT_ID=%s\nTWITCH_CLIENT_SECRET=%s\nGEMINI_API_KEY=%s\nGEMINI_MODEL=%s\nAI_DAILY_LIMIT=%s\nGUILD_MEMBERS_INTENT=%s\n' \
             "$DISCORD_TOKEN" "$DISCORD_CLIENT_ID" "$HENRIKDEV_API_KEY" "$GIPHY_API_KEY" \
             "$LAVALINK_PASSWORD" "$SPOTIFY_CLIENT_ID" "$SPOTIFY_CLIENT_SECRET" "$YOUTUBE_REFRESH_TOKEN" \
             "$TWITCH_CLIENT_ID" "$TWITCH_CLIENT_SECRET" "$GEMINI_API_KEY" "$GEMINI_MODEL" \
-            "$AI_DAILY_LIMIT" "$GUILD_MEMBERS_INTENT" "$DISCORD_CLIENT_SECRET" \
-            "$API_PUBLIC_URL" "$WEB_ORIGIN" "$CLOUDFLARE_TUNNEL_TOKEN" "$PROFILES" \
+            "$AI_DAILY_LIMIT" "$GUILD_MEMBERS_INTENT" \
             | ssh $SSH_OPTS "deploy@${VPS_HOST}" "umask 077 && cat > ${APP_DIR}/.env"
 
       - name: Pull and restart
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
-          JARVIS_TAG: ${{ github.sha }}
+          JARVIS_BOT_TAG: ${{ github.sha }}
         run: |
-          # The token goes through stdin (it never appears on the command line).
           printf '%s' "$GHCR_TOKEN" | ssh $SSH_OPTS "deploy@${VPS_HOST}" \
             "docker login ghcr.io -u '${GHCR_USER}' --password-stdin"
           ssh $SSH_OPTS "deploy@${VPS_HOST}" "bash -s" <<REMOTE
           set -euo pipefail
           cd ${APP_DIR}
-          export JARVIS_TAG=${JARVIS_TAG}
+          export JARVIS_BOT_TAG=${JARVIS_BOT_TAG}
           docker compose pull
           docker logout ghcr.io
-          # Lavalink runs as its own user and downloads its plugins into a volume. A new or
-          # recreated volume belongs to root, and Lavalink then fails with "Permission denied":
-          # hand it to that user before starting (the name comes from the image itself).
-          # -T and </dev/null keep it away from stdin: this script arrives through stdin, and
-          # without them the command swallows the rest of it (the deploy then stops here, green).
+          if [ -f /opt/apps/jarvis/docker-compose.yml ]; then
+            (cd /opt/apps/jarvis && docker compose down --remove-orphans </dev/null)
+            docker volume rm jarvis_lavalink-plugins >/dev/null 2>&1 || true
+            rm -rf /opt/apps/jarvis || echo 'Could not delete /opt/apps/jarvis: remove it by hand'
+          fi
           docker compose run -T --rm --no-deps --user root --entrypoint chown lavalink -R lavalink:lavalink /opt/Lavalink/plugins </dev/null
-          # --wait blocks until the container reports healthy (HEALTHCHECK in the
-          # Dockerfile) and fails when it does not, so a bot that starts but never
-          # connects to Discord fails the deploy instead of looking successful.
           if ! docker compose up -d --remove-orphans --wait --wait-timeout 120; then
             docker compose ps
             docker compose logs --tail 50

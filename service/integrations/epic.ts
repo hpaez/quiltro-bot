@@ -7,10 +7,8 @@ const PROMOTIONS_URL =
   'https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions';
 const STORE_URL = 'https://store.epicgames.com/es-ES/p';
 const LOCALE = 'es-ES';
-/** The store changes the free games by country. */
 const COUNTRY = 'CL';
 const TTL_MS = 30 * 60_000;
-/** Kinds of picture the store sends, from the one we like most. */
 const IMAGE_TYPES = ['OfferImageWide', 'Thumbnail', 'DieselStoreFrontWide'];
 
 /**
@@ -22,7 +20,9 @@ const IMAGE_TYPES = ['OfferImageWide', 'Thumbnail', 'DieselStoreFrontWide'];
  */
 function offersOf(promotions: unknown, key: string): Record<string, unknown>[] {
   const groups = dig(promotions, key);
-  if (!Array.isArray(groups)) return [];
+  if (!Array.isArray(groups)) {
+    return [];
+  }
 
   return groups
     .flatMap(group => dig(group, 'promotionalOffers'))
@@ -43,7 +43,6 @@ function pageOf(element: Record<string, unknown>): string | undefined {
     mapping(dig(element, 'catalogNs', 'mappings') as unknown[]) ??
     stringOf(element.productSlug) ??
     stringOf(element.urlSlug);
-  // Some slugs carry a suffix (`game/home`) that the page does not use.
   const clean = slug?.split('/')[0];
 
   return clean ? `${STORE_URL}/${clean}` : undefined;
@@ -62,7 +61,9 @@ function freeWindows(
 ): EpicGame[] {
   const id = stringOf(element.id);
   const title = stringOf(element.title);
-  if (!id || !title) return [];
+  if (!id || !title) {
+    return [];
+  }
 
   const images = Array.isArray(element.keyImages)
     ? element.keyImages.filter(isRecord)
@@ -79,7 +80,9 @@ function freeWindows(
     .flatMap(offer => {
       const startsAt = Date.parse(stringOf(offer.startDate) ?? '');
       const endsAt = Date.parse(stringOf(offer.endDate) ?? '');
-      if (Number.isNaN(startsAt) || Number.isNaN(endsAt)) return [];
+      if (Number.isNaN(startsAt) || Number.isNaN(endsAt)) {
+        return [];
+      }
 
       return [
         {

@@ -35,7 +35,6 @@ function buildGameEmbed(game: SteamGameEmbedData): EmbedBuilder {
   return embed;
 }
 
-/** The `/steam` slash command: details and price of a game or software on Steam. */
 export const { data, execute } = defineSearchCommand({
   name: 'steam',
   description:

@@ -4,15 +4,10 @@ import { cachedUpstream } from '../helper/upstream';
 import type { TeletonTotal } from './types/teleton.types';
 
 const TOTAL_URL = 'https://computo-cdn.teleton.cl/computo.json';
-/** The goal is not in any API: the page of the event has it written in its script. */
 const GOAL_URL = 'https://evento.teleton.cl/v3/src/base.js';
-/** The figure is updated every few minutes, so a minute is plenty. */
 const TOTAL_TTL_MS = 60_000;
-/** The goal is announced once a year. */
 const GOAL_TTL_MS = 6 * 60 * 60_000;
-/** Digits with dots as thousands separator, as Teletón writes it (`21.493.010.747`). */
 const AMOUNT = /^\d{1,3}(?:\.\d{3})*$/;
-/** The `meta: { monto: 44253268546, anunciada: true }` block of the page script. */
 const GOAL_BLOCK = /meta:\s*\{([^}]*)\}/;
 const GOAL_AMOUNT = /monto:\s*(\d+)/;
 const GOAL_ANNOUNCED = /anunciada:\s*true/;
@@ -25,7 +20,9 @@ const GOAL_ANNOUNCED = /anunciada:\s*true/;
  */
 function parseAmount(figure: unknown): number | undefined {
   const text = typeof figure === 'number' ? String(figure) : stringOf(figure);
-  if (text === undefined) return undefined;
+  if (text === undefined) {
+    return undefined;
+  }
 
   const amount = Number(text.replaceAll('.', ''));
   return (typeof figure === 'number' || AMOUNT.test(text)) &&
@@ -79,8 +76,12 @@ export const getTeletonGoal = (): Promise<number | undefined> =>
       const { data } = await http.get<unknown>(GOAL_URL);
       const block =
         typeof data === 'string' ? GOAL_BLOCK.exec(data)?.[1] : undefined;
-      if (block === undefined) throw new Error('Teletón goal not found');
-      if (!GOAL_ANNOUNCED.test(block)) return undefined;
+      if (block === undefined) {
+        throw new Error('Teletón goal not found');
+      }
+      if (!GOAL_ANNOUNCED.test(block)) {
+        return undefined;
+      }
 
       const goal = Number(GOAL_AMOUNT.exec(block)?.[1]);
       if (!Number.isSafeInteger(goal) || goal <= 0) {

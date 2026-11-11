@@ -32,8 +32,12 @@ export const formatPriceLabel = ({
   final,
   discountPercent,
 }: PriceLabelInput): string => {
-  if (isFree) return 'Free-To-Play';
-  if (final === 0) return 'Gratis';
+  if (isFree) {
+    return 'Free-To-Play';
+  }
+  if (final === 0) {
+    return 'Gratis';
+  }
 
   const finalPrice = formatPrice(final);
 

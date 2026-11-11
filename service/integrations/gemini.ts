@@ -6,9 +6,7 @@ import { callUpstream } from '../helper/upstream';
 
 const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 const TIMEOUT_MS = 30_000;
-/** Limits the cost of each answer, and keeps it inside a Discord message. */
 const MAX_OUTPUT_TOKENS = 600;
-/** What the model is told about its job, before every question. */
 const SYSTEM_PROMPT =
   'Eres Jarvis, un bot de Discord. Responde en español, de forma clara y breve (máximo unos 1200 caracteres). ' +
   'No menciones a nadie con @ y no uses encabezados largos. Si no sabes algo, dilo.';
@@ -32,7 +30,6 @@ export async function askGemini(question: string): Promise<string> {
           method: 'POST',
           headers: {
             'content-type': 'application/json',
-            // The key goes in a header, so it never ends up in a URL or a log.
             'x-goog-api-key': config.GEMINI_API_KEY ?? '',
           },
           body: JSON.stringify({
@@ -43,8 +40,12 @@ export async function askGemini(question: string): Promise<string> {
           signal: AbortSignal.timeout(TIMEOUT_MS),
         },
       );
-      if (response.status === 429) return undefined;
-      if (!response.ok) throw new HttpError(response.status);
+      if (response.status === 429) {
+        return undefined;
+      }
+      if (!response.ok) {
+        throw new HttpError(response.status);
+      }
 
       return await response.json();
     },
@@ -63,8 +64,9 @@ export async function askGemini(question: string): Promise<string> {
         .join('')
         .trim()
     : '';
-  if (text) return text;
+  if (text) {
+    return text;
+  }
 
-  // No text: Google blocked it (`promptFeedback`) or stopped it (`finishReason`).
   throw new UserError('🙈 No puedo responder eso.');
 }

@@ -4,14 +4,11 @@ import { HttpError, http } from '../helper/http';
 import { cachedUpstream } from '../helper/upstream';
 import type { Coin } from './types/coinmarketcap.types';
 
-/** Public endpoint that needs no key. Its terms are for evaluation, and it limits anonymous use. */
 const URL =
   'https://pro-api.coinmarketcap.com/public-api/v3/cryptocurrency/quotes/latest';
 const CACHE_TTL_MS = 2 * 60_000;
-/** Longest symbol or name worth asking about. */
 const MAX_QUERY_LENGTH = 40;
 const SYMBOL = /^[A-Za-z0-9]{1,12}$/;
-/** Longest text that is still taken for a symbol first (`MATIC`, `AVAX`). */
 const MAX_SYMBOL_LENGTH = 5;
 
 /**
@@ -21,13 +18,17 @@ const MAX_SYMBOL_LENGTH = 5;
  * @returns The coin, or `undefined` when it is inactive, unranked or has no price.
  */
 function parseCoin(raw: unknown): Coin | undefined {
-  if (!isRecord(raw)) return undefined;
+  if (!isRecord(raw)) {
+    return undefined;
+  }
 
   const { name, symbol, slug, cmc_rank: rank, is_active: active, quote } = raw;
   const usd: unknown = Array.isArray(quote)
     ? (quote as unknown[])[0]
     : undefined;
-  if (!isRecord(usd)) return undefined;
+  if (!isRecord(usd)) {
+    return undefined;
+  }
 
   const price = numberOf(usd.price);
   const updatedAt = usd.last_updated;
@@ -83,8 +84,9 @@ async function lookUp(
       .filter((coin): coin is Coin => coin !== undefined)
       .sort((a, b) => a.rank - b.rank)[0];
   } catch (error) {
-    // An unknown symbol or slug is answered with 400, which is a result and not a failure.
-    if (error instanceof HttpError && error.status === 400) return undefined;
+    if (error instanceof HttpError && error.status === 400) {
+      return undefined;
+    }
     throw error;
   }
 }
@@ -115,8 +117,6 @@ export async function findCoin(query: string): Promise<Coin> {
           : Promise.resolve(undefined);
       const bySlug = () => lookUp('slug', slug);
 
-      // Long words and names are slugs (`bitcoin`, `shiba inu`); a symbol of the same
-      // letters can belong to an unrelated token. Short texts are symbols (`BTC`, `ETH`).
       return looksLikeName
         ? ((await bySlug()) ?? (await bySymbol()))
         : ((await bySymbol()) ?? (await bySlug()));

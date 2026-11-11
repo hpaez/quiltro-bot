@@ -17,16 +17,22 @@ import { botPositionIn, requireGuild, toRoleInfo } from './guild';
 export async function handleRoleButton(
   interaction: ButtonInteraction,
 ): Promise<void> {
-  if (!interaction.customId.startsWith(ROLE_BUTTON_PREFIX)) return;
+  if (!interaction.customId.startsWith(ROLE_BUTTON_PREFIX)) {
+    return;
+  }
   const roleId = interaction.customId.slice(ROLE_BUTTON_PREFIX.length);
 
   try {
     const guild = requireGuild(interaction);
     const role = guild.roles.cache.get(roleId);
-    if (!role) throw new UserError('🔍 Ese rol ya no existe.');
+    if (!role) {
+      throw new UserError('🔍 Ese rol ya no existe.');
+    }
 
     const problem = roleProblem(toRoleInfo(role), botPositionIn(guild));
-    if (problem) throw new UserError(problem);
+    if (problem) {
+      throw new UserError(problem);
+    }
 
     const member = await guild.members.fetch(interaction.user.id);
     const hadIt = member.roles.cache.has(role.id);

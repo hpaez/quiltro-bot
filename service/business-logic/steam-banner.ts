@@ -3,7 +3,6 @@ import { orNothing } from '../helper/optional';
 import { getGame } from '../integrations/steam';
 
 const TTL_MS = 24 * 60 * 60 * 1000;
-/** Longest we wait for Steam: the banner is decoration. */
 const TIMEOUT_MS = 3000;
 
 /**

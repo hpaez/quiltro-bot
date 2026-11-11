@@ -1,5 +1,3 @@
-/** Data of the status embeds, ready to show. */
-
 import type { ServiceHealth } from '../../integrations/types/status.types';
 
 /** What the `/status` embed shows about one service. */

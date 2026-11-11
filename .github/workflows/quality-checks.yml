@@ -3,16 +3,9 @@ name: Quality Checks
 on:
   pull_request:
     branches: [master]
-  # Actions -> Quality Checks -> Run workflow.
   workflow_dispatch:
-  # Called by deploy.yml, which runs on every push to master: the checks run there,
-  # right before the deploy, so they are not repeated with a `push` trigger here.
   workflow_call:
 
-# Cancel the previous run of the same PR when new commits are pushed. The workflow
-# name is part of the group: when deploy.yml calls this file, github.workflow is
-# "Deploy to VPS", so a deploy never cancels (or gets cancelled by) a manual run
-# of these checks on the same branch.
 concurrency:
   group: quality-checks-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -20,8 +13,6 @@ concurrency:
 permissions:
   contents: read
 
-# Every check is its own job so a PR shows all the problems at once instead of
-# stopping at the first one. The same commands run locally with `mise run <task>`.
 jobs:
   lint:
     name: Lint
@@ -31,7 +22,6 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v7
 
-      # Keep in sync with mise.toml and the Dockerfile.
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
@@ -61,7 +51,6 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      # Only checks: it lists the files that need formatting and never rewrites them.
       - name: Check formatting
         run: npm run format:check
 
@@ -82,7 +71,6 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      # The lists of commands and events are generated and committed: they must match the files.
       - name: Check the generated command and event lists are up to date
         run: |
           npm run generate
@@ -103,7 +91,6 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v7
 
-      # Keep in sync with mise.toml and the Dockerfile.
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
@@ -116,10 +103,6 @@ jobs:
       - name: Run tests
         run: npm test
 
-  # Runs the tests again, measuring which code they execute. It fails when the
-  # coverage falls under the minimums in tests/vitest.config.mts, so a PR cannot
-  # lower it by adding code without tests. Separate from "Tests" so a PR shows
-  # whether the tests fail or only the coverage does.
   coverage:
     name: Coverage
     runs-on: ubuntu-latest
@@ -140,7 +123,6 @@ jobs:
       - name: Run tests with coverage
         run: npm run test:coverage
 
-      # Shown on the summary page of the run, even when the minimums were not met.
       - name: Coverage summary
         if: always()
         run: |
@@ -156,7 +138,6 @@ jobs:
             jq -r '.total | "| \(.statements.pct)% | \(.branches.pct)% | \(.functions.pct)% | \(.lines.pct)% |"' coverage/coverage-summary.json
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # The HTML report shows line by line what no test runs.
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v7
@@ -186,9 +167,6 @@ jobs:
       - name: Build
         run: npm run build
 
-  # `npm audit` reads package-lock.json, so these two jobs do not install anything.
-  # Each one fails only for its own libraries: the development audit ignores
-  # whatever is also in production.
   audit-production:
     name: Audit production dependencies
     runs-on: ubuntu-latest
@@ -220,16 +198,9 @@ jobs:
 
       - name: Audit development-only dependencies
         run: |
-          # npm cannot audit development dependencies alone: a plain `npm audit`
-          # also reports production ones, so a production problem would fail this
-          # job too. Instead, the full report is compared with the production one
-          # and only high or critical vulnerabilities exclusive to development fail.
           npm audit --json > "$RUNNER_TEMP/full.json" || true
           npm audit --omit=dev --json > "$RUNNER_TEMP/production.json" || true
 
-          # npm exits with an error whenever it finds something, so judge the
-          # report, not the exit code. A report without "vulnerabilities" means the
-          # audit itself failed (registry unreachable...) and must not look green.
           for report in full production; do
             if ! jq -e 'has("vulnerabilities")' "$RUNNER_TEMP/$report.json" > /dev/null; then
               echo "The $report audit could not run:"
@@ -253,11 +224,6 @@ jobs:
           fi
           echo "No high or critical vulnerabilities exclusive to development."
 
-  # One check that stands for all the others. Require only this one in the branch
-  # protection of `master` (Settings -> Branches -> Require status checks): it
-  # fails when any job above fails or is cancelled, so adding a job to this file
-  # never means touching the protection again. `if: always()` makes it run (and
-  # fail) instead of being skipped when a job it depends on fails.
   checks-passed:
     name: Checks passed
     if: always()

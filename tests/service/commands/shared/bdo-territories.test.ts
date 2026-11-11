@@ -29,7 +29,9 @@ describe('findTerritory', () => {
     const slugs = TERRITORIES.map(territory => territory.slug);
 
     expect(new Set(slugs).size).toBe(slugs.length);
-    for (const slug of slugs) expect(slug).toMatch(/^[a-z_]+$/);
+    for (const slug of slugs) {
+      expect(slug).toMatch(/^[a-z_]+$/);
+    }
   });
 
   it('[SUCCESS] knows where to download the emblems of the first seven', () => {

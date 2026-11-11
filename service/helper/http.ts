@@ -1,34 +1,15 @@
-import type { ProbeResult } from './types/http.types';
+import type {
+  HttpResponse,
+  ProbeResult,
+  RequestOptions,
+} from './types/http.types';
 const TIMEOUT_MS = 10_000;
-const USER_AGENT = 'jarvis-discord-bot';
-/** How much of an error response body is kept for the logs. */
+const USER_AGENT = 'jarvis-bot';
 const MAX_ERROR_BODY = 300;
-
-/** Values accepted in the query string; `undefined` ones are left out. */
-type QueryValue = string | number | boolean | undefined;
-
-/** Options of a request to an external API. */
-interface RequestOptions {
-  /** Query string parameters; they are encoded for you. */
-  params?: Record<string, QueryValue>;
-  /** Extra headers. */
-  headers?: Record<string, string>;
-}
-
-/** A successful response from an external API. */
-interface HttpResponse<T> {
-  /** Parsed JSON body, or the raw text when it is not JSON (HTML). */
-  data: T;
-  /** HTTP status code (always 2xx). */
-  status: number;
-  /** Response headers (`last-modified`, for instance). */
-  headers: Headers;
-}
 
 /** Non-2xx response from an upstream API. */
 export class HttpError extends Error {
   readonly status: number;
-  /** Start of the response body (usually the API's own error message), for logs. */
   readonly body: string;
 
   constructor(status: number, body = '') {
@@ -47,11 +28,15 @@ export class HttpError extends Error {
  * @returns The URL with the encoded parameters.
  */
 const buildUrl = (url: string, params: RequestOptions['params']): string => {
-  if (!params) return url;
+  if (!params) {
+    return url;
+  }
 
   const target = new URL(url);
   for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined) target.searchParams.set(key, String(value));
+    if (value !== undefined) {
+      target.searchParams.set(key, String(value));
+    }
   }
   return target.toString();
 };
@@ -64,7 +49,9 @@ const buildUrl = (url: string, params: RequestOptions['params']): string => {
  */
 const parseBody = (text: string): unknown => {
   const trimmed = text.trimStart();
-  if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return text;
+  if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) {
+    return text;
+  }
 
   try {
     return JSON.parse(text);
@@ -109,7 +96,6 @@ async function request<T>(
     throw new HttpError(response.status, body.slice(0, MAX_ERROR_BODY));
   }
 
-  // The body is whatever the upstream API sends; callers state the shape they expect.
   return {
     data: parseBody(await response.text()) as T,
     status: response.status,
@@ -117,9 +103,7 @@ async function request<T>(
   };
 }
 
-/** Pictures take longer than API answers, so downloads get more time. */
 const DOWNLOAD_TIMEOUT_MS = 20_000;
-/** Biggest file we accept to download (the heaviest map screenshots are 7 MB). */
 const MAX_DOWNLOAD_BYTES = 16 * 1024 * 1024;
 
 /**
@@ -136,7 +120,9 @@ async function getBuffer(url: string): Promise<Buffer> {
     signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
   });
 
-  if (!response.ok) throw new HttpError(response.status);
+  if (!response.ok) {
+    throw new HttpError(response.status);
+  }
 
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.length > MAX_DOWNLOAD_BYTES) {
@@ -160,7 +146,6 @@ async function probe(url: string): Promise<ProbeResult> {
       headers: { 'user-agent': USER_AGENT },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    // Only the status matters, so the body is not downloaded.
     await response.body?.cancel();
     return { status: response.status, elapsedMs: Date.now() - startedAt };
   } catch {
@@ -168,7 +153,6 @@ async function probe(url: string): Promise<ProbeResult> {
   }
 }
 
-/** Shared HTTP client: every external call gets a timeout. */
 export const http = {
   getBuffer,
   probe,
@@ -207,14 +191,15 @@ const hasCode = (value: unknown): value is { code: string } =>
  * @returns Text such as `HTTP 503` or `HTTP sin respuesta ETIMEDOUT`.
  */
 export const describeHttpError = (error: unknown): string => {
-  if (error instanceof HttpError) return `HTTP ${error.status}`;
+  if (error instanceof HttpError) {
+    return `HTTP ${error.status}`;
+  }
 
   if (error instanceof DOMException && error.name === 'TimeoutError') {
     return 'HTTP sin respuesta ETIMEDOUT';
   }
 
   if (error instanceof TypeError) {
-    // undici reports network failures as `fetch failed`, with the real code in `cause`.
     const code = hasCode(error.cause) ? error.cause.code : '';
     return `HTTP sin respuesta ${code}`.trim();
   }

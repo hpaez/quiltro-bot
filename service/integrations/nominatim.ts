@@ -5,13 +5,9 @@ import { logger } from '../helper/logger';
 import type { Place } from './types/nominatim.types';
 
 const URL = 'https://nominatim.openstreetmap.org/reverse';
-/** Places do not move: a day of memory is plenty. */
 const CACHE_TTL_MS = 24 * 60 * 60_000;
-/** Nominatim's usage policy allows one request per second. */
 const MIN_GAP_MS = 1100;
-/** Coordinates are rounded so nearby epicenters share an answer (~11 km). */
 const KEY_DECIMALS = 1;
-/** Level of detail asked for: 5 is the state or region. */
 const ZOOM = 5;
 const REGION_PREFIX = /^Regi[oó]n (de la |del |de los |de las |de )?/i;
 
@@ -51,10 +47,13 @@ async function load(latitude: number, longitude: number): Promise<Place> {
       },
     }),
   );
-  if (!isRecord(data)) throw new Error('unexpected answer');
+  if (!isRecord(data)) {
+    throw new Error('unexpected answer');
+  }
 
-  // `{ error: "Unable to geocode" }` is how it says there is nothing there.
-  if (typeof data.error === 'string') return { kind: 'sea' };
+  if (typeof data.error === 'string') {
+    return { kind: 'sea' };
+  }
 
   const address = data.address;
   if (!isRecord(address) || typeof address.country !== 'string') {

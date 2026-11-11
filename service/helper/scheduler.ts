@@ -1,13 +1,5 @@
 import { logger } from './logger';
-
-/** Something the bot does again and again in the background. */
-export interface Job {
-  /** Tells jobs apart in the log, and starting a job again replaces the one with its name. */
-  name: string;
-  /** Milliseconds between the end of one run and the start of the next. */
-  everyMs: number;
-  run: () => unknown;
-}
+import type { Job } from './types/scheduler.types';
 
 const timers = new Map<string, NodeJS.Timeout>();
 
@@ -22,7 +14,9 @@ export function startJob(job: Job): void {
 
   let running = false;
   const timer = setInterval(() => {
-    if (running) return;
+    if (running) {
+      return;
+    }
     running = true;
 
     Promise.resolve()
@@ -34,7 +28,6 @@ export function startJob(job: Job): void {
         running = false;
       });
   }, job.everyMs);
-  // A job must never keep the process alive on its own.
   timer.unref();
 
   timers.set(job.name, timer);
@@ -47,11 +40,15 @@ export function startJob(job: Job): void {
  */
 export function stopJob(name: string): void {
   const timer = timers.get(name);
-  if (timer) clearInterval(timer);
+  if (timer) {
+    clearInterval(timer);
+  }
   timers.delete(name);
 }
 
 /** Stops every job. */
 export function stopAllJobs(): void {
-  for (const name of [...timers.keys()]) stopJob(name);
+  for (const name of [...timers.keys()]) {
+    stopJob(name);
+  }
 }

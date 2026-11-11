@@ -46,3 +46,14 @@ export interface MusicStore {
 export type PlayedTrackInput = SavedTrack & {
   requesterId: string | undefined;
 };
+
+/** A song of `playlist_tracks` or `play_history`, as SQLite returns it. */
+export interface TrackRow {
+  title: string;
+  /** Artist or channel. */
+  author: string;
+  /** Link of the song; `null` when it has none. */
+  uri: string | null;
+  /** Length in milliseconds (`0` when it is not known). */
+  duration_ms: number;
+}

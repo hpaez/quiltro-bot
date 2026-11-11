@@ -16,22 +16,17 @@ import {
 } from './embeds/bdo';
 import { getTerritoryEmoji } from './shared/bdo-territory-emoji';
 
-/** Name of the option that picks what to search. */
 const TYPE_OPTION = 'type';
 
-/** What the command can search; the value is what Discord sends us. */
 const SEARCH_TYPES = {
   family: 'family',
   character: 'character',
   guild: 'guild',
 } as const;
 
-/** Longest we wait for the class emoji; the card goes without it after that. */
 const CLASS_EMOJI_TIMEOUT_MS = 8000;
-/** Longest we wait for the territory emoji; the card goes without it after that. */
 const TERRITORY_EMOJI_TIMEOUT_MS = 8000;
 
-/** Definition of the `/bdo` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('bdo')
   .setDescription('Search Black Desert Online SA players and guilds')

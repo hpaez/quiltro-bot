@@ -24,7 +24,6 @@ const YOUTUBE_EVERY_MS = 10 * 60_000;
 const TWITCH_EVERY_MS = 2 * 60_000;
 const FREE_GAMES_EVERY_MS = 60 * 60_000;
 const BOSSES_EVERY_MS = 60_000;
-/** Discord notifies up to 100 mentions in a message. */
 const MAX_PINGS = 50;
 
 /**
@@ -46,12 +45,15 @@ export async function sendReminder(
     await user.send({ content, allowedMentions: { parse: [] } });
     return;
   } catch (error) {
-    if (!reminder.channelId) throw error;
+    if (!reminder.channelId) {
+      throw error;
+    }
   }
 
   const channel = await client.channels.fetch(reminder.channelId);
-  if (!channel?.isSendable())
+  if (!channel?.isSendable()) {
     throw new Error('The channel cannot be written in');
+  }
   await channel.send({
     content,
     allowedMentions: { users: [reminder.userId] },
@@ -68,7 +70,9 @@ export async function sendEventReminders(client: Client): Promise<void> {
     takeEventReminders(Date.now()).map(async ({ event, going }) => {
       try {
         const channel = await client.channels.fetch(event.channelId);
-        if (!channel?.isSendable()) return;
+        if (!channel?.isSendable()) {
+          return;
+        }
 
         await channel.send({
           content:
@@ -97,7 +101,9 @@ export async function sendAnnouncement(
 ): Promise<void> {
   try {
     const channel = await client.channels.fetch(announcement.feed.channelId);
-    if (!channel?.isSendable()) return;
+    if (!channel?.isSendable()) {
+      return;
+    }
 
     const noPings = { allowedMentions: { parse: [] } } as const;
     if (announcement.kind === 'youtube') {
@@ -128,17 +134,23 @@ export async function sendAnnouncement(
  */
 export async function sendBossAlerts(client: Client): Promise<void> {
   const schedule = getBossSchedule();
-  if (!schedule) return;
+  if (!schedule) {
+    return;
+  }
 
   const now = Date.now();
   await Promise.all(
     [...client.guilds.cache.keys()].map(async guildId => {
       const alert = takeBossAlert(guildId, schedule, now);
-      if (!alert) return;
+      if (!alert) {
+        return;
+      }
 
       try {
         const channel = await client.channels.fetch(alert.channelId);
-        if (!channel?.isSendable()) return;
+        if (!channel?.isSendable()) {
+          return;
+        }
 
         const role = alert.roleId ? `<@&${alert.roleId}> ` : '';
         await channel.send({
@@ -172,6 +184,11 @@ export function startJobs(client: Client): void {
     run: () => sendEventReminders(client),
   });
 
+  /**
+   * Sends every announcement, each one to its channel.
+   *
+   * @param announcements - What to announce.
+   */
   const announceAll = async (announcements: Announcement[]): Promise<void> => {
     await Promise.all(
       announcements.map(announcement => sendAnnouncement(client, announcement)),

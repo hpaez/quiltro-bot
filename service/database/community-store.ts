@@ -6,36 +6,16 @@ import type {
   RsvpStatus,
   ServerEvent,
 } from './types/community-store.types';
+import type {
+  EventDbRow,
+  LevelDbRow,
+  ReminderDbRow,
+} from './types/community-store.types';
 
-interface LevelDbRow {
-  user_id: string;
-  xp: number;
-  messages: number;
-  last_xp_at: number;
-}
-
-interface ReminderDbRow {
-  id: number;
-  user_id: string;
-  channel_id: string | null;
-  text: string;
-  due_at: number;
-}
-
-interface EventDbRow {
-  id: number;
-  guild_id: string;
-  channel_id: string;
-  message_id: string | null;
-  title: string;
-  description: string | null;
-  starts_at: number;
-  capacity: number | null;
-  creator_id: string;
-  reminded: number;
-  cancelled: number;
-}
-
+/**
+ * @param row - A row of `levels`.
+ * @returns The level, with the names the bot uses.
+ */
 const toLevel = (row: LevelDbRow): LevelRow => ({
   userId: row.user_id,
   xp: row.xp,
@@ -43,6 +23,10 @@ const toLevel = (row: LevelDbRow): LevelRow => ({
   lastXpAt: row.last_xp_at,
 });
 
+/**
+ * @param row - A row of `reminders`.
+ * @returns The reminder, with the names the bot uses.
+ */
 const toReminder = (row: ReminderDbRow): Reminder => ({
   id: row.id,
   userId: row.user_id,
@@ -51,6 +35,10 @@ const toReminder = (row: ReminderDbRow): Reminder => ({
   dueAt: row.due_at,
 });
 
+/**
+ * @param row - A row of `events`.
+ * @returns The event, with the names the bot uses.
+ */
 const toEvent = (row: EventDbRow): ServerEvent => ({
   id: row.id,
   guildId: row.guild_id,
@@ -149,8 +137,9 @@ export function createCommunityStore(db: DatabaseSync): CommunityStore {
       (selectTop.all(guildId, limit) as unknown as LevelDbRow[]).map(toLevel),
 
     rankOf: (guildId, userId) => {
-      // A member without XP has no place in the ranking.
-      if (!selectLevel.get(guildId, userId)) return 0;
+      if (!selectLevel.get(guildId, userId)) {
+        return 0;
+      }
       return (
         (selectRank.get(guildId, guildId, userId) as { above: number }).above +
         1

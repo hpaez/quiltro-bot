@@ -1,15 +1,19 @@
-import { mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
+import {
+  mkdirSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  statSync,
+  utimesSync,
+} from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
 import { dirname, join } from 'node:path';
 import { logger } from '../helper/logger';
 import type { BackupSchedule } from './types/backup.types';
 
-/** `jarvis-2026-11-08.db`: one copy a day. */
 const DAILY_NAME = /^jarvis-\d{4}-\d{2}-\d{2}\.db$/;
 const MS_PER_HOUR = 60 * 60 * 1000;
-/** A new daily copy is taken once the newest one is older than this. */
 const DAILY_INTERVAL_MS = 24 * MS_PER_HOUR;
-/** How often it is checked whether a copy is due (a restart does not take an extra one). */
 const CHECK_INTERVAL_MS = MS_PER_HOUR;
 
 /**
@@ -37,7 +41,8 @@ export const dailyBackupName = (now: Date): string =>
   `jarvis-${now.toISOString().slice(0, 10)}.db`;
 
 /**
- * Takes the copy of the day. A second one on the same day replaces the first.
+ * Takes the copy of the day. A second one on the same day replaces the first. The file is
+ * stamped with `now`, the same clock that decides when the next copy is due.
  *
  * @param db - The open database.
  * @param dir - Folder of the copies.
@@ -51,6 +56,7 @@ export function createDailyBackup(
 ): string {
   const target = join(dir, dailyBackupName(now));
   backupInto(db, target);
+  utimesSync(target, now, now);
   return target;
 }
 
@@ -87,7 +93,6 @@ function listDailyBackups(dir: string): string[] {
       .sort()
       .reverse();
   } catch {
-    // No folder yet means no copies.
     return [];
   }
 }
@@ -101,7 +106,9 @@ function listDailyBackups(dir: string): string[] {
  */
 export function pruneBackups(dir: string, keep: number): string[] {
   const old = listDailyBackups(dir).slice(keep);
-  for (const name of old) rmSync(join(dir, name), { force: true });
+  for (const name of old) {
+    rmSync(join(dir, name), { force: true });
+  }
   return old;
 }
 
@@ -114,7 +121,9 @@ export function pruneBackups(dir: string, keep: number): string[] {
  */
 export function isBackupDue(dir: string, now = Date.now()): boolean {
   const newest = listDailyBackups(dir)[0];
-  if (!newest) return true;
+  if (!newest) {
+    return true;
+  }
 
   return now - statSync(join(dir, newest)).mtimeMs >= DAILY_INTERVAL_MS;
 }
@@ -132,9 +141,12 @@ export function scheduleBackups(
   db: DatabaseSync,
   { dir, keep }: BackupSchedule,
 ): () => void {
+  /** Takes the daily copy when it is due and deletes the ones over the limit. */
   const run = (): void => {
     try {
-      if (!isBackupDue(dir)) return;
+      if (!isBackupDue(dir)) {
+        return;
+      }
 
       const file = createDailyBackup(db, dir);
       const removed = pruneBackups(dir, keep);
@@ -147,7 +159,6 @@ export function scheduleBackups(
   };
 
   run();
-  // `unref` so the timer alone never keeps the process alive.
   const timer = setInterval(run, CHECK_INTERVAL_MS).unref();
 
   return () => {

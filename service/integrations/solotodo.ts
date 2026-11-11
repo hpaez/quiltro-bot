@@ -4,12 +4,9 @@ import { cachedUpstream } from '../helper/upstream';
 import type { Offer } from './types/solotodo.types';
 
 const API_URL = 'https://publicapi.solotodo.com';
-/** The most results the API gives in one page. */
 const PAGE_SIZE = 200;
 const SEARCH_TTL_MS = 5 * 60_000;
-/** Stores are added rarely, so a day is plenty. */
 const STORES_TTL_MS = 24 * 60 * 60_000;
-/** SoloTodo's id for Chilean pesos. */
 const CLP_CURRENCY = 1;
 const NEW_CONDITION = 'https://schema.org/NewCondition';
 
@@ -20,7 +17,9 @@ const NEW_CONDITION = 'https://schema.org/NewCondition';
  * @returns The offer, or `undefined` when it is not new, not in pesos or has no valid price.
  */
 function parseOffer(raw: unknown): Offer | undefined {
-  if (!isRecord(raw)) return undefined;
+  if (!isRecord(raw)) {
+    return undefined;
+  }
 
   const { name, store, currency, condition, external_url: url } = raw;
   const offerPrice = Number(
@@ -78,8 +77,9 @@ export function searchOffers(query: string): Promise<Offer[]> {
         /* eslint-enable camelcase */
       });
       const results = dig(data, 'results');
-      if (!Array.isArray(results))
+      if (!Array.isArray(results)) {
         throw new Error('Unexpected SoloTodo answer');
+      }
 
       return (results as unknown[]).flatMap(raw => parseOffer(raw) ?? []);
     },
@@ -100,13 +100,17 @@ export const getStoreNames = (): Promise<Map<number, string>> =>
     '🛠️ No pude consultar las tiendas de SoloTodo.',
     async () => {
       const { data } = await http.get<unknown>(`${API_URL}/stores/`);
-      if (!Array.isArray(data)) throw new Error('Unexpected SoloTodo answer');
+      if (!Array.isArray(data)) {
+        throw new Error('Unexpected SoloTodo answer');
+      }
 
       const names = new Map<number, string>();
       for (const store of data as unknown[]) {
         const id = numberOf(dig(store, 'id'));
         const name = stringOf(dig(store, 'name'));
-        if (id !== undefined && name) names.set(id, name);
+        if (id !== undefined && name) {
+          names.set(id, name);
+        }
       }
       return names;
     },

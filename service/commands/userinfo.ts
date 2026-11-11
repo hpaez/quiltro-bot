@@ -4,7 +4,6 @@ import { buildUserInfoEmbed } from './embeds/community';
 
 const USER_OPTION = 'user';
 
-/** Definition of the `/userinfo` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('userinfo')
   .setDescription('Show information about a member')

@@ -78,8 +78,12 @@ const serve = (answers: { summary?: unknown; history?: unknown }): void => {
     const body = url.endsWith('microestado')
       ? answers.history
       : answers.summary;
-    if (body === null) return Promise.reject(new HttpError(404));
-    if (body instanceof Error) return Promise.reject(body);
+    if (body === null) {
+      return Promise.reject(new HttpError(404));
+    }
+    if (body instanceof Error) {
+      return Promise.reject(body);
+    }
     return Promise.resolve({
       data: body,
       status: 200,

@@ -16,7 +16,6 @@ import {
   getLavalink,
   peekLavalink,
 } from '../integrations/lavalink';
-import type { SpotifyCollectionKind } from '../integrations/types/spotify-embed.types';
 import { getSpotifyCollection } from '../integrations/spotify-embed';
 import {
   getYoutubePlaylist,
@@ -34,55 +33,32 @@ import type {
   SkipResult,
 } from './types/music.types';
 import { LEAVE_REASONS } from './types/music.types';
+import type { FoundTracks, ReadableLink } from './types/music.types';
 
-/** Volume of a new player, in percent. */
 const DEFAULT_VOLUME = 100;
-/** Songs the queue holds at most, so a huge playlist cannot fill the memory. */
 const MAX_QUEUE_SIZE = 500;
-/** Songs shown in each page of `/queue`. */
 export const QUEUE_PAGE_SIZE = 10;
 
 const MIN_SUGGESTION_LENGTH = 2;
 const MAX_SUGGESTIONS = 10;
 const SUGGESTION_TTL_MS = 60_000;
-/** Discord cuts the choices of an autocomplete at 100 characters. */
 const MAX_CHOICE_LENGTH = 100;
 const MS_PER_MINUTE = 60_000;
 const LINK_PATTERN = /^https?:\/\//i;
 const SOURCE_BLOCKED_PATTERN = /sign in|not a bot|login/i;
-/** The embedded player of Spotify and the page of a YouTube playlist show about this many songs. */
 const LIST_PAGE_SIZE = 100;
 const SPOTIFY_ID = /^[A-Za-z0-9]{22}$/;
 const YOUTUBE_VIDEO_ID = /^[\w-]{11}$/;
 const YOUTUBE_LIST_ID = /^[\w-]{10,}$/;
 
-/** A link that Lavalink cannot load from the server, which the bot reads by itself. */
-type ReadableLink =
-  | { kind: 'spotify'; collection: SpotifyCollectionKind; id: string }
-  | { kind: 'youtube-playlist'; id: string }
-  | { kind: 'youtube-video'; id: string };
-
-/** The songs behind a link or a name, ready for the queue. */
-interface FoundTracks {
-  /** The song, or the first song of the playlist. */
-  first: Track | UnresolvedTrack;
-  tracks: (Track | UnresolvedTrack)[];
-  kind: PlayResult['kind'];
-  playlistName: string | undefined;
-  /** Whether the list may be longer than what could be read. */
-  truncated: boolean;
-}
-
 const NOTHING_PLAYING = '🔇 No estoy reproduciendo nada en este servidor.';
 
-/** Next mode of the loop button: off, then the song, then the whole queue. */
 const NEXT_LOOP_MODE: Record<LoopMode, LoopMode> = {
   off: 'track',
   track: 'queue',
   queue: 'off',
 };
 
-/** Timers of the servers where the bot waits for someone to come back before leaving. */
 const idleTimers = new Map<string, NodeJS.Timeout>();
 
 /**
@@ -126,13 +102,17 @@ export function controlledPlayer(
 ): Player {
   const player = getLavalink().getPlayer(context.guildId);
 
-  if (!player) throw new UserError(NOTHING_PLAYING);
+  if (!player) {
+    throw new UserError(NOTHING_PLAYING);
+  }
   if (context.voiceChannelId !== player.voiceChannelId) {
     throw new UserError(
       '🎧 Tienes que estar en mi canal de voz para controlar la música.',
     );
   }
-  if (checkDj) assertMayControl(context);
+  if (checkDj) {
+    assertMayControl(context);
+  }
 
   return player;
 }
@@ -147,7 +127,9 @@ export function controlledPlayer(
  */
 export function playingPlayer(context: MusicContext): Player {
   const player = controlledPlayer(context);
-  if (!player.queue.current) throw new UserError(NOTHING_PLAYING);
+  if (!player.queue.current) {
+    throw new UserError(NOTHING_PLAYING);
+  }
 
   return player;
 }
@@ -159,7 +141,9 @@ export function playingPlayer(context: MusicContext): Player {
  */
 function nowPlayingOf(player: Player): NowPlayingData {
   const current = player.queue.current;
-  if (!current) throw new UserError(NOTHING_PLAYING);
+  if (!current) {
+    throw new UserError(NOTHING_PLAYING);
+  }
 
   return {
     track: toMusicTrack(current),
@@ -196,7 +180,9 @@ function pickNode(manager: ReturnType<typeof getLavalink>): LavalinkNode {
  * @returns The kind of link and its id, or `undefined` for anything else.
  */
 function readLink(query: string): ReadableLink | undefined {
-  if (!LINK_PATTERN.test(query)) return undefined;
+  if (!LINK_PATTERN.test(query)) {
+    return undefined;
+  }
 
   let url: URL;
   try {
@@ -212,7 +198,9 @@ function readLink(query: string): ReadableLink | undefined {
       part => part === 'album' || part === 'playlist',
     );
     const id = parts[index + 1];
-    if (index < 0 || !id || !SPOTIFY_ID.test(id)) return undefined;
+    if (index < 0 || !id || !SPOTIFY_ID.test(id)) {
+      return undefined;
+    }
     return {
       kind: 'spotify',
       collection: parts[index] === 'album' ? 'album' : 'playlist',
@@ -412,15 +400,19 @@ async function findTracks(query: string, userId: string): Promise<FoundTracks> {
   const node = pickNode(getLavalink());
   const link = readLink(query);
 
-  if (link?.kind === 'spotify') return spotifyList(link, userId);
-  if (link?.kind === 'youtube-playlist')
+  if (link?.kind === 'spotify') {
+    return spotifyList(link, userId);
+  }
+  if (link?.kind === 'youtube-playlist') {
     return youtubePlaylist(link.id, userId);
+  }
 
   const result = await node.search({ query }, userId);
 
   if (result.loadType === 'error') {
-    if (link?.kind === 'youtube-video')
+    if (link?.kind === 'youtube-video') {
       return youtubeVideo(node, link.id, userId);
+    }
     throw loadFailure(query, result.exception?.message ?? '');
   }
 
@@ -441,7 +433,6 @@ async function findTracks(query: string, userId: string): Promise<FoundTracks> {
     };
   }
 
-  // A search returns many songs and the user wants the first.
   return {
     first,
     tracks: [first],
@@ -514,7 +505,6 @@ async function playFrom(
         '🎧 Ya estoy reproduciendo en otro canal de voz. Únete a ese canal o espera a que termine.',
       );
     }
-    // Idle in another channel: it is free to move.
     await player.destroy('Moved to another voice channel');
     player = undefined;
   }
@@ -541,10 +531,14 @@ async function playFrom(
   player.textChannelId = context.textChannelId;
   cancelIdleLeave(context.guildId);
 
-  if (!player.connected) await player.connect();
+  if (!player.connected) {
+    await player.connect();
+  }
   await applySponsorBlock(player);
   await player.queue.add(tracks);
-  if (!player.playing && !player.paused) await player.play();
+  if (!player.playing && !player.paused) {
+    await player.play();
+  }
 
   return {
     kind: found.kind,
@@ -567,7 +561,9 @@ async function playFrom(
  */
 export function getNowPlaying(guildId: string): NowPlayingData {
   const player = getLavalink().getPlayer(guildId);
-  if (!player) throw new UserError(NOTHING_PLAYING);
+  if (!player) {
+    throw new UserError(NOTHING_PLAYING);
+  }
 
   return nowPlayingOf(player);
 }
@@ -581,7 +577,9 @@ export function getNowPlaying(guildId: string): NowPlayingData {
 export function getQueue(guildId: string, page = 1): QueuePage {
   const player = getLavalink().getPlayer(guildId);
   const current = player?.queue.current;
-  if (!player || !current) throw new UserError(NOTHING_PLAYING);
+  if (!player || !current) {
+    throw new UserError(NOTHING_PLAYING);
+  }
 
   const waiting = player.queue.tracks;
   const pages = Math.max(1, Math.ceil(waiting.length / QUEUE_PAGE_SIZE));
@@ -612,7 +610,9 @@ export function getQueue(guildId: string, page = 1): QueuePage {
  */
 export async function pauseMusic(context: MusicContext): Promise<void> {
   const player = playingPlayer(context);
-  if (player.paused) throw new UserError('⏸️ Ya está en pausa.');
+  if (player.paused) {
+    throw new UserError('⏸️ Ya está en pausa.');
+  }
 
   await player.pause();
 }
@@ -625,7 +625,9 @@ export async function pauseMusic(context: MusicContext): Promise<void> {
  */
 export async function resumeMusic(context: MusicContext): Promise<void> {
   const player = playingPlayer(context);
-  if (!player.paused) throw new UserError('▶️ Ya está sonando.');
+  if (!player.paused) {
+    throw new UserError('▶️ Ya está sonando.');
+  }
 
   await player.resume();
 }
@@ -652,7 +654,9 @@ export async function togglePause(context: MusicContext): Promise<void> {
 export async function skipMusic(context: MusicContext): Promise<SkipResult> {
   const player = controlledPlayer(context, false);
   const current = player.queue.current;
-  if (!current) throw new UserError(NOTHING_PLAYING);
+  if (!current) {
+    throw new UserError(NOTHING_PLAYING);
+  }
 
   const decision = decideSkip(
     context,
@@ -797,7 +801,9 @@ export async function leaveVoice(context: MusicContext): Promise<void> {
  * @param guildId - The server.
  */
 export function scheduleIdleLeave(guildId: string): void {
-  if (idleTimers.has(guildId)) return;
+  if (idleTimers.has(guildId)) {
+    return;
+  }
 
   const timer = setTimeout(() => {
     idleTimers.delete(guildId);
@@ -808,7 +814,6 @@ export function scheduleIdleLeave(guildId: string): void {
         logger.error(`Could not leave the voice channel of ${guildId}`, error);
       });
   }, config.MUSIC_IDLE_MINUTES * MS_PER_MINUTE);
-  // The timer alone must never keep the process alive.
   timer.unref();
   idleTimers.set(guildId, timer);
 }
@@ -837,10 +842,15 @@ export function watchVoiceChannel(
   listeners: number,
 ): void {
   const player = peekLavalink()?.getPlayer(guildId);
-  if (player?.voiceChannelId !== channelId) return;
+  if (player?.voiceChannelId !== channelId) {
+    return;
+  }
 
-  if (listeners === 0) scheduleIdleLeave(guildId);
-  else cancelIdleLeave(guildId);
+  if (listeners === 0) {
+    scheduleIdleLeave(guildId);
+  } else {
+    cancelIdleLeave(guildId);
+  }
 }
 
 /**
@@ -856,7 +866,9 @@ export async function searchSuggestions(
   userId: string,
 ): Promise<MusicSuggestion[]> {
   const query = text.trim();
-  if (query.length < MIN_SUGGESTION_LENGTH) return [];
+  if (query.length < MIN_SUGGESTION_LENGTH) {
+    return [];
+  }
 
   if (LINK_PATTERN.test(query)) {
     return query.length <= MAX_CHOICE_LENGTH
@@ -865,7 +877,9 @@ export async function searchSuggestions(
   }
 
   const manager = peekLavalink();
-  if (!manager?.useable) return [];
+  if (!manager?.useable) {
+    return [];
+  }
 
   try {
     const tracks = await cached(
@@ -900,7 +914,9 @@ export async function searchSuggestions(
  * @param player - The player of the server.
  */
 export async function applySponsorBlock(player: Player): Promise<void> {
-  if (!getMusicSettings(player.guildId).sponsorBlock) return;
+  if (!getMusicSettings(player.guildId).sponsorBlock) {
+    return;
+  }
 
   try {
     await player.setSponsorBlock([...SKIPPED_SEGMENTS]);
@@ -909,8 +925,7 @@ export async function applySponsorBlock(player: Player): Promise<void> {
   }
 }
 
-/** Parts of a video that SponsorBlock skips. */
-export const SKIPPED_SEGMENTS = [
+const SKIPPED_SEGMENTS = [
   'sponsor',
   'selfpromo',
   'interaction',

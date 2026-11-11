@@ -18,9 +18,12 @@ function pickAddress(
 ): { address: string } | { issue: CertificateIssue } {
   const addresses = [...dns.a, ...dns.aaaa];
   const [first] = addresses;
-  if (first === undefined) return { issue: 'no-address' };
-  // One private address is enough to refuse: the name could be a way to reach our network.
-  if (!addresses.every(isPublicAddress)) return { issue: 'private-address' };
+  if (first === undefined) {
+    return { issue: 'no-address' };
+  }
+  if (!addresses.every(isPublicAddress)) {
+    return { issue: 'private-address' };
+  }
   return { address: first };
 }
 

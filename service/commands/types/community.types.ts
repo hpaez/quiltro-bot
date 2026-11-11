@@ -1,6 +1,4 @@
-/** Prefix of the buttons that answer an event (`rsvp:<event>:<answer>`). */
 export const RSVP_BUTTON_PREFIX = 'rsvp:';
-/** Prefix of the buttons of a menu of roles (`role:<role>`). */
 export const ROLE_BUTTON_PREFIX = 'role:';
 
 /** What `/userinfo` shows about someone. */

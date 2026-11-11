@@ -1,12 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 
-/**
- * Changes to the schema, in order. The position in the list is the schema
- * version (`PRAGMA user_version`). Never edit one that already ran in
- * production: add a new one at the end.
- */
 export const migrations: readonly string[] = [
-  // 1: settings of each server, as key/value pairs.
   `CREATE TABLE guild_config (
     guild_id TEXT NOT NULL,
     key TEXT NOT NULL,
@@ -15,7 +9,6 @@ export const migrations: readonly string[] = [
     PRIMARY KEY (guild_id, key)
   ) WITHOUT ROWID`,
 
-  // 2: saved playlists of each user, and what each server played lately.
   `CREATE TABLE playlists (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id TEXT NOT NULL,
@@ -44,7 +37,6 @@ export const migrations: readonly string[] = [
   );
   CREATE INDEX play_history_guild ON play_history (guild_id, id DESC)`,
 
-  // 3: community: XP, reminders and events with RSVP.
   `CREATE TABLE levels (
     guild_id TEXT NOT NULL,
     user_id TEXT NOT NULL,
@@ -81,7 +73,6 @@ export const migrations: readonly string[] = [
     PRIMARY KEY (event_id, user_id)
   )`,
 
-  // 4: subscriptions: YouTube channels, Twitch streamers and free games, with what was already announced.
   `CREATE TABLE feeds (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     guild_id TEXT NOT NULL,
@@ -98,7 +89,6 @@ export const migrations: readonly string[] = [
     PRIMARY KEY (feed_id, item_id)
   ) WITHOUT ROWID`,
 
-  // 5: moderation cases, tickets and the daily use of the AI command.
   `CREATE TABLE mod_cases (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     guild_id TEXT NOT NULL,
@@ -124,7 +114,6 @@ export const migrations: readonly string[] = [
     PRIMARY KEY (user_id, day)
   ) WITHOUT ROWID`,
 
-  // 6: logins of the web dashboard. Only a hash of the cookie is kept, never the cookie itself.
   `CREATE TABLE web_sessions (
     token_hash TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
@@ -134,6 +123,8 @@ export const migrations: readonly string[] = [
     expires_at INTEGER NOT NULL
   ) WITHOUT ROWID;
   CREATE INDEX web_sessions_expiry ON web_sessions (expires_at)`,
+
+  'DROP TABLE web_sessions',
 ];
 
 /**
@@ -166,12 +157,13 @@ export function migrate(db: DatabaseSync): number {
   let applied = 0;
 
   for (const [index, sql] of migrations.entries()) {
-    if (index < current) continue;
+    if (index < current) {
+      continue;
+    }
 
     db.exec('BEGIN');
     try {
       db.exec(sql);
-      // The version is a number we control, so it is safe to put in the statement.
       db.exec(`PRAGMA user_version = ${index + 1}`);
       db.exec('COMMIT');
       applied += 1;

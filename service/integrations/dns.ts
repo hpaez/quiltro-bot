@@ -44,7 +44,6 @@ export async function lookupDns(domain: string): Promise<DnsRecords> {
       .sort((first, second) => first.priority - second.priority)
       .map(record => `${record.priority} ${record.exchange}`),
     ns: ns.map(name => name.toLowerCase()).sort(),
-    // A long TXT comes in chunks that belong together.
     txt: txt.map(chunks => chunks.join('')),
   };
 }

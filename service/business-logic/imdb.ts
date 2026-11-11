@@ -11,11 +11,9 @@ import type { MarketEmbedField } from './types/market.types';
 
 const JUSTWATCH_URL = 'https://www.justwatch.com';
 const MAX_PLOT_LENGTH = 400;
-/** How many JustWatch results to look through for the title IMDb found. */
 const DETAILS_CANDIDATES = 10;
 const MINUTES_PER_HOUR = 60;
 
-/** Names of the kinds of title, for the embed. */
 const KIND_LABELS: Record<JustWatchDetails['kind'], string> = {
   movie: 'Película',
   series: 'Serie',
@@ -31,7 +29,9 @@ function formatRuntime(minutes: number): string {
   const hours = Math.floor(minutes / MINUTES_PER_HOUR);
   const rest = minutes % MINUTES_PER_HOUR;
 
-  if (hours === 0) return `${rest} min`;
+  if (hours === 0) {
+    return `${rest} min`;
+  }
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
 
@@ -96,8 +96,9 @@ async function findDetails(
     });
     return candidates.find(candidate => candidate.imdbId === title.id);
   } catch (error) {
-    // Without the details the title is still worth showing.
-    if (!(error instanceof UpstreamError)) throw error;
+    if (!(error instanceof UpstreamError)) {
+      throw error;
+    }
     logger.warn(
       'JustWatch details unavailable, showing the search result only',
     );

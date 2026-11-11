@@ -14,15 +14,11 @@ import type {
   WarPlanet,
 } from './types/helldivers.types';
 
-/** Every endpoint is `${BASE_URL}/v1/...` (or `v2` for the ones that changed). */
 const BASE_URL = 'https://api.helldivers2.dev/api';
-/** The community API only allows a few requests every 10 seconds. */
 const CACHE_TTL_MS = 60_000;
-/** The API refuses requests that do not say who sends them. */
 const HEADERS = {
-  'x-super-client': 'jarvis-discord-bot',
-  'x-super-contact': 'github.com/hpaez/jarvis',
-  // The API translates the texts of the Major Orders.
+  'x-super-client': 'jarvis-bot',
+  'x-super-contact': 'github.com/hpaez/jarvis-bot',
   'accept-language': 'es-ES',
 };
 
@@ -59,8 +55,9 @@ const getIfExists = <T>(path: string): Promise<T | undefined> =>
         return (await http.get<T>(`${BASE_URL}/${path}`, { headers: HEADERS }))
           .data;
       } catch (error) {
-        if (error instanceof HttpError && error.status === 404)
+        if (error instanceof HttpError && error.status === 404) {
           return undefined;
+        }
         throw error;
       }
     },
@@ -202,7 +199,6 @@ function toTime(date: string | null | undefined): number | undefined {
   return Number.isNaN(time) ? undefined : time;
 }
 
-/** Meaning of the `status` of a tactical action. */
 const ACTION_STATES: Record<number, 'preparing' | 'active' | 'cooldown'> = {
   1: 'preparing',
   2: 'active',

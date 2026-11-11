@@ -1,5 +1,3 @@
-/** Data of the rates embeds, ready to show. */
-
 /** Currencies and units the converter understands. */
 export const Currency = {
   Clp: 'CLP',
@@ -39,3 +37,6 @@ export interface ConversionEmbedData {
   /** Date(s) of the values used (`06/11/2026`); empty when no indicator was needed. */
   date: string;
 }
+
+/** Currencies that need an indicator to know their value in pesos. */
+export type IndicatorCurrency = Exclude<Currency, typeof Currency.Clp>;

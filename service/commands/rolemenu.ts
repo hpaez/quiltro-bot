@@ -42,7 +42,6 @@ builder.addStringOption(option =>
     .setMaxLength(500),
 );
 
-/** Definition of the `/rolemenu` slash command. */
 export const data = builder;
 
 /**
@@ -58,7 +57,9 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const chosen = new Map<string, { id: string; name: string }>();
   for (const name of ROLE_OPTIONS) {
     const role = interaction.options.getRole(name);
-    if (role) chosen.set(role.id, { id: role.id, name: role.name });
+    if (role) {
+      chosen.set(role.id, { id: role.id, name: role.name });
+    }
   }
 
   for (const { id, name } of chosen.values()) {
@@ -66,7 +67,9 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     const problem = full
       ? roleProblem(toRoleInfo(full), botPositionIn(guild))
       : '🔍 No encuentro ese rol en el servidor.';
-    if (problem) throw new UserError(`**${name}**: ${problem}`);
+    if (problem) {
+      throw new UserError(`**${name}**: ${problem}`);
+    }
   }
 
   return interaction.editReply(

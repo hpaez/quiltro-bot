@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 
 const TESTS_DIR = __dirname;
 
-/** Every test file of the project, with its path inside `tests/`. */
 const testFiles = readdirSync(TESTS_DIR, { recursive: true, encoding: 'utf8' })
   .filter(file => file.endsWith('.test.ts'))
   .sort();
@@ -67,7 +66,6 @@ describe('conventions of the tests', () => {
       const succeededAt = new Map<number, number>();
       const misplaced: string[] = [];
       for (const event of events) {
-        // A new group starts a new order for everything inside it.
         for (const indent of succeededAt.keys()) {
           if (
             indent > event.indent ||
@@ -76,10 +74,12 @@ describe('conventions of the tests', () => {
             succeededAt.delete(indent);
           }
         }
-        if (event.kind !== 'test') continue;
-        if (event.label === '[SUCCESS]')
+        if (event.kind !== 'test') {
+          continue;
+        }
+        if (event.label === '[SUCCESS]') {
           succeededAt.set(event.indent, event.line);
-        else if (event.label === '[ERROR]' && succeededAt.has(event.indent)) {
+        } else if (event.label === '[ERROR]' && succeededAt.has(event.indent)) {
           misplaced.push(
             `line ${event.line} (after the success of line ${succeededAt.get(event.indent)})`,
           );

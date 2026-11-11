@@ -6,7 +6,6 @@ import type { Indicator, Indicators } from './types/mindicador.types';
 import { IndicatorCode } from './types/mindicador.types';
 
 const URL = 'https://mindicador.cl/api';
-/** The values change once a day, so a few minutes of memory loses nothing. */
 const CACHE_TTL_MS = 15 * 60_000;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}/;
 
@@ -20,7 +19,9 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}/;
  * @throws {Error} When the indicator is missing or has no valid value or date.
  */
 function parseIndicator(code: IndicatorCode, raw: unknown): Indicator {
-  if (!isRecord(raw)) throw new Error(`"${code}" is missing`);
+  if (!isRecord(raw)) {
+    throw new Error(`"${code}" is missing`);
+  }
 
   const { nombre, fecha, valor } = raw;
 
@@ -50,7 +51,9 @@ const loadIndicators = (): Promise<Indicators> =>
     '🛠️ No pude traer los indicadores: mindicador.cl no responde. Prueba de nuevo en unos minutos.',
     async () => {
       const { data } = await http.get<unknown>(URL);
-      if (!isRecord(data)) throw new Error('unexpected answer');
+      if (!isRecord(data)) {
+        throw new Error('unexpected answer');
+      }
 
       return {
         [IndicatorCode.Uf]: parseIndicator(

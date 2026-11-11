@@ -11,7 +11,9 @@ afterEach(() => {
 /** Makes the random numbers come out in this order (the first picks the joke, the second the gif). */
 const rolls = (...values: number[]): void => {
   const random = vi.spyOn(Math, 'random');
-  for (const value of values) random.mockReturnValueOnce(value);
+  for (const value of values) {
+    random.mockReturnValueOnce(value);
+  }
 };
 
 describe('getPingReply', () => {

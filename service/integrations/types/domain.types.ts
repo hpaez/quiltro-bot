@@ -14,9 +14,7 @@ export interface RdapInfo {
 /** Outcome of asking the registry. */
 export type RdapResult =
   | { kind: 'found'; info: RdapInfo }
-  /** The registry answered that it has no such domain. */
   | { kind: 'not-found' }
-  /** The registry could not be reached or answered something unexpected. */
   | { kind: 'unavailable' };
 
 /** DNS records of a domain; a kind of record with none is an empty list. */
@@ -42,13 +40,7 @@ export interface CertificateInfo {
 }
 
 /** Why there is no certificate to show. */
-export type CertificateIssue =
-  /** The domain has no IP address. */
-  | 'no-address'
-  /** It points to a private address, which the bot never connects to. */
-  | 'private-address'
-  /** Nothing answered on port 443, or it did not speak TLS. */
-  | 'no-answer';
+export type CertificateIssue = 'no-address' | 'private-address' | 'no-answer';
 
 /** Everything found about a domain. */
 export interface DomainReport {

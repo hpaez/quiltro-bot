@@ -21,7 +21,6 @@ const HEALTH_LABELS: Record<ServiceHealth, string> = {
   [ServiceHealth.Unknown]: '⚪ Sin datos',
 };
 
-/** From the most worrying state to the least; the first one found sets the overview. */
 const WORST_FIRST: readonly ServiceHealth[] = [
   ServiceHealth.Outage,
   ServiceHealth.Degraded,
@@ -30,10 +29,8 @@ const WORST_FIRST: readonly ServiceHealth[] = [
   ServiceHealth.Operational,
 ];
 
-/** Most affected parts or incidents listed, so the embed stays readable. */
 const MAX_LISTED = 8;
 
-/** Longest incident update shown; the full text is in the status page. */
 const MAX_UPDATE_LENGTH = 200;
 
 const STATUSPAGE_SOURCE = 'Fuente: página de estado oficial del servicio.';
@@ -42,7 +39,6 @@ const PROBE_SOURCE =
 const UNKNOWN_NOTE =
   'No pude leer su página de estado. Eso no significa que esté caído: míralo directamente en el botón.';
 
-/** Services the command offers. */
 export const STATUS_CHOICES = STATUS_SERVICES.map(service => ({
   name: service.name,
   value: service.id,
@@ -57,7 +53,9 @@ export const STATUS_CHOICES = STATUS_SERVICES.map(service => ({
 function describeReport(report: StatusReport): string[] {
   const lines: string[] = [];
 
-  if (report.health === ServiceHealth.Unknown) lines.push(UNKNOWN_NOTE);
+  if (report.health === ServiceHealth.Unknown) {
+    lines.push(UNKNOWN_NOTE);
+  }
 
   const describeComponent = (component: AffectedComponent) =>
     `• ${component.name}: ${HEALTH_LABELS[component.health]}`;
@@ -87,7 +85,9 @@ function describeReport(report: StatusReport): string[] {
  */
 function findService(id: string): StatusService {
   const service = STATUS_SERVICES.find(candidate => candidate.id === id);
-  if (!service) throw new NotFoundError('🤷 No conozco ese servicio.');
+  if (!service) {
+    throw new NotFoundError('🤷 No conozco ese servicio.');
+  }
   return service;
 }
 

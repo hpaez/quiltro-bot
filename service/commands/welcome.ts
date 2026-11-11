@@ -25,7 +25,6 @@ const CHANNEL_OPTION = 'channel';
 const MESSAGE_OPTION = 'message';
 const ROLE_OPTION = 'role';
 
-/** Definition of the `/welcome` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('welcome')
   .setDescription('Welcome new members with a message and an automatic role')
@@ -101,7 +100,9 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       const problem = known
         ? roleProblem(toRoleInfo(known), botPositionIn(guild))
         : '🔍 No encuentro ese rol en el servidor.';
-      if (problem) throw new UserError(problem);
+      if (problem) {
+        throw new UserError(problem);
+      }
     }
     updateWelcomeSettings(guild.id, {
       channelId: channel?.id,

@@ -1,16 +1,11 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { Feed, FeedKind, FeedsStore } from './types/feeds-store.types';
+import type { Feed, FeedsStore } from './types/feeds-store.types';
+import type { FeedDbRow } from './types/feeds-store.types';
 
-interface FeedDbRow {
-  id: number;
-  guild_id: string;
-  channel_id: string;
-  kind: FeedKind;
-  target: string;
-  label: string;
-  state: string | null;
-}
-
+/**
+ * @param row - A row of `feeds`.
+ * @returns The subscription, with the names the bot uses.
+ */
 const toFeed = (row: FeedDbRow): Feed => ({
   id: row.id,
   guildId: row.guild_id,

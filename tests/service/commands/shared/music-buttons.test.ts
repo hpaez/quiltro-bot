@@ -30,7 +30,6 @@ const CONTEXT = {
   userId: 'user-1',
   roleIds: [],
   canManage: false,
-  // The user, alone in the voice channel.
   listeners: 1,
 };
 

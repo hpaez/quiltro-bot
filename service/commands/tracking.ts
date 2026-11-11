@@ -6,7 +6,6 @@ import { buildTrackingEmbed, buildTrackingRow } from './embeds/tracking';
 const CODE_OPTION = 'code';
 const MAX_INPUT_LENGTH = 30;
 
-/** Definition of the `/tracking` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('tracking')
   .setDescription('Follow a shipment (Blue Express for now)')

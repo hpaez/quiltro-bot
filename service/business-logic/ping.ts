@@ -1,21 +1,11 @@
 import { getGif } from '../integrations/giphy';
 import type { PingEmbedData } from './types/ping.types';
+import type { PingReply } from './types/ping.types';
 
-/** A funny answer and what to search on Giphy to go with it. */
-interface PingReply {
-  text: string;
-  gifTag: string;
-}
-
-/** Chance (0 to 1) that a reply comes with a gif. */
 const GIF_CHANCE = 0.8;
 
 const FALLBACK_REPLY: PingReply = { text: 'Pong!', gifTag: 'ping pong' };
 
-/**
- * Dark and crude Chilean humor: this bot is private, for a server of friends.
- * `gifTag` is what Giphy is asked for, so it should show the joke itself.
- */
 const PING_REPLIES: readonly PingReply[] = [
   { text: 'Pong! chupenla hijos del pico mio', gifTag: 'middle finger' },
   {
@@ -110,7 +100,9 @@ export async function getPingReply(latencyMs: number): Promise<PingEmbedData> {
     FALLBACK_REPLY;
   const text = `${reply.text} (${latencyMs} ms)`;
 
-  if (Math.random() >= GIF_CHANCE) return { text };
+  if (Math.random() >= GIF_CHANCE) {
+    return { text };
+  }
 
   try {
     return { text, gif: await getGif(reply.gifTag) };

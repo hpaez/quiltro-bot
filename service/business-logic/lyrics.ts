@@ -3,7 +3,6 @@ import { searchLyrics } from '../integrations/lrclib';
 import type { LrclibSong } from '../integrations/types/lrclib.types';
 import type { LyricsResult } from './types/lyrics.types';
 
-/** Words that make a bracket of a title noise: `(Official Video)`, `[Lyrics]`... */
 const NOISE_BRACKET =
   /\s*[([][^)\]]*(official|oficial|video|lyric|letra|audio|visuali[sz]er|clip|hd|4k|remaster)[^)\]]*[)\]]/gi;
 const TOPIC_SUFFIX = / - Topic$/i;
@@ -28,6 +27,10 @@ export function cleanSongName(
   };
 }
 
+/**
+ * @param song - A song that LRCLIB found.
+ * @returns Whether it has lyrics in plain text.
+ */
 const hasLyrics = (
   song: LrclibSong,
 ): song is LrclibSong & {
@@ -49,7 +52,6 @@ export async function findLyrics(
     'text' in search ? search : cleanSongName(search.title, search.author);
 
   let songs = await searchLyrics(query);
-  // The exact search is picky: if it finds nothing, the same words as free text may.
   if (!songs.some(hasLyrics) && !songs.some(song => song.instrumental)) {
     songs = await searchLyrics({
       text: 'text' in query ? query.text : `${query.track} ${query.artist}`,

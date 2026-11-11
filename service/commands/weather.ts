@@ -4,7 +4,6 @@ import type { WeatherEmbedData } from '../business-logic/types/weather.types';
 import { buildLinkRow } from './shared/link-row';
 import { defineSearchCommand } from './shared/search-command';
 
-/** Logo of Open-Meteo (PNG with transparency, from Brandfetch's CDN). */
 const ICON_URL =
   'https://cdn.brandfetch.io/idwKuBsLbs/w/180/h/180/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&t=1740803125139';
 
@@ -50,7 +49,6 @@ function buildWeatherEmbed(weather: WeatherEmbedData): EmbedBuilder {
   return embed;
 }
 
-/** The `/weather` slash command: today's weather in a city. */
 export const { data, execute } = defineSearchCommand({
   name: 'weather',
   description:

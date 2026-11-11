@@ -40,7 +40,6 @@ const LOOP_LABEL: Record<LoopMode, string> = {
  * @returns For example `[Title](https://…)`, or just the title when it has no page.
  */
 function trackLink(track: MusicTrack): string {
-  // Brackets in a title would end the link before time.
   const title = shorten(track.title, TITLE_LENGTH).replace(/[[\]]/g, '');
   return track.url ? `[${title}](${track.url})` : title;
 }
@@ -106,7 +105,9 @@ export function buildAddedEmbed(result: PlayResult): EmbedBuilder {
     }
   }
 
-  if (first.artworkUrl) embed.setThumbnail(first.artworkUrl);
+  if (first.artworkUrl) {
+    embed.setThumbnail(first.artworkUrl);
+  }
   return embed;
 }
 
@@ -137,7 +138,9 @@ export function buildNowPlayingEmbed(data: NowPlayingData): EmbedBuilder {
       inline: true,
     });
   }
-  if (track.artworkUrl) embed.setThumbnail(track.artworkUrl);
+  if (track.artworkUrl) {
+    embed.setThumbnail(track.artworkUrl);
+  }
 
   return embed;
 }

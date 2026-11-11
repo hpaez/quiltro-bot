@@ -11,17 +11,14 @@ import {
   buildStationEmbed,
 } from './embeds/helldivers';
 
-/** Name of the option that picks what to show. */
 const ACTIONS_OPTION = 'actions';
 
-/** What the command can show; the value is what Discord sends us. */
 const ACTIONS = {
   orders: 'orders',
   campaigns: 'campaigns',
   station: 'station',
 } as const;
 
-/** Definition of the `/helldivers` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('helldivers')
   .setDescription('Follow the galactic war of Helldivers 2')

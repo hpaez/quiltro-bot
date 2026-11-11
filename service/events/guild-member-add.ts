@@ -8,7 +8,9 @@ import { defineEvent } from './define-event';
 export const event = defineEvent({
   name: Events.GuildMemberAdd,
   execute: async member => {
-    if (member.user.bot) return;
+    if (member.user.bot) {
+      return;
+    }
 
     const { guild } = member;
     const plan = planWelcome(guild.id, {
@@ -16,11 +18,12 @@ export const event = defineEvent({
       serverName: guild.name,
       memberCount: guild.memberCount,
     });
-    if (!plan) return;
+    if (!plan) {
+      return;
+    }
 
     if (plan.roleId) {
       const role = guild.roles.cache.get(plan.roleId);
-      // The role is checked again: it may have become too powerful since it was chosen.
       const problem = role
         ? roleProblem(toRoleInfo(role), botPositionIn(guild))
         : 'the role no longer exists';
@@ -42,7 +45,9 @@ export const event = defineEvent({
       const channel = await guild.channels
         .fetch(plan.channelId)
         .catch(() => null);
-      if (!channel?.isSendable()) return;
+      if (!channel?.isSendable()) {
+        return;
+      }
 
       await channel
         .send({ content: plan.text, allowedMentions: { users: [member.id] } })

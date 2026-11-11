@@ -1,8 +1,3 @@
-/*
- * Payloads of the Helldivers community API (api.helldivers2.dev). Only the fields
- * Jarvis reads are typed, with the names the API uses. `GalacticWar` is our own shape.
- */
-
 /** One objective of a Major Order, as the API sends it (numeric codes). */
 export interface HelldiversTask {
   /** Kind of objective (3 = eradicate, 13 = control a planet...). */

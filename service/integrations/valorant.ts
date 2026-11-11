@@ -14,16 +14,10 @@ import type {
 } from './types/valorant.types';
 
 const BASE_URL = 'https://api.henrikdev.xyz/valorant';
-/** Public game assets (maps, ranks, player cards); needs no key. */
 const ASSETS_URL = 'https://valorant-api.com/v1';
 const PLATFORM = 'pc';
-/** Tiers 0-2 are "unrated" / unused: Iron 1 is tier 3. */
 const FIRST_RANKED_TIER = 3;
 
-/**
- * HenrikDev 404 codes that mean the account is there but has no recent match
- * data (region or level cannot be worked out). See its "Error Codes" page.
- */
 const NO_RECENT_DATA_CODES: ReadonlySet<number> = new Set([23, 24]);
 
 /**
@@ -70,7 +64,6 @@ async function getPayload<T>(
         return data.data;
       } catch (error) {
         if (error instanceof HttpError && error.status === 404) {
-          // Not an error for the user, but worth knowing what the API said.
           logger.warn(`${label}: HenrikDev answered 404 ${error.body}`);
           onMissing?.(readErrorCode(error.body));
           return undefined;
@@ -102,7 +95,6 @@ export async function getPlayer({
 
   const ref = `${encodeURIComponent(name)}/${encodeURIComponent(tag)}`;
 
-  // Why HenrikDev answered 404 (set only when it did).
   const missing: { code?: number } = {};
   const account = await getPayload<HenrikAccount>(
     'Valorant account',
@@ -127,7 +119,6 @@ export async function getPlayer({
     );
   }
 
-  // The rank lives in the account's region. A 404 here only means "no ranked data yet".
   const mmr = await getPayload<HenrikMmr>(
     'Valorant mmr',
     `/v3/mmr/${encodeURIComponent(account.region)}/${PLATFORM}/${ref}`,
@@ -146,7 +137,9 @@ export async function getPlayer({
 function sumRecord(mmr: HenrikMmr | undefined): ValorantRecord | undefined {
   const seasons = mmr?.seasonal ?? [];
   const games = seasons.reduce((sum, season) => sum + season.games, 0);
-  if (games === 0) return undefined;
+  if (games === 0) {
+    return undefined;
+  }
 
   const wins = seasons.reduce((sum, season) => sum + season.wins, 0);
   return { wins, losses: games - wins };

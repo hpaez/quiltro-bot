@@ -17,13 +17,9 @@ import type {
 } from './types/domain.types';
 
 const MAX_DOMAIN_LENGTH = 253;
-/** Letters, digits and hyphens, not starting or ending with a hyphen. */
 const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
-/** A real TLD: letters only, or the `xn--` form of an international one. */
 const TLD = /^([a-z]{2,63}|xn--[a-z0-9-]{1,59})$/;
-/** Days left under which an expiration is a warning. */
 const EXPIRY_WARNING_DAYS = 30;
-/** Most lines shown for each kind of record, so the embed stays readable. */
 const MAX_RECORDS = 4;
 const MAX_NAMESERVERS = 6;
 const MAX_STATUS = 3;
@@ -97,13 +93,17 @@ const hasDnsRecords = (dns: DnsRecords): boolean =>
 function describeExpiry(iso: string): string {
   const days = daysUntil(iso);
   const date = formatDate(iso);
-  if (days === undefined) return date;
+  if (days === undefined) {
+    return date;
+  }
 
   const plural = (count: number) => (count === 1 ? 'día' : 'días');
   if (days < 0) {
     return `${date} (venció hace ${(-days).toLocaleString('es-CL')} ${plural(-days)})`;
   }
-  if (days === 0) return `${date} (vence hoy)`;
+  if (days === 0) {
+    return `${date} (vence hoy)`;
+  }
   return `${date} (en ${days.toLocaleString('es-CL')} ${plural(days)})`;
 }
 
@@ -115,8 +115,12 @@ function describeExpiry(iso: string): string {
  */
 function alertOf(iso: string | undefined): DomainAlert {
   const days = iso ? daysUntil(iso) : undefined;
-  if (days === undefined) return 'unknown';
-  if (days < 0) return 'critical';
+  if (days === undefined) {
+    return 'unknown';
+  }
+  if (days < 0) {
+    return 'critical';
+  }
   return days <= EXPIRY_WARNING_DAYS ? 'warning' : 'ok';
 }
 
@@ -128,7 +132,9 @@ function alertOf(iso: string | undefined): DomainAlert {
  */
 function worstAlert(alerts: DomainAlert[]): DomainAlert {
   for (const alert of ['critical', 'warning', 'ok'] as const) {
-    if (alerts.includes(alert)) return alert;
+    if (alerts.includes(alert)) {
+      return alert;
+    }
   }
   return 'unknown';
 }
@@ -201,9 +207,15 @@ function buildRegistration(
 
   const { info } = rdap;
   const lines: string[] = [];
-  if (info.registrar) lines.push(`**Registrador** ${info.registrar}`);
-  if (info.createdAt) lines.push(`**Creado** ${formatDate(info.createdAt)}`);
-  if (info.expiresAt) lines.push(`**Vence** ${describeExpiry(info.expiresAt)}`);
+  if (info.registrar) {
+    lines.push(`**Registrador** ${info.registrar}`);
+  }
+  if (info.createdAt) {
+    lines.push(`**Creado** ${formatDate(info.createdAt)}`);
+  }
+  if (info.expiresAt) {
+    lines.push(`**Vence** ${describeExpiry(info.expiresAt)}`);
+  }
   if (info.updatedAt) {
     lines.push(`**Actualizado** ${formatDate(info.updatedAt)}`);
   }
@@ -233,7 +245,9 @@ function buildDns(dns: DnsRecords): DomainSectionEmbedData {
     ...listRecords('CNAME', dns.cname),
     ...listRecords('MX', dns.mx),
   ];
-  if (dns.txt.length > 0) lines.push(`**TXT** ${dns.txt.length} registros`);
+  if (dns.txt.length > 0) {
+    lines.push(`**TXT** ${dns.txt.length} registros`);
+  }
 
   return {
     name: '🧭 DNS',
@@ -269,7 +283,9 @@ function buildCertificate(
       ? '**Estado** ✅ Válido'
       : `**Estado** ❌ No es de confianza (${certificate.problem ?? 'error'})`,
   ];
-  if (certificate.issuer) lines.push(`**Emisor** ${certificate.issuer}`);
+  if (certificate.issuer) {
+    lines.push(`**Emisor** ${certificate.issuer}`);
+  }
   lines.push(`**Vence** ${describeExpiry(certificate.validTo)}`);
 
   return {

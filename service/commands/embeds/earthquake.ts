@@ -13,8 +13,12 @@ const COLOR_MAJOR = 0xe74c3c;
  * @returns The color.
  */
 function colorOf(magnitude: number): number {
-  if (magnitude < 4) return COLOR_MILD;
-  if (magnitude < 5) return COLOR_MODERATE;
+  if (magnitude < 4) {
+    return COLOR_MILD;
+  }
+  if (magnitude < 5) {
+    return COLOR_MODERATE;
+  }
   return magnitude < 6 ? COLOR_STRONG : COLOR_MAJOR;
 }
 

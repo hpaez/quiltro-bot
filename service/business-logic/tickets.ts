@@ -1,18 +1,11 @@
 import { getGuildConfig, getModerationStore } from '../database';
 import type { Ticket } from '../database/types/moderation-store.types';
 import { NotFoundError, UserError } from '../helper/errors';
+import type { TicketSettings } from './types/tickets.types';
 
 const STAFF_KEY = 'ticket.staff_role';
 const CATEGORY_KEY = 'ticket.category';
 const MAX_NAME = 90;
-
-/** How a server runs its tickets. */
-export interface TicketSettings {
-  /** Role that sees and closes every ticket. */
-  staffRoleId: string | undefined;
-  /** Category where the channels are created. */
-  categoryId: string | undefined;
-}
 
 /**
  * @param guildId - The server.
@@ -36,8 +29,9 @@ export function saveTicketSettings(
 ): void {
   const store = getGuildConfig();
   store.set(guildId, STAFF_KEY, settings.staffRoleId);
-  if (settings.categoryId === null) store.remove(guildId, CATEGORY_KEY);
-  else if (settings.categoryId) {
+  if (settings.categoryId === null) {
+    store.remove(guildId, CATEGORY_KEY);
+  } else if (settings.categoryId) {
     store.set(guildId, CATEGORY_KEY, settings.categoryId);
   }
 }

@@ -52,7 +52,9 @@ async function findGoal(): Promise<number | undefined> {
   try {
     return await getTeletonGoal();
   } catch (error) {
-    if (!(error instanceof UpstreamError)) throw error;
+    if (!(error instanceof UpstreamError)) {
+      throw error;
+    }
     logger.warn('Teletón goal unavailable, showing the total only');
     return undefined;
   }
@@ -73,7 +75,6 @@ export async function getTeleton(): Promise<TeletonEmbedData> {
   return {
     amount: pesos(amount),
     goal: goal === undefined ? undefined : buildGoal(amount, goal),
-    // Without the official time, the moment this was read is the best there is.
     updatedAt: discordTimestamp(updatedAt ?? Date.now(), 'f'),
     updatedAgo:
       updatedAt === undefined ? undefined : discordTimestamp(updatedAt),

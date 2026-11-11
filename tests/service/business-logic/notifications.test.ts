@@ -94,7 +94,9 @@ const follow = (kind: Kind, target: string, guildId = GUILD): number => {
     target,
     label: target,
   });
-  if (id === undefined) throw new Error('could not follow');
+  if (id === undefined) {
+    throw new Error('could not follow');
+  }
   return id;
 };
 
@@ -122,7 +124,9 @@ describe('subscribeYoutube', () => {
   });
 
   it('[ERROR] refuses more than the limit of the server', async () => {
-    for (let i = 0; i < MAX_FEEDS; i++) follow('youtube', `UC-${i}`);
+    for (let i = 0; i < MAX_FEEDS; i++) {
+      follow('youtube', `UC-${i}`);
+    }
 
     await expect(subscribeYoutube(request)).rejects.toBeInstanceOf(UserError);
   });
@@ -376,7 +380,6 @@ describe('pollTwitch', () => {
     await pollTwitch();
     expect(stateOf(id)).toBe('offline');
 
-    // Still offline: nothing changes.
     await pollTwitch();
     expect(stateOf(id)).toBe('offline');
   });
@@ -391,7 +394,9 @@ describe('pollTwitch', () => {
   });
 
   it('[SUCCESS] asks Twitch in groups of 100 accounts', async () => {
-    for (let i = 0; i < 101; i++) follow('twitch', `streamer${i}`);
+    for (let i = 0; i < 101; i++) {
+      follow('twitch', `streamer${i}`);
+    }
     vi.mocked(getTwitchStreams).mockResolvedValue(new Map());
 
     await pollTwitch();

@@ -97,8 +97,12 @@ describe('getTerritoryEmoji', () => {
     const { client, create } = fakeEmojiClient();
     readFile.mockImplementation(path => {
       const file = typeof path === 'string' ? path : '';
-      if (file.endsWith('.png')) return Promise.resolve(Buffer.from('png'));
-      if (file.endsWith('.jpg')) return Promise.resolve(Buffer.from('jpg'));
+      if (file.endsWith('.png')) {
+        return Promise.resolve(Buffer.from('png'));
+      }
+      if (file.endsWith('.jpg')) {
+        return Promise.resolve(Buffer.from('jpg'));
+      }
       return Promise.reject(new Error('ENOENT'));
     });
 

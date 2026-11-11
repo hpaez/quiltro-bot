@@ -13,15 +13,12 @@ import type {
 
 const BASE_URL = 'https://www.sa.playblackdesert.com/es-MX';
 
-/** The site answers in the language of the visitor's region (Portuguese here), so ask for Spanish. */
 const SPANISH = { 'accept-language': 'es-MX,es;q=0.9' };
 
 const FIRST_RESULT = '.box_list_area:first > .adventure_list_table > li';
 
-/** Region the guild search asks for (South America). */
 const GUILD_REGION = 'SA';
 
-/** Longest we wait for the guild page, which only adds the territory. */
 const GUILD_TIMEOUT_MS = 12_000;
 
 /**
@@ -104,7 +101,6 @@ export async function searchPlayer(
     classIcon: classIconPath
       ? new URL(classIconPath, `${BASE_URL}/`).toString()
       : undefined,
-    // The site links to profiles with a relative path.
     website: new URL(profilePath, `${BASE_URL}/`).toString(),
   };
 }
@@ -122,9 +118,6 @@ export async function getProfileDetails(
 ): Promise<BdoProfileDetails | undefined> {
   let html: string;
   try {
-    // Same site, same page: only the language is added to the path (the search
-    // results link to profiles without it). Only the path is kept, so the
-    // request always goes to BASE_URL.
     const { pathname, search } = new URL(profileUrl);
     const localized = `${BASE_URL}${pathname.replace(/^\/es-MX/, '')}${search}`;
     ({ data: html } = await http.get<string>(localized, { headers: SPANISH }));
@@ -185,7 +178,6 @@ export async function getProfileDetails(
         }
       : undefined;
 
-  // The site adds the time zone (`21/11/2019 (UTC-3)`); only the date is kept.
   const createdAt = stripTimeZone(readItem(/clan creado/i) ?? '');
   const attackDefenseText = readItem(/atq\+def/i) ?? '';
   const digits = attackDefenseText.replace(/\D/g, '');
@@ -236,7 +228,6 @@ export async function searchGuild(guildName: string): Promise<BdoGuild> {
   );
 
   const $ = cheerio.load(html);
-  // The header row of the table has no link; a miss has a `no_result` row.
   const row = $('.adventure_list_table.guild > li')
     .filter((_, li) => $(li).find('.guild_title a').length > 0)
     .first();
@@ -307,6 +298,5 @@ async function getGuildOccupation(
   }
 
   const text = item.children('.desc').text().replace(/\s+/g, ' ').trim();
-  // The site writes `No Hay` when the guild holds no territory.
   return /^no hay$/i.test(text) ? '' : text;
 }

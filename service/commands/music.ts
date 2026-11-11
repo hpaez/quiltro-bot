@@ -17,15 +17,17 @@ import {
 import {
   getHistory,
   lyricsOf,
-  MUSIC_FILTERS,
   previousMusic,
   seekMusic,
   setMusicFilter,
   setSponsorBlock,
 } from '../business-logic/music-extras';
-import type { MusicFilter } from '../business-logic/music-extras';
 import { updateMusicSettings } from '../business-logic/music-access';
-import type { LoopMode } from '../business-logic/types/music.types';
+import { MUSIC_FILTERS } from '../business-logic/types/music.types';
+import type {
+  LoopMode,
+  MusicFilter,
+} from '../business-logic/types/music.types';
 import { parseClock } from '../helper/duration';
 import { formatDuration } from '../helper/date';
 import { UserError } from '../helper/errors';
@@ -37,7 +39,7 @@ import {
   buildPlayerMessage,
   buildQueueEmbed,
 } from './embeds/music';
-import type { MusicSubcommand } from './shared/music-command';
+import type { MusicSubcommand } from './types/music.types';
 import { defineMusicCommand } from './shared/music-command';
 import { clearPanel } from './shared/music-panel';
 
@@ -77,7 +79,6 @@ const play: MusicSubcommand = {
     const channel = context.voiceChannelId
       ? interaction.guild?.channels.cache.get(context.voiceChannelId)
       : undefined;
-    // Stage channels have no `speakable`: for them being able to join is all that is checked.
     if (
       channel?.isVoiceBased() &&
       (!channel.joinable || ('speakable' in channel && !channel.speakable))
@@ -125,7 +126,6 @@ const skip: MusicSubcommand = {
     }
 
     if (!next) {
-      // After the last song there is no next message to take over the player.
       await clearPanel(context.guildId);
       return `⏭️ Salté **${title}**. Era la última canción de la cola.`;
     }
@@ -391,7 +391,9 @@ const setup: MusicSubcommand = {
     const votes = interaction.options.getBoolean(VOTE_SKIP_OPTION);
     const sponsor = interaction.options.getBoolean(SPONSORBLOCK_OPTION);
 
-    if (sponsor !== null) await setSponsorBlock(context, sponsor);
+    if (sponsor !== null) {
+      await setSponsorBlock(context, sponsor);
+    }
     const settings = updateMusicSettings(context.guildId, {
       djRoleId: clear ? null : (role?.id ?? undefined),
       voteSkip: votes ?? undefined,
@@ -406,7 +408,6 @@ const setup: MusicSubcommand = {
   },
 };
 
-/** The `/music` slash command: every music action, in the order Discord lists them. */
 export const { data, execute } = defineMusicCommand([
   play,
   pause,

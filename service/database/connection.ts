@@ -6,7 +6,6 @@ import { createPreMigrationBackup } from './backup';
 import { migrate, migrations, schemaVersion } from './migrations';
 import type { OpenOptions } from './types/connection.types';
 
-/** Path that keeps the database only in memory (tests). */
 export const IN_MEMORY = ':memory:';
 
 /**
@@ -35,14 +34,13 @@ export function openDatabase(
   path: string,
   { backupDir }: OpenOptions = {},
 ): DatabaseSync {
-  if (path !== IN_MEMORY) mkdirSync(dirname(path), { recursive: true });
+  if (path !== IN_MEMORY) {
+    mkdirSync(dirname(path), { recursive: true });
+  }
 
   const db = new DatabaseSync(path);
 
-  // A database that cannot be used (too new, failed migration) must not stay open:
-  // it would keep the file locked, which on Windows blocks deleting or moving it.
   try {
-    // WAL: readers do not block the writer, and a crash cannot corrupt the file.
     db.exec('PRAGMA journal_mode = WAL');
     db.exec('PRAGMA foreign_keys = ON');
     db.exec('PRAGMA busy_timeout = 5000');
@@ -59,8 +57,9 @@ export function openDatabase(
     }
 
     const applied = migrate(db);
-    if (applied > 0)
+    if (applied > 0) {
       logger.info(`Database migrated (${applied} changes applied)`);
+    }
 
     return db;
   } catch (error) {

@@ -11,11 +11,8 @@ import type {
 const SEARCH_URL = 'https://query1.finance.yahoo.com/v1/finance/search';
 const CHART_URL = 'https://query1.finance.yahoo.com/v8/finance/chart';
 const MS_PER_SECOND = 1000;
-/** A ticker never changes name, so an hour is plenty. */
 const SEARCH_TTL_MS = 60 * 60_000;
-/** Prices move all day, but nobody needs them to the second. */
 const QUOTE_TTL_MS = 60_000;
-/** Kinds of ticker the commands show. */
 const KINDS = new Set([
   'EQUITY',
   'ETF',

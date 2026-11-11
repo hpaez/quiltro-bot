@@ -1,8 +1,3 @@
-/*
- * JustWatch GraphQL payload (unofficial API). Only the fields Jarvis reads are
- * typed, with the names the API uses. `JustWatchItem` is our own shape.
- */
-
 /** A movie or series found on JustWatch, in our own shape. */
 export interface JustWatchItem {
   /** Title in the requested language. */

@@ -27,7 +27,9 @@ export async function searchLyrics(
     async () => (await http.get<unknown>(SEARCH_URL, { params })).data,
   );
 
-  if (!Array.isArray(data)) return [];
+  if (!Array.isArray(data)) {
+    return [];
+  }
   return data.filter(isRecord).map(song => ({
     trackName: stringOf(song.trackName),
     artistName: stringOf(song.artistName),

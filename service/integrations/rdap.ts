@@ -3,7 +3,6 @@ import { describeHttpError, http, HttpError } from '../helper/http';
 import { logger } from '../helper/logger';
 import type { RdapInfo, RdapResult } from './types/domain.types';
 
-/** Public redirector: it sends each query to the registry of the domain's TLD. */
 const RDAP_URL = 'https://rdap.org/domain';
 const EVENT_KEYS = {
   'registration': 'createdAt',
@@ -29,7 +28,9 @@ const strings = (list: unknown): string[] =>
  * @returns The registrar's name (the `fn` of its vCard), if present.
  */
 function readRegistrar(entities: unknown): string | undefined {
-  if (!Array.isArray(entities)) return undefined;
+  if (!Array.isArray(entities)) {
+    return undefined;
+  }
 
   for (const entity of entities) {
     if (!isRecord(entity) || !strings(entity.roles).includes('registrar')) {
@@ -41,7 +42,9 @@ function readRegistrar(entities: unknown): string | undefined {
     for (const field of fields as unknown[]) {
       if (Array.isArray(field) && field[0] === 'fn') {
         const name: unknown = field[3];
-        if (typeof name === 'string' && name.trim()) return name.trim();
+        if (typeof name === 'string' && name.trim()) {
+          return name.trim();
+        }
       }
     }
   }
@@ -72,7 +75,9 @@ export function parseRdap(raw: unknown): RdapInfo {
   };
 
   for (const event of Array.isArray(raw.events) ? raw.events : []) {
-    if (!isRecord(event)) continue;
+    if (!isRecord(event)) {
+      continue;
+    }
     const { eventAction, eventDate } = event;
     if (typeof eventAction !== 'string' || typeof eventDate !== 'string') {
       continue;

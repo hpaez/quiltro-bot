@@ -1,8 +1,6 @@
-# Project toolchain: https://mise.jdx.dev
-# `mise install` installs the Node version below; `mise run <task>` runs the tasks.
-# The CI workflow (.github/workflows/quality-checks.yml) runs the same npm scripts.
 [tools]
 node = "26.13.0"
+npm = "12.2.2"
 
 [tasks.install]
 description = "Install dependencies exactly as pinned in package-lock.json (npm ci)"

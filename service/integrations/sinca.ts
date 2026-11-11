@@ -6,9 +6,7 @@ import type { Reading, Station } from './types/sinca.types';
 import { Pollutant } from './types/sinca.types';
 
 const STATIONS_URL = 'https://sinca.mma.gob.cl/index.php/json/listadomapa2k19/';
-/** SINCA writes the hours of its data in Chile's standard time all year round (UTC-4). */
 const SINCA_UTC_OFFSET = '-04:00';
-/** `2026-11-07 15:00`. */
 const MEASURED_AT = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/;
 const POLLUTANTS: readonly string[] = Object.values(Pollutant);
 const NAMED_ENTITIES: Readonly<Record<string, string>> = {
@@ -36,23 +34,20 @@ const SUPERSCRIPTS: Readonly<Record<string, string>> = {
  * @returns The text without tags or entities (`µg/m³N`).
  */
 function plainText(html: string): string {
-  return (
-    html
-      .replace(
-        /<sup>(\d)<\/sup>/gi,
-        (_match, digit: string) => SUPERSCRIPTS[digit] ?? digit,
-      )
-      .replace(/<[^>]*>/g, '')
-      .replace(/&(#\d+|[a-z]+);/gi, (match, entity: string) => {
-        if (entity.startsWith('#')) {
-          return String.fromCodePoint(Number(entity.slice(1)));
-        }
-        return NAMED_ENTITIES[entity.toLowerCase()] ?? match;
-      })
-      // SINCA writes the fraction bar of units as a division slash, which looks odd in Discord.
-      .replace(/[\u2044\u2215]/g, '/')
-      .trim()
-  );
+  return html
+    .replace(
+      /<sup>(\d)<\/sup>/gi,
+      (_match, digit: string) => SUPERSCRIPTS[digit] ?? digit,
+    )
+    .replace(/<[^>]*>/g, '')
+    .replace(/&(#\d+|[a-z]+);/gi, (match, entity: string) => {
+      if (entity.startsWith('#')) {
+        return String.fromCodePoint(Number(entity.slice(1)));
+      }
+      return NAMED_ENTITIES[entity.toLowerCase()] ?? match;
+    })
+    .replace(/[\u2044\u2215]/g, '/')
+    .trim();
 }
 
 /**
@@ -75,11 +70,17 @@ function parseColor(text: string): number | undefined {
  * @returns The measurement, or `undefined` when it is incomplete or not one we show.
  */
 function parseReading(entry: unknown): Reading | undefined {
-  if (!isRecord(entry) || typeof entry.code !== 'string') return undefined;
-  if (!POLLUTANTS.includes(entry.code)) return undefined;
+  if (!isRecord(entry) || typeof entry.code !== 'string') {
+    return undefined;
+  }
+  if (!POLLUTANTS.includes(entry.code)) {
+    return undefined;
+  }
 
   const row = entry.tableRow;
-  if (!isRecord(row)) return undefined;
+  if (!isRecord(row)) {
+    return undefined;
+  }
 
   const { value, unit, movil, status, statuscode, color, datetime, icap } = row;
   if (
@@ -127,7 +128,9 @@ function parseReading(entry: unknown): Reading | undefined {
  * @returns The station, or `undefined` when it lacks data we need or measures nothing now.
  */
 function parseStation(item: unknown): Station | undefined {
-  if (!isRecord(item)) return undefined;
+  if (!isRecord(item)) {
+    return undefined;
+  }
 
   const { key, nombre, comuna, region, red, latitud, longitud, realtime } =
     item;
@@ -145,7 +148,9 @@ function parseStation(item: unknown): Station | undefined {
   const readings = realtime
     .map(parseReading)
     .filter((reading): reading is Reading => reading !== undefined);
-  if (readings.length === 0) return undefined;
+  if (readings.length === 0) {
+    return undefined;
+  }
 
   return {
     key,
@@ -171,19 +176,21 @@ export function fetchStations(): Promise<Station[]> {
     '🛠️ No pude consultar el SINCA (Sistema de Información Nacional de Calidad del Aire). Prueba de nuevo en unos minutos.',
     async () => {
       const { data } = await http.get<unknown>(STATIONS_URL);
-      if (!Array.isArray(data)) throw new Error('unexpected answer');
+      if (!Array.isArray(data)) {
+        throw new Error('unexpected answer');
+      }
 
       const stations = data
         .map(parseStation)
         .filter((station): station is Station => station !== undefined);
-      // A list without a single usable station means the format changed.
-      if (stations.length === 0) throw new Error('unexpected answer');
+      if (stations.length === 0) {
+        throw new Error('unexpected answer');
+      }
       return stations;
     },
   );
 }
 
-/** Stations publish once an hour and the list weighs 1.5 MB, so ten minutes is plenty. */
 const CACHE_TTL_MS = 10 * 60_000;
 
 /** Address of the page of a station on SINCA. */

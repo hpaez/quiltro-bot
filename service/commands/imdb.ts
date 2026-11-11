@@ -36,7 +36,6 @@ function buildImdbEmbed(movie: ImdbEmbedData): EmbedBuilder {
   return embed;
 }
 
-/** The `/imdb` slash command: IMDb rating and details of a movie or series. */
 export const { data, execute } = defineSearchCommand({
   name: 'imdb',
   description: 'Shows the IMDb rating and details of a movie or series',

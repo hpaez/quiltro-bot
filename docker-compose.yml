@@ -1,8 +1,6 @@
-version: '3.7'
-
 services:
-  node:
-    container_name: jarvis-node
+  bot:
+    container_name: jarvis-bot
     restart: always
     build:
       context: .
@@ -10,22 +8,15 @@ services:
     env_file:
       - .env
     environment:
-      # Inside Docker, Lavalink is the other container (the .env says localhost, for `npm run dev`).
       LAVALINK_HOST: lavalink
-      # Inside the container the web API must listen on every interface so Docker can publish it.
-      API_HOST: 0.0.0.0
-      API_PORT: 3000
-    ports:
-      # Web API (off without its settings in the .env): only on this machine.
-      - '127.0.0.1:3000:3000'
     depends_on:
       - lavalink
     volumes:
       - jarvis-data:/app/data
 
   lavalink:
-    container_name: jarvis-lavalink
-    image: ghcr.io/lavalink-devs/lavalink:4 # 4.2.0 or newer (DAVE)
+    container_name: jarvis-bot-lavalink
+    image: ghcr.io/lavalink-devs/lavalink:4
     restart: always
     environment:
       _JAVA_OPTIONS: -Xmx512m
@@ -36,7 +27,6 @@ services:
     volumes:
       - ./lavalink/application.yml:/opt/Lavalink/application.yml:ro
       - lavalink-plugins:/opt/Lavalink/plugins
-    # Only for `npm run dev` on this machine: the bot reaches Lavalink on localhost:2333.
     ports:
       - '127.0.0.1:2333:2333'
 

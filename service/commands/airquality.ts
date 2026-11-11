@@ -5,7 +5,6 @@ import {
   buildAirQualityLinkRow,
 } from './embeds/airquality';
 
-/** The `/airquality` slash command: latest air quality measurements near a city of Chile. */
 export const { data, execute } = defineSearchCommand({
   name: 'airquality',
   description:

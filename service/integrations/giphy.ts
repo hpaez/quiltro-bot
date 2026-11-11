@@ -5,7 +5,6 @@ import type { GiphySearchResponse } from './types/giphy.types';
 
 const BASE_URL = 'https://api.giphy.com/v1/gifs';
 const RATING = 'pg-13';
-/** Results to choose from: more than one so the same joke does not always show the same gif. */
 const RESULTS = 10;
 
 /**
@@ -17,7 +16,9 @@ const RESULTS = 10;
  */
 export async function getGif(query: string): Promise<string | undefined> {
   const apiKey = config.GIPHY_API_KEY;
-  if (!apiKey) return undefined;
+  if (!apiKey) {
+    return undefined;
+  }
 
   const body = await callUpstream(
     'Giphy search',

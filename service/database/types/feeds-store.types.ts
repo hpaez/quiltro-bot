@@ -42,3 +42,18 @@ export interface FeedsStore {
   /** @returns How many items the subscription has already announced. */
   seenCount(feedId: number): number;
 }
+
+/** A row of `feeds`, as SQLite returns it. */
+export interface FeedDbRow {
+  id: number;
+  guild_id: string;
+  /** Channel where the announcements go. */
+  channel_id: string;
+  kind: FeedKind;
+  /** What is followed: a YouTube channel id, a Twitch login or `epic`. */
+  target: string;
+  /** Name shown to people (the channel or the streamer). */
+  label: string;
+  /** Last thing seen, such as `live` or `offline`; `null` before the first check. */
+  state: string | null;
+}

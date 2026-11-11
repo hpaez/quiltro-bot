@@ -1,5 +1,4 @@
 import type { Client, SendableChannels } from 'discord.js';
-import type { Message } from 'discord.js';
 import type { Player, Track, UnresolvedTrack } from 'lavalink-client';
 import { cancelIdleLeave, getNowPlaying } from '../../business-logic/music';
 import { clearSkipVotes } from '../../business-logic/music-access';
@@ -9,22 +8,10 @@ import { logger } from '../../helper/logger';
 import { shorten } from '../../helper/string';
 import { peekLavalink } from '../../integrations/lavalink';
 import { buildPlayerMessage } from '../embeds/music';
-
-/** The message of the player that is on screen in a server. */
-interface Panel {
-  message: Message;
-  /** Page of the song it shows. */
-  uri: string | undefined;
-  /** Redraws the message while the song plays, so the bar moves. */
-  timer: NodeJS.Timeout;
-}
+import type { Panel } from '../types/music-panel.types';
 
 const panels = new Map<string, Panel>();
 const TITLE_LENGTH = 60;
-/**
- * How often the message is redrawn. Discord limits the edits of a channel, and every few
- * seconds is enough for a bar of a few minutes.
- */
 export const PANEL_REFRESH_MS = 15_000;
 
 /**
@@ -38,7 +25,9 @@ async function textChannelOf(
   client: Client,
   player: Player,
 ): Promise<SendableChannels | undefined> {
-  if (!player.textChannelId) return undefined;
+  if (!player.textChannelId) {
+    return undefined;
+  }
 
   const channel = await client.channels
     .fetch(player.textChannelId)
@@ -56,7 +45,6 @@ export async function clearPanel(guildId: string): Promise<void> {
   panels.delete(guildId);
   clearInterval(panel?.timer);
 
-  // The message may be gone or the channel closed: then there is nothing left to tidy.
   await panel?.message.edit({ components: [] }).catch(() => undefined);
 }
 
@@ -68,18 +56,18 @@ export async function clearPanel(guildId: string): Promise<void> {
  */
 export async function refreshPanel(guildId: string): Promise<void> {
   const panel = panels.get(guildId);
-  if (!panel) return;
+  if (!panel) {
+    return;
+  }
 
   let data: ReturnType<typeof getNowPlaying>;
   try {
     data = getNowPlaying(guildId);
   } catch {
-    // Nothing plays right now: the message stays as it is until the next song or the end.
     return;
   }
 
   await panel.message.edit(buildPlayerMessage(data)).catch(() => {
-    // Someone deleted the message, or the bot lost access to the channel.
     if (panels.get(guildId) === panel) {
       clearInterval(panel.timer);
       panels.delete(guildId);
@@ -95,9 +83,10 @@ export async function refreshPanel(guildId: string): Promise<void> {
  */
 async function showPanel(client: Client, player: Player): Promise<void> {
   const current = player.queue.current;
-  if (!current) return;
+  if (!current) {
+    return;
+  }
 
-  // A repeated song starts again and again: its message is already there.
   if (
     player.repeatMode === 'track' &&
     panels.get(player.guildId)?.uri === current.info.uri
@@ -106,7 +95,9 @@ async function showPanel(client: Client, player: Player): Promise<void> {
   }
 
   const channel = await textChannelOf(client, player);
-  if (!channel) return;
+  if (!channel) {
+    return;
+  }
 
   await clearPanel(player.guildId);
   const message = await channel.send(
@@ -115,7 +106,6 @@ async function showPanel(client: Client, player: Player): Promise<void> {
   const timer = setInterval(() => {
     void refreshPanel(player.guildId);
   }, PANEL_REFRESH_MS);
-  // The timer alone must never keep the process alive.
   timer.unref();
   panels.set(player.guildId, { message, uri: current.info.uri, timer });
 }
@@ -175,7 +165,9 @@ async function sayGoodbye(
   reason: string | undefined,
 ): Promise<void> {
   const text = goodbyeFor(player, reason);
-  if (!text) return;
+  if (!text) {
+    return;
+  }
 
   const channel = await textChannelOf(client, player);
   await channel?.send(text);
@@ -201,7 +193,9 @@ function inBackground(what: string, work: Promise<unknown>): void {
  */
 export function watchPlayers(client: Client): void {
   const manager = peekLavalink();
-  if (!manager) return;
+  if (!manager) {
+    return;
+  }
 
   manager.on('trackStart', (player, track) => {
     clearSkipVotes(player.guildId);

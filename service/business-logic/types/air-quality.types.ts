@@ -1,3 +1,5 @@
+import type { Station } from '../../integrations/types/sinca.types';
+
 /** Data of the air quality embeds, ready to show. */
 
 /** One pollutant of the `/airquality` embed, every value already formatted as text. */
@@ -23,4 +25,17 @@ export interface AirQualityEmbedData {
   url?: string;
   /** Where the data comes from, and its limits. */
   source: string;
+}
+
+/** A station chosen for a place, and how far it is when the place has none of its own. */
+export interface Located {
+  /** The station whose readings are shown. */
+  station: Station;
+  /** Set when the station is not in the place the user wrote but near it. */
+  near?: {
+    /** The place the user wrote, as the geocoder names it. */
+    city: string;
+    /** Distance from that place to the station, rounded. */
+    km: number;
+  };
 }

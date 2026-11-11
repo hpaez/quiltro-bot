@@ -4,26 +4,12 @@ import type {
   ModerationStore,
   Ticket,
 } from './types/moderation-store.types';
+import type { CaseDbRow, TicketDbRow } from './types/moderation-store.types';
 
-interface CaseDbRow {
-  id: number;
-  guild_id: string;
-  user_id: string;
-  moderator_id: string;
-  action: string;
-  reason: string | null;
-  created_at: string;
-}
-
-interface TicketDbRow {
-  id: number;
-  guild_id: string;
-  channel_id: string;
-  user_id: string;
-  status: 'open' | 'closed';
-  created_at: string;
-}
-
+/**
+ * @param row - A row of `mod_cases`.
+ * @returns The case, with the names the bot uses.
+ */
 const toCase = (row: CaseDbRow): ModCase => ({
   id: row.id,
   guildId: row.guild_id,
@@ -34,6 +20,10 @@ const toCase = (row: CaseDbRow): ModCase => ({
   createdAt: row.created_at,
 });
 
+/**
+ * @param row - A row of `tickets`.
+ * @returns The ticket, with the names the bot uses.
+ */
 const toTicket = (row: TicketDbRow): Ticket => ({
   id: row.id,
   guildId: row.guild_id,
@@ -81,6 +71,11 @@ export function createModerationStore(db: DatabaseSync): ModerationStore {
   );
   const deleteOldUse = db.prepare('DELETE FROM ai_usage WHERE day < ?');
 
+  /**
+   * @param userId - Discord id of the person.
+   * @param day - The day (`YYYY-MM-DD`).
+   * @returns How many times the person asked the AI that day.
+   */
   const usesOf = (userId: string, day: string): number =>
     (selectUse.get(userId, day) as { count: number } | undefined)?.count ?? 0;
 
@@ -124,7 +119,6 @@ export function createModerationStore(db: DatabaseSync): ModerationStore {
 
     addAiUse: (userId, day) => {
       upsertUse.run(userId, day);
-      // Old days are of no use: the quota is daily.
       deleteOldUse.run(day);
       return usesOf(userId, day);
     },

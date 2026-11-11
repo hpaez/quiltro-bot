@@ -6,7 +6,6 @@ import { buildDomainEmbed, buildDomainRow } from './embeds/domain';
 const NAME_OPTION = 'name';
 const MAX_INPUT_LENGTH = 300;
 
-/** Definition of the `/domain` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('domain')
   .setDescription(

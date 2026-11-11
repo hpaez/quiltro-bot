@@ -49,7 +49,6 @@ export async function getKnasta(query: string): Promise<ShoppingEmbedData> {
     );
   }
 
-  // Knasta also suggests loosely related products; the exact ones go first and alone.
   const exact = products.filter(product =>
     containsAllWords(`${product.brand} ${product.title}`, query),
   );

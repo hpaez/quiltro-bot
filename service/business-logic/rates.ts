@@ -8,11 +8,8 @@ import type {
 import { IndicatorCode } from '../integrations/types/mindicador.types';
 import type { ConversionEmbedData, RatesEmbedData } from './types/rates.types';
 import { Currency } from './types/rates.types';
+import type { IndicatorCurrency } from './types/rates.types';
 
-/** Currencies that need an indicator to know their value in pesos. */
-type IndicatorCurrency = Exclude<Currency, typeof Currency.Clp>;
-
-/** Which indicator tells the value in pesos of each currency. */
 const INDICATOR_OF: Record<IndicatorCurrency, IndicatorCode> = {
   [Currency.Usd]: IndicatorCode.Dollar,
   [Currency.Eur]: IndicatorCode.Euro,
@@ -28,7 +25,6 @@ const SYMBOLS: Record<Currency, string> = {
   [Currency.Utm]: 'UTM ',
 };
 
-/** The indicators the `/rates` embed lists, with how many decimals each one shows. */
 const RATE_LINES: readonly {
   currency: IndicatorCurrency;
   label: string;
@@ -40,9 +36,7 @@ const RATE_LINES: readonly {
   { currency: Currency.Utm, label: '🧾 UTM', decimals: 0 },
 ];
 
-/** Decimals shown when a tiny amount would otherwise round to zero. */
 const TINY_AMOUNT_DECIMALS = 6;
-/** Most decimals kept when echoing the amount the user typed. */
 const MAX_INPUT_DECIMALS = 4;
 const MIN_RATE_DECIMALS = 2;
 
@@ -78,14 +72,15 @@ const pesosPerUnit = (indicators: Indicators, currency: Currency): number =>
  */
 function defaultDecimals(currency: Currency, value: number): number {
   let decimals = 2;
-  if (currency === Currency.Clp) decimals = 0;
-  else if (
+  if (currency === Currency.Clp) {
+    decimals = 0;
+  } else if (
     (currency === Currency.Uf || currency === Currency.Utm) &&
     Math.abs(value) < 1
-  )
+  ) {
     decimals = 4;
+  }
 
-  // A real amount must never be shown as zero.
   return value !== 0 && Number(value.toFixed(decimals)) === 0
     ? TINY_AMOUNT_DECIMALS
     : decimals;
@@ -112,7 +107,9 @@ const formatMoney = (
  * @returns No decimals for whole numbers, otherwise the ones typed (up to four).
  */
 function inputDecimals(amount: number): number {
-  if (Number.isInteger(amount)) return 0;
+  if (Number.isInteger(amount)) {
+    return 0;
+  }
   const fraction = String(amount).split('.')[1];
   return fraction && !fraction.includes('e')
     ? Math.min(fraction.length, MAX_INPUT_DECIMALS)

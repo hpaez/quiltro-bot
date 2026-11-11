@@ -6,11 +6,14 @@ import { defineEvent } from './define-event';
 export const event = defineEvent({
   name: Events.MessageCreate,
   execute: async message => {
-    // Only people talking in a server give XP. The bot never reads what they write.
-    if (message.author.bot || !message.guildId) return;
+    if (message.author.bot || !message.guildId) {
+      return;
+    }
 
     const result = awardXp(message.guildId, message.author.id, Date.now());
-    if (!result?.leveledUp || !message.channel.isSendable()) return;
+    if (!result?.leveledUp || !message.channel.isSendable()) {
+      return;
+    }
 
     await message.channel
       .send({

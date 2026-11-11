@@ -10,7 +10,6 @@ import type {
 import { discordTimestamp } from '../../helper/date';
 import { shorten } from '../../helper/string';
 
-/** Color of the embed of each kind of news. */
 const COLORS = {
   epic: 0x2a2a2a,
   steam: 0x1b2838,
@@ -19,7 +18,6 @@ const COLORS = {
   list: 0x5865f2,
 };
 const TITLE_LENGTH = 250;
-/** How each kind of subscription is called in the list. */
 const KIND_NAMES = {
   youtube: '📺 YouTube',
   twitch: '🟣 Twitch',
@@ -63,7 +61,9 @@ export function buildFreeGamesEmbed(games: EpicFreeGames): EmbedBuilder {
         : 'Ahora no hay juegos gratis.',
     );
   const [first] = games.now;
-  if (first?.imageUrl) embed.setThumbnail(first.imageUrl);
+  if (first?.imageUrl) {
+    embed.setThumbnail(first.imageUrl);
+  }
   if (games.upcoming.length > 0) {
     embed.addFields({
       name: 'Próximamente',
@@ -89,9 +89,15 @@ export function buildFreeGameEmbed(game: EpicGame): EmbedBuilder {
       `Gratis hasta ${discordTimestamp(game.endsAt, 'f')} (${discordTimestamp(game.endsAt)})` +
         (game.normalPrice ? `\nPrecio normal: ~~${game.normalPrice}~~` : ''),
     );
-  if (game.url) embed.setURL(game.url);
-  if (game.imageUrl) embed.setImage(game.imageUrl);
-  if (game.seller) embed.setFooter({ text: game.seller });
+  if (game.url) {
+    embed.setURL(game.url);
+  }
+  if (game.imageUrl) {
+    embed.setImage(game.imageUrl);
+  }
+  if (game.seller) {
+    embed.setFooter({ text: game.seller });
+  }
 
   return embed;
 }
@@ -114,7 +120,9 @@ export function buildDealsEmbed(
   }
 
   const [first] = deals;
-  if (first?.thumbnailUrl) embed.setThumbnail(first.thumbnailUrl);
+  if (first?.thumbnailUrl) {
+    embed.setThumbnail(first.thumbnailUrl);
+  }
 
   return embed.setDescription(
     deals
@@ -147,8 +155,12 @@ export function buildStreamEmbed(stream: TwitchStream): EmbedBuilder {
     .setURL(`https://www.twitch.tv/${stream.login}`)
     .setDescription(shorten(stream.title, TITLE_LENGTH) || null)
     .setTimestamp(stream.startedAt);
-  if (stream.game) embed.addFields({ name: 'Jugando', value: stream.game });
-  if (stream.thumbnailUrl) embed.setImage(stream.thumbnailUrl);
+  if (stream.game) {
+    embed.addFields({ name: 'Jugando', value: stream.game });
+  }
+  if (stream.thumbnailUrl) {
+    embed.setImage(stream.thumbnailUrl);
+  }
 
   return embed;
 }

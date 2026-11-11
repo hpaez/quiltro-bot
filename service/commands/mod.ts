@@ -33,7 +33,6 @@ const CHANNEL_OPTION = 'channel';
 const SECONDS_PER_DAY = 86_400;
 const MAX_PURGE = 100;
 
-/** Definition of the `/mod` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('mod')
   .setDescription('Moderation tools')
@@ -157,7 +156,6 @@ export const data = new SlashCommandBuilder()
       ),
   );
 
-/** The permission each subcommand asks for, on top of the one that shows the command. */
 const PERMISSIONS: Record<string, bigint> = {
   warn: PermissionFlagsBits.ModerateMembers,
   warnings: PermissionFlagsBits.ModerateMembers,
@@ -269,8 +267,9 @@ export async function execute(interaction: ChatInputCommandInteraction) {
  * @throws {NotFoundError} When the person is not in the server.
  */
 function requireMember(member: GuildMember | undefined): GuildMember {
-  if (!member)
+  if (!member) {
     throw new NotFoundError('🔍 Esa persona no está en el servidor.');
+  }
 
   return member;
 }
@@ -292,7 +291,9 @@ async function purge(interaction: ChatInputCommandInteraction) {
   const author = interaction.options.getUser(USER_OPTION);
 
   const deleted = await perform(async () => {
-    if (!author) return channel.bulkDelete(amount, true);
+    if (!author) {
+      return channel.bulkDelete(amount, true);
+    }
 
     const recent = await channel.messages.fetch({ limit: MAX_PURGE });
     const mine = [

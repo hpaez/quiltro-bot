@@ -17,7 +17,6 @@ const ANSWER_OPTIONS = [
   'option9',
   'option10',
 ] as const;
-/** Discord limits: 300 characters in the question and 55 in each answer. */
 const QUESTION_LENGTH = 300;
 const ANSWER_LENGTH = 55;
 const DEFAULT_HOURS = 24;
@@ -60,7 +59,6 @@ builder
       .setDescription('Let people pick more than one answer'),
   );
 
-/** Definition of the `/poll` slash command. */
 export const data = builder;
 
 /**

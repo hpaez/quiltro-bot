@@ -71,7 +71,6 @@ describe('getCrypto', () => {
     expect(data.url).toBe('https://coinmarketcap.com/currencies/bitcoin/');
     expect(data.description).toContain('puesto #1 por capitalización');
     expect(data.description).toContain('## US$65.000,50');
-    // 65.000,5 dollars at 930 pesos each.
     expect(data.description).toContain('≈ $60.450.465');
     expect(data.description).toContain('📈 +2,5% en 24 horas');
   });

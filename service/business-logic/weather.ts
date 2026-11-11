@@ -1,24 +1,14 @@
 import { getDailyForecast, searchCity } from '../integrations/open-meteo';
 import { getOptionalGif } from './gif';
 import type { WeatherEmbedData } from './types/weather.types';
+import type { WeatherStyle } from './types/weather.types';
 
 const NOT_AVAILABLE = 'N/D';
 const SITE_URL = 'https://open-meteo.com/';
 const ACCUWEATHER_SEARCH_URL =
   'https://www.accuweather.com/es/search-locations';
 const THUNDERSTORM_CODES: readonly number[] = [95, 96, 99];
-/** From this UV index on, sun protection is recommended. */
 const UV_PROTECTION_FROM = 3;
-
-/** How a kind of weather looks in the embed. */
-interface WeatherStyle {
-  /** Emoji of the weather. */
-  emoji: string;
-  /** What to search on Giphy for a picture of this weather. */
-  gifTag: string;
-  /** Embed color. */
-  color: number;
-}
 
 const STYLES = {
   clear: { emoji: '☀️', gifTag: 'sunny blue sky', color: 0xf5b700 },
@@ -32,7 +22,6 @@ const STYLES = {
   thunder: { emoji: '⛈️', gifTag: 'thunderstorm lightning', color: 0x6d28d9 },
 } as const satisfies Record<string, WeatherStyle>;
 
-/** WMO weather codes: the phrase reads after "está". */
 const CONDITIONS: Readonly<
   Record<number, { phrase: string; style: WeatherStyle }>
 > = {
@@ -71,13 +60,8 @@ const FALLBACK_CONDITION = {
   style: STYLES.cloudy,
 };
 
-/**
- * Arrows for the wind, in 45° steps of the direction it comes from, starting at
- * north. Each arrow shows where the wind blows to, so a west wind points east.
- */
 const WIND_ARROWS = ['⬇️', '↙️', '⬅️', '↖️', '⬆️', '↗️', '➡️', '↘️'] as const;
 
-/** UV risk levels (WHO colors); each one reaches up to, but not including, `below`. */
 const UV_LEVELS = [
   { below: 3, name: 'Bajo', icon: '🟢' },
   { below: 6, name: 'Moderado', icon: '🟡' },
@@ -108,9 +92,10 @@ function formatWind(degrees: number, speed: number): string {
  * @returns Text such as `🟠 7 (Alto) · 🧴 Usa protector solar`, or `N/D` when there is no index.
  */
 function formatUvIndex(index?: number): string {
-  if (index === undefined) return NOT_AVAILABLE;
+  if (index === undefined) {
+    return NOT_AVAILABLE;
+  }
 
-  // The risk level goes by the rounded index, so the number shown and its category agree.
   const rounded = Math.round(index);
   const level = UV_LEVELS.find(({ below }) => rounded < below) ?? UV_LEVELS[0];
   const tip = rounded >= UV_PROTECTION_FROM ? ' · 🧴 Usa protector solar' : '';

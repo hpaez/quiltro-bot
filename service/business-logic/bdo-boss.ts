@@ -18,18 +18,13 @@ import type {
 const CHANNEL_KEY = 'bdo.boss_channel';
 const ROLE_KEY = 'bdo.boss_role';
 const MINUTES_KEY = 'bdo.boss_minutes';
-/** Remembers the last spawn that was alerted, so each one is alerted once. */
 const LAST_KEY = 'bdo.boss_last';
 const MS_PER_MINUTE = 60_000;
-/** How many days ahead the next bosses are looked for (a week, plus today). */
 const DAYS_AHEAD = 8;
 const WEEK = 7;
-/** Minutes before the spawn when a server is alerted, if it did not choose. */
-export const DEFAULT_BOSS_MINUTES = 15;
-/** Range of minutes a server can choose. */
+const DEFAULT_BOSS_MINUTES = 15;
 export const BOSS_MINUTES_RANGE = { min: 1, max: 120 } as const;
 
-/** The shape of the file with the schedule of the bosses. */
 const scheduleFile = z.object({
   timezone: z.string().refine(isValidTimeZone, 'unknown time zone'),
   spawns: z
@@ -83,7 +78,9 @@ export function parseBossSchedule(json: string): BossSchedule {
  */
 export function getBossSchedule(): BossSchedule | undefined {
   const path = config.BDO_BOSS_SCHEDULE_FILE;
-  if (!path) return undefined;
+  if (!path) {
+    return undefined;
+  }
 
   let json: string;
   try {
@@ -120,7 +117,9 @@ export function nextSpawns(
     const weekday = (today.weekday + offset) % WEEK;
 
     for (const spawn of schedule.spawns) {
-      if (spawn.days && !spawn.days.includes(weekday)) continue;
+      if (spawn.days && !spawn.days.includes(weekday)) {
+        continue;
+      }
 
       const [hour = 0, minute = 0] = spawn.time.split(':').map(Number);
       const at = zonedTimeToUtc(
@@ -133,10 +132,14 @@ export function nextSpawns(
         },
         schedule.timeZone,
       );
-      if (at <= now) continue;
+      if (at <= now) {
+        continue;
+      }
 
       const bosses = byMoment.get(at) ?? new Set<string>();
-      for (const boss of spawn.bosses) bosses.add(boss);
+      for (const boss of spawn.bosses) {
+        bosses.add(boss);
+      }
       byMoment.set(at, bosses);
     }
   }
@@ -193,9 +196,14 @@ export function enableBossAlerts(
 
   const store = getGuildConfig();
   store.set(guildId, CHANNEL_KEY, settings.channelId);
-  if (settings.roleId === null) store.remove(guildId, ROLE_KEY);
-  else if (settings.roleId) store.set(guildId, ROLE_KEY, settings.roleId);
-  if (minutes != null) store.set(guildId, MINUTES_KEY, String(minutes));
+  if (settings.roleId === null) {
+    store.remove(guildId, ROLE_KEY);
+  } else if (settings.roleId) {
+    store.set(guildId, ROLE_KEY, settings.roleId);
+  }
+  if (minutes != null) {
+    store.set(guildId, MINUTES_KEY, String(minutes));
+  }
 
   return getBossSettings(guildId);
 }
@@ -226,7 +234,9 @@ export function takeBossAlert(
   now: number,
 ): BossAlert | undefined {
   const settings = getBossSettings(guildId);
-  if (!settings.channelId) return undefined;
+  if (!settings.channelId) {
+    return undefined;
+  }
 
   const [spawn] = nextSpawns(now, schedule, 1);
   if (!spawn || spawn.at - now > settings.minutes * MS_PER_MINUTE) {
@@ -234,7 +244,9 @@ export function takeBossAlert(
   }
 
   const store = getGuildConfig();
-  if (store.get(guildId, LAST_KEY) === String(spawn.at)) return undefined;
+  if (store.get(guildId, LAST_KEY) === String(spawn.at)) {
+    return undefined;
+  }
   store.set(guildId, LAST_KEY, String(spawn.at));
 
   return { channelId: settings.channelId, roleId: settings.roleId, spawn };

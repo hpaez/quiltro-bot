@@ -8,11 +8,8 @@ import type {
 const ENABLED_KEY = 'levels.enabled';
 const ON = '1';
 
-/** Least XP a message gives. */
 export const XP_MIN = 15;
-/** Most XP a message gives. */
 export const XP_MAX = 25;
-/** Messages that come sooner than this after one that gave XP give nothing, so spamming does not pay. */
 export const XP_COOLDOWN_MS = 60_000;
 const XP_PER_STEP = 50;
 
@@ -29,9 +26,12 @@ export const xpToReach = (level: number): number =>
  */
 export function levelOf(xp: number): number {
   let level = Math.floor((Math.sqrt(1 + (4 * xp) / XP_PER_STEP) - 1) / 2);
-  // The square root can be off by one near the edges.
-  while (xpToReach(level + 1) <= xp) level += 1;
-  while (level > 0 && xpToReach(level) > xp) level -= 1;
+  while (xpToReach(level + 1) <= xp) {
+    level += 1;
+  }
+  while (level > 0 && xpToReach(level) > xp) {
+    level -= 1;
+  }
 
   return level;
 }
@@ -51,8 +51,11 @@ export const levelsEnabled = (guildId: string): boolean =>
  */
 export function setLevelsEnabled(guildId: string, enabled: boolean): void {
   const store = getGuildConfig();
-  if (enabled) store.set(guildId, ENABLED_KEY, ON);
-  else store.remove(guildId, ENABLED_KEY);
+  if (enabled) {
+    store.set(guildId, ENABLED_KEY, ON);
+  } else {
+    store.remove(guildId, ENABLED_KEY);
+  }
 }
 
 /**
@@ -70,11 +73,15 @@ export function awardXp(
   now: number,
   random: () => number = Math.random,
 ): XpResult | undefined {
-  if (!levelsEnabled(guildId)) return undefined;
+  if (!levelsEnabled(guildId)) {
+    return undefined;
+  }
 
   const store = getCommunityStore();
   const before = store.getLevel(guildId, userId);
-  if (before && now - before.lastXpAt < XP_COOLDOWN_MS) return undefined;
+  if (before && now - before.lastXpAt < XP_COOLDOWN_MS) {
+    return undefined;
+  }
 
   const amount = XP_MIN + Math.floor(random() * (XP_MAX - XP_MIN + 1));
   const after = store.addXp(guildId, userId, amount, now);
@@ -94,7 +101,9 @@ export function getRankCard(
 ): RankCard | undefined {
   const store = getCommunityStore();
   const row = store.getLevel(guildId, userId);
-  if (!row) return undefined;
+  if (!row) {
+    return undefined;
+  }
 
   const level = levelOf(row.xp);
   return {

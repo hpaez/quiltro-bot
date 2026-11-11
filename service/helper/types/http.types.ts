@@ -5,3 +5,24 @@ export interface ProbeResult {
   /** How long the site took to answer, in milliseconds. */
   elapsedMs: number;
 }
+
+/** Values accepted in the query string; `undefined` ones are left out. */
+export type QueryValue = string | number | boolean | undefined;
+
+/** Options of a request to an external API. */
+export interface RequestOptions {
+  /** Query string parameters; they are encoded for you. */
+  params?: Record<string, QueryValue>;
+  /** Extra headers. */
+  headers?: Record<string, string>;
+}
+
+/** A successful response from an external API. */
+export interface HttpResponse<T> {
+  /** Parsed JSON body, or the raw text when it is not JSON (HTML). */
+  data: T;
+  /** HTTP status code (always 2xx). */
+  status: number;
+  /** Response headers (`last-modified`, for instance). */
+  headers: Headers;
+}

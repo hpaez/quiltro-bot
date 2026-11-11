@@ -34,7 +34,9 @@ const serve = (answers: { symbol?: unknown; slug?: unknown }): void => {
   vi.spyOn(http, 'get').mockImplementation((_url, options) => {
     const params = options?.params ?? {};
     const body = 'symbol' in params ? answers.symbol : answers.slug;
-    if (body instanceof Error) return Promise.reject(body);
+    if (body instanceof Error) {
+      return Promise.reject(body);
+    }
     return Promise.resolve({
       data: { data: body ?? [] },
       status: 200,

@@ -6,6 +6,5 @@ node_modules
 README.md
 LICENSE.md
 data
-# Tests and their reports are never part of the image
 tests
 coverage

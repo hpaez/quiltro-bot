@@ -11,8 +11,8 @@ import type {
   AirQualityPollutantEmbedData,
 } from './types/air-quality.types';
 import { discordTimestamp } from '../helper/date';
+import type { Located } from './types/air-quality.types';
 
-/** Pollutants in the order the embed lists them. */
 const ORDER: readonly Pollutant[] = [
   Pollutant.Pm25,
   Pollutant.Pm10,
@@ -29,24 +29,19 @@ const LABELS: Record<Pollutant, string> = {
   [Pollutant.SulphurDioxide]: 'Dióxido de azufre (SO₂)',
   [Pollutant.CarbonMonoxide]: 'Monóxido de carbono (CO)',
 };
-/** Icon of each severity, from the best (1) to the worst. */
 const ICONS = ['🟢', '🟡', '🟠', '🔴', '🟣'] as const;
 const UNKNOWN_ICON = '⚪';
 const UNKNOWN_COLOR = 0x95a5a6;
-/** Shortest text that may match part of a station name (`la` would match half of Chile). */
 const MIN_PARTIAL_LENGTH = 4;
-/** Farthest a station may be from the city the user asked for. */
 const MAX_DISTANCE_KM = 30;
 const EARTH_RADIUS_KM = 6371;
 const SOURCE =
   'Fuente: SINCA (Ministerio del Medio Ambiente). Datos preliminares: pueden cambiar al validarse.';
 const MODEL_SOURCE =
   'Fuente: Open-Meteo (modelo CAMS de Copernicus). Estimación de baja resolución: puede diferir de las estaciones.';
-/** The model changes every hour, so ten minutes is plenty. */
 const MODEL_CACHE_TTL_MS = 10 * 60_000;
 const MODEL_UNIT = 'µg/m³';
 
-/** How the US Air Quality Index rates the air (`from` is the lowest index of the level). */
 const US_AQI_LEVELS = [
   { from: 0, label: 'Buena', color: 0x2ecc71 },
   { from: 51, label: 'Moderada', color: 0xf1c40f },
@@ -54,13 +49,6 @@ const US_AQI_LEVELS = [
   { from: 151, label: 'Dañina', color: 0xe74c3c },
   { from: 201, label: 'Muy dañina', color: 0x9b59b6 },
 ] as const;
-
-/** A station chosen for a place, and how far it is when the place has none of its own. */
-interface Located {
-  station: Station;
-  /** Set when the station is not in the place the user wrote but near it. */
-  near?: { city: string; km: number };
-}
 
 /**
  * Writes a text so two spellings of the same place compare equal.
@@ -114,6 +102,10 @@ function distanceKm(
   from: { latitude: number; longitude: number },
   to: { latitude: number; longitude: number },
 ): number {
+  /**
+   * @param degrees - An angle in degrees.
+   * @returns The same angle in radians.
+   */
   const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
   const dLat = toRadians(to.latitude - from.latitude);
   const dLon = toRadians(to.longitude - from.longitude);
@@ -132,6 +124,10 @@ function distanceKm(
  * @returns The best of them.
  */
 function mostComplete(stations: readonly Station[]): Station | undefined {
+  /**
+   * @param station - A station.
+   * @returns When its newest reading was taken (ISO, so it sorts as text).
+   */
   const latest = (station: Station): string =>
     station.readings
       .map(reading => reading.measuredAt)
@@ -183,7 +179,9 @@ async function locate(
   query: string,
 ): Promise<Located> {
   const byName = mostComplete(matchByName(stations, query));
-  if (byName) return { station: byName };
+  if (byName) {
+    return { station: byName };
+  }
 
   const city = await searchCity(query);
   const nearest = stations
@@ -226,7 +224,6 @@ function describeReading(
     `_${reading.average}_`,
   ];
 
-  // A pollutant that stopped reporting should not look as fresh as the others.
   if (reading.measuredAt !== latest) {
     lines.push(`⏳ Medido ${discordTimestamp(reading.measuredAt)}`);
   }
@@ -254,7 +251,9 @@ export async function getAirQuality(
   try {
     stations = await getStations();
   } catch (error) {
-    if (!(error instanceof UpstreamError)) throw error;
+    if (!(error instanceof UpstreamError)) {
+      throw error;
+    }
     logger.warn('SINCA is not available, using the Open-Meteo model');
     return getModelAirQualityEmbed(query);
   }

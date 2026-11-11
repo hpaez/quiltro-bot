@@ -1,8 +1,8 @@
-/** Why the bot left a voice channel by itself, as the player says when it is destroyed. */
+import type { Track, UnresolvedTrack } from 'lavalink-client';
+import type { SpotifyCollectionKind } from '../../integrations/types/spotify-embed.types';
+
 export const LEAVE_REASONS = {
-  /** Nobody was left listening: the timer of the bot ran out. */
   alone: 'Alone',
-  /** The queue ended and nothing was added: the timer of lavalink-client ran out. */
   queueEmpty: 'QueueEmpty',
 } as const;
 
@@ -123,4 +123,65 @@ export interface SavedPlaylistResult {
 /** What `/playlist load` added to the queue. */
 export interface LoadedPlaylistResult extends PlayResult {
   name: string;
+}
+
+/** What to do with a request to skip the song. */
+export type SkipDecision =
+  | { allowed: true }
+  | {
+      /** The skip waits for more votes. */
+      allowed: false;
+      /** Votes the song has. */
+      votes: number;
+      /** Votes it needs to be skipped. */
+      needed: number;
+    };
+
+export const MUSIC_FILTERS = [
+  'off',
+  'bassboost',
+  'nightcore',
+  'vaporwave',
+  '8d',
+  'karaoke',
+] as const;
+
+/** One of {@link MUSIC_FILTERS}. */
+export type MusicFilter = (typeof MUSIC_FILTERS)[number];
+
+/** A link that Lavalink cannot load from the server, which the bot reads by itself. */
+export type ReadableLink =
+  | {
+      /** A Spotify album or playlist. */
+      kind: 'spotify';
+      /** Whether it is an album or a playlist. */
+      collection: SpotifyCollectionKind;
+      /** Spotify id of the album or playlist. */
+      id: string;
+    }
+  | {
+      /** A YouTube playlist. */
+      kind: 'youtube-playlist';
+      /** Id of the playlist (`list=` in the link). */
+      id: string;
+    }
+  | {
+      /** A YouTube video. */
+      kind: 'youtube-video';
+      /** Id of the video (`v=` in the link). */
+      id: string;
+    };
+
+/** The songs behind a link or a name, ready for the queue. */
+export interface FoundTracks {
+  /** The song, or the first song of the playlist. */
+  first: Track | UnresolvedTrack;
+  /** Every song found, the first one included. */
+  tracks: (Track | UnresolvedTrack)[];
+  /** Whether it was one song or a playlist. */
+  kind: PlayResult['kind'];
+  /** Name of the playlist, when it was one. */
+  playlistName: string | undefined;
+  /** Whether the list may be longer than what could be read. */
+  truncated: boolean;
 }

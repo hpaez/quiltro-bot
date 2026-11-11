@@ -1,8 +1,3 @@
-/*
- * HenrikDev payloads (unofficial Valorant API). Only the fields Jarvis reads are
- * typed, with the names the API uses (snake_case). `ValorantPlayer` is our own shape.
- */
-
 /** A Riot ID, the name shown in game: `name#tag`. */
 export interface RiotId {
   /** Game name (3-16 characters, may contain spaces). */

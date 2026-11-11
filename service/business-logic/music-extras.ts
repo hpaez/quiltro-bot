@@ -4,7 +4,7 @@ import { formatDuration } from '../helper/date';
 import { NotFoundError, UserError } from '../helper/errors';
 import { getLavalink } from '../integrations/lavalink';
 import { findLyrics } from './lyrics';
-import { getMusicSettings, updateMusicSettings } from './music-access';
+import { updateMusicSettings } from './music-access';
 import {
   applySponsorBlock,
   controlledPlayer,
@@ -17,30 +17,18 @@ import type {
   HistoryEntry,
   LoadedPlaylistResult,
   MusicContext,
+  MusicFilter,
   MusicTrack,
   SavedPlaylistResult,
 } from './types/music.types';
 import type { PlaylistSummary } from '../database/types/music-store.types';
 import type { Playlist } from '../database/types/music-store.types';
 
-/** Playlists each user may keep. */
 export const MAX_PLAYLISTS = 25;
-/** Songs a playlist keeps. */
-export const MAX_PLAYLIST_SONGS = 200;
+const MAX_PLAYLIST_SONGS = 200;
 const MAX_NAME_LENGTH = 40;
 const HISTORY_PAGE = 10;
 const AUTOCOMPLETE_LIMIT = 25;
-
-/** Filters that change how the music sounds. */
-export const MUSIC_FILTERS = [
-  'off',
-  'bassboost',
-  'nightcore',
-  'vaporwave',
-  '8d',
-  'karaoke',
-] as const;
-export type MusicFilter = (typeof MUSIC_FILTERS)[number];
 
 /**
  * Moves the song that plays to another place.
@@ -84,10 +72,14 @@ export async function previousMusic(
 ): Promise<MusicTrack> {
   const player = controlledPlayer(context);
   const previous = await player.queue.shiftPrevious();
-  if (!previous) throw new UserError('⏮️ No hay ninguna canción anterior.');
+  if (!previous) {
+    throw new UserError('⏮️ No hay ninguna canción anterior.');
+  }
 
   const current = player.queue.current;
-  if (current) await player.queue.splice(0, 0, current);
+  if (current) {
+    await player.queue.splice(0, 0, current);
+  }
   await player.play({ clientTrack: previous });
 
   return toMusicTrack(previous);
@@ -140,9 +132,14 @@ export async function setSponsorBlock(
   updateMusicSettings(context.guildId, { sponsorBlock: enabled });
 
   const player = getLavalink().getPlayer(context.guildId);
-  if (!player) return;
-  if (enabled) await applySponsorBlock(player);
-  else await player.setSponsorBlock([]).catch(() => undefined);
+  if (!player) {
+    return;
+  }
+  if (enabled) {
+    await applySponsorBlock(player);
+  } else {
+    await player.setSponsorBlock([]).catch(() => undefined);
+  }
 }
 
 /**
@@ -158,7 +155,9 @@ export function lyricsOf(
   context: MusicContext,
   text: string | undefined,
 ): Promise<LyricsResult> {
-  if (text) return findLyrics({ text });
+  if (text) {
+    return findLyrics({ text });
+  }
 
   const current = getLavalink().getPlayer(context.guildId)?.queue.current;
   if (!current) {
@@ -363,9 +362,3 @@ export function playlistNames(userId: string, typed: string): string[] {
     .filter(name => name.toLowerCase().includes(text))
     .slice(0, AUTOCOMPLETE_LIMIT);
 }
-
-/**
- * @param guildId - The server.
- * @returns Who may control its music and the other settings.
- */
-export const musicSettingsOf = getMusicSettings;

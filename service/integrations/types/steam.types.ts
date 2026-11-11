@@ -1,8 +1,3 @@
-/*
- * Steam store payload. Only the fields Jarvis reads are typed, with the names
- * the API uses (snake_case). `SteamGame` is our own shape.
- */
-
 /** A game or software as the Steam `appdetails` endpoint describes it. */
 export interface SteamApp {
   /** Name of the game. */

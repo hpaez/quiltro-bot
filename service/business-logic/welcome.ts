@@ -6,10 +6,8 @@ const CHANNEL_KEY = 'welcome.channel';
 const MESSAGE_KEY = 'welcome.message';
 const ROLE_KEY = 'welcome.role';
 
-/** What is said to new members when the server wrote nothing else. */
 export const DEFAULT_WELCOME_MESSAGE =
   '👋 ¡Bienvenido/a {user} a **{server}**! Ya somos {count} miembros.';
-/** Longest welcome message a server can set. */
 export const MAX_WELCOME_LENGTH = 500;
 
 /**
@@ -51,8 +49,11 @@ export function updateWelcomeSettings(
 
   const store = getGuildConfig();
   const apply = (key: string, value: string | null | undefined): void => {
-    if (value === null) store.remove(guildId, key);
-    else if (value) store.set(guildId, key, value);
+    if (value === null) {
+      store.remove(guildId, key);
+    } else if (value) {
+      store.set(guildId, key, value);
+    }
   };
   apply(CHANNEL_KEY, changes.channelId);
   apply(ROLE_KEY, changes.roleId);
@@ -101,7 +102,9 @@ export function planWelcome(
   member: { userId: string; serverName: string; memberCount: number },
 ): WelcomePlan | undefined {
   const settings = getWelcomeSettings(guildId);
-  if (!settings.channelId && !settings.roleId) return undefined;
+  if (!settings.channelId && !settings.roleId) {
+    return undefined;
+  }
 
   return {
     channelId: settings.channelId,

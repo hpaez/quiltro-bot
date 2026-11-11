@@ -1,12 +1,8 @@
+import type { Trend } from './types/market.types';
+
 const UP_COLOR = 0x2ecc71;
 const DOWN_COLOR = 0xe74c3c;
 const FLAT_COLOR = 0x95a5a6;
-
-/** How a change is shown: arrow and embed color. */
-interface Trend {
-  icon: string;
-  color: number;
-}
 
 /**
  * Picks the arrow and color of a change.
@@ -23,5 +19,4 @@ export function trendOf(change: number | undefined): Trend {
     : { icon: '📉', color: DOWN_COLOR };
 }
 
-/** Reminder shown under every price: they are information, not advice. */
 export const NOT_ADVICE = 'Información referencial, no es asesoría financiera.';

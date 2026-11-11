@@ -13,7 +13,6 @@ const TIME_OPTION = 'time';
 const TEXT_OPTION = 'text';
 const ID_OPTION = 'id';
 
-/** Definition of the `/remind` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('remind')
   .setDescription('Ask Jarvis to remind you of something later')

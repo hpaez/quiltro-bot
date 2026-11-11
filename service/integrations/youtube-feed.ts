@@ -6,15 +6,10 @@ import type { YoutubeFeed, YoutubeFeedVideo } from './types/feeds.types';
 
 const FEED_URL = 'https://www.youtube.com/feeds/videos.xml';
 const SITE_URL = 'https://www.youtube.com';
-/** The id of a channel: `UC` and 22 characters. */
 const CHANNEL_ID = /^UC[\w-]{22}$/;
-/** A link to a channel by its id. */
 const CHANNEL_URL = /youtube\.com\/channel\/(UC[\w-]{22})/i;
-/** A `@name`, with or without the `@`. */
 const HANDLE = /^@?([\w.-]{3,30})$/;
-/** A link to a channel by its `@name`. */
 const HANDLE_URL = /youtube\.com\/(@[\w.-]{3,30})/i;
-/** Where a channel page says which channel it is. */
 const PAGE_CHANNEL_ID =
   /(?:"channelId":"|"externalId":"|youtube\.com\/channel\/)(UC[\w-]{22})/;
 
@@ -61,7 +56,9 @@ export async function getYoutubeFeed(channelId: string): Promise<YoutubeFeed> {
       const id = item.find('yt\\:videoId').first().text().trim();
       const title = item.find('title').first().text().trim();
       const publishedAt = Date.parse(item.find('published').first().text());
-      if (!id || !title || Number.isNaN(publishedAt)) return [];
+      if (!id || !title || Number.isNaN(publishedAt)) {
+        return [];
+      }
 
       return [{ id, title, url: `${SITE_URL}/watch?v=${id}`, publishedAt }];
     })
@@ -85,10 +82,14 @@ export async function getYoutubeFeed(channelId: string): Promise<YoutubeFeed> {
  */
 export async function resolveYoutubeChannel(input: string): Promise<string> {
   const text = input.trim();
-  if (CHANNEL_ID.test(text)) return text;
+  if (CHANNEL_ID.test(text)) {
+    return text;
+  }
 
   const fromUrl = CHANNEL_URL.exec(text)?.[1];
-  if (fromUrl) return fromUrl;
+  if (fromUrl) {
+    return fromUrl;
+  }
 
   const found = HANDLE_URL.exec(text)?.[1] ?? HANDLE.exec(text)?.[1];
   if (!found) {
@@ -105,8 +106,9 @@ export async function resolveYoutubeChannel(input: string): Promise<string> {
   );
   const id =
     typeof page === 'string' ? PAGE_CHANNEL_ID.exec(page)?.[1] : undefined;
-  if (!id)
+  if (!id) {
     throw new NotFoundError(`🔍 No encontré el canal ${handle} en YouTube.`);
+  }
 
   return id;
 }

@@ -9,15 +9,10 @@ import type {
 } from './types/community.types';
 import type { ServerEvent } from '../database/types/community-store.types';
 
-/** Events a server can have waiting. */
 export const MAX_UPCOMING_EVENTS = 25;
-/** Longest title of an event. */
 export const MAX_EVENT_TITLE = 100;
-/** Longest description of an event. */
 export const MAX_EVENT_DESCRIPTION = 500;
-/** Most people an event can be limited to. */
 export const MAX_EVENT_CAPACITY = 1000;
-/** How long before the start the people who come are reminded. */
 export const EVENT_REMINDER_MS = 60 * 60_000;
 const MIN_LEAD_MS = 60_000;
 const MAX_LEAD_MS = 2 * 365 * 24 * 60 * 60_000;
@@ -48,7 +43,9 @@ export function createServerEvent(
   now: number,
 ): EventSummary {
   const title = request.title.trim();
-  if (!title) throw new UserError('✏️ El evento necesita un título.');
+  if (!title) {
+    throw new UserError('✏️ El evento necesita un título.');
+  }
   if (title.length > MAX_EVENT_TITLE) {
     throw new UserError(
       `✏️ El título es muy largo: máximo ${MAX_EVENT_TITLE} caracteres.`,
@@ -125,7 +122,9 @@ export function attachEventMessage(eventId: number, messageId: string): void {
  */
 export function requireEvent(id: number): ServerEvent {
   const event = getCommunityStore().getEvent(id);
-  if (!event) throw new NotFoundError(`🔍 No encontré el evento #${id}.`);
+  if (!event) {
+    throw new NotFoundError(`🔍 No encontré el evento #${id}.`);
+  }
 
   return event;
 }
@@ -147,8 +146,12 @@ export function answerEvent(
   now: number,
 ): EventSummary {
   const event = requireEvent(eventId);
-  if (event.cancelled) throw new UserError('🚫 Ese evento fue cancelado.');
-  if (event.startsAt <= now) throw new UserError('⌛ Ese evento ya empezó.');
+  if (event.cancelled) {
+    throw new UserError('🚫 Ese evento fue cancelado.');
+  }
+  if (event.startsAt <= now) {
+    throw new UserError('⌛ Ese evento ya empezó.');
+  }
 
   const store = getCommunityStore();
   if (status === 'yes' && event.capacity !== null) {

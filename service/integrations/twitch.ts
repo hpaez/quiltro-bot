@@ -7,14 +7,10 @@ import type { TwitchStream, TwitchUser } from './types/feeds.types';
 const TOKEN_URL = 'https://id.twitch.tv/oauth2/token';
 const API_URL = 'https://api.twitch.tv/helix';
 const TIMEOUT_MS = 10_000;
-/** Twitch accepts up to 100 logins in one request. */
 export const TWITCH_BATCH = 100;
-/** A token is renewed a little before it expires. */
 const TOKEN_MARGIN_MS = 60_000;
-/** Twitch sends its pictures as a template with `{width}` and `{height}`. */
 const THUMBNAIL_SIZE = { width: '440', height: '248' };
 
-/** The token of the application and when it expires, kept so it is not asked for every time. */
 let token: { value: string; expiresAt: number } | undefined;
 
 /** @returns Whether the owner gave the bot the keys of a Twitch application. */
@@ -33,7 +29,9 @@ export function forgetTwitchToken(): void {
  * @throws {Error} When Twitch refuses the keys.
  */
 async function appToken(): Promise<string> {
-  if (token && token.expiresAt > Date.now()) return token.value;
+  if (token && token.expiresAt > Date.now()) {
+    return token.value;
+  }
 
   const response = await fetch(TOKEN_URL, {
     method: 'POST',
@@ -48,14 +46,16 @@ async function appToken(): Promise<string> {
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  // Not an HttpError: a refused token request must not be retried like a refused token.
-  if (!response.ok)
+  if (!response.ok) {
     throw new Error(`Twitch refused the keys (${response.status})`);
+  }
 
   const body: unknown = await response.json();
   const value = stringOf(dig(body, 'access_token'));
   const seconds = numberOf(dig(body, 'expires_in')) ?? 0;
-  if (!value) throw new Error('Twitch sent no token');
+  if (!value) {
+    throw new Error('Twitch sent no token');
+  }
 
   token = { value, expiresAt: Date.now() + seconds * 1000 - TOKEN_MARGIN_MS };
   return value;
@@ -82,7 +82,9 @@ async function helix(path: string): Promise<unknown[]> {
   try {
     data = await call();
   } catch (error) {
-    if (!(error instanceof HttpError) || error.status !== 401) throw error;
+    if (!(error instanceof HttpError) || error.status !== 401) {
+      throw error;
+    }
     forgetTwitchToken();
     data = await call();
   }
@@ -103,7 +105,9 @@ export async function getTwitchStreams(
   logins: string[],
 ): Promise<Map<string, TwitchStream>> {
   const live = new Map<string, TwitchStream>();
-  if (logins.length === 0) return live;
+  if (logins.length === 0) {
+    return live;
+  }
 
   const query = logins
     .map(login => `user_login=${encodeURIComponent(login)}`)
@@ -117,7 +121,9 @@ export async function getTwitchStreams(
   for (const stream of streams.filter(isRecord)) {
     const login = stringOf(stream.user_login)?.toLowerCase();
     const startedAt = Date.parse(stringOf(stream.started_at) ?? '');
-    if (!login || Number.isNaN(startedAt) || stream.type !== 'live') continue;
+    if (!login || Number.isNaN(startedAt) || stream.type !== 'live') {
+      continue;
+    }
 
     live.set(login, {
       login,
