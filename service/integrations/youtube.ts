@@ -1,19 +1,33 @@
+import * as cheerio from 'cheerio';
+import { NotFoundError } from '../helper/errors';
 import { dig, isRecord, stringOf } from '../helper/guards';
-import { http } from '../helper/http';
-import { cachedUpstream } from '../helper/upstream';
+import { HttpError, http } from '../helper/http';
+import { cachedUpstream, callUpstream } from '../helper/upstream';
 import type {
+  YoutubeFeed,
+  YoutubeFeedVideo,
   YoutubePlaylist,
   YoutubeVideo,
   YoutubeVideoInfo,
 } from './types/youtube.types';
 
-const PLAYLIST_URL = 'https://www.youtube.com/playlist';
-const OEMBED_URL = 'https://www.youtube.com/oembed';
+const SITE_URL = 'https://www.youtube.com';
+const PLAYLIST_URL = `${SITE_URL}/playlist`;
+const OEMBED_URL = `${SITE_URL}/oembed`;
+const FEED_URL = `${SITE_URL}/feeds/videos.xml`;
+const UNAVAILABLE =
+  '🛠️ YouTube no me respondió. Prueba de nuevo en unos minutos.';
 const PLAYLIST_TTL_MS = 10 * 60_000;
 const VIDEO_TTL_MS = 60 * 60_000;
 const INITIAL_DATA = /var ytInitialData = (\{[\s\S]*?\});<\/script>/;
 const VIDEO_ID = /^[\w-]{11}$/;
 const CLOCK = /^\d+(?::\d{2}){1,2}$/;
+const CHANNEL_ID = /^UC[\w-]{22}$/;
+const CHANNEL_URL = /youtube\.com\/channel\/(UC[\w-]{22})/i;
+const HANDLE = /^@?([\w.-]{3,30})$/;
+const HANDLE_URL = /youtube\.com\/(@[\w.-]{3,30})/i;
+const PAGE_CHANNEL_ID =
+  /(?:"channelId":"|"externalId":"|youtube\.com\/channel\/)(UC[\w-]{22})/;
 
 /**
  * Finds every value stored under a key, at any depth.
@@ -171,7 +185,7 @@ export function getYoutubeVideoInfo(id: string): Promise<YoutubeVideoInfo> {
       const { data } = await http.get<unknown>(OEMBED_URL, {
         params: {
           format: 'json',
-          url: `https://www.youtube.com/watch?v=${id}`,
+          url: `${SITE_URL}/watch?v=${id}`,
         },
       });
       const title = stringOf(dig(data, 'title'));
@@ -182,4 +196,96 @@ export function getYoutubeVideoInfo(id: string): Promise<YoutubeVideoInfo> {
       return { title, channel: stringOf(dig(data, 'author_name')) };
     },
   );
+}
+
+/**
+ * Reads the videos that a channel published lately, from its public feed (no key).
+ *
+ * @param channelId - Id of the channel (`UC` and 22 characters).
+ * @returns The channel and its latest videos, the newest first.
+ * @throws {NotFoundError} When the channel does not exist.
+ * @throws {UpstreamError} When YouTube fails.
+ */
+export async function getYoutubeFeed(channelId: string): Promise<YoutubeFeed> {
+  const xml = await callUpstream('YouTube feed', UNAVAILABLE, async () => {
+    try {
+      return (
+        await http.get<string>(
+          `${FEED_URL}?channel_id=${encodeURIComponent(channelId)}`,
+        )
+      ).data;
+    } catch (error) {
+      if (error instanceof HttpError && error.status === 404) {
+        return undefined;
+      }
+      throw error;
+    }
+  });
+  if (typeof xml !== 'string') {
+    throw new NotFoundError('🔍 No encontré ese canal de YouTube.');
+  }
+
+  const $ = cheerio.load(xml, { xmlMode: true });
+  const videos: YoutubeFeedVideo[] = $('entry')
+    .toArray()
+    .flatMap(entry => {
+      const item = $(entry);
+      const id = item.find('yt\\:videoId').first().text().trim();
+      const title = item.find('title').first().text().trim();
+      const publishedAt = Date.parse(item.find('published').first().text());
+      if (!id || !title || Number.isNaN(publishedAt)) {
+        return [];
+      }
+
+      return [{ id, title, url: `${SITE_URL}/watch?v=${id}`, publishedAt }];
+    })
+    .sort((a, b) => b.publishedAt - a.publishedAt);
+
+  return {
+    channelId,
+    channelTitle: $('feed > title').first().text().trim() || channelId,
+    videos,
+  };
+}
+
+/**
+ * Finds the id of a channel from what a person writes: the id, the link of the channel or
+ * its `@name`.
+ *
+ * @param input - Id, link or `@name`.
+ * @returns The id of the channel.
+ * @throws {NotFoundError} When nothing in the text points to a channel.
+ * @throws {UpstreamError} When YouTube fails while looking for the `@name`.
+ */
+export async function resolveYoutubeChannel(input: string): Promise<string> {
+  const text = input.trim();
+  if (CHANNEL_ID.test(text)) {
+    return text;
+  }
+
+  const fromUrl = CHANNEL_URL.exec(text)?.[1];
+  if (fromUrl) {
+    return fromUrl;
+  }
+
+  const found = HANDLE_URL.exec(text)?.[1] ?? HANDLE.exec(text)?.[1];
+  if (!found) {
+    throw new NotFoundError(
+      '🔍 No entendí ese canal. Pega su link, su @nombre o su id (empieza con UC).',
+    );
+  }
+
+  const handle = found.startsWith('@') ? found : `@${found}`;
+  const page = await callUpstream(
+    'YouTube channel page',
+    UNAVAILABLE,
+    async () => (await http.get<string>(`${SITE_URL}/${handle}`)).data,
+  );
+  const id =
+    typeof page === 'string' ? PAGE_CHANNEL_ID.exec(page)?.[1] : undefined;
+  if (!id) {
+    throw new NotFoundError(`🔍 No encontré el canal ${handle} en YouTube.`);
+  }
+
+  return id;
 }

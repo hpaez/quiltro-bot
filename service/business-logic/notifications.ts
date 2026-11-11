@@ -9,10 +9,7 @@ import {
   isTwitchConfigured,
   TWITCH_BATCH,
 } from '../integrations/twitch';
-import {
-  getYoutubeFeed,
-  resolveYoutubeChannel,
-} from '../integrations/youtube-feed';
+import { getYoutubeFeed, resolveYoutubeChannel } from '../integrations/youtube';
 import type { TwitchStream } from '../integrations/types/feeds.types';
 import type { Announcement, Subscribed } from './types/feeds.types';
 

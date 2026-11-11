@@ -20,3 +20,25 @@ export interface YoutubeVideoInfo {
   title: string;
   channel: string | undefined;
 }
+
+/** A video of a YouTube channel. */
+export interface YoutubeFeedVideo {
+  /** Id of the video. */
+  id: string;
+  /** Title of the video. */
+  title: string;
+  /** Link to watch it. */
+  url: string;
+  /** When it was published, in milliseconds since the epoch. */
+  publishedAt: number;
+}
+
+/** The latest videos of a YouTube channel. */
+export interface YoutubeFeed {
+  /** Id of the channel (`UC` and 22 characters). */
+  channelId: string;
+  /** Name of the channel. */
+  channelTitle: string;
+  /** The newest first. */
+  videos: YoutubeFeedVideo[];
+}

@@ -2,8 +2,8 @@ import type { Feed } from '../../database/types/feeds-store.types';
 import type {
   EpicGame,
   TwitchStream,
-  YoutubeFeedVideo,
 } from '../../integrations/types/feeds.types';
+import type { YoutubeFeedVideo } from '../../integrations/types/youtube.types';
 
 /** Something a subscription has to tell a server. */
 export type Announcement =
