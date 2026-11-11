@@ -24,12 +24,12 @@ import {
 import type {
   EpicGame,
   TwitchStream,
-  YoutubeFeedVideo,
 } from '../../../service/integrations/types/feeds.types';
+import type { YoutubeFeedVideo } from '../../../service/integrations/types/youtube.types';
 import {
   getYoutubeFeed,
   resolveYoutubeChannel,
-} from '../../../service/integrations/youtube-feed';
+} from '../../../service/integrations/youtube';
 import { closeMemoryStores, useMemoryStores } from '../../support/database';
 
 vi.mock('../../../service/database', () =>
@@ -37,7 +37,7 @@ vi.mock('../../../service/database', () =>
 );
 vi.mock('../../../service/integrations/epic');
 vi.mock('../../../service/integrations/twitch');
-vi.mock('../../../service/integrations/youtube-feed');
+vi.mock('../../../service/integrations/youtube');
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
