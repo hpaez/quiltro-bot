@@ -1,10 +1,12 @@
 import type { ButtonInteraction } from 'discord.js';
+import { BATTLEFIELD_BUTTON_PREFIX } from '../types/battlefield.types';
 import { TICKET_BUTTON_PREFIX } from '../types/moderation.types';
 import { MUSIC_BUTTON_PREFIX } from '../types/music.types';
 import {
   ROLE_BUTTON_PREFIX,
   RSVP_BUTTON_PREFIX,
 } from '../types/community.types';
+import { handleBattlefieldButton } from './battlefield-buttons';
 import { handleEventButton } from './event-buttons';
 import { handleMusicButton } from './music-buttons';
 import { handleRoleButton } from './role-buttons';
@@ -16,6 +18,7 @@ const HANDLERS: [string, (interaction: ButtonInteraction) => Promise<void>][] =
     [RSVP_BUTTON_PREFIX, handleEventButton],
     [ROLE_BUTTON_PREFIX, handleRoleButton],
     [TICKET_BUTTON_PREFIX, handleTicketButton],
+    [BATTLEFIELD_BUTTON_PREFIX, handleBattlefieldButton],
   ];
 
 /**
