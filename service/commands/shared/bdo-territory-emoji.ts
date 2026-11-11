@@ -4,14 +4,10 @@ import type { Client } from 'discord.js';
 import { logger } from '../../helper/logger';
 import { findTerritory } from './bdo-territories';
 
-/** Image formats accepted for the emblems, in the order they are looked for. */
 const EXTENSIONS = ['png', 'jpg', 'webp'] as const;
-/** Folder with the emblems (`assets/territories`), relative to where the bot runs. */
 const EMBLEMS_DIR = path.join(process.cwd(), 'assets', 'territories');
 
-/** Emojis being resolved (or already resolved), by emoji name. */
 const emojiByName = new Map<string, Promise<string | undefined>>();
-/** Loads the emojis the bot already owns, once. */
 let ownedEmojis: Promise<unknown> | undefined;
 
 /**
@@ -26,9 +22,10 @@ async function readEmblem(slug: string): Promise<Buffer | undefined> {
       readFile(path.join(EMBLEMS_DIR, `${slug}.${extension}`)),
     ),
   );
-  // Settled in the same order as EXTENSIONS: the first format that exists wins.
   for (const attempt of attempts) {
-    if (attempt.status === 'fulfilled') return attempt.value;
+    if (attempt.status === 'fulfilled') {
+      return attempt.value;
+    }
   }
   return undefined;
 }
@@ -51,10 +48,14 @@ async function findOrCreate(
   const existing = client.application.emojis.cache.find(
     emoji => emoji.name === name,
   );
-  if (existing) return existing.toString();
+  if (existing) {
+    return existing.toString();
+  }
 
   const emblem = await readEmblem(slug);
-  if (!emblem) return undefined;
+  if (!emblem) {
+    return undefined;
+  }
 
   const created = await client.application.emojis.create({
     attachment: emblem,
@@ -78,14 +79,17 @@ export function getTerritoryEmoji(
   occupation: string,
 ): Promise<string | undefined> {
   const territory = findTerritory(occupation);
-  if (!territory) return Promise.resolve(undefined);
+  if (!territory) {
+    return Promise.resolve(undefined);
+  }
 
   const cached = emojiByName.get(territory.slug);
-  if (cached) return cached;
+  if (cached) {
+    return cached;
+  }
 
   const pending = findOrCreate(client, territory.slug).catch(
     (error: unknown) => {
-      // Try again next time instead of remembering the failure.
       emojiByName.delete(territory.slug);
       ownedEmojis = undefined;
       logger.warn(

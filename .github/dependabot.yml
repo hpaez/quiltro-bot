@@ -1,5 +1,3 @@
-# Weekly dependency updates. Dependabot opens the PRs; the Quality Checks
-# workflow (lint, typecheck, build, audit) runs on each one.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -11,12 +9,9 @@ updates:
       timezone: America/Santiago
     open-pull-requests-limit: 5
     groups:
-      # Minor and patch updates arrive together in a single PR; majors stay separate.
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # typescript-eslint only accepts TypeScript below 6.1 (see PLAN.md, Phase 0.5).
-      # Remove this once it supports newer versions.
       - dependency-name: typescript
         versions: ['>=6.1.0']
 
@@ -31,6 +26,3 @@ updates:
       actions:
         patterns: ['*']
 
-# The Node version is pinned in four places (mise.toml, Dockerfile, the workflows
-# and package.json engines), so it is bumped by hand and Dependabot's Docker
-# ecosystem is not enabled: it would only change the Dockerfile and leave CI behind.

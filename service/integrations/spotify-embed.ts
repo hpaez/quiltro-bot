@@ -7,13 +7,8 @@ import type {
   SpotifyEmbedTrack,
 } from './types/spotify-embed.types';
 
-/**
- * Page of the player that Spotify lets other sites embed. It is public and lists the songs,
- * while the Web API no longer gives albums and playlists to apps in development mode.
- */
 const EMBED_URL = 'https://open.spotify.com/embed';
 const CACHE_TTL_MS = 10 * 60_000;
-/** The embedded player is built with Next.js, which leaves the data in this script tag. */
 const NEXT_DATA = /<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/;
 const TRACK_URI = /^spotify:track:([A-Za-z0-9]+)$/;
 
@@ -24,10 +19,14 @@ const TRACK_URI = /^spotify:track:([A-Za-z0-9]+)$/;
  * @returns The song, or `undefined` when it has no title.
  */
 function parseTrack(raw: unknown): SpotifyEmbedTrack | undefined {
-  if (!isRecord(raw)) return undefined;
+  if (!isRecord(raw)) {
+    return undefined;
+  }
 
   const title = stringOf(raw.title);
-  if (!title) return undefined;
+  if (!title) {
+    return undefined;
+  }
 
   const id = TRACK_URI.exec(stringOf(raw.uri) ?? '')?.[1];
   return {
@@ -47,7 +46,9 @@ function parseTrack(raw: unknown): SpotifyEmbedTrack | undefined {
  */
 function readCollection(html: unknown): SpotifyCollection {
   const json = typeof html === 'string' ? NEXT_DATA.exec(html)?.[1] : undefined;
-  if (!json) throw new Error('Spotify embed without data');
+  if (!json) {
+    throw new Error('Spotify embed without data');
+  }
 
   const entity = dig(
     JSON.parse(json),
@@ -58,7 +59,9 @@ function readCollection(html: unknown): SpotifyCollection {
     'entity',
   );
   const list = dig(entity, 'trackList');
-  if (!Array.isArray(list)) throw new Error('Unexpected Spotify embed data');
+  if (!Array.isArray(list)) {
+    throw new Error('Unexpected Spotify embed data');
+  }
 
   return {
     name: stringOf(dig(entity, 'name')) ?? stringOf(dig(entity, 'title')),

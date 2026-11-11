@@ -66,7 +66,6 @@ export async function getSolotodo(query: string): Promise<ShoppingEmbedData> {
     );
   }
 
-  // The store names are a nicety: without them the offers still show.
   const names = await getStoreNames().catch((error: unknown) => {
     logger.warn('SoloTodo store names unavailable', error);
     return new Map<number, string>();

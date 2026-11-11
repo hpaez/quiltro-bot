@@ -1,7 +1,6 @@
 import { orNothing } from '../helper/optional';
 import { getGif } from '../integrations/giphy';
 
-/** Longest we wait for Giphy: gifs are decoration, nobody should wait long for them. */
 const TIMEOUT_MS = 3000;
 
 /**

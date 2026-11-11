@@ -9,11 +9,9 @@ import {
   getGuildConfig,
   getModerationStore,
   getMusicStore,
-  getSessionStore,
   initDatabase,
 } from '../../../service/database';
 
-// The paths change in every test, so the config is a plain object that each test fills in.
 const settings = vi.hoisted(() => ({
   DATABASE_PATH: '',
   BACKUP_DIR: '',
@@ -101,7 +99,6 @@ describe('the other stores', () => {
     expect(() => getCommunityStore()).toThrow('not initialized');
     expect(() => getFeedsStore()).toThrow('not initialized');
     expect(() => getModerationStore()).toThrow('not initialized');
-    expect(() => getSessionStore()).toThrow('not initialized');
   });
 
   it('[SUCCESS] are available once it is, and gone when it closes', () => {
@@ -111,7 +108,6 @@ describe('the other stores', () => {
     expect(getCommunityStore().topLevels('g', 1)).toEqual([]);
     expect(getFeedsStore().listFeeds('g')).toEqual([]);
     expect(getModerationStore().casesOf('g', 'u')).toEqual([]);
-    expect(getSessionStore().find('hash')).toBeUndefined();
 
     closeDatabase();
 

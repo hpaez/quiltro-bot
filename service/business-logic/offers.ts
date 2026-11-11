@@ -6,9 +6,7 @@ import type {
 } from '../integrations/types/feeds.types';
 import { UserError } from '../helper/errors';
 
-/** Deals shown in a reply. */
 export const DEALS_SHOWN = 8;
-/** Most a game can cost in a search, in US dollars. */
 export const MAX_DEAL_PRICE = 60;
 const DEFAULT_DEAL_PRICE = 15;
 

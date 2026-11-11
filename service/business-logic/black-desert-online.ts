@@ -10,11 +10,8 @@ import type { BdoGuildEmbedData, BdoPlayerEmbedData } from './types/bdo.types';
 import { getSteamBanner } from './steam-banner';
 
 const PRIVATE_LABEL = '🔒 Privado';
-/** Steam app id of Black Desert, only used for its banner. */
 const BLACK_DESERT_STEAM_APP_ID = '582660';
-/** The site writes the level as `Lv.61`. */
 const LEVEL_PREFIX = /^lv\.?\s*/i;
-/** Longest we wait for the profile page, which only adds extra data. */
 const PROFILE_TIMEOUT_MS = 12_000;
 const UNKNOWN_LABEL = 'Sin datos';
 
@@ -53,14 +50,10 @@ export async function getBdoPlayer(
     searchPlayer(playerName, method),
     getSteamBanner(BLACK_DESERT_STEAM_APP_ID),
   ]);
-  // Extra data: if the profile page fails, the card is still shown without it.
   const details = await orNothing(
     getProfileDetails(player.website),
     PROFILE_TIMEOUT_MS,
   );
-  // Searching by family shows the main character, which only the profile says
-  // (the first search result is not always it). Searching by character shows
-  // exactly the character that was searched, as the search result lists it.
   const main =
     method === SearchMethod.FamilyName ? details?.mainCharacter : undefined;
   const levelText = main?.characterLevel.length

@@ -12,12 +12,18 @@ const URL = 'https://earthquake.usgs.gov/fdsnws/event/1/query';
  * @returns The earthquake, or `undefined` when it lacks something we need.
  */
 function parseFeature(feature: unknown): Earthquake | undefined {
-  if (!isRecord(feature) || !isRecord(feature.properties)) return undefined;
-  if (!isRecord(feature.geometry)) return undefined;
+  if (!isRecord(feature) || !isRecord(feature.properties)) {
+    return undefined;
+  }
+  if (!isRecord(feature.geometry)) {
+    return undefined;
+  }
 
   const { mag, magType, place, time, url } = feature.properties;
   const coordinates: unknown = feature.geometry.coordinates;
-  if (!Array.isArray(coordinates)) return undefined;
+  if (!Array.isArray(coordinates)) {
+    return undefined;
+  }
   const values: unknown[] = coordinates;
   const [longitude, latitude, depth] = values;
 
@@ -71,7 +77,6 @@ export const fetchUsgsEarthquakes = (
       if (!isRecord(data) || !Array.isArray(data.features)) {
         throw new Error('unexpected answer');
       }
-      // Events are sorted by the USGS already (`orderby=time`).
       return data.features
         .map(parseFeature)
         .filter((quake): quake is Earthquake => quake !== undefined)

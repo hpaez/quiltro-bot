@@ -12,5 +12,5 @@
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["service", "api"]
+  "include": ["service"]
 }

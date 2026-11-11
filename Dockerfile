@@ -40,7 +40,7 @@ RUN npm ci --omit=dev && \
 # every 30 s while it is connected to Discord. The container is unhealthy when the
 # file is missing or older than 90 s (three missed beats).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-  CMD node -e "const {statSync}=require('node:fs');const {join}=require('node:path');const {tmpdir}=require('node:os');process.exit(Date.now()-statSync(join(tmpdir(),'jarvis-healthy')).mtimeMs<90000?0:1)"
+  CMD node -e "const {statSync}=require('node:fs');const {join}=require('node:path');const {tmpdir}=require('node:os');process.exit(Date.now()-statSync(join(tmpdir(),'jarvis-bot-healthy')).mtimeMs<90000?0:1)"
 
 # Run the service. `node` directly (not `npm start`): it receives the stop signal itself,
 # so the bot can leave Discord and close the database before the container ends.

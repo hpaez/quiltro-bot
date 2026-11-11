@@ -1,16 +1,5 @@
-/** A moment as a clock in some time zone shows it. */
-export interface ZonedParts {
-  year: number;
-  /** From 1 to 12. */
-  month: number;
-  day: number;
-  hour: number;
-  minute: number;
-  /** 0 is Sunday. */
-  weekday: number;
-}
+import type { ZonedParts } from './types/timezone.types';
 
-/** The names that `Intl` gives to the days of the week, in the order of {@link ZonedParts.weekday}. */
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 /**
@@ -42,6 +31,10 @@ export function zonedParts(ms: number, timeZone: string): ZonedParts {
     minute: 'numeric',
     weekday: 'short',
   }).formatToParts(ms);
+  /**
+   * @param type - A part of the formatted moment (`year`, `hour`...).
+   * @returns Its text, or an empty text when it is missing.
+   */
   const get = (type: string): string =>
     parts.find(part => part.type === type)?.value ?? '';
 
@@ -89,7 +82,6 @@ export function zonedTimeToUtc(
     local.hour,
     local.minute,
   );
-  // The offset can change between the guess and the real moment (daylight saving), so one refinement.
   const first = guess - offsetAt(guess, timeZone);
 
   return guess - offsetAt(first, timeZone);

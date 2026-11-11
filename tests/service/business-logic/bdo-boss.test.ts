@@ -22,7 +22,6 @@ vi.mock('../../../service/database', () =>
 
 const GUILD = 'guild-1';
 const MINUTE = 60_000;
-/** Monday 9 November 2026, 13:00 UTC. */
 const NOW = Date.UTC(2026, 10, 9, 13, 0);
 
 let stores: ReturnType<typeof useMemoryStores>;
@@ -173,7 +172,6 @@ describe('nextSpawns', () => {
       spawns: [{ days: [1], time: '12:00', bosses: ['Monday'] }],
     };
 
-    // 13:00 UTC is 10:00 in Chile (UTC-3 in November): noon on Monday is still ahead.
     expect(nextSpawns(NOW, chile, 1)).toEqual([
       { at: Date.UTC(2026, 10, 9, 15, 0), bosses: ['Monday'] },
     ]);
@@ -245,7 +243,6 @@ describe('takeBossAlert', () => {
   it('[SUCCESS] does not alert before the window', () => {
     enableBossAlerts(GUILD, { channelId: 'chan-1', minutes: 15 });
 
-    // The next boss is 7 hours away.
     expect(takeBossAlert(GUILD, utc, NOW)).toBeUndefined();
   });
 

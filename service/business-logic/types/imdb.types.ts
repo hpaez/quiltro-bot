@@ -1,5 +1,3 @@
-/** Data of the imdb embeds, ready to show. */
-
 import type { MarketEmbedField } from './market.types';
 
 /** What the `/imdb` embed shows about a movie or series. */

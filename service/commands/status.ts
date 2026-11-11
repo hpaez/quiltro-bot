@@ -13,7 +13,6 @@ import {
 
 const SERVICE_OPTION = 'service';
 
-/** Definition of the `/status` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('status')
   .setDescription(

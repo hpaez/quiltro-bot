@@ -1,8 +1,3 @@
-/*
- * Yahoo Finance payloads (unofficial public endpoints, no key). Only the fields
- * Jarvis reads are typed, with the names Yahoo uses. `Symbol` and `Quote` are our own shapes.
- */
-
 /** `GET query1.finance.yahoo.com/v1/finance/search` */
 export interface SearchResponse {
   quotes?: {

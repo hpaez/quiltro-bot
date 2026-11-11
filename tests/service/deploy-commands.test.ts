@@ -11,7 +11,6 @@ const rest = vi.hoisted(() => {
   const client = {
     get: vi.fn(),
     put: vi.fn(),
-    // Answers when the module loads, before any test can set anything up.
     setToken: () => client,
   };
   return client;

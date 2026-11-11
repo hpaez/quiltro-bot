@@ -1,6 +1,5 @@
 import type { ChatInputCommandInteraction } from 'discord.js';
 
-/** Name of the text option every search command receives. */
 export const SEARCH_OPTION = 'search';
 
 /**

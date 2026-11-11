@@ -53,7 +53,9 @@ export function checkTarget(
     targetPosition: member?.roles.highest.position,
     botPosition: botPositionIn(guild),
   });
-  if (problem) throw new UserError(problem);
+  if (problem) {
+    throw new UserError(problem);
+  }
 }
 
 /**
@@ -63,11 +65,9 @@ export function checkTarget(
  * @param text - The message.
  */
 export async function tellUser(user: User, text: string): Promise<void> {
-  try {
-    await user.send({ content: text, allowedMentions: { parse: [] } });
-  } catch {
-    // Private messages closed: the sanction counts anyway.
-  }
+  await user
+    .send({ content: text, allowedMentions: { parse: [] } })
+    .catch(() => undefined);
 }
 
 /**
@@ -78,11 +78,15 @@ export async function tellUser(user: User, text: string): Promise<void> {
  */
 export async function postCaseLog(guild: Guild, entry: ModCase): Promise<void> {
   const channelId = getLogChannel(guild.id);
-  if (!channelId) return;
+  if (!channelId) {
+    return;
+  }
 
   try {
     const channel = await guild.channels.fetch(channelId);
-    if (!channel?.isSendable()) return;
+    if (!channel?.isSendable()) {
+      return;
+    }
     await channel.send({
       embeds: [buildCaseEmbed(entry)],
       allowedMentions: { parse: [] },

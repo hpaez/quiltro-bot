@@ -16,19 +16,12 @@ import {
 import type { TwitchStream } from '../integrations/types/feeds.types';
 import type { Announcement, Subscribed } from './types/feeds.types';
 
-/** Subscriptions a server can have. */
 export const MAX_FEEDS = 25;
-/** News of one subscription told in a single round. */
 const MAX_PER_ROUND = 3;
-/** A video older than this is not news. */
 const FRESH_MS = 7 * 24 * 60 * 60_000;
-/** State of a subscription whose current items were noted without announcing them. */
 const SEEDED = 'seeded';
-/** State of a Twitch subscription whose streamer is streaming. */
 const LIVE = 'live';
-/** State of a Twitch subscription whose streamer is not streaming. */
 const OFFLINE = 'offline';
-/** Takes the login out of a Twitch name or link. */
 const TWITCH_LOGIN = /(?:twitch\.tv\/)?@?([a-z0-9_]{4,25})\/?$/i;
 
 /**
@@ -77,9 +70,10 @@ export async function subscribeYoutube(request: {
     label: youtube.channelTitle,
   });
 
-  // What is already published is not news.
   const store = getFeedsStore();
-  for (const video of youtube.videos) store.markSeen(feed.id, video.id);
+  for (const video of youtube.videos) {
+    store.markSeen(feed.id, video.id);
+  }
   store.setState(feed.id, SEEDED);
 
   return { feed };
@@ -112,7 +106,9 @@ export async function subscribeTwitch(request: {
   }
 
   const user = await getTwitchUser(login);
-  if (!user) throw new NotFoundError(`🔍 No encontré a ${login} en Twitch.`);
+  if (!user) {
+    throw new NotFoundError(`🔍 No encontré a ${login} en Twitch.`);
+  }
 
   const feed = subscribe({
     guildId: request.guildId,
@@ -149,7 +145,9 @@ export async function subscribeFreeGames(request: {
   });
 
   const store = getFeedsStore();
-  for (const game of now) store.markSeen(feed.id, gameKey(game));
+  for (const game of now) {
+    store.markSeen(feed.id, gameKey(game));
+  }
   store.setState(feed.id, SEEDED);
 
   return { feed, currentGames: now };
@@ -210,13 +208,17 @@ export async function pollYoutube(now: number): Promise<Announcement[]> {
   );
 
   for (const result of results) {
-    if (!result) continue;
+    if (!result) {
+      continue;
+    }
 
     for (const feed of feeds.filter(
       candidate => candidate.target === result.target,
     )) {
       if (feed.state === null) {
-        for (const video of result.videos) store.markSeen(feed.id, video.id);
+        for (const video of result.videos) {
+          store.markSeen(feed.id, video.id);
+        }
         store.setState(feed.id, SEEDED);
         continue;
       }
@@ -241,7 +243,9 @@ export async function pollYoutube(now: number): Promise<Announcement[]> {
  * @returns What to announce. It is empty when Twitch is not set up.
  */
 export async function pollTwitch(): Promise<Announcement[]> {
-  if (!isTwitchConfigured()) return [];
+  if (!isTwitchConfigured()) {
+    return [];
+  }
 
   const store = getFeedsStore();
   const feeds = store.feedsOfKind('twitch');
@@ -254,11 +258,12 @@ export async function pollTwitch(): Promise<Announcement[]> {
   }
   try {
     for (const found of await Promise.all(batches.map(getTwitchStreams))) {
-      for (const [login, stream] of found) live.set(login, stream);
+      for (const [login, stream] of found) {
+        live.set(login, stream);
+      }
     }
   } catch (error) {
     logger.warn('Could not ask Twitch who is live', error);
-    // Without an answer nobody is marked as offline, so nobody is announced twice.
     return [];
   }
 
@@ -269,7 +274,9 @@ export async function pollTwitch(): Promise<Announcement[]> {
       if (feed.state === OFFLINE) {
         announcements.push({ kind: 'twitch', feed, stream });
       }
-      if (feed.state !== LIVE) store.setState(feed.id, LIVE);
+      if (feed.state !== LIVE) {
+        store.setState(feed.id, LIVE);
+      }
     } else if (feed.state !== OFFLINE) {
       store.setState(feed.id, OFFLINE);
     }
@@ -286,7 +293,9 @@ export async function pollTwitch(): Promise<Announcement[]> {
 export async function pollFreeGames(): Promise<Announcement[]> {
   const store = getFeedsStore();
   const feeds = store.feedsOfKind('freegames');
-  if (feeds.length === 0) return [];
+  if (feeds.length === 0) {
+    return [];
+  }
 
   let now;
   try {
@@ -299,7 +308,9 @@ export async function pollFreeGames(): Promise<Announcement[]> {
   const announcements: Announcement[] = [];
   for (const feed of feeds) {
     if (feed.state === null) {
-      for (const game of now) store.markSeen(feed.id, gameKey(game));
+      for (const game of now) {
+        store.markSeen(feed.id, gameKey(game));
+      }
       store.setState(feed.id, SEEDED);
       continue;
     }

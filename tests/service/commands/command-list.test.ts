@@ -34,9 +34,11 @@ describe('commandList', () => {
         expect(option.name).toMatch(/^[a-z0-9_-]{1,32}$/);
         expect(option.description.length).toBeGreaterThan(0);
         expect(option.description.length).toBeLessThanOrEqual(MAX_TEXT);
-        // Discord rejects a required option that comes after an optional one.
-        if (option.required) expect(optionalSeen).toBe(false);
-        else optionalSeen = true;
+        if (option.required) {
+          expect(optionalSeen).toBe(false);
+        } else {
+          optionalSeen = true;
+        }
 
         expect(option.choices?.length ?? 0).toBeLessThanOrEqual(MAX_CHOICES);
         for (const choice of option.choices ?? []) {
@@ -47,13 +49,15 @@ describe('commandList', () => {
   );
 
   it('[SUCCESS] gives each command a function that runs it', () => {
-    for (const command of commandList)
+    for (const command of commandList) {
       expect(command.execute).toBeTypeOf('function');
+    }
   });
 
   it('[SUCCESS] finds every command by the name Discord sends', () => {
     expect(commands.size).toBe(commandList.length);
-    for (const command of commandList)
+    for (const command of commandList) {
       expect(commands.get(command.data.name)).toBe(command);
+    }
   });
 });

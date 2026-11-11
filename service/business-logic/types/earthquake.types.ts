@@ -18,3 +18,11 @@ export interface EarthquakesEmbedData {
   /** Where the data comes from. */
   source: string;
 }
+
+/** What a reference says once it is in Spanish. */
+export interface Reference {
+  /** `50 km al noroeste de Ovalle`. */
+  text: string;
+  /** What came after the first comma (usually the country), if anything. */
+  tail?: string;
+}

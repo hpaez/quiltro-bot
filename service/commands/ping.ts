@@ -2,7 +2,6 @@ import type { ChatInputCommandInteraction } from 'discord.js';
 import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
 import { getPingReply } from '../business-logic/ping';
 
-/** Definition of the `/ping` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('ping')
   .setDescription(

@@ -1,8 +1,3 @@
-/*
- * Open-Meteo payloads (free weather API, no key). Only the fields Jarvis reads
- * are typed, with the names the API uses. `City` and `DailyWeather` are our own shapes.
- */
-
 /** `GET geocoding-api.open-meteo.com/v1/search` */
 export interface GeocodingResponse {
   /** Places that match the name; the field is missing when nothing matches. */

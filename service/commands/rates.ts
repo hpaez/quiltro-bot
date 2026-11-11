@@ -9,10 +9,8 @@ const AMOUNT_OPTION = 'amount';
 const FROM_OPTION = 'from';
 const TO_OPTION = 'to';
 
-/** Biggest amount accepted, so the math never leaves the range of exact numbers. */
 const MAX_AMOUNT = 1_000_000_000_000;
 
-/** Currencies the options offer; the value is what Discord sends us. */
 const CURRENCY_CHOICES = [
   { name: 'Chilean peso (CLP)', value: Currency.Clp },
   { name: 'US dollar (USD)', value: Currency.Usd },
@@ -21,7 +19,6 @@ const CURRENCY_CHOICES = [
   { name: 'Unidad Tributaria Mensual (UTM)', value: Currency.Utm },
 ];
 
-/** Definition of the `/rates` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('rates')
   .setDescription(

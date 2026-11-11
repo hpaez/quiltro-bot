@@ -16,20 +16,21 @@ const validBody = {
 function answerWith(body: unknown) {
   const request = vi.spyOn(http, 'get');
 
-  if (body instanceof Error) request.mockRejectedValue(body);
-  else
+  if (body instanceof Error) {
+    request.mockRejectedValue(body);
+  } else {
     request.mockResolvedValue({
       data: body,
       status: 200,
       headers: new Headers(),
     });
+  }
 
   return request;
 }
 
 describe('getIndicators', () => {
   beforeEach(() => {
-    // The client remembers the answer between calls.
     clearCache();
   });
 

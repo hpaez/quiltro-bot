@@ -13,7 +13,6 @@ import {
 import type { StatusReport } from '../../../service/integrations/types/status.types';
 import { ServiceHealth } from '../../../service/integrations/types/status.types';
 
-// The list of services lives in the same module as the request: only the request is faked.
 vi.mock('../../../service/integrations/status', async importOriginal => ({
   ...(await importOriginal<typeof Status>()),
   getStatusReport: vi.fn(),
@@ -137,7 +136,9 @@ describe('getServiceStatus', () => {
     const probed = STATUS_SERVICES.find(
       service => service.source.kind === 'probe',
     );
-    if (!probed) return;
+    if (!probed) {
+      return;
+    }
     answerWith(report({ responseMs: 123 }));
 
     const status = await getServiceStatus(probed.id);

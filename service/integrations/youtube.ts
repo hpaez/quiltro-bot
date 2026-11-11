@@ -7,18 +7,12 @@ import type {
   YoutubeVideoInfo,
 } from './types/youtube.types';
 
-/**
- * Lavalink loads YouTube links with clients that YouTube refuses from a datacenter, so the
- * bot reads the public pages by itself and searches each video by its title.
- */
 const PLAYLIST_URL = 'https://www.youtube.com/playlist';
 const OEMBED_URL = 'https://www.youtube.com/oembed';
 const PLAYLIST_TTL_MS = 10 * 60_000;
 const VIDEO_TTL_MS = 60 * 60_000;
-/** The page carries its data as a script that assigns this variable. */
 const INITIAL_DATA = /var ytInitialData = (\{[\s\S]*?\});<\/script>/;
 const VIDEO_ID = /^[\w-]{11}$/;
-/** Length of a video as the thumbnail shows it: `4:54` or `1:02:03`. */
 const CLOCK = /^\d+(?::\d{2}){1,2}$/;
 
 /**
@@ -35,11 +29,16 @@ function collect(
   found: unknown[] = [],
 ): unknown[] {
   if (Array.isArray(value)) {
-    for (const item of value) collect(item, key, found);
+    for (const item of value) {
+      collect(item, key, found);
+    }
   } else if (isRecord(value)) {
     for (const [name, child] of Object.entries(value)) {
-      if (name === key) found.push(child);
-      else collect(child, key, found);
+      if (name === key) {
+        found.push(child);
+      } else {
+        collect(child, key, found);
+      }
     }
   }
   return found;
@@ -50,7 +49,9 @@ function collect(
  * @returns The length in milliseconds, or `undefined` when it is not a length.
  */
 function clockToMs(text: unknown): number | undefined {
-  if (typeof text !== 'string' || !CLOCK.test(text)) return undefined;
+  if (typeof text !== 'string' || !CLOCK.test(text)) {
+    return undefined;
+  }
 
   const seconds = text
     .split(':')
@@ -65,7 +66,9 @@ function clockToMs(text: unknown): number | undefined {
  * @returns The video, or `undefined` when it is something else or lacks an id or a title.
  */
 function parseVideo(raw: unknown): YoutubeVideo | undefined {
-  if (!isRecord(raw)) return undefined;
+  if (!isRecord(raw)) {
+    return undefined;
+  }
 
   const id = stringOf(raw.contentId);
   const type = stringOf(raw.contentType);
@@ -75,7 +78,9 @@ function parseVideo(raw: unknown): YoutubeVideo | undefined {
 
   const metadata = dig(raw, 'metadata', 'lockupMetadataViewModel');
   const title = stringOf(dig(metadata, 'title', 'content'));
-  if (!title) return undefined;
+  if (!title) {
+    return undefined;
+  }
 
   const channel = stringOf(
     dig(
@@ -107,7 +112,9 @@ function parseVideo(raw: unknown): YoutubeVideo | undefined {
 function readPlaylist(html: unknown): YoutubePlaylist {
   const json =
     typeof html === 'string' ? INITIAL_DATA.exec(html)?.[1] : undefined;
-  if (!json) throw new Error('YouTube playlist page without data');
+  if (!json) {
+    throw new Error('YouTube playlist page without data');
+  }
 
   const data: unknown = JSON.parse(json);
   const [header] = collect(data, 'pageHeaderViewModel');
@@ -168,7 +175,9 @@ export function getYoutubeVideoInfo(id: string): Promise<YoutubeVideoInfo> {
         },
       });
       const title = stringOf(dig(data, 'title'));
-      if (!title) throw new Error('YouTube oEmbed without a title');
+      if (!title) {
+        throw new Error('YouTube oEmbed without a title');
+      }
 
       return { title, channel: stringOf(dig(data, 'author_name')) };
     },

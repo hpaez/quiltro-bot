@@ -1,5 +1,3 @@
-/** Data of the shopping embeds, ready to show. */
-
 import type { MarketEmbedField } from './market.types';
 
 /** What the `/solotodo` and `/knasta` embeds show: a short list of offers. */

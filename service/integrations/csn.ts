@@ -4,15 +4,10 @@ import { http } from '../helper/http';
 import { callUpstream } from '../helper/upstream';
 import type { Earthquake } from './types/earthquake.types';
 
-/** Page of the Centro Sismológico Nacional (U. de Chile) with its latest earthquakes. */
 const SITE = 'https://www.sismologia.cl';
-/** Every earthquake of the list links to its own report under this path. */
 const REPORT_PATH = '/sismicidad/informes/';
-/** `2026-11-07 18:48:49`, the local time the list shows. */
 const LOCAL_TIME = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2}(?::\d{2})?)$/;
-/** `21:48:49 07/11/2026`, the UTC time a report shows. */
 const UTC_TIME = /(\d{2}):(\d{2}):(\d{2})\s+(\d{2})\/(\d{2})\/(\d{4})/;
-/** `2.6 MLv`: the value and, in the reports, the kind of magnitude. */
 const MAGNITUDE = /(-?\d+(?:[.,]\d+)?)\s*([A-Za-z]+)?/;
 
 /**
@@ -45,7 +40,9 @@ export function parseCsnList(html: string): Earthquake[] {
       const link = $(row).find(`a[href*="${REPORT_PATH}"]`).first();
       const href = link.attr('href');
       const local = LOCAL_TIME.exec(link.text().trim());
-      if (cells.length < 3 || !href || !local) return [];
+      if (cells.length < 3 || !href || !local) {
+        return [];
+      }
 
       const [, year, month, day, time] = local;
       const place = $(cells[0]).clone();
@@ -57,7 +54,9 @@ export function parseCsnList(html: string): Earthquake[] {
         : undefined;
       const moment = chileDateTimeToIso(`${day}-${month}-${year} ${time}`);
 
-      if (!moment || !reference || magnitudeValue === undefined) return [];
+      if (!moment || !reference || magnitudeValue === undefined) {
+        return [];
+      }
       return [
         {
           time: moment,
@@ -70,7 +69,9 @@ export function parseCsnList(html: string): Earthquake[] {
     })
     .sort((first, second) => second.time.localeCompare(first.time));
 
-  if (quakes.length === 0) throw new Error('earthquake table not found');
+  if (quakes.length === 0) {
+    throw new Error('earthquake table not found');
+  }
   return quakes;
 }
 
@@ -92,7 +93,9 @@ export function completeFromReport(
   const values = new Map<string, string>();
   $('table.informe tr').each((_index, row) => {
     const cells = $(row).children('td');
-    if (cells.length < 2) return;
+    if (cells.length < 2) {
+      return;
+    }
     values.set(
       $(cells[0]).text().trim().toLowerCase(),
       $(cells[1]).text().replace(/\s+/g, ' ').trim(),
@@ -131,7 +134,9 @@ export const fetchCsnEarthquakes = (): Promise<Earthquake[]> =>
     '🛠️ No pude traer los sismos del Centro Sismológico: su página no responde o cambió. Prueba con `source: USGS`.',
     async () => {
       const { data } = await http.get<unknown>(`${SITE}/`);
-      if (typeof data !== 'string') throw new Error('unexpected answer');
+      if (typeof data !== 'string') {
+        throw new Error('unexpected answer');
+      }
       return parseCsnList(data);
     },
   );
@@ -148,9 +153,13 @@ export const completeCsnEarthquake = (quake: Earthquake): Promise<Earthquake> =>
     'CSN earthquake report',
     '🛠️ No pude leer el informe del sismo en el Centro Sismológico.',
     async () => {
-      if (!quake.url) throw new Error('earthquake without report');
+      if (!quake.url) {
+        throw new Error('earthquake without report');
+      }
       const { data } = await http.get<unknown>(quake.url);
-      if (typeof data !== 'string') throw new Error('unexpected answer');
+      if (typeof data !== 'string') {
+        throw new Error('unexpected answer');
+      }
       return completeFromReport(quake, data);
     },
   );

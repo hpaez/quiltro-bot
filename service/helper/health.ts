@@ -4,13 +4,8 @@ import { join } from 'node:path';
 import type { Client } from 'discord.js';
 import { logger } from './logger';
 
-/**
- * File the bot touches while it is connected to Discord. The Docker
- * `HEALTHCHECK` (see the Dockerfile) reads its modification time.
- */
-export const HEARTBEAT_FILE = join(tmpdir(), 'jarvis-healthy');
+export const HEARTBEAT_FILE = join(tmpdir(), 'jarvis-bot-healthy');
 
-/** How often the heartbeat is written. The healthcheck tolerates three misses. */
 const HEARTBEAT_INTERVAL_MS = 30_000;
 
 /**
@@ -23,7 +18,9 @@ const HEARTBEAT_INTERVAL_MS = 30_000;
  */
 export function startHealthHeartbeat(client: Client): void {
   const beat = (): void => {
-    if (!client.isReady()) return;
+    if (!client.isReady()) {
+      return;
+    }
     try {
       writeFileSync(HEARTBEAT_FILE, String(Date.now()));
     } catch (error) {
@@ -32,6 +29,5 @@ export function startHealthHeartbeat(client: Client): void {
   };
 
   beat();
-  // `unref` so the timer alone never keeps the process alive.
   setInterval(beat, HEARTBEAT_INTERVAL_MS).unref();
 }

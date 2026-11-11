@@ -5,17 +5,14 @@ import type {
   PlaylistSummary,
   SavedTrack,
 } from './types/music-store.types';
+import type { TrackRow } from './types/music-store.types';
 
-/** Songs of the history that are kept for each server. */
 export const HISTORY_LIMIT = 200;
 
-interface TrackRow {
-  title: string;
-  author: string;
-  uri: string | null;
-  duration_ms: number;
-}
-
+/**
+ * @param row - A song as SQLite returns it.
+ * @returns The song, with the names the bot uses.
+ */
 const toSaved = (row: TrackRow): SavedTrack => ({
   title: row.title,
   author: row.author,
@@ -99,7 +96,9 @@ export function createMusicStore(db: DatabaseSync): MusicStore {
     getPlaylist: (userId, name) => {
       const found = findPlaylist.get(userId, name) as
         { id: number; name: string } | undefined;
-      if (!found) return undefined;
+      if (!found) {
+        return undefined;
+      }
 
       return {
         id: found.id,

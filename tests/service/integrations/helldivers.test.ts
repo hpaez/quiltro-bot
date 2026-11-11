@@ -26,7 +26,9 @@ const planetOf = (overrides: Record<string, unknown> = {}) => ({
 const serve = (routes: Record<string, unknown>): void => {
   vi.spyOn(http, 'get').mockImplementation((url: string) => {
     const path = Object.keys(routes).find(route => url.endsWith(route));
-    if (path === undefined) return Promise.reject(new Error(`no ${url}`));
+    if (path === undefined) {
+      return Promise.reject(new Error(`no ${url}`));
+    }
     const body = routes[path];
     return body instanceof Error
       ? Promise.reject(body)
@@ -120,7 +122,7 @@ describe('getGalacticWar', () => {
 
     const options = vi.mocked(http.get).mock.calls[0]?.[1];
     expect(options?.headers).toMatchObject({
-      'x-super-client': 'jarvis-discord-bot',
+      'x-super-client': 'jarvis-bot',
       'accept-language': 'es-ES',
     });
   });

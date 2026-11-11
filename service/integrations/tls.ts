@@ -5,7 +5,6 @@ import type { CertificateInfo } from './types/domain.types';
 const PORT = 443;
 const TIMEOUT_MS = 5000;
 
-/** Addresses that are not on the public internet: the bot never connects to them. */
 const NON_PUBLIC = new BlockList();
 for (const [network, prefix] of [
   ['0.0.0.0', 8],
@@ -22,8 +21,6 @@ for (const [network, prefix] of [
 ] as const) {
   NON_PUBLIC.addSubnet(network, prefix, 'ipv4');
 }
-// No `::ffff:0:0/96` here: Node already matches every IPv4 address against it,
-// which would turn all of them into private ones.
 for (const [network, prefix] of [
   ['::', 128],
   ['::1', 128],
@@ -60,7 +57,6 @@ export function readCertificate(
       host: address,
       port: PORT,
       servername: domain,
-      // An expired or wrong certificate is exactly what we want to report.
       rejectUnauthorized: false,
       timeout: TIMEOUT_MS,
     });

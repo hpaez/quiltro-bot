@@ -1,8 +1,3 @@
-/*
- * Giphy payload. Only the fields Jarvis reads are typed, with the names the
- * API uses.
- */
-
 /** A gif as the Giphy search describes it. */
 export interface GiphyGif {
   images?: {

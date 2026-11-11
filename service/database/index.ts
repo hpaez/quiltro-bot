@@ -8,13 +8,11 @@ import type { FeedsStore } from './types/feeds-store.types';
 import type { GuildConfigStore } from './types/guild-config.types';
 import type { ModerationStore } from './types/moderation-store.types';
 import type { MusicStore } from './types/music-store.types';
-import type { SessionStore } from './types/session-store.types';
 import { createCommunityStore } from './community-store';
 import { createFeedsStore } from './feeds-store';
 import { createGuildConfigStore } from './guild-config';
 import { createModerationStore } from './moderation-store';
 import { createMusicStore } from './music-store';
-import { createSessionStore } from './session-store';
 
 let database: DatabaseSync | undefined;
 let guildConfig: GuildConfigStore | undefined;
@@ -22,7 +20,6 @@ let musicStore: MusicStore | undefined;
 let communityStore: CommunityStore | undefined;
 let feedsStore: FeedsStore | undefined;
 let moderationStore: ModerationStore | undefined;
-let sessionStore: SessionStore | undefined;
 let stopBackups: (() => void) | undefined;
 
 /**
@@ -32,7 +29,9 @@ let stopBackups: (() => void) | undefined;
  * @throws When the database cannot be opened.
  */
 export function initDatabase(): void {
-  if (database) return;
+  if (database) {
+    return;
+  }
 
   database = openDatabase(config.DATABASE_PATH, {
     backupDir: config.BACKUP_DIR,
@@ -42,7 +41,6 @@ export function initDatabase(): void {
   communityStore = createCommunityStore(database);
   feedsStore = createFeedsStore(database);
   moderationStore = createModerationStore(database);
-  sessionStore = createSessionStore(database);
   stopBackups = scheduleBackups(database, {
     dir: config.BACKUP_DIR,
     keep: config.BACKUP_KEEP,
@@ -55,7 +53,9 @@ export function initDatabase(): void {
  * @throws When {@link initDatabase} has not run.
  */
 export function getGuildConfig(): GuildConfigStore {
-  if (!guildConfig) throw new Error('The database was not initialized');
+  if (!guildConfig) {
+    throw new Error('The database was not initialized');
+  }
   return guildConfig;
 }
 
@@ -64,7 +64,9 @@ export function getGuildConfig(): GuildConfigStore {
  * @throws When {@link initDatabase} has not run.
  */
 export function getMusicStore(): MusicStore {
-  if (!musicStore) throw new Error('The database was not initialized');
+  if (!musicStore) {
+    throw new Error('The database was not initialized');
+  }
   return musicStore;
 }
 
@@ -73,7 +75,9 @@ export function getMusicStore(): MusicStore {
  * @throws When {@link initDatabase} has not run.
  */
 export function getCommunityStore(): CommunityStore {
-  if (!communityStore) throw new Error('The database was not initialized');
+  if (!communityStore) {
+    throw new Error('The database was not initialized');
+  }
   return communityStore;
 }
 
@@ -82,7 +86,9 @@ export function getCommunityStore(): CommunityStore {
  * @throws When {@link initDatabase} has not run.
  */
 export function getFeedsStore(): FeedsStore {
-  if (!feedsStore) throw new Error('The database was not initialized');
+  if (!feedsStore) {
+    throw new Error('The database was not initialized');
+  }
   return feedsStore;
 }
 
@@ -91,17 +97,10 @@ export function getFeedsStore(): FeedsStore {
  * @throws When {@link initDatabase} has not run.
  */
 export function getModerationStore(): ModerationStore {
-  if (!moderationStore) throw new Error('The database was not initialized');
+  if (!moderationStore) {
+    throw new Error('The database was not initialized');
+  }
   return moderationStore;
-}
-
-/**
- * @returns The logins of the web dashboard.
- * @throws When {@link initDatabase} has not run.
- */
-export function getSessionStore(): SessionStore {
-  if (!sessionStore) throw new Error('The database was not initialized');
-  return sessionStore;
 }
 
 /** Stops the copies and closes the database cleanly (the bot is shutting down). */
@@ -115,5 +114,4 @@ export function closeDatabase(): void {
   communityStore = undefined;
   feedsStore = undefined;
   moderationStore = undefined;
-  sessionStore = undefined;
 }

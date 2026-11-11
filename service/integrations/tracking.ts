@@ -14,9 +14,7 @@ import { Carrier } from './types/tracking.types';
 
 const API_URL = 'https://www.blue.cl/api';
 const PAGE_URL = 'https://www.blue.cl/enviar/seguimiento';
-/** The tracking form of the site takes eight to ten digits. */
 const CODE_PATTERN = /^\d{8,10}$/;
-/** Longest texts kept, so an odd answer cannot flood an embed. */
 const MAX_TITLE = 140;
 const MAX_LOCATION = 80;
 const MAX_MESSAGE = 300;
@@ -67,7 +65,9 @@ async function post(path: string, code: string): Promise<unknown> {
     });
     return data;
   } catch (error) {
-    if (error instanceof HttpError && error.status === 404) return undefined;
+    if (error instanceof HttpError && error.status === 404) {
+      return undefined;
+    }
     throw error;
   }
 }
@@ -80,7 +80,9 @@ async function post(path: string, code: string): Promise<unknown> {
  */
 function parseStage(stage: unknown): ShipmentStage | undefined {
   const title = text(field(stage, 'title'), MAX_TITLE);
-  if (!title) return undefined;
+  if (!title) {
+    return undefined;
+  }
 
   return {
     title,
@@ -102,13 +104,17 @@ function parseEvents(groups: unknown[]): ShipmentEvent[] {
   for (const group of groups) {
     const day = text(field(group, 'rawDate'), 10);
     const items = field(group, 'events');
-    if (!day || !Array.isArray(items)) continue;
+    if (!day || !Array.isArray(items)) {
+      continue;
+    }
 
     for (const item of items as unknown[]) {
       const title = text(field(item, 'title'), MAX_TITLE);
       const time = text(field(item, 'time'), 8);
       const moment = time ? chileDateTimeToIso(`${day} ${time}`) : undefined;
-      if (!title || !moment) continue;
+      if (!title || !moment) {
+        continue;
+      }
 
       events.push({
         time: moment,
@@ -148,7 +154,6 @@ function parseShipment(
   const macrostates = field(trace, 'macrostates');
   const microstates = field(traceHistory, 'microstates');
 
-  // The site could answer about another order; never show that.
   if (
     field(summary, 'status') !== 'ok' ||
     field(history, 'status') !== 'ok' ||
@@ -216,7 +221,6 @@ export async function fetchBlueExpressShipment(
   return shipment;
 }
 
-/** A shipment moves a few times a day; two minutes keeps repeated asks from hitting the site. */
 const CACHE_TTL_MS = 2 * 60_000;
 
 /**

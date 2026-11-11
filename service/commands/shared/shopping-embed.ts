@@ -15,6 +15,8 @@ export function buildShoppingEmbed(data: ShoppingEmbedData): EmbedBuilder {
     .addFields(data.fields)
     .setFooter({ text: data.source });
 
-  if (data.url) embed.setURL(data.url);
+  if (data.url) {
+    embed.setURL(data.url);
+  }
   return embed;
 }

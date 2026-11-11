@@ -10,16 +10,13 @@ import type {
 } from './types/status.types';
 import { ServiceHealth } from './types/status.types';
 
-/** An outage is news within minutes, but asking every second would be rude. */
 const CACHE_TTL_MS = 60_000;
-/** Statuspage indicators of the whole service. */
 const INDICATOR_HEALTH: Record<string, ServiceHealth> = {
   none: ServiceHealth.Operational,
   minor: ServiceHealth.Degraded,
   major: ServiceHealth.Outage,
   critical: ServiceHealth.Outage,
 };
-/** Statuspage states of one component. */
 const COMPONENT_HEALTH = new Map<string, ServiceHealth>([
   ['operational', ServiceHealth.Operational],
   ['degraded_performance', ServiceHealth.Degraded],
@@ -82,10 +79,11 @@ export function parseStatuspage(raw: unknown): StatusReport {
   const indicator = raw.status.indicator;
   const health =
     typeof indicator === 'string' ? INDICATOR_HEALTH[indicator] : undefined;
-  if (!health) throw new Error('unknown indicator');
+  if (!health) {
+    throw new Error('unknown indicator');
+  }
 
   const components = namedRecords(raw.components)
-    // Groups only gather other components; their own state repeats theirs.
     .filter(component => component.group !== true)
     .map((component): AffectedComponent => {
       const status = component.status;
@@ -104,7 +102,6 @@ export function parseStatuspage(raw: unknown): StatusReport {
   );
 
   return {
-    // The indicator ignores maintenance, so it is only shown when nothing worse happens.
     health:
       health === ServiceHealth.Operational && inMaintenance
         ? ServiceHealth.Maintenance
@@ -175,7 +172,6 @@ export const getStatusReport = (
 ): Promise<StatusReport> =>
   cached(`status:${service.id}`, CACHE_TTL_MS, () => loadReport(service));
 
-/** Services `/status` can check; the command options are built from this list. */
 export const STATUS_SERVICES: readonly StatusService[] = [
   {
     id: 'claude',

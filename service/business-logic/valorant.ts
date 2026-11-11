@@ -15,37 +15,25 @@ import type { ValorantPlayerEmbedData } from './types/valorant.types';
 
 const NOT_AVAILABLE = 'N/D';
 const CARD_URL = 'https://media.valorant-api.com/playercards';
-/**
- * Rank icons of the current ranking schema (the last entry of
- * valorant-api.com/v1/competitivetiers); each tier number is a folder.
- */
 const RANK_ICON_URL =
   'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04';
 const PROFILE_URL = 'https://tracker.gg/valorant/profile/riot';
-/** How long the list of map screenshots, and each reduced picture, is remembered. */
 const BANNER_TTL_MS = 24 * 60 * 60 * 1000;
-/** Longest we wait for the banner: it is decoration. A slow one is kept for the next time. */
 const BANNER_TIMEOUT_MS = 5000;
-/** Valorant red, for players without a rank. */
 const DEFAULT_COLOR = 0xff4655;
 
-/**
- * Color of each rank family (the ones the game uses), by the last tier number
- * of the family: Iron is tiers 3-5, Bronze 6-8... and Radiant is 27.
- */
 const RANK_COLORS: readonly (readonly [lastTier: number, color: number])[] = [
-  [5, 0x868986], // Iron
-  [8, 0xa5855d], // Bronze
-  [11, 0xbbc2c2], // Silver
-  [14, 0xeccf56], // Gold
-  [17, 0x59a9b6], // Platinum
-  [20, 0xb489c4], // Diamond
-  [23, 0x6ae2af], // Ascendant
-  [26, 0xbb3d65], // Immortal
-  [27, 0xffffaa], // Radiant
+  [5, 0x868986],
+  [8, 0xa5855d],
+  [11, 0xbbc2c2],
+  [14, 0xeccf56],
+  [17, 0x59a9b6],
+  [20, 0xb489c4],
+  [23, 0x6ae2af],
+  [26, 0xbb3d65],
+  [27, 0xffffaa],
 ];
 
-/** HenrikDev regions, with the name and flag shown to the user. */
 const REGIONS: Readonly<Record<string, string>> = {
   na: '🇺🇸 Norteamérica',
   latam: '🌎 Latinoamérica',
@@ -55,7 +43,6 @@ const REGIONS: Readonly<Record<string, string>> = {
   kr: '🇰🇷 Corea',
 };
 
-/** Season codes look like `e4a2`: episode 4, act 2. */
 const SEASON_CODE = /^e(\d+)a(\d+)$/i;
 
 /**
@@ -136,7 +123,9 @@ async function loadBanner(): Promise<Buffer | undefined> {
     getMapSplashes,
   );
   const splash = splashes[Math.floor(Math.random() * splashes.length)];
-  if (splash === undefined) return undefined;
+  if (splash === undefined) {
+    return undefined;
+  }
 
   return cached(`valorant-banner:${splash}`, BANNER_TTL_MS, async () =>
     toBanner(await downloadImage(splash)),

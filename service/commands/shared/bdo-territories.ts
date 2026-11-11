@@ -1,13 +1,7 @@
 import type { Territory } from '../types/bdo.types';
-/** Black Desert Online territories and where to find their emblem. */
 
 const WIKI_IMAGES = 'https://static.wikia.nocookie.net/blackdesert/images';
 
-/**
- * Territories in the order of the game. Seven emblems come from the fan wiki;
- * the newer territories have none there, so their image has to be added by hand
- * to `assets/territories/<slug>.png` (or `.jpg` / `.webp`).
- */
 export const TERRITORIES: readonly Territory[] = [
   {
     slug: 'balenos',
@@ -46,7 +40,6 @@ export const TERRITORIES: readonly Territory[] = [
   },
   { slug: 'odyllita', keywords: ['odyllita', 'odylita'] },
   { slug: 'ulukita', keywords: ['ulukita'] },
-  // Exterior and interior Edania share one emblem.
   { slug: 'edania', keywords: ['edania'] },
   {
     slug: 'eternal_winter',

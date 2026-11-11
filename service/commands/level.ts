@@ -14,7 +14,6 @@ import { requireGuild, requirePermission } from './shared/guild';
 const USER_OPTION = 'user';
 const TOP_SIZE = 10;
 
-/** Definition of the `/level` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('level')
   .setDescription('XP and levels of the server, earned by chatting')

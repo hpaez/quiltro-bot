@@ -136,7 +136,9 @@ describe('recordCase and historyOf', () => {
   });
 
   it('[SUCCESS] shows only the last cases of a long history', () => {
-    for (let i = 0; i < HISTORY_SHOWN + 3; i++) add('warn');
+    for (let i = 0; i < HISTORY_SHOWN + 3; i++) {
+      add('warn');
+    }
 
     const { cases, total } = historyOf(GUILD, 'member');
 

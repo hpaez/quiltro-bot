@@ -54,7 +54,6 @@ describe('getStock', () => {
 
     expect(fields).toEqual([]);
     expect(description).not.toContain('respecto al cierre anterior');
-    // Without a previous close there is no change to show, so the color stays neutral.
     expect(color).toBe(FLAT);
   });
 

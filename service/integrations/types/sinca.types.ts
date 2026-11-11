@@ -1,9 +1,3 @@
-/*
- * SINCA (Sistema de Información Nacional de Calidad del Aire, Ministerio del Medio
- * Ambiente de Chile). It has no documented API: the map of its own site loads one JSON
- * with every station and its latest measurements, and that is what Jarvis reads.
- */
-
 /** Pollutants the bot shows, with the code SINCA gives them. */
 export const Pollutant = {
   Pm25: 'PM25',

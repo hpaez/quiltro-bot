@@ -56,7 +56,9 @@ describe('createReminder', () => {
   });
 
   it('[ERROR] refuses more reminders than the limit', () => {
-    for (let index = 0; index < MAX_REMINDERS; index += 1) ask();
+    for (let index = 0; index < MAX_REMINDERS; index += 1) {
+      ask();
+    }
 
     expect(() => ask()).toThrow(/pendientes/);
     expect(() => ask({ userId: 'u2' })).not.toThrow();

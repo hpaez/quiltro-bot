@@ -17,7 +17,6 @@ const DETAILS_TTL_MS = 60 * 60_000;
 const UPSTREAM_MESSAGE =
   '🛠️ JustWatch no me está respondiendo. Prueba de nuevo en unos minutos.';
 
-/** Search query: titles with their poster and the platforms offering them. */
 const SEARCH_QUERY = `
 query SearchTitles(
   $filter: TitleFilter!
@@ -44,7 +43,6 @@ query SearchTitles(
   }
 }`;
 
-/** Details query: IMDb score, length, genres and plot of each title. */
 const DETAILS_QUERY = `
 query SearchDetails(
   $filter: TitleFilter!
@@ -95,7 +93,6 @@ async function runQuery<Node>(
     { operationName, query, variables },
   );
 
-  // GraphQL answers 200 even when the query is rejected; surface it in the log.
   if (data.errors?.length) {
     throw new Error(`GraphQL: ${data.errors[0]?.message ?? 'unknown'}`);
   }

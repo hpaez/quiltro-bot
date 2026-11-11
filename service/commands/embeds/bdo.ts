@@ -36,7 +36,6 @@ export function buildPlayerEmbed(
       ].join('\n'),
     )
     .addFields(
-      // The character: what it is and how strong it is.
       {
         name: '⚔️ Clase',
         value: classEmoji
@@ -46,7 +45,6 @@ export function buildPlayerEmbed(
       },
       { name: '📊 Nivel', value: player.characterLevel, inline: true },
       { name: '💪 Gear Score', value: player.gearScore, inline: true },
-      // The account: where the player belongs.
       {
         name: '🏰 Gremio',
         value: player.guildUrl
@@ -57,7 +55,6 @@ export function buildPlayerEmbed(
       { name: '📅 Registrada desde', value: player.createdAt, inline: true },
     );
 
-  // Searching a specific character: say which family it belongs to.
   if (!player.isMainCharacter) {
     embed.addFields({
       name: '🏠 Familia',

@@ -21,7 +21,6 @@ vi.mock('../../../service/database', () =>
   import('../../support/database.js').then(module => module.databaseMock()),
 );
 
-// 2026-06-01 12:00 UTC.
 const NOW = Date.UTC(2026, 5, 1, 12, 0, 0);
 
 const request = (overrides: Partial<EventRequest> = {}): EventRequest => ({
@@ -75,7 +74,9 @@ describe('createServerEvent', () => {
   });
 
   it('[ERROR] refuses more events than the limit', () => {
-    for (let index = 0; index < MAX_UPCOMING_EVENTS; index += 1) create();
+    for (let index = 0; index < MAX_UPCOMING_EVENTS; index += 1) {
+      create();
+    }
 
     expect(() => create()).toThrow(/eventos pendientes/);
     expect(() => create({ guildId: 'guild-2' })).not.toThrow();
@@ -93,7 +94,6 @@ describe('createServerEvent', () => {
       description: 'Trae snacks',
       capacity: 8,
       creatorId: 'u1',
-      // Chile is UTC-4 in June.
       startsAt: Date.UTC(2026, 5, 21, 1, 30),
     });
     expect(yes).toEqual([]);

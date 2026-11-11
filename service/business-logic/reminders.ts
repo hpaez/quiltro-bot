@@ -5,13 +5,9 @@ import { NotFoundError, UserError } from '../helper/errors';
 import { logger } from '../helper/logger';
 import type { CreatedReminder } from './types/community.types';
 
-/** Reminders each person can have waiting. */
 export const MAX_REMINDERS = 25;
-/** The jobs look for due reminders about every half minute, so less than a minute makes no sense. */
-export const MIN_REMINDER_MS = 60_000;
-/** A reminder further than this away is more likely a typo than a plan. */
-export const MAX_REMINDER_MS = 365 * 24 * 60 * 60_000;
-/** Longest text of a reminder. */
+const MIN_REMINDER_MS = 60_000;
+const MAX_REMINDER_MS = 365 * 24 * 60 * 60_000;
 export const MAX_REMINDER_TEXT = 300;
 
 /**
@@ -42,7 +38,9 @@ export function createReminder(request: {
   }
 
   const text = request.text.trim();
-  if (!text) throw new UserError('✏️ Dime qué quieres que te recuerde.');
+  if (!text) {
+    throw new UserError('✏️ Dime qué quieres que te recuerde.');
+  }
   if (text.length > MAX_REMINDER_TEXT) {
     throw new UserError(
       `✏️ El recordatorio es muy largo: máximo ${MAX_REMINDER_TEXT} caracteres.`,

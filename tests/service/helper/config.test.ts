@@ -21,24 +21,8 @@ describe('parseConfig', () => {
     ['BACKUP_KEEP', '2.5'],
     ['GUILD_MEMBERS_INTENT', 'maybe'],
     ['AI_DAILY_LIMIT', '0'],
-    ['API_PORT', '70000'],
-    ['API_PUBLIC_URL', 'not-a-url'],
-    ['WEB_ORIGIN', 'ftp://jarvis.test'],
   ])('[ERROR] rejects %s=%s', (name, value) => {
     expect(() => parseConfig({ ...required, [name]: value })).toThrow(name);
-  });
-
-  it.each([
-    ['only the secret', { DISCORD_CLIENT_SECRET: 'secret' }],
-    ['only the public address', { API_PUBLIC_URL: 'https://api.test' }],
-    [
-      'two of the three',
-      { API_PUBLIC_URL: 'https://api.test', WEB_ORIGIN: 'https://web.test' },
-    ],
-  ])('[ERROR] refuses the settings of the web API with %s', (_, partial) => {
-    expect(() => parseConfig({ ...required, ...partial })).toThrow(
-      /go together/,
-    );
   });
 
   it('[ERROR] never puts the values in the error, they may be secrets', () => {
@@ -71,26 +55,7 @@ describe('parseConfig', () => {
       GEMINI_API_KEY: undefined,
       GEMINI_MODEL: 'gemini-flash-latest',
       AI_DAILY_LIMIT: 20,
-      DISCORD_CLIENT_SECRET: undefined,
-      API_PUBLIC_URL: undefined,
-      WEB_ORIGIN: undefined,
-      API_HOST: '127.0.0.1',
-      API_PORT: 3000,
       LOG_LEVEL: 'info',
-    });
-  });
-
-  it('[SUCCESS] keeps only the origin of the addresses of the web API', () => {
-    const config = parseConfig({
-      ...required,
-      DISCORD_CLIENT_SECRET: 'secret',
-      API_PUBLIC_URL: 'https://api.test/',
-      WEB_ORIGIN: 'https://jarvis.test/dashboard',
-    });
-
-    expect(config).toMatchObject({
-      API_PUBLIC_URL: 'https://api.test',
-      WEB_ORIGIN: 'https://jarvis.test',
     });
   });
 
@@ -141,15 +106,11 @@ describe('parseConfig', () => {
       GIPHY_API_KEY: '<GIPHY_API_KEY>',
       LAVALINK_PASSWORD: '<LAVALINK_PASSWORD>',
       AI_DAILY_LIMIT: '<AI_DAILY_LIMIT>',
-      DISCORD_CLIENT_SECRET: '<DISCORD_CLIENT_SECRET>',
-      API_PUBLIC_URL: '<API_PUBLIC_URL>',
-      WEB_ORIGIN: '<WEB_ORIGIN>',
     });
 
     expect(config.GIPHY_API_KEY).toBeUndefined();
     expect(config.LAVALINK_PASSWORD).toBeUndefined();
     expect(config.AI_DAILY_LIMIT).toBe(20);
-    expect(config.API_PUBLIC_URL).toBeUndefined();
   });
 
   it('[SUCCESS] keeps a value that only looks like a placeholder', () => {

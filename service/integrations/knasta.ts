@@ -5,7 +5,6 @@ import type { KnastaProduct } from './types/knasta.types';
 
 const RESULTS_URL = 'https://knasta.cl/results';
 const CACHE_TTL_MS = 5 * 60_000;
-/** Knasta renders its pages with Next.js, which leaves the data in this script tag. */
 const NEXT_DATA = /<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/;
 
 /** Address of the search page of Knasta, for the user to open. */
@@ -19,7 +18,9 @@ export const searchUrl = (query: string): string =>
  * @returns The product, or `undefined` when it lacks a title, a store, a link or a price.
  */
 function parseProduct(raw: unknown): KnastaProduct | undefined {
-  if (!isRecord(raw)) return undefined;
+  if (!isRecord(raw)) {
+    return undefined;
+  }
 
   const title = stringOf(raw.title);
   const store = stringOf(raw.retail_label);
@@ -55,7 +56,9 @@ function parseProduct(raw: unknown): KnastaProduct | undefined {
  */
 function readProducts(html: unknown): KnastaProduct[] {
   const json = typeof html === 'string' ? NEXT_DATA.exec(html)?.[1] : undefined;
-  if (!json) throw new Error('Knasta page without data');
+  if (!json) {
+    throw new Error('Knasta page without data');
+  }
 
   const products = dig(
     JSON.parse(json),
@@ -64,7 +67,9 @@ function readProducts(html: unknown): KnastaProduct[] {
     'initialData',
     'products',
   );
-  if (!Array.isArray(products)) throw new Error('Unexpected Knasta data');
+  if (!Array.isArray(products)) {
+    throw new Error('Unexpected Knasta data');
+  }
 
   return (products as unknown[]).flatMap(raw => parseProduct(raw) ?? []);
 }

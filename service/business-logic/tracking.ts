@@ -13,7 +13,6 @@ import type { ShipmentHealth, TrackingEmbedData } from './types/tracking.types';
 const CARRIER_NAME = '📦 Blue Express';
 const SOURCE =
   'Fuente: página de seguimiento de Blue Express. Los datos pueden cambiar.';
-/** Most movements shown, and most characters of them (a field of an embed holds 1024). */
 const MAX_EVENTS = 5;
 const MAX_EVENTS_LENGTH = 950;
 const DONE = '✅';
@@ -47,7 +46,9 @@ function parseCode(input: string): string {
  * @returns `exception` when the step went wrong, `delivered` at the end, `moving` otherwise.
  */
 const healthOf = (current: ShipmentStage, isLast: boolean): ShipmentHealth => {
-  if (current.isException) return 'exception';
+  if (current.isException) {
+    return 'exception';
+  }
   return isLast ? 'delivered' : 'moving';
 };
 
@@ -66,8 +67,12 @@ function describeStages(
 
   return stages
     .map((stage, index) => {
-      if (index < currentIndex) return `${DONE} ${stage.title}`;
-      if (index > currentIndex) return `${PENDING} ${stage.title}`;
+      if (index < currentIndex) {
+        return `${DONE} ${stage.title}`;
+      }
+      if (index > currentIndex) {
+        return `${PENDING} ${stage.title}`;
+      }
 
       const icon = {
         delivered: DONE,
@@ -94,7 +99,9 @@ function describeEvents(shipment: Shipment): string[] {
     const line = `${discordTimestamp(event.time, 'd')} ${discordTimestamp(event.time, 't')} · **${event.title}**${place}`;
 
     length += line.length + 1;
-    if (length > MAX_EVENTS_LENGTH) break;
+    if (length > MAX_EVENTS_LENGTH) {
+      break;
+    }
     lines.push(line);
   }
 
@@ -115,8 +122,9 @@ export async function getShipmentInfo(
 ): Promise<TrackingEmbedData> {
   const shipment = await getBlueExpressShipment(parseCode(input));
   const current = shipment.stages.find(stage => stage.isActive);
-  // Checked when the shipment was read; this only tells the compiler.
-  if (!current) throw new Error('shipment without an active stage');
+  if (!current) {
+    throw new Error('shipment without an active stage');
+  }
 
   const health = healthOf(current, current === shipment.stages.at(-1));
   const lastMovement = shipment.lastMovement

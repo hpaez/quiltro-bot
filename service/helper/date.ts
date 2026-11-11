@@ -62,7 +62,6 @@ export function daysUntil(iso: string, now = Date.now()): number | undefined {
 }
 
 const CHILE_TIME_ZONE = 'America/Santiago';
-/** `DD-MM-YYYY`, optionally followed by ` HH:MM` or ` HH:MM:SS`, as Chilean sites write them. */
 const CHILE_DATE_TIME =
   /^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/;
 
@@ -107,7 +106,6 @@ function chileOffsetMs(utcMs: number): number {
 export function chileDateToIso(text: string): string | undefined {
   const iso = chileDateTimeToIso(text)?.slice(0, 10);
   const match = CHILE_DATE_TIME.exec(text);
-  // The time zone can move the day, so the day is taken from the text itself.
   return iso && match ? `${match[3]}-${match[2]}-${match[1]}` : undefined;
 }
 
@@ -119,7 +117,9 @@ export function chileDateToIso(text: string): string | undefined {
  */
 export function chileDateTimeToIso(text: string): string | undefined {
   const match = CHILE_DATE_TIME.exec(text.trim());
-  if (!match) return undefined;
+  if (!match) {
+    return undefined;
+  }
 
   const [day, month, year, hour, minute, second] = match
     .slice(1)
@@ -137,7 +137,6 @@ export function chileDateTimeToIso(text: string): string | undefined {
 
   const wall = Date.UTC(year, month - 1, day, hour, minute, second);
   const check = new Date(wall);
-  // `Date.UTC` rolls 31/02 over to March; a real date comes back unchanged.
   if (
     check.getUTCFullYear() !== year ||
     check.getUTCMonth() !== month - 1 ||
@@ -149,7 +148,6 @@ export function chileDateTimeToIso(text: string): string | undefined {
     return undefined;
   }
 
-  // The offset is looked up at the wall time first and refined once, which settles the hours around a change.
   const first = wall - chileOffsetMs(wall);
   return new Date(wall - chileOffsetMs(first)).toISOString();
 }

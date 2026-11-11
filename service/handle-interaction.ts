@@ -60,7 +60,9 @@ async function handleAutocomplete(
   interaction: AutocompleteInteraction,
 ): Promise<void> {
   const command = commands.get(interaction.commandName);
-  if (!command?.autocomplete) return;
+  if (!command?.autocomplete) {
+    return;
+  }
 
   try {
     await command.autocomplete(interaction);

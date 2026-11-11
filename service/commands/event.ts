@@ -21,7 +21,6 @@ const DESCRIPTION_OPTION = 'description';
 const CAPACITY_OPTION = 'capacity';
 const ID_OPTION = 'id';
 
-/** Definition of the `/event` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('event')
   .setDescription('Plan an event and let members say if they come')
@@ -136,11 +135,15 @@ async function refreshEventMessage(
   messageId: string | null,
   eventId: number,
 ): Promise<void> {
-  if (!messageId) return;
+  if (!messageId) {
+    return;
+  }
 
   try {
     const channel = await interaction.client.channels.fetch(channelId);
-    if (!channel?.isTextBased()) return;
+    if (!channel?.isTextBased()) {
+      return;
+    }
 
     const message = await channel.messages.fetch(messageId);
     await message.edit(buildEventMessage(summarize(requireEvent(eventId))));

@@ -5,7 +5,6 @@ import { buildDealsEmbed } from './embeds/feeds';
 
 const PRICE_OPTION = 'max-price';
 
-/** Definition of the `/deals` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('deals')
   .setDescription('The best discounts on Steam right now')

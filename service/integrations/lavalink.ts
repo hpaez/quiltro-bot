@@ -6,11 +6,9 @@ import { config } from '../helper/config';
 import { UpstreamError, UserError } from '../helper/errors';
 import { logger } from '../helper/logger';
 
-/** What is searched when the user types a name instead of a link (YouTube, through Lavalink). */
 export const DEFAULT_SEARCH_PLATFORM = 'ytsearch';
 
 const NODE_ID = 'main';
-/** Lavalink takes a while to start (it downloads its plugins): the bot keeps trying for about five minutes. */
 const NODE_RETRY_AMOUNT = 20;
 const NODE_RETRY_DELAY_MS = 15_000;
 const MS_PER_MINUTE = 60_000;
@@ -48,18 +46,13 @@ export function setupLavalink(client: Client): LavalinkManager | undefined {
     sendToShard: (guildId, payload) => {
       void client.guilds.cache.get(guildId)?.shard.send(payload);
     },
-    // Plays the next track by itself when one ends or fails.
     autoSkip: true,
-    // Lists read by the bot (Spotify, YouTube playlists) are searched song by song when their
-    // turn comes: one that cannot be found is skipped instead of stopping the queue.
     autoSkipOnResolveError: true,
     client: { id: config.DISCORD_CLIENT_ID, username: 'Jarvis' },
     playerOptions: {
       defaultSearchPlatform: DEFAULT_SEARCH_PLATFORM,
-      // A song found by searching keeps the title and artist of the list it came from.
       useUnresolvedData: true,
       onDisconnect: { autoReconnect: true, destroyPlayer: false },
-      // The player is destroyed (the bot leaves) when the queue ends and nobody adds anything.
       onEmptyQueue: {
         destroyAfterMs: config.MUSIC_IDLE_MINUTES * MS_PER_MINUTE,
       },
@@ -77,7 +70,6 @@ export function setupLavalink(client: Client): LavalinkManager | undefined {
     logger.error(`Lavalink node "${node.id}" failed`, error);
   });
 
-  // Lavalink needs the voice state and voice server packets, exactly as Discord sends them.
   client.on(Events.Raw, (packet: unknown) => {
     created.sendRawData(packet as VoicePacket).catch((error: unknown) => {
       logger.error('Could not hand a voice packet to Lavalink', error);
@@ -95,7 +87,9 @@ export function setupLavalink(client: Client): LavalinkManager | undefined {
  * @returns Resolves when the connection has started (a failure is logged, not thrown).
  */
 export async function initLavalink(user: ClientUser): Promise<void> {
-  if (!manager) return;
+  if (!manager) {
+    return;
+  }
 
   try {
     await manager.init({ id: user.id, username: user.username });

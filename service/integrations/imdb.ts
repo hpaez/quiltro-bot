@@ -7,7 +7,6 @@ import type { ImdbTitle } from './types/imdb.types';
 const SUGGESTION_URL = 'https://v3.sg.media-imdb.com/suggestion/x';
 const SEARCH_TTL_MS = 60 * 60_000;
 const TITLE_ID = /^tt\d+$/;
-/** Kinds of title the command shows (people, franchises and the like are left out). */
 const TITLE_KINDS = new Set([
   'movie',
   'tvSeries',
@@ -25,7 +24,9 @@ const TITLE_KINDS = new Set([
  * @returns The title, or `undefined` when it is a person, a franchise or a clip.
  */
 function parseSuggestion(raw: unknown): ImdbTitle | undefined {
-  if (!isRecord(raw)) return undefined;
+  if (!isRecord(raw)) {
+    return undefined;
+  }
 
   const id = stringOf(raw.id);
   const name = stringOf(raw.l);
@@ -65,7 +66,9 @@ export async function findTitle(query: string): Promise<ImdbTitle> {
         `${SUGGESTION_URL}/${encodeURIComponent(text)}.json`,
       );
       const list = dig(data, 'd');
-      if (!Array.isArray(list)) throw new Error('Unexpected IMDb answer');
+      if (!Array.isArray(list)) {
+        throw new Error('Unexpected IMDb answer');
+      }
 
       return (list as unknown[]).flatMap(raw => parseSuggestion(raw) ?? []);
     },

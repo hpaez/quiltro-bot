@@ -7,7 +7,6 @@ import { discordTimestamp } from '../helper/date';
 
 const SOURCE = `Fuente: Yahoo Finance. Los precios pueden venir con retraso. ${NOT_ADVICE}`;
 
-/** Names of the kinds of ticker, for the title. */
 const KIND_LABELS: Record<string, string> = {
   EQUITY: 'Acción',
   ETF: 'ETF',

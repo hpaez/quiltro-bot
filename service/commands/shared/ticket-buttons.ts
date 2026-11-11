@@ -25,7 +25,6 @@ import {
 import { replyToButtonError } from './button-error';
 import { requireGuild } from './guild';
 
-/** What the person who opens a ticket and the staff can do in its channel. */
 const MEMBER_ALLOW = [
   PermissionFlagsBits.ViewChannel,
   PermissionFlagsBits.SendMessages,
@@ -35,7 +34,7 @@ const MEMBER_ALLOW = [
 const CLOSE_DELAY_MS = 5000;
 
 /** @returns The row with the button that closes a ticket. */
-export const buildCloseRow = (): ActionRowBuilder<ButtonBuilder> =>
+const buildCloseRow = (): ActionRowBuilder<ButtonBuilder> =>
   new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
       .setCustomId(TICKET_CLOSE_ID)
@@ -68,7 +67,6 @@ async function openTicket(
         `🎫 Ya tienes un ticket abierto: <#${existing.channelId}>.`,
       );
     }
-    // Somebody deleted the channel by hand: the ticket cannot stay open.
     dropMissingTicket(existing.channelId);
   }
 
@@ -152,7 +150,9 @@ async function closeTicket(
 export async function handleTicketButton(
   interaction: ButtonInteraction,
 ): Promise<void> {
-  if (!interaction.customId.startsWith(TICKET_BUTTON_PREFIX)) return;
+  if (!interaction.customId.startsWith(TICKET_BUTTON_PREFIX)) {
+    return;
+  }
 
   try {
     const guild = requireGuild(interaction);

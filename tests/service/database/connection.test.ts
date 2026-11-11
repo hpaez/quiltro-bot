@@ -15,7 +15,7 @@ describe('openDatabase', () => {
   let dir: string;
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'jarvis-db-test-'));
+    dir = mkdtempSync(join(tmpdir(), 'jarvis-bot-db-test-'));
   });
 
   afterEach(() => {
@@ -40,7 +40,6 @@ describe('openDatabase', () => {
 
     expect(() => openDatabase(file)).toThrow(/only knows up to/);
 
-    // Windows cannot delete a file that is still open: this is what failed there.
     expect(close).toHaveBeenCalledTimes(1);
   });
 
@@ -49,6 +48,27 @@ describe('openDatabase', () => {
     const db = openDatabase(file);
 
     expect(existsSync(file)).toBe(true);
+    expect(readVersion(db)).toBe(migrations.length);
+    db.close();
+  });
+
+  it('[SUCCESS] drops the logins of the web dashboard, which moved to jarvis-api', () => {
+    const file = join(dir, 'jarvis.db');
+    const old = new DatabaseSync(file);
+    for (const sql of migrations.slice(0, 6)) {
+      old.exec(sql);
+    }
+    old.exec('PRAGMA user_version = 6');
+    old.close();
+
+    const db = openDatabase(file);
+    const table = db
+      .prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'web_sessions'",
+      )
+      .get();
+
+    expect(table).toBeUndefined();
     expect(readVersion(db)).toBe(migrations.length);
     db.close();
   });

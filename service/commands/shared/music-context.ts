@@ -8,7 +8,9 @@ import { UserError } from '../../helper/errors';
  * @returns The ids of their roles.
  */
 function rolesOf(member: BaseInteraction['member']): string[] {
-  if (!member) return [];
+  if (!member) {
+    return [];
+  }
   return Array.isArray(member.roles)
     ? member.roles
     : [...member.roles.cache.keys()];

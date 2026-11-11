@@ -20,7 +20,6 @@ const ROLE_OPTION = 'role';
 const MINUTES_OPTION = 'minutes';
 const SPAWNS_SHOWN = 5;
 
-/** Definition of the `/bdotimer` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('bdotimer')
   .setDescription('World boss timers of Black Desert Online')

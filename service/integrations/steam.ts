@@ -31,8 +31,6 @@ export async function searchGame(name: string): Promise<SteamGame> {
     },
   );
 
-  // Store packages ("sub") use a different id space than apps, and
-  // `appdetails` does not know them, so only apps are candidates.
   const appId = search.items?.find(item => item.type === 'app')?.id;
 
   if (appId === undefined) {

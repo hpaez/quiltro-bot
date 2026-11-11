@@ -38,7 +38,7 @@ const DAY = 24 * HOUR;
 let dir: string;
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'jarvis-backup-test-'));
+  dir = mkdtempSync(join(tmpdir(), 'jarvis-bot-backup-test-'));
 });
 
 afterEach(() => {
@@ -254,7 +254,6 @@ describe('scheduleBackups', () => {
 
   it('[ERROR] logs a failure and keeps going', () => {
     const db = databaseWithData();
-    // A file where the folder should be makes every copy fail.
     const blocked = join(dir, 'blocked');
     writeFileSync(blocked, 'not a folder');
 
@@ -294,7 +293,6 @@ describe('scheduleBackups', () => {
   it('[SUCCESS] checks every hour and takes the next copy when a day has passed', () => {
     const db = databaseWithData();
     const stop = scheduleBackups(db, { dir, keep: 7 });
-    // The file system does not follow the fake clock, so the copy is dated by hand.
     const first = join(dir, 'jarvis-2026-11-08.db');
     utimesSync(first, Date.now() / 1000, Date.now() / 1000);
 
@@ -350,7 +348,6 @@ describe('openDatabase with a backup folder', () => {
 
   it('[SUCCESS] copies a database with data before migrating it', () => {
     const file = join(dir, 'jarvis.db');
-    // An old database: one table, schema at version 0.
     const old = new DatabaseSync(file);
     old.exec('CREATE TABLE legacy (id INTEGER)');
     old.exec('INSERT INTO legacy VALUES (42)');

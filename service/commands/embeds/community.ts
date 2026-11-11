@@ -30,7 +30,9 @@ const BUTTON_LABEL_LENGTH = 80;
  * @returns Their mentions (which an embed shows without notifying anyone), or a dash.
  */
 function mentions(ids: string[]): string {
-  if (ids.length === 0) return '—';
+  if (ids.length === 0) {
+    return '—';
+  }
 
   const shown = ids.slice(0, NAMES_SHOWN).map(id => `<@${id}>`);
   const more = ids.length - shown.length;
@@ -137,7 +139,9 @@ export function buildEventEmbed(summary: EventSummary): EmbedBuilder {
       { name: `❌ No van (${no.length})`, value: mentions(no), inline: true },
     )
     .setFooter({ text: `Evento #${event.id}` });
-  if (event.description) embed.setDescription(event.description);
+  if (event.description) {
+    embed.setDescription(event.description);
+  }
 
   return embed;
 }
@@ -151,6 +155,12 @@ export function buildEventButtons(
   eventId: number,
   disabled = false,
 ): ActionRowBuilder<ButtonBuilder> {
+  /**
+   * @param answer - What the button answers (`yes`, `maybe`, `no`).
+   * @param label - Text of the button.
+   * @param style - Color of the button.
+   * @returns The button of that answer to the event.
+   */
   const button = (answer: string, label: string, style: ButtonStyle) =>
     new ButtonBuilder()
       .setCustomId(`${RSVP_BUTTON_PREFIX}${eventId}:${answer}`)
@@ -331,8 +341,12 @@ export function buildServerInfoEmbed(profile: ServerProfile): EmbedBuilder {
       },
     )
     .setFooter({ text: `ID ${profile.id}` });
-  if (profile.iconUrl) embed.setThumbnail(profile.iconUrl);
-  if (profile.description) embed.setDescription(profile.description);
+  if (profile.iconUrl) {
+    embed.setThumbnail(profile.iconUrl);
+  }
+  if (profile.description) {
+    embed.setDescription(profile.description);
+  }
 
   return embed;
 }

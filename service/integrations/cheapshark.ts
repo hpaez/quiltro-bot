@@ -5,7 +5,6 @@ import type { SteamDeal } from './types/feeds.types';
 
 const DEALS_URL = 'https://www.cheapshark.com/api/1.0/deals';
 const REDIRECT_URL = 'https://www.cheapshark.com/redirect';
-/** The id that CheapShark gives to the Steam store. */
 const STEAM_STORE_ID = 1;
 const STEAM_APP_URL = 'https://store.steampowered.com/app';
 const TTL_MS = 30 * 60_000;
@@ -47,7 +46,9 @@ export function getSteamDeals(options: {
           sortBy: 'Deal Rating',
         },
       });
-      if (!Array.isArray(data)) return [];
+      if (!Array.isArray(data)) {
+        return [];
+      }
 
       return data.filter(isRecord).flatMap(deal => {
         const title = stringOf(deal.title);

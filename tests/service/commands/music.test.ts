@@ -36,7 +36,6 @@ vi.mock('../../../service/commands/shared/music-panel', () => ({
   refreshPanel: vi.fn(() => Promise.resolve()),
 }));
 
-// Automocked functions keep a rejection set by one test unless it is reset here.
 beforeEach(() => {
   vi.resetAllMocks();
 });
@@ -103,7 +102,6 @@ const CONTEXT = {
   userId: 'user-1',
   roleIds: [],
   canManage: false,
-  // The user, alone in the voice channel.
   listeners: 1,
 };
 

@@ -26,10 +26,10 @@ export default tseslint.config(
       'vars-on-top': 'error',
       'no-console': 'warn',
       'no-await-in-loop': 'error',
+      curly: ['error', 'all'],
     },
   },
   {
-    // The fixtures copy what the external APIs really send (`steam_appid`, `incident_updates`...).
     files: ['tests/**/*.ts'],
     rules: { camelcase: 'off' },
   },

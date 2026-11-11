@@ -16,7 +16,6 @@ import { requireGuild, requirePermission } from './shared/guild';
 
 const CHANNEL_OPTION = 'channel';
 
-/** Definition of the `/freegames` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('freegames')
   .setDescription('Games that Epic Games gives away')

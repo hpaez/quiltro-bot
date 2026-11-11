@@ -3,15 +3,11 @@ import type { Client } from 'discord.js';
 import { describeHttpError, http } from '../../helper/http';
 import { logger } from '../../helper/logger';
 
-/** The site draws its class icons in white; this color shows on dark and light themes. */
 const ICON_COLOR = '#e67e22';
-/** Width in pixels of the PNG uploaded to Discord. */
 const ICON_SIZE_PX = 128;
 const CLASS_ID = /class_(\d+)/;
 
-/** Emojis being resolved (or already resolved), by emoji name. */
 const emojiByName = new Map<string, Promise<string | undefined>>();
-/** Loads the emojis the bot already owns, once. */
 let ownedEmojis: Promise<unknown> | undefined;
 
 /**
@@ -46,7 +42,9 @@ async function findOrCreate(
   const existing = client.application.emojis.cache.find(
     emoji => emoji.name === name,
   );
-  if (existing) return existing.toString();
+  if (existing) {
+    return existing.toString();
+  }
 
   const { data: svg } = await http.get<string>(svgUrl);
   const created = await client.application.emojis.create({
@@ -70,14 +68,17 @@ export function getClassEmoji(
   svgUrl: string,
 ): Promise<string | undefined> {
   const classId = CLASS_ID.exec(svgUrl)?.[1];
-  if (!classId) return Promise.resolve(undefined);
+  if (!classId) {
+    return Promise.resolve(undefined);
+  }
 
   const name = `bdo_class_${classId}`;
   const cached = emojiByName.get(name);
-  if (cached) return cached;
+  if (cached) {
+    return cached;
+  }
 
   const pending = findOrCreate(client, name, svgUrl).catch((error: unknown) => {
-    // Try again next time instead of remembering the failure.
     emojiByName.delete(name);
     ownedEmojis = undefined;
     logger.warn(

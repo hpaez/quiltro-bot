@@ -9,8 +9,6 @@ import type { MusicSubcommand } from '../types/music.types';
 import { buildMusicContext } from './music-context';
 import { refreshPanel } from './music-panel';
 
-export type { MusicSubcommand } from '../types/music.types';
-
 /**
  * Builds `/music` from its actions, so every music command shows up together in Discord.
  * It works only inside a server where the bot was added (a user install or a DM cannot
@@ -42,7 +40,6 @@ export function defineMusicCommand(
   return {
     data,
 
-    // The reply is already deferred by the dispatcher (see handle-interaction.ts).
     execute: async (interaction: ChatInputCommandInteraction) => {
       const context = buildMusicContext(interaction);
       const name = interaction.options.getSubcommand();
@@ -56,7 +53,6 @@ export function defineMusicCommand(
       const reply = await interaction.editReply(
         await subcommand.run(context, interaction),
       );
-      // The player on screen shows the new volume, pause or queue right away.
       await refreshPanel(context.guildId);
       return reply;
     },

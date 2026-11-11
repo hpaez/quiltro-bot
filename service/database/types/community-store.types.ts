@@ -82,3 +82,50 @@ export interface CommunityStore {
   /** @returns Who answered what, in the order they answered. */
   rsvps(eventId: number): { userId: string; status: RsvpStatus }[];
 }
+
+/** A row of `levels`, as SQLite returns it. */
+export interface LevelDbRow {
+  /** Discord id of the member. */
+  user_id: string;
+  /** Experience points in that server. */
+  xp: number;
+  /** Messages that gave experience. */
+  messages: number;
+  /** When the member last got experience (milliseconds since 1970). */
+  last_xp_at: number;
+}
+
+/** A row of `reminders`, as SQLite returns it. */
+export interface ReminderDbRow {
+  id: number;
+  /** Discord id of who asked for the reminder. */
+  user_id: string;
+  /** Where to post it when their direct messages are closed; `null` when asked in a DM. */
+  channel_id: string | null;
+  /** What to remind. */
+  text: string;
+  /** When to remind it (milliseconds since 1970). */
+  due_at: number;
+}
+
+/** A row of `events`, as SQLite returns it. */
+export interface EventDbRow {
+  id: number;
+  guild_id: string;
+  /** Channel where the event was announced. */
+  channel_id: string;
+  /** Message of the event, with its buttons; `null` until it is posted. */
+  message_id: string | null;
+  title: string;
+  description: string | null;
+  /** When it starts (milliseconds since 1970). */
+  starts_at: number;
+  /** Most people that can say yes; `null` for no limit. */
+  capacity: number | null;
+  /** Discord id of who created it. */
+  creator_id: string;
+  /** `1` once the reminder before it started was sent, `0` before. */
+  reminded: number;
+  /** `1` when it was cancelled, `0` otherwise. */
+  cancelled: number;
+}

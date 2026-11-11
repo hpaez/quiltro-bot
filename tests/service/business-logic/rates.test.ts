@@ -60,7 +60,6 @@ describe('convertCurrency', () => {
   });
 
   it('[SUCCESS] converts between two foreign units through pesos', async () => {
-    // 1 UF = 39.500,12 pesos = 42,6 US$ at 927,34 pesos each.
     const result = await convertCurrency(1, Currency.Uf, Currency.Usd);
 
     expect(result.to).toBe('US$42,60');

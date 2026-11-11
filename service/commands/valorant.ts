@@ -10,7 +10,6 @@ import { orNothing } from '../helper/optional';
 import type { ValorantPlayerEmbedData } from '../business-logic/types/valorant.types';
 import { getSearchTerm, SEARCH_OPTION } from './shared/options';
 
-/** Definition of the `/valorant` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('valorant')
   .setDescription(
@@ -23,11 +22,8 @@ export const data = new SlashCommandBuilder()
       .setRequired(true),
   );
 
-/** Longest we wait for the rank emoji; without it the headline shows a trophy. */
 const RANK_EMOJI_TIMEOUT_MS = 5_000;
-/** Name of the banner once attached to the reply (`attachment://` points to it). */
 const BANNER_FILE = 'valorant-map.jpg';
-/** Official Valorant icon (Riot's CDN), shown next to the game name. */
 const GAME_ICON_URL =
   'https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/cbf4460132cdfeb2a97fad5f9dd25ba0bc058f76-128x128.png?accountingTag=VAL';
 
@@ -58,7 +54,6 @@ function buildPlayerEmbed(
     )
     .setImage(player.image ? `attachment://${BANNER_FILE}` : null);
 
-  // Extra details: each one is skipped when the API had nothing for it.
   if (player.record) {
     embed.addFields({
       name: '📊 Partidas competitivas',

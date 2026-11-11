@@ -21,3 +21,11 @@ export interface MarketEmbedData {
   /** Where the data comes from, and its limits. */
   source: string;
 }
+
+/** How a change is shown: arrow and embed color. */
+export interface Trend {
+  /** Emoji of the arrow (📈, 📉 or ➖). */
+  icon: string;
+  /** Color of the embed. */
+  color: number;
+}

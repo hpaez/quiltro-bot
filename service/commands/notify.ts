@@ -34,7 +34,6 @@ const channelOption = (
     .setDescription('Channel for the announcements (this one by default)')
     .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement);
 
-/** Definition of the `/notify` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('notify')
   .setDescription('Announce new YouTube videos and Twitch streams')

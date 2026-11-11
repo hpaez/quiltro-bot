@@ -1,6 +1,5 @@
 import sharp from 'sharp';
 
-/** Size of the banners in pixels: Discord shows them smaller, this leaves room for zooming. */
 const BANNER_WIDTH = 1280;
 const BANNER_HEIGHT = 720;
 const JPEG_QUALITY = 80;

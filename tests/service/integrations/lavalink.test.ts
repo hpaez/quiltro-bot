@@ -21,7 +21,6 @@ const hoisted = vi.hoisted(() => {
   return { config, logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } };
 });
 
-/** What the fake Lavalink client was built with and how it is used. */
 const created = vi.hoisted(() => ({
   options: undefined as Record<string, unknown> | undefined,
   nodeEvents: new Map<string, (...args: unknown[]) => void>(),
@@ -240,7 +239,6 @@ describe('getLavalink', () => {
   it('[ERROR] tells the user that music is not configured', async () => {
     const { getLavalink } = await load();
 
-    // The module is loaded again for each test, so its error classes are compared by name.
     expect(() => getLavalink()).toThrow(
       expect.objectContaining({
         name: 'UserError',

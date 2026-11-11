@@ -35,7 +35,6 @@ function buildMovieEmbed({
   return embed;
 }
 
-/** The `/justwatch` slash command: where to watch a movie or series in Chile. */
 export const { data, execute } = defineSearchCommand({
   name: 'justwatch',
   description:

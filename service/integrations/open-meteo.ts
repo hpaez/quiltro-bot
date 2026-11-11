@@ -163,7 +163,6 @@ export async function getModelAirQuality(
   }
 
   return {
-    // `timezone=GMT` makes the hour come in UTC but without the `Z`.
     measuredAt: new Date(`${current.time}:00Z`).toISOString(),
     usAqi: current.us_aqi ?? undefined,
     pm25: current.pm2_5 ?? undefined,

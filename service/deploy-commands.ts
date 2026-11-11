@@ -12,11 +12,6 @@ import { commandList } from './commands';
 import { config } from './helper/config';
 import { logger } from './helper/logger';
 
-/**
- * Unless a command says otherwise (the music commands only work inside a server), it is
- * available in servers, in the DM with the bot and in any other chat, and it can be added to
- * a server or installed by a single user.
- */
 const commandsData = commandList.map(command => {
   const data = command.data.toJSON();
 
@@ -55,7 +50,9 @@ async function removeGuildCommands(guildId: string): Promise<void> {
     const stale = (await rest.get(
       route,
     )) as RESTGetAPIApplicationGuildCommandsResult;
-    if (stale.length === 0) return;
+    if (stale.length === 0) {
+      return;
+    }
 
     await rest.put(route, { body: [] });
     logger.info(`Removed ${stale.length} old commands from guild ${guildId}`);
@@ -84,7 +81,6 @@ export async function deployCommands(
   }
 
   for (const guildId of guildIds) {
-    // Sequential on purpose: keeps us far from Discord's rate limits.
     // eslint-disable-next-line no-await-in-loop
     await removeGuildCommands(guildId);
   }

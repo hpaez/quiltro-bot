@@ -17,7 +17,9 @@ export async function handleEventButton(
   interaction: ButtonInteraction,
 ): Promise<void> {
   const match = RSVP_BUTTON.exec(interaction.customId);
-  if (!match) return;
+  if (!match) {
+    return;
+  }
 
   try {
     const summary = answerEvent(

@@ -19,7 +19,6 @@ describe('isValidTimeZone', () => {
 
 describe('zonedParts', () => {
   it('[SUCCESS] reads the clock of a zone in summer and in winter', () => {
-    // Chile is UTC-3 in summer (December) and UTC-4 in winter (July).
     expect(
       zonedParts(Date.UTC(2026, 11, 25, 15, 30), 'America/Santiago'),
     ).toEqual({

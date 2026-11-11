@@ -4,7 +4,6 @@ import { askAi, MAX_QUESTION } from '../business-logic/ai';
 
 const QUESTION_OPTION = 'question';
 
-/** Definition of the `/ask` slash command. */
 export const data = new SlashCommandBuilder()
   .setName('ask')
   .setDescription('Ask the AI something')
@@ -34,7 +33,6 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       `${answer}\n\n-# 🤖 Respuesta de IA (Gemini): puede equivocarse. ` +
       `Tu pregunta se envía a Google y, en el plan gratuito, puede usarse para mejorar sus productos. ` +
       `Preguntas de hoy: ${used}/${limit}.`,
-    // Whatever the AI writes must never ping anybody.
     allowedMentions: { parse: [] },
   });
 }

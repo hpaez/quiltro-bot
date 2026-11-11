@@ -19,10 +19,8 @@ import type {
 import { getSteamBanner } from './steam-banner';
 import { discordTimestamp } from '../helper/date';
 
-/** Meaning of the entries of `valueTypes`. */
 const ValueType = { Faction: 1, Goal: 3, Planet: 12 } as const;
 
-/** Kinds of objectives we know how to describe. */
 const TaskType = {
   Eradicate: 3,
   Liberate: 11,
@@ -43,7 +41,6 @@ const PLANET_VERBS: Record<number, string> = {
   [TaskType.Control]: 'Controlar',
 };
 
-/** Names of the factions as the API sends them (the enemy of a front). */
 const ENEMY_LABELS: Record<string, string> = {
   Terminids: '🐛 Terminidos',
   Automaton: '🤖 Autómatas',
@@ -102,7 +99,6 @@ function describeTask(
   const planet = planets.get(valueOf(task, ValueType.Planet) ?? -1);
 
   if (verb && planet) {
-    // A planet held by the enemy shows how far the liberation is.
     const status =
       !isDone && planet.owner !== 'Humans'
         ? ` (${planet.liberated}% liberado)`
@@ -123,7 +119,9 @@ function describeTask(
  * @returns The reward text, or `undefined` when the order gives none.
  */
 function formatReward(order: MajorOrder): string | undefined {
-  if (order.rewardAmount === undefined) return undefined;
+  if (order.rewardAmount === undefined) {
+    return undefined;
+  }
 
   const amount = numberFormat.format(order.rewardAmount);
   return order.rewardType === MEDALS_REWARD

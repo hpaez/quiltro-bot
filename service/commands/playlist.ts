@@ -13,7 +13,7 @@ import {
   buildPlaylistListEmbed,
   savedPlaylistText,
 } from './embeds/music';
-import type { MusicSubcommand } from './shared/music-command';
+import type { MusicSubcommand } from './types/music.types';
 import { defineMusicCommand } from './shared/music-command';
 
 const NAME_OPTION = 'name';
@@ -104,7 +104,6 @@ const remove: MusicSubcommand = {
     ),
 };
 
-/** The `/playlist` slash command: playlists saved by each user, to play in any server. */
 export const { data, execute } = defineMusicCommand(
   [save, load, list, show, remove],
   {

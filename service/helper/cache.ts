@@ -1,7 +1,4 @@
-interface CacheEntry {
-  value: unknown;
-  expiresAt: number;
-}
+import type { CacheEntry } from './types/cache.types';
 
 const entries = new Map<string, CacheEntry>();
 const loading = new Map<string, Promise<unknown>>();
@@ -24,10 +21,14 @@ export async function cached<T>(
   load: () => Promise<T>,
 ): Promise<T> {
   const entry = entries.get(key);
-  if (entry && entry.expiresAt > Date.now()) return entry.value as T;
+  if (entry && entry.expiresAt > Date.now()) {
+    return entry.value as T;
+  }
 
   const running = loading.get(key);
-  if (running) return running as Promise<T>;
+  if (running) {
+    return running as Promise<T>;
+  }
 
   const request = load()
     .then(value => {
@@ -35,7 +36,9 @@ export async function cached<T>(
       return value;
     })
     .catch((error: unknown) => {
-      if (entry) return entry.value as T;
+      if (entry) {
+        return entry.value as T;
+      }
       throw error;
     })
     .finally(() => loading.delete(key));

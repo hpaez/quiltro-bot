@@ -5,7 +5,6 @@ import { createFeedsStore } from '../../service/database/feeds-store';
 import { createGuildConfigStore } from '../../service/database/guild-config';
 import { createModerationStore } from '../../service/database/moderation-store';
 import { createMusicStore } from '../../service/database/music-store';
-import { createSessionStore } from '../../service/database/session-store';
 
 /** Every store of the bot, over a database that lives in memory. */
 interface Stores {
@@ -15,7 +14,6 @@ interface Stores {
   feeds: ReturnType<typeof createFeedsStore>;
   moderation: ReturnType<typeof createModerationStore>;
   music: ReturnType<typeof createMusicStore>;
-  session: ReturnType<typeof createSessionStore>;
 }
 
 let current: Stores | undefined;
@@ -35,7 +33,6 @@ export function useMemoryStores(): Stores {
     feeds: createFeedsStore(db),
     moderation: createModerationStore(db),
     music: createMusicStore(db),
-    session: createSessionStore(db),
   };
 
   return current;
@@ -48,7 +45,9 @@ export function closeMemoryStores(): void {
 }
 
 const stores = (): Stores => {
-  if (!current) throw new Error('useMemoryStores() was not called');
+  if (!current) {
+    throw new Error('useMemoryStores() was not called');
+  }
   return current;
 };
 
@@ -64,5 +63,4 @@ export const databaseMock = () => ({
   getFeedsStore: () => stores().feeds,
   getModerationStore: () => stores().moderation,
   getMusicStore: () => stores().music,
-  getSessionStore: () => stores().session,
 });

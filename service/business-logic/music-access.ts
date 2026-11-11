@@ -1,13 +1,16 @@
 import { getGuildConfig } from '../database';
 import { UserError } from '../helper/errors';
-import type { MusicContext, MusicSettings } from './types/music.types';
+import type {
+  MusicContext,
+  MusicSettings,
+  SkipDecision,
+} from './types/music.types';
 
 const DJ_ROLE_KEY = 'music.dj_role';
 const VOTE_SKIP_KEY = 'music.vote_skip';
 const SPONSOR_BLOCK_KEY = 'music.sponsorblock';
 const ON = '1';
 
-/** The votes to skip the song that plays in each server. */
 const skipVotes = new Map<string, { songKey: string; voters: Set<string> }>();
 
 /**
@@ -41,17 +44,25 @@ export function updateMusicSettings(
 ): MusicSettings {
   const store = getGuildConfig();
 
-  if (changes.djRoleId === null) store.remove(guildId, DJ_ROLE_KEY);
-  else if (changes.djRoleId !== undefined)
+  if (changes.djRoleId === null) {
+    store.remove(guildId, DJ_ROLE_KEY);
+  } else if (changes.djRoleId !== undefined) {
     store.set(guildId, DJ_ROLE_KEY, changes.djRoleId);
+  }
 
   if (changes.voteSkip !== undefined) {
-    if (changes.voteSkip) store.set(guildId, VOTE_SKIP_KEY, ON);
-    else store.remove(guildId, VOTE_SKIP_KEY);
+    if (changes.voteSkip) {
+      store.set(guildId, VOTE_SKIP_KEY, ON);
+    } else {
+      store.remove(guildId, VOTE_SKIP_KEY);
+    }
   }
   if (changes.sponsorBlock !== undefined) {
-    if (changes.sponsorBlock) store.set(guildId, SPONSOR_BLOCK_KEY, ON);
-    else store.remove(guildId, SPONSOR_BLOCK_KEY);
+    if (changes.sponsorBlock) {
+      store.set(guildId, SPONSOR_BLOCK_KEY, ON);
+    } else {
+      store.remove(guildId, SPONSOR_BLOCK_KEY);
+    }
   }
 
   return getMusicSettings(guildId);
@@ -66,9 +77,12 @@ export function updateMusicSettings(
  * @returns `true` when they may do anything.
  */
 function isPrivileged(context: MusicContext, settings: MusicSettings): boolean {
-  if (context.canManage) return true;
-  if (settings.djRoleId && context.roleIds?.includes(settings.djRoleId))
+  if (context.canManage) {
     return true;
+  }
+  if (settings.djRoleId && context.roleIds?.includes(settings.djRoleId)) {
+    return true;
+  }
 
   return context.listeners !== undefined && context.listeners <= 1;
 }
@@ -86,14 +100,12 @@ const djOnlyMessage = (roleId: string): string =>
  */
 export function assertMayControl(context: MusicContext): void {
   const settings = getMusicSettings(context.guildId);
-  if (!settings.djRoleId || isPrivileged(context, settings)) return;
+  if (!settings.djRoleId || isPrivileged(context, settings)) {
+    return;
+  }
 
   throw new UserError(djOnlyMessage(settings.djRoleId));
 }
-
-/** What to do with a request to skip the song. */
-export type SkipDecision =
-  { allowed: true } | { allowed: false; votes: number; needed: number };
 
 /**
  * Decides whether a skip happens now or needs more votes. The DJs, the managers, whoever asked
@@ -117,7 +129,9 @@ export function decideSkip(
     return { allowed: true };
   }
   if (!settings.voteSkip) {
-    if (!settings.djRoleId) return { allowed: true };
+    if (!settings.djRoleId) {
+      return { allowed: true };
+    }
     throw new UserError(djOnlyMessage(settings.djRoleId));
   }
 
