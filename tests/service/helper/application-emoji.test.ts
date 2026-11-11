@@ -67,6 +67,26 @@ describe('getApplicationEmoji', () => {
     });
   });
 
+  it('[SUCCESS] draws an SVG as PNG, because Discord does not take SVGs', async () => {
+    const { getApplicationEmoji } = await load();
+    const { http } = await import('../../../service/helper/http.js');
+    vi.spyOn(http, 'get').mockResolvedValue({
+      data: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#fff"/></svg>',
+      status: 200,
+      headers: new Headers(),
+    });
+    const { client, create } = fakeEmojiClient();
+
+    await getApplicationEmoji(client, 'rank_6', 'https://img/Rank_06.svg?v=1');
+
+    const [[options]] = create.mock.calls as unknown as [
+      [{ attachment: Buffer }],
+    ];
+    expect(options.attachment.subarray(0, 4)).toEqual(
+      Buffer.from([0x89, 0x50, 0x4e, 0x47]),
+    );
+  });
+
   it('[SUCCESS] reuses an emoji the bot already has', async () => {
     const { getApplicationEmoji } = await load();
     const { client, create } = fakeEmojiClient([{ name: 'rank_5', id: '5' }]);
