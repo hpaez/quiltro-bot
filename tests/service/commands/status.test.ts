@@ -25,7 +25,7 @@ const status = {
   label: 'Rendimiento degradado',
   details: ['• Actions lento'],
   pageUrl: 'https://www.githubstatus.com',
-  source: 'Fuente: githubstatus.com',
+  source: 'Datos de githubstatus.com',
 };
 
 beforeEach(() => {
@@ -105,7 +105,7 @@ describe('status embeds', () => {
     expect(embed.description).toBe(
       '### Rendimiento degradado\n• Actions lento',
     );
-    expect(embed.footer?.text).toBe('Fuente: githubstatus.com');
+    expect(embed.footer?.text).toBe('Datos de githubstatus.com');
   });
 
   it('[SUCCESS] lists the services in the overview and hints how to see one', () => {

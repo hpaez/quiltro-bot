@@ -19,8 +19,7 @@ const POLLUTANTS: readonly AirPollutant[] = [
 const ICONS = ['🟢', '🟡', '🟠', '🔴', '🟣'] as const;
 const UNKNOWN_ICON = '⚪';
 const UNKNOWN_COLOR = 0x95a5a6;
-const SOURCE =
-  'Fuente: Open-Meteo (modelo CAMS de Copernicus). Es una estimación de baja resolución, no una medición de estación.';
+const SOURCE = 'Datos de Open-Meteo';
 const CACHE_TTL_MS = 10 * 60_000;
 const UNIT = 'µg/m³';
 

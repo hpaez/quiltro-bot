@@ -26,7 +26,8 @@ function buildMovieEmbed({
       url: 'https://www.justwatch.com',
     })
     .setDescription(description)
-    .setURL(website);
+    .setURL(website)
+    .setFooter({ text: 'Datos de JustWatch' });
 
   if (poster) {
     embed.setImage(poster);

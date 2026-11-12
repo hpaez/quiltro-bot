@@ -10,6 +10,7 @@ import type {
 
 const BASE_URL = 'https://store.steampowered.com';
 const COUNTRY = 'CL';
+const LANGUAGE = 'spanish';
 
 /**
  * Searches a game or software on the Steam store and returns its details.
@@ -58,7 +59,7 @@ export async function getGame(appId: string): Promise<SteamGame> {
       const { data } = await http.get<SteamAppDetailsResponse>(
         `${BASE_URL}/api/appdetails/`,
         {
-          params: { appids: appId, cc: COUNTRY },
+          params: { appids: appId, cc: COUNTRY, l: LANGUAGE },
           headers: {
             cookie: `steamCountry=${COUNTRY}%7Cb8a8a3da46a6c324d177af2855ca3d9b;timezoneOffset=-10800,0;`,
           },

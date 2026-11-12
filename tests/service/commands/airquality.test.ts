@@ -12,7 +12,7 @@ const data = {
   color: 0x2ecc71,
   pollutants: [{ title: 'MP 2,5', value: '**12 µg/m³**' }],
   measuredAt: '<t:1:R>',
-  source: 'Fuente: Open-Meteo',
+  source: 'Datos de Open-Meteo',
 };
 
 describe('/airquality command', () => {
@@ -51,6 +51,6 @@ describe('buildAirQualityEmbed', () => {
     expect(embed.fields).toEqual([
       { name: 'MP 2,5', value: '**12 µg/m³**', inline: true },
     ]);
-    expect(embed.footer?.text).toBe('Fuente: Open-Meteo');
+    expect(embed.footer?.text).toBe('Datos de Open-Meteo');
   });
 });

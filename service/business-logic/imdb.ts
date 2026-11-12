@@ -9,7 +9,6 @@ import type { ImdbTitle } from '../integrations/types/imdb.types';
 import type { ImdbEmbedData } from './types/imdb.types';
 import type { MarketEmbedField } from './types/market.types';
 
-const JUSTWATCH_URL = 'https://www.justwatch.com';
 const MAX_PLOT_LENGTH = 400;
 const DETAILS_CANDIDATES = 10;
 const MINUTES_PER_HOUR = 60;
@@ -126,6 +125,5 @@ export async function getImdb(query: string): Promise<ImdbEmbedData> {
       : undefined,
     poster: title.poster,
     fields: buildFields(details, title.cast),
-    justWatchUrl: details ? `${JUSTWATCH_URL}${details.fullPath}` : undefined,
   };
 }

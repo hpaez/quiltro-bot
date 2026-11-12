@@ -137,8 +137,9 @@ describe('buildRatesEmbed', () => {
     expect(embed.fields).toEqual([
       { name: 'UF', value: '**$39.500**\nal 06-11-2026', inline: true },
     ]);
-    expect(embed.footer?.text).toContain('mindicador.cl');
-    expect(embed.footer?.text).toContain('referencial');
+    expect(embed.footer?.text).toContain(
+      'Datos de Banco Central de Chile y SII',
+    );
   });
 });
 

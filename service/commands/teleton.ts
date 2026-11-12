@@ -22,7 +22,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .setColor(0xe4002b)
     .setTitle('❤️ Cómputo Teletón')
     .setURL('https://www.teleton.cl')
-    .setFooter({ text: 'Fuente: teleton.cl' });
+    .setFooter({ text: 'Datos de Teleton' });
 
   if (goal) {
     embed

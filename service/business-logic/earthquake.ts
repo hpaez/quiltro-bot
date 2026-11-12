@@ -16,7 +16,7 @@ const DEFAULT_MIN_MAGNITUDE: Record<EarthquakeSource, number> = {
   [EarthquakeSource.Csn]: 3,
 };
 const SOURCE_NAMES: Record<EarthquakeSource, string> = {
-  [EarthquakeSource.Usgs]: 'USGS (Servicio Geológico de EE. UU.)',
+  [EarthquakeSource.Usgs]: 'Servicio Geológico de EE. UU.',
   [EarthquakeSource.Csn]: 'Centro Sismológico Nacional (U. de Chile)',
 };
 const SCOPES: Record<EarthquakeSource, string> = {
@@ -24,7 +24,6 @@ const SCOPES: Record<EarthquakeSource, string> = {
   [EarthquakeSource.Csn]: 'Chile y alrededores',
 };
 const OPEN_SEA = 'Mar abierto (sin región cercana)';
-const PRELIMINARY = 'Datos preliminares: pueden cambiar al revisarse.';
 
 const DIRECTIONS: Record<string, string> = {
   N: 'norte',
@@ -188,6 +187,6 @@ export async function getLatestEarthquakes(
     title: `${quakes.length === 1 ? 'Último sismo' : `Últimos ${quakes.length} sismos`} de M ${String(min).replace('.', ',')} o más · ${SCOPES[source]}`,
     maxMagnitude: Math.max(...quakes.map(quake => quake.magnitude)),
     items,
-    source: `Fuente: ${SOURCE_NAMES[source]}. ${PRELIMINARY}`,
+    source: `Datos de ${SOURCE_NAMES[source]}`,
   };
 }

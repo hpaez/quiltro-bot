@@ -9,8 +9,7 @@ import type { ShoppingEmbedData } from './types/shopping.types';
 const COLOR = 0xff6b00;
 const MAX_OFFERS = 5;
 const MAX_NAME_LENGTH = 90;
-const SOURCE =
-  'Fuente: SoloTodo. Los precios son de las tiendas y pueden haber cambiado.';
+const SOURCE = 'Datos de SoloTodo';
 
 /**
  * Writes the name of a store, falling back to a generic one.

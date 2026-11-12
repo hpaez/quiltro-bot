@@ -127,7 +127,7 @@ describe('getGame', () => {
     });
   });
 
-  it('[SUCCESS] asks for the prices of Chile', async () => {
+  it('[SUCCESS] asks for the prices of Chile, in Spanish', async () => {
     serve(undefined, { '3': { success: true, data: app() } });
 
     await getGame('3');
@@ -135,6 +135,7 @@ describe('getGame', () => {
     expect(vi.mocked(http.get).mock.calls[0]?.[1]?.params).toMatchObject({
       appids: '3',
       cc: 'CL',
+      l: 'spanish',
     });
   });
 });

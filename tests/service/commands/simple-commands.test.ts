@@ -200,7 +200,7 @@ describe('/steam', () => {
     website: 'https://store.steampowered.com/app/1',
   };
 
-  it('[SUCCESS] shows the game with its poster and a link to the store', async () => {
+  it('[SUCCESS] shows the game with its poster, a link to the store and its source', async () => {
     vi.mocked(getSteamGame).mockResolvedValue(game);
 
     const reply = await answer(steam, 'hades');
@@ -209,6 +209,7 @@ describe('/steam', () => {
       title: 'Hades',
       url: game.website,
       image: { url: 'https://cdn/h.jpg' },
+      footer: { text: 'Datos de Steam' },
     });
     expect(reply.components?.[0]?.toJSON().components[0]).toMatchObject({
       label: 'Ver en Steam',
@@ -285,7 +286,7 @@ describe('/imdb', () => {
     });
     expect(
       reply.components?.[0]?.toJSON().components.map(button => button.label),
-    ).toEqual(['Ver en IMDb', 'Dónde verla']);
+    ).toEqual(['Ver en IMDb']);
   });
 
   it('[SUCCESS] shows only the IMDb button, and no plot or poster, when they are unknown', async () => {
@@ -313,7 +314,7 @@ describe('/justwatch', () => {
     website: 'https://www.justwatch.com/x',
   };
 
-  it('[SUCCESS] shows where to watch with a link to JustWatch', async () => {
+  it('[SUCCESS] shows where to watch with a link to JustWatch and its source', async () => {
     vi.mocked(getMovieStreaming).mockResolvedValue(movie);
 
     const reply = await answer(justwatch, 'fight club');
@@ -322,6 +323,7 @@ describe('/justwatch', () => {
       title: movie.title,
       url: movie.website,
       image: { url: 'https://i/p.jpg' },
+      footer: { text: 'Datos de JustWatch' },
     });
     expect(reply.components?.[0]?.toJSON().components[0]).toMatchObject({
       label: 'Ver en JustWatch',

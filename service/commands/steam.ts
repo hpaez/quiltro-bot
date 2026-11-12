@@ -26,7 +26,8 @@ function buildGameEmbed(game: SteamGameEmbedData): EmbedBuilder {
     .addFields({ name: 'Desarrollador', value: game.developers, inline: true })
     .addFields({ name: 'Distribuidor', value: game.publishers, inline: true })
     .addFields({ name: '​', value: '​' })
-    .addFields({ name: 'Precio', value: game.price });
+    .addFields({ name: 'Precio', value: game.price })
+    .setFooter({ text: 'Datos de Steam' });
 
   if (game.poster) {
     embed.setImage(game.poster);

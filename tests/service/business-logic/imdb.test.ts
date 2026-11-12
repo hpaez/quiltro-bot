@@ -59,7 +59,6 @@ describe('getImdb', () => {
       url: 'https://www.imdb.com/title/tt0137523/',
       poster: 'https://m.media-amazon.com/x.jpg',
       description: 'Un oficinista insomne conoce a un vendedor de jabón.',
-      justWatchUrl: 'https://www.justwatch.com/cl/pelicula/fight-club',
     });
   });
 
@@ -86,8 +85,8 @@ describe('getImdb', () => {
       details(),
     ] as never);
 
-    expect((await getImdb('fight club')).justWatchUrl).toBe(
-      'https://www.justwatch.com/cl/pelicula/fight-club',
+    expect((await getImdb('fight club')).url).toBe(
+      'https://www.imdb.com/title/tt0137523/',
     );
   });
 
