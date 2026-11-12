@@ -21,7 +21,7 @@ const WAR_SOURCE = 'Datos de helldivers2.dev';
  * @returns The embed, ready to be filled.
  */
 function baseEmbed(title: string, image?: string, note?: string): EmbedBuilder {
-  const sources = note ? `${note} · ${WAR_SOURCE}` : WAR_SOURCE
+  const sources = note ? `${note} · ${WAR_SOURCE}` : WAR_SOURCE;
   const embed = new EmbedBuilder()
     .setColor(COLOR)
     .setAuthor({ name: 'Helldivers 2' })

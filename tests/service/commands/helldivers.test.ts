@@ -149,9 +149,7 @@ describe('buildFrontsEmbed', () => {
     const embed = buildFrontsEmbed({ fronts: [], players: '0' }).toJSON();
 
     expect(embed.description).toBe('No hay ningún frente activo por ahora.');
-    expect(embed.footer?.text).toBe(
-      'Datos de helldivers2.dev',
-    );
+    expect(embed.footer?.text).toBe('Datos de helldivers2.dev');
   });
 
   it('[SUCCESS] ranks the fronts with a mark, the enemy icon, sector and progress', () => {
@@ -237,9 +235,7 @@ describe('buildStationEmbed', () => {
       { name: '🔴 Cañón', value: 'Sin descripción\n🔄 Disponible <t:4:R>' },
       { name: '🟡 Radar', value: 'Detecta' },
     ]);
-    expect(embed.footer?.text).toBe(
-      'Datos de helldivers2.dev',
-    );
+    expect(embed.footer?.text).toBe('Datos de helldivers2.dev');
   });
 
   it('[SUCCESS] shows only the actions when the planet is unknown', () => {
