@@ -17,7 +17,7 @@ const shipment = {
   stages: '✅ Recibido → 🚚 En camino',
   events: [],
   url: 'https://www.blue.cl/seguimiento?n_seguimiento=3676291091',
-  source: 'Fuente: Blue Express',
+  source: 'Datos de Blue Express',
 };
 
 describe('/tracking command', () => {
@@ -105,7 +105,7 @@ describe('buildTrackingEmbed', () => {
     expect(embed.fields?.at(-1)?.value).toBe(
       'Salió de bodega\nLlegó a Santiago',
     );
-    expect(embed.footer?.text).toBe('Fuente: Blue Express');
+    expect(embed.footer?.text).toBe('Datos de Blue Express');
   });
 });
 

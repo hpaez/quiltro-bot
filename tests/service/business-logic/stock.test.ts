@@ -98,8 +98,7 @@ describe('getStock', () => {
 
     expect(stock.title).toBe('Empresas Copec S.A. (COPEC.SN)');
     expect(stock.url).toBe('https://yahoo.test/COPEC.SN');
-    expect(stock.source).toContain('Yahoo Finance');
-    expect(stock.source).toContain('no es asesoría financiera');
+    expect(stock.source).toContain('Datos de Yahoo Finance');
   });
 
   it('[SUCCESS] shows the price, the change against the previous close and the kind of ticker', async () => {

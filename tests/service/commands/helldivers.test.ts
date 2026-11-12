@@ -91,7 +91,9 @@ describe('buildOrdersEmbed', () => {
     const embed = buildOrdersEmbed({ orders: [], players: '5' }).toJSON();
 
     expect(embed.description).toContain('no ha emitido ninguna Orden Mayor');
-    expect(embed.footer?.text).toBe('👥 5 Helldivers en combate');
+    expect(embed.footer?.text).toBe(
+      '👥 5 Helldivers en combate · Datos de helldivers2.dev',
+    );
   });
 
   it('[SUCCESS] writes each order with its story as a quote, objectives, reward and deadline', () => {
@@ -143,10 +145,13 @@ describe('buildOrdersEmbed', () => {
 });
 
 describe('buildFrontsEmbed', () => {
-  it('[SUCCESS] says there is no front when there is none', () => {
-    expect(
-      buildFrontsEmbed({ fronts: [], players: '0' }).toJSON().description,
-    ).toBe('No hay ningún frente activo por ahora.');
+  it('[SUCCESS] says there is no front when there is none, with only the source in the footer', () => {
+    const embed = buildFrontsEmbed({ fronts: [], players: '0' }).toJSON();
+
+    expect(embed.description).toBe('No hay ningún frente activo por ahora.');
+    expect(embed.footer?.text).toBe(
+      'Datos de helldivers2.dev',
+    );
   });
 
   it('[SUCCESS] ranks the fronts with a mark, the enemy icon, sector and progress', () => {
@@ -174,7 +179,9 @@ describe('buildFrontsEmbed', () => {
     expect(embed.description).toBe(
       '🥇 🤖 **Meridia** · Sector Alfa\n40 %  ·  👥 1.000\n\n🥈 🪲 **Hellmire** · Sector Beta\n10 %  ·  👥 500',
     );
-    expect(embed.footer?.text).toBe('👥 1.500 Helldivers en combate');
+    expect(embed.footer?.text).toBe(
+      '👥 1.500 Helldivers en combate · Datos de helldivers2.dev',
+    );
     expect(embed.image?.url).toBe('https://img/x.jpg');
   });
 
@@ -200,8 +207,9 @@ describe('buildStationEmbed', () => {
     );
   });
 
-  it('[SUCCESS] shows the planet, the vote and the actions with their state', () => {
+  it('[SUCCESS] shows the planet, the vote and the actions with their state, and the sources', () => {
     const embed = buildStationEmbed({
+      image: 'https://img/x.jpg',
       planet: 'Super Tierra',
       electionEnds: '<t:2:R>',
       actions: [
@@ -229,6 +237,9 @@ describe('buildStationEmbed', () => {
       { name: '🔴 Cañón', value: 'Sin descripción\n🔄 Disponible <t:4:R>' },
       { name: '🟡 Radar', value: 'Detecta' },
     ]);
+    expect(embed.footer?.text).toBe(
+      'Datos de helldivers2.dev',
+    );
   });
 
   it('[SUCCESS] shows only the actions when the planet is unknown', () => {

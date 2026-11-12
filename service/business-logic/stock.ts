@@ -2,10 +2,10 @@ import { formatCompact, formatMoney, formatPercent } from '../helper/money';
 import { findTicker, getQuote, quoteUrl } from '../integrations/yahoo';
 import type { Quote } from '../integrations/types/yahoo.types';
 import type { MarketEmbedData, MarketEmbedField } from './types/market.types';
-import { NOT_ADVICE, trendOf } from './market';
+import { trendOf } from './market';
 import { discordTimestamp } from '../helper/date';
 
-const SOURCE = `Fuente: Yahoo Finance. Los precios pueden venir con retraso. ${NOT_ADVICE}`;
+const SOURCE = 'Datos de Yahoo Finance';
 
 const KIND_LABELS: Record<string, string> = {
   EQUITY: 'Acción',

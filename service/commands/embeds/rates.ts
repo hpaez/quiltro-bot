@@ -5,9 +5,7 @@ import type {
 } from '../../business-logic/types/rates.types';
 
 const COLOR = 0xd52b1e;
-const SOURCE = 'Fuente: mindicador.cl (Banco Central de Chile y SII)';
-const DISCLAIMER =
-  'El dólar observado es referencial: en bancos y casas de cambio el valor puede variar.';
+const SOURCE = 'Datos de Banco Central de Chile y SII';
 
 /**
  * Builds the embed with the Chilean indicators.
@@ -27,7 +25,7 @@ export function buildRatesEmbed(data: RatesEmbedData): EmbedBuilder {
         inline: true,
       })),
     )
-    .setFooter({ text: `${SOURCE}\n${DISCLAIMER}` });
+    .setFooter({ text: SOURCE });
 }
 
 /**
@@ -46,5 +44,5 @@ export function buildConversionEmbed(data: ConversionEmbedData): EmbedBuilder {
         `-# ${data.rate}${data.date ? ` · valores al ${data.date}` : ''}`,
       ].join('\n'),
     )
-    .setFooter({ text: `${SOURCE}\n${DISCLAIMER}` });
+    .setFooter({ text: SOURCE });
 }

@@ -12,7 +12,7 @@ import type { ShipmentHealth, TrackingEmbedData } from './types/tracking.types';
 
 const CARRIER_NAME = '📦 Blue Express';
 const SOURCE =
-  'Fuente: página de seguimiento de Blue Express. Los datos pueden cambiar.';
+  'Datos de la página de seguimiento de Blue Express. Los datos pueden cambiar.';
 const MAX_EVENTS = 5;
 const MAX_EVENTS_LENGTH = 950;
 const DONE = '✅';

@@ -33,7 +33,7 @@ const MAX_LISTED = 8;
 
 const MAX_UPDATE_LENGTH = 200;
 
-const STATUSPAGE_SOURCE = 'Fuente: página de estado oficial del servicio.';
+const STATUSPAGE_SOURCE = 'Datos de la página de estado oficial del servicio.';
 const PROBE_SOURCE =
   'Este servicio no tiene una API de estado: solo compruebo que su sitio responda, así que un fallo parcial puede no verse.';
 const UNKNOWN_NOTE =

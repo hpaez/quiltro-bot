@@ -135,8 +135,7 @@ describe('getLatestEarthquakes', () => {
         '[Ver detalle](https://example.test/event/1)',
       ],
     });
-    expect(source).toContain('USGS');
-    expect(source).toContain('preliminares');
+    expect(source).toContain('Datos de Servicio Geológico de EE. UU.');
   });
 
   it('[SUCCESS] understands the Spanish directions of the CSN and decimal commas', async () => {

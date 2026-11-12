@@ -1,6 +1,7 @@
 import { EmbedBuilder } from 'discord.js';
 import type {
   BossSpawn,
+  DealPage,
   FreeGamePage,
 } from '../../business-logic/types/feeds.types';
 import type { Feed } from '../../database/types/feeds-store.types';
@@ -9,9 +10,11 @@ import type {
   EpicGame,
 } from '../../integrations/types/epicgames.types';
 import type { SteamDeal } from '../../integrations/types/cheapshark.types';
+import type { SteamGame } from '../../integrations/types/steam.types';
 import type { TwitchStream } from '../../integrations/types/twitch.types';
 import { discordTimestamp } from '../../helper/date';
-import { shorten } from '../../helper/string';
+import { formatNumber, formatPrice } from '../../helper/price';
+import { joinOrFallback, shorten } from '../../helper/string';
 
 const COLORS = {
   epic: 0x2a2a2a,
@@ -24,6 +27,20 @@ const TITLE_LENGTH = 250;
 const DESCRIPTION_LENGTH = 600;
 const NOT_AVAILABLE = 'N/D';
 const EPIC_STORE_URL = 'https://store.epicgames.com/es-ES/free-games';
+const STEAM_SPECIALS_URL = 'https://store.steampowered.com/specials';
+const METACRITIC_GOOD = 75;
+const METACRITIC_MIXED = 50;
+const REVIEW_LABELS: Record<string, [string, string]> = {
+  'Overwhelmingly Positive': ['🏆', 'Extremadamente positivas'],
+  'Very Positive': ['👍', 'Muy positivas'],
+  'Positive': ['👍', 'Positivas'],
+  'Mostly Positive': ['🙂', 'Mayormente positivas'],
+  'Mixed': ['😐', 'Variadas'],
+  'Mostly Negative': ['🙁', 'Mayormente negativas'],
+  'Negative': ['👎', 'Negativas'],
+  'Very Negative': ['👎', 'Muy negativas'],
+  'Overwhelmingly Negative': ['💀', 'Extremadamente negativas'],
+};
 const KIND_NAMES = {
   youtube: '📺 YouTube',
   twitch: '🟣 Twitch',
@@ -124,7 +141,7 @@ export function buildFreeGamePageEmbed(
         inline: true,
       },
     )
-    .setFooter({ text: `Juego ${position} de ${total} · Fuente: Epic Games` });
+    .setFooter({ text: `Juego ${position} de ${total} · Datos de Epic Games` });
 
   if (game.description) {
     embed.setDescription(shorten(game.description, DESCRIPTION_LENGTH));
@@ -165,45 +182,131 @@ export function buildFreeGameEmbed(game: EpicGame): EmbedBuilder {
 }
 
 /**
- * @param deals - Games on sale in Steam.
- * @param maxPrice - The most they can cost, in dollars.
- * @returns The embed of `/deals`.
+ * Writes the discount of a deal: in Chilean pesos when the Steam store of Chile has the
+ * price, otherwise in dollars as CheapShark tells it.
+ *
+ * @param deal - The deal.
+ * @param details - The game in the Steam store of Chile, when Steam told.
+ * @returns The old price struck through, the new one and the discount.
  */
-export function buildDealsEmbed(
-  deals: SteamDeal[],
-  maxPrice: number,
-): EmbedBuilder {
-  const embed = new EmbedBuilder()
-    .setColor(COLORS.steam)
-    .setTitle(`🏷️ Ofertas de Steam hasta ${dollars(maxPrice)}`)
-    .setFooter({ text: 'Precios en dólares · datos de CheapShark' });
-  if (deals.length === 0) {
-    return embed.setDescription('No encontré ofertas con ese precio.');
+function discountText(deal: SteamDeal, details: SteamGame | undefined): string {
+  if (details && details.final > 0 && details.discount > 0) {
+    return (
+      `~~${formatPrice(details.initial / 100)}~~ → **${formatPrice(details.final / 100)}** ` +
+      `(-${details.discount}%)`
+    );
   }
 
-  const [first] = deals;
-  if (first?.thumbnailUrl) {
-    embed.setThumbnail(first.thumbnailUrl);
+  return `~~${dollars(deal.normalPrice)}~~ → **${dollars(deal.salePrice)}** (-${deal.savings}%)`;
+}
+
+/**
+ * Writes what the Steam reviews say, in Spanish.
+ *
+ * @param deal - The deal.
+ * @returns The category of the reviews with its share and count, or `N/D`.
+ */
+function reviewsText(deal: SteamDeal): string {
+  if (!deal.ratingText) {
+    return NOT_AVAILABLE;
   }
 
-  return embed.setDescription(
-    deals
-      .map(deal => {
-        const extras = [
-          deal.ratingText,
-          deal.metacriticScore
-            ? `Metacritic ${deal.metacriticScore}`
-            : undefined,
-        ].filter(Boolean);
+  const [emoji, label] = REVIEW_LABELS[deal.ratingText] ?? [
+    '💬',
+    deal.ratingText,
+  ];
+  const detail =
+    deal.ratingPercent !== undefined && deal.ratingCount !== undefined
+      ? `\n${deal.ratingPercent}% de ${formatNumber(deal.ratingCount, 0)} reseñas`
+      : '';
 
-        return (
-          `• **[${shorten(deal.title, 60)}](${deal.url})** — ${dollars(deal.salePrice)} ` +
-          `(~~${dollars(deal.normalPrice)}~~, -${deal.savings}%)` +
-          (extras.length > 0 ? `\n  ${extras.join(' · ')}` : '')
-        );
-      })
-      .join('\n'),
-  );
+  return `${emoji} **${label}**${detail}`;
+}
+
+/**
+ * @param score - The score of Metacritic, when there is one.
+ * @returns The score with a color like the one of Metacritic, or `N/D`.
+ */
+function metacriticText(score: number | undefined): string {
+  if (score === undefined) {
+    return NOT_AVAILABLE;
+  }
+  if (score >= METACRITIC_GOOD) {
+    return `🟩 **${score}**/100`;
+  }
+  if (score >= METACRITIC_MIXED) {
+    return `🟨 **${score}**/100`;
+  }
+
+  return `🟥 **${score}**/100`;
+}
+
+/**
+ * Builds one page of `/deals`: a game on sale with its synopsis, discount, who makes it,
+ * its reviews, its score in Metacritic and its picture.
+ *
+ * @param page - The deal and its details.
+ * @returns The embed of the page.
+ */
+export function buildDealPageEmbed({
+  maxPrice,
+  index,
+  total,
+  deal,
+  details,
+}: DealPage): EmbedBuilder {
+  const embed = new EmbedBuilder().setColor(COLORS.steam).setAuthor({
+    name: `Ofertas de Steam hasta ${dollars(maxPrice)}`,
+    url: STEAM_SPECIALS_URL,
+  });
+  if (!deal) {
+    return embed
+      .setTitle('🏷️ Ofertas de Steam')
+      .setDescription('No encontré ofertas con ese precio.');
+  }
+
+  embed
+    .setTitle(shorten(details?.name ?? deal.title, TITLE_LENGTH))
+    .setURL(deal.url)
+    .setDescription(
+      details?.description
+        ? shorten(details.description, DESCRIPTION_LENGTH)
+        : null,
+    )
+    .addFields(
+      { name: 'Descuento', value: discountText(deal, details) },
+      {
+        name: 'Desarrollador',
+        value: joinOrFallback(details?.developers, NOT_AVAILABLE),
+        inline: true,
+      },
+      {
+        name: 'Distribuidor',
+        value: joinOrFallback(details?.publishers, NOT_AVAILABLE),
+        inline: true,
+      },
+      {
+        name: 'Géneros',
+        value: joinOrFallback(details?.genres, NOT_AVAILABLE),
+        inline: true,
+      },
+      { name: 'Reseñas de Steam', value: reviewsText(deal), inline: true },
+      {
+        name: 'Metacritic',
+        value: metacriticText(deal.metacriticScore),
+        inline: true,
+      },
+    )
+    .setFooter({
+      text: `Oferta ${index + 1} de ${total} · Datos de Steam y CheapShark`,
+    });
+
+  const image = details?.headerImage ?? deal.thumbnailUrl;
+  if (image) {
+    embed.setImage(image);
+  }
+
+  return embed;
 }
 
 /**

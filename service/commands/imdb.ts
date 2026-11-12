@@ -23,7 +23,7 @@ function buildImdbEmbed(movie: ImdbEmbedData): EmbedBuilder {
     })
     .addFields(movie.fields)
     .setFooter({
-      text: 'Fuente: IMDb y JustWatch. Uso personal, no comercial.',
+      text: 'Datos de IMDb',
     });
 
   if (movie.description) {
@@ -46,12 +46,7 @@ export const { data, execute } = defineSearchCommand({
     return {
       embeds: [buildImdbEmbed(movie)],
       components: [
-        buildLinkRow(
-          { emoji: '⭐', label: 'Ver en IMDb', url: movie.url },
-          ...(movie.justWatchUrl
-            ? [{ emoji: '🍿', label: 'Dónde verla', url: movie.justWatchUrl }]
-            : []),
-        ),
+        buildLinkRow({ emoji: '⭐', label: 'Ver en IMDb', url: movie.url }),
       ],
     };
   },

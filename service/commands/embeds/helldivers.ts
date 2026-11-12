@@ -9,25 +9,38 @@ import type {
 const COLOR = 0xffe710;
 const MAX_DESCRIPTION_LENGTH = 4096;
 const MAX_FIELD_LENGTH = 1024;
+const WAR_SOURCE = 'Datos de helldivers2.dev';
 
 /**
- * Starts an embed with what every Helldivers embed shares: color, author and banner.
+ * Starts an embed with what every Helldivers embed shares: color, author, banner and
+ * where its data comes from.
  *
  * @param title - Title of the embed.
  * @param image - Banner of the game, when it could be fetched.
+ * @param note - A line to show above the sources in the footer (optional).
  * @returns The embed, ready to be filled.
  */
-function baseEmbed(title: string, image?: string): EmbedBuilder {
+function baseEmbed(title: string, image?: string, note?: string): EmbedBuilder {
+  const sources = note ? `${note} · ${WAR_SOURCE}` : WAR_SOURCE
   const embed = new EmbedBuilder()
     .setColor(COLOR)
     .setAuthor({ name: 'Helldivers 2' })
-    .setTitle(title);
+    .setTitle(title)
+    .setFooter({ text: sources });
 
   if (image) {
     embed.setImage(image);
   }
+
   return embed;
 }
+
+/**
+ * @param players - How many Helldivers are playing, already formatted.
+ * @returns The line of the footer with the players.
+ */
+const playersLine = (players: string): string =>
+  `👥 ${players} Helldivers en combate`;
 
 /**
  * Writes one Major Order as a section of the description: a heading, the
@@ -67,16 +80,18 @@ function buildOrderSection(order: MajorOrderEmbedData): string {
  * @returns The embed ready to be sent.
  */
 export function buildOrdersEmbed(status: HelldiversEmbedData): EmbedBuilder {
-  return baseEmbed('Órdenes Mayores', status.image)
-    .setDescription(
-      status.orders.length
-        ? status.orders
-            .map(buildOrderSection)
-            .join('\n\n')
-            .slice(0, MAX_DESCRIPTION_LENGTH)
-        : 'Super Tierra no ha emitido ninguna Orden Mayor por ahora.',
-    )
-    .setFooter({ text: `👥 ${status.players} Helldivers en combate` });
+  return baseEmbed(
+    'Órdenes Mayores',
+    status.image,
+    playersLine(status.players),
+  ).setDescription(
+    status.orders.length
+      ? status.orders
+          .map(buildOrderSection)
+          .join('\n\n')
+          .slice(0, MAX_DESCRIPTION_LENGTH)
+      : 'Super Tierra no ha emitido ninguna Orden Mayor por ahora.',
+  );
 }
 
 const RANK_MARKS = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣'];
@@ -92,7 +107,11 @@ const RANK_MARKS = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣', '7�
 export function buildFrontsEmbed(
   status: HelldiversFrontsEmbedData,
 ): EmbedBuilder {
-  const embed = baseEmbed('Frentes de la guerra', status.image);
+  const embed = baseEmbed(
+    'Frentes de la guerra',
+    status.image,
+    status.fronts.length ? playersLine(status.players) : undefined,
+  );
 
   if (!status.fronts.length) {
     return embed.setDescription('No hay ningún frente activo por ahora.');
@@ -103,9 +122,9 @@ export function buildFrontsEmbed(
       `${RANK_MARKS[index] ?? '▪️'} ${front.enemy.split(' ')[0]} **${front.name}** · ${front.sector}\n${front.progress}  ·  👥 ${front.players}`,
   );
 
-  return embed
-    .setDescription(sections.join('\n\n').slice(0, MAX_DESCRIPTION_LENGTH))
-    .setFooter({ text: `👥 ${status.players} Helldivers en combate` });
+  return embed.setDescription(
+    sections.join('\n\n').slice(0, MAX_DESCRIPTION_LENGTH),
+  );
 }
 
 const ACTION_STATES = {

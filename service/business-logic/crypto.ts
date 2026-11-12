@@ -4,10 +4,10 @@ import { coinUrl, findCoin } from '../integrations/coinmarketcap';
 import { getQuote } from '../integrations/yahoo';
 import type { Ticker } from '../integrations/types/yahoo.types';
 import type { MarketEmbedData, MarketEmbedField } from './types/market.types';
-import { NOT_ADVICE, trendOf } from './market';
+import { trendOf } from './market';
 import { discordTimestamp } from '../helper/date';
 
-const SOURCE = `Fuente: CoinMarketCap. El precio en pesos usa el tipo de cambio de Yahoo Finance, es aproximado. ${NOT_ADVICE}`;
+const SOURCE = 'Datos de CoinMarketCap';
 
 const USD_CLP: Ticker = {
   symbol: 'USDCLP=X',

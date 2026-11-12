@@ -18,5 +18,3 @@ export function trendOf(change: number | undefined): Trend {
     ? { icon: '📈', color: UP_COLOR }
     : { icon: '📉', color: DOWN_COLOR };
 }
-
-export const NOT_ADVICE = 'Información referencial, no es asesoría financiera.';

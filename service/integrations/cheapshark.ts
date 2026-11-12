@@ -65,18 +65,24 @@ export function getSteamDeals(
 
         const appId = stringOf(deal.steamAppID);
         const metacritic = amount(deal.metacriticScore);
+        const ratingCount = amount(deal.steamRatingCount);
         return [
           {
             title,
             salePrice,
             normalPrice,
             savings: Math.round(amount(deal.savings) ?? 0),
+            steamAppId: appId,
             url: appId
               ? `${STEAM_APP_URL}/${appId}`
               : `${REDIRECT_URL}?dealID=${encodeURIComponent(dealId)}`,
             thumbnailUrl: stringOf(deal.thumb),
             metacriticScore: metacritic === 0 ? undefined : metacritic,
             ratingText: stringOf(deal.steamRatingText),
+            ratingPercent: ratingCount
+              ? amount(deal.steamRatingPercent)
+              : undefined,
+            ratingCount: ratingCount === 0 ? undefined : ratingCount,
           },
         ];
       });

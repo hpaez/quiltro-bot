@@ -25,6 +25,8 @@ const deal = (overrides: Record<string, unknown> = {}) => ({
   steamAppID: '12345',
   metacriticScore: '88',
   steamRatingText: 'Very Positive',
+  steamRatingPercent: '92',
+  steamRatingCount: '12345',
   thumb: 'https://img.test/thumb.jpg',
   ...overrides,
 });
@@ -79,17 +81,25 @@ describe('getSteamDeals', () => {
         salePrice: 4.99,
         normalPrice: 19.99,
         savings: 75,
+        steamAppId: '12345',
         url: 'https://store.steampowered.com/app/12345',
         thumbnailUrl: 'https://img.test/thumb.jpg',
         metacriticScore: 88,
         ratingText: 'Very Positive',
+        ratingPercent: 92,
+        ratingCount: 12345,
       },
     ]);
   });
 
   it('[SUCCESS] links to the redirect when there is no Steam id, and drops what is incomplete', async () => {
     serve([
-      deal({ steamAppID: undefined, metacriticScore: '0', savings: undefined }),
+      deal({
+        steamAppID: undefined,
+        metacriticScore: '0',
+        savings: undefined,
+        steamRatingCount: '0',
+      }),
       deal({ title: undefined }),
       deal({ dealID: undefined }),
       deal({ salePrice: 'free' }),
@@ -101,9 +111,12 @@ describe('getSteamDeals', () => {
 
     expect(deals).toHaveLength(1);
     expect(deals[0]).toMatchObject({
+      steamAppId: undefined,
       url: 'https://www.cheapshark.com/redirect?dealID=abc%2Fdef',
       metacriticScore: undefined,
       savings: 0,
+      ratingPercent: undefined,
+      ratingCount: undefined,
     });
   });
 

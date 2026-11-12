@@ -34,7 +34,7 @@ describe('buildMarketEmbed', () => {
       description: 'Precio',
       color: 0x123456,
       fields: [{ name: 'Alto', value: '$1', inline: true }],
-      source: 'Fuente: Yahoo',
+      source: 'Datos de Yahoo',
     }).toJSON();
 
     expect(embed).toMatchObject({
@@ -43,7 +43,7 @@ describe('buildMarketEmbed', () => {
       description: 'Precio',
       color: 0x123456,
       fields: [{ name: 'Alto', value: '$1', inline: true }],
-      footer: { text: 'Fuente: Yahoo' },
+      footer: { text: 'Datos de Yahoo' },
     });
   });
 });
@@ -54,7 +54,7 @@ describe('buildShoppingEmbed', () => {
     description: 'Ofertas',
     color: 0xabcdef,
     fields: [{ name: 'Tienda', value: 'Producto' }],
-    source: 'Fuente: SoloTodo',
+    source: 'Datos de SoloTodo',
   };
 
   it('[SUCCESS] shows the offers without a link when there is none', () => {
@@ -63,7 +63,7 @@ describe('buildShoppingEmbed', () => {
     expect(embed).toMatchObject({
       title: 'SoloTodo',
       description: 'Ofertas',
-      footer: { text: 'Fuente: SoloTodo' },
+      footer: { text: 'Datos de SoloTodo' },
     });
     expect(embed.url).toBeUndefined();
   });

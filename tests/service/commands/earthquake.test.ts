@@ -13,7 +13,7 @@ const quakes = (maxMagnitude: number) => ({
   items: [
     { title: 'M 4.5 · Coquimbo', lines: ['Hace 2 horas', 'Profundidad 30 km'] },
   ],
-  source: 'Fuente: USGS',
+  source: 'Datos de USGS',
 });
 
 describe('/earthquake command', () => {
@@ -102,6 +102,6 @@ describe('buildEarthquakesEmbed', () => {
     expect(embed.fields).toEqual([
       { name: 'M 4.5 · Coquimbo', value: 'Hace 2 horas\nProfundidad 30 km' },
     ]);
-    expect(embed.footer?.text).toBe('Fuente: USGS');
+    expect(embed.footer?.text).toBe('Datos de USGS');
   });
 });

@@ -1,6 +1,7 @@
 import type { Feed } from '../../database/types/feeds-store.types';
 import type { EpicGame } from '../../integrations/types/epicgames.types';
 import type { SteamDeal } from '../../integrations/types/cheapshark.types';
+import type { SteamGame } from '../../integrations/types/steam.types';
 import type { TwitchStream } from '../../integrations/types/twitch.types';
 import type { YoutubeFeedVideo } from '../../integrations/types/youtube.types';
 
@@ -61,12 +62,18 @@ export interface BossSettings {
   minutes: number;
 }
 
-/** The Steam deals found under a price. */
-export interface SteamDealsResult {
+/** One deal of Steam with its details, a page of `/deals`. */
+export interface DealPage {
   /** The most a game could cost, in US dollars. */
   maxPrice: number;
-  /** The deals, the best first. */
-  deals: SteamDeal[];
+  /** The page on screen, from 0. */
+  index: number;
+  /** How many deals were found. */
+  total: number;
+  /** The deal of the page; `undefined` when nothing is on sale under the price. */
+  deal: SteamDeal | undefined;
+  /** The game in the Steam store of Chile; `undefined` when Steam did not tell. */
+  details: SteamGame | undefined;
 }
 
 /** A free game and the window it is free in, enough to tell one giveaway from another. */
