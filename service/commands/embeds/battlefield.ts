@@ -40,7 +40,7 @@ const VIEW_TITLES: Readonly<
 function baseEmbed(data: BattlefieldEmbedBase): EmbedBuilder {
   const embed = new EmbedBuilder()
     .setColor(data.color)
-    .setAuthor({ name: data.game })
+    .setAuthor({ name: data.game, iconURL: data.gameIcon })
     .setTitle(data.title)
     .setFooter({ text: FOOTER });
 

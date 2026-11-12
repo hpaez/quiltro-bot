@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { logger } from '../helper/logger';
 import { createPreMigrationBackup } from './backup';
 import { migrate, migrations, schemaVersion } from './migrations';
-import type { OpenOptions } from './types/connection.types';
+import type { CountDbRow, OpenOptions } from './types/connection.types';
 
 export const IN_MEMORY = ':memory:';
 
@@ -18,7 +18,7 @@ const hasTables = (db: DatabaseSync): boolean =>
   (
     db
       .prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table'")
-      .get() as { n: number }
+      .get() as unknown as CountDbRow
   ).n > 0;
 
 /**

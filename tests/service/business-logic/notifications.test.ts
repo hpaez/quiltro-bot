@@ -15,16 +15,14 @@ import {
   UpstreamError,
   UserError,
 } from '../../../service/helper/errors';
-import { getEpicFreeGames } from '../../../service/integrations/epic';
+import { getEpicFreeGames } from '../../../service/integrations/epicgames';
 import {
   getTwitchStreams,
   getTwitchUser,
   isTwitchConfigured,
 } from '../../../service/integrations/twitch';
-import type {
-  EpicGame,
-  TwitchStream,
-} from '../../../service/integrations/types/feeds.types';
+import type { EpicGame } from '../../../service/integrations/types/epicgames.types';
+import type { TwitchStream } from '../../../service/integrations/types/twitch.types';
 import type { YoutubeFeedVideo } from '../../../service/integrations/types/youtube.types';
 import {
   getYoutubeFeed,
@@ -35,7 +33,7 @@ import { closeMemoryStores, useMemoryStores } from '../../support/database';
 vi.mock('../../../service/database', () =>
   import('../../support/database.js').then(module => module.databaseMock()),
 );
-vi.mock('../../../service/integrations/epic');
+vi.mock('../../../service/integrations/epicgames');
 vi.mock('../../../service/integrations/twitch');
 vi.mock('../../../service/integrations/youtube');
 vi.mock('../../../service/helper/logger', () => ({

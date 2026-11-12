@@ -5,39 +5,23 @@ import {
   EmbedBuilder,
 } from 'discord.js';
 import type {
-  EventSummary,
   LeaderboardEntry,
   RankCard,
   WelcomeSettings,
 } from '../../business-logic/types/community.types';
-import type { Reminder } from '../../database/types/community-store.types';
 import { discordTimestamp } from '../../helper/date';
 import { shorten } from '../../helper/string';
-import type { ServerProfile, UserProfile } from '../types/community.types';
-import {
-  RSVP_BUTTON_PREFIX,
-  ROLE_BUTTON_PREFIX,
+import type {
+  RoleMenuOption,
+  ServerProfile,
+  UserProfile,
 } from '../types/community.types';
+import { ROLE_BUTTON_PREFIX } from '../types/community.types';
 
 const COLOR = 0x5865f2;
 const BAR_WIDTH = 12;
-const NAMES_SHOWN = 25;
 const ROLES_SHOWN = 15;
 const BUTTON_LABEL_LENGTH = 80;
-
-/**
- * @param ids - Ids of users.
- * @returns Their mentions (which an embed shows without notifying anyone), or a dash.
- */
-function mentions(ids: string[]): string {
-  if (ids.length === 0) {
-    return '—';
-  }
-
-  const shown = ids.slice(0, NAMES_SHOWN).map(id => `<@${id}>`);
-  const more = ids.length - shown.length;
-  return more > 0 ? `${shown.join(' ')} y ${more} más` : shown.join(' ');
-}
 
 /**
  * @param card - How a member is doing.
@@ -92,115 +76,6 @@ export function buildLeaderboardEmbed(
 }
 
 /**
- * @param reminders - The reminders of a user.
- * @returns The embed of `/remind list`.
- */
-export function buildReminderListEmbed(reminders: Reminder[]): EmbedBuilder {
-  const lines = reminders.map(
-    reminder =>
-      `\`#${reminder.id}\` ${discordTimestamp(reminder.dueAt, 'R')} · ${shorten(reminder.text, 80)}`,
-  );
-
-  return new EmbedBuilder()
-    .setColor(COLOR)
-    .setTitle('⏰ Tus recordatorios')
-    .setDescription(
-      lines.join('\n') ||
-        '_No tienes recordatorios. Crea uno con `/remind set`._',
-    )
-    .setFooter({ text: 'Cancela uno con /remind cancel' });
-}
-
-/**
- * @param summary - An event and its answers.
- * @returns The embed that shows the event.
- */
-export function buildEventEmbed(summary: EventSummary): EmbedBuilder {
-  const { event, yes, maybe, no } = summary;
-  const going =
-    event.capacity === null
-      ? `${yes.length}`
-      : `${yes.length}/${event.capacity}`;
-
-  const embed = new EmbedBuilder()
-    .setColor(event.cancelled ? 0x808080 : COLOR)
-    .setTitle(`${event.cancelled ? '🚫 CANCELADO · ' : '📅 '}${event.title}`)
-    .addFields(
-      {
-        name: 'Cuándo',
-        value: `${discordTimestamp(event.startsAt, 'f')} (${discordTimestamp(event.startsAt, 'R')})`,
-      },
-      { name: `✅ Van (${going})`, value: mentions(yes), inline: true },
-      {
-        name: `❔ Tal vez (${maybe.length})`,
-        value: mentions(maybe),
-        inline: true,
-      },
-      { name: `❌ No van (${no.length})`, value: mentions(no), inline: true },
-    )
-    .setFooter({ text: `Evento #${event.id}` });
-  if (event.description) {
-    embed.setDescription(event.description);
-  }
-
-  return embed;
-}
-
-/**
- * @param eventId - The event.
- * @param disabled - Whether the buttons cannot be pressed (a cancelled event).
- * @returns The three buttons that answer an event.
- */
-export function buildEventButtons(
-  eventId: number,
-  disabled = false,
-): ActionRowBuilder<ButtonBuilder> {
-  /**
-   * @param answer - What the button answers (`yes`, `maybe`, `no`).
-   * @param label - Text of the button.
-   * @param style - Color of the button.
-   * @returns The button of that answer to the event.
-   */
-  const button = (answer: string, label: string, style: ButtonStyle) =>
-    new ButtonBuilder()
-      .setCustomId(`${RSVP_BUTTON_PREFIX}${eventId}:${answer}`)
-      .setLabel(label)
-      .setStyle(style)
-      .setDisabled(disabled);
-
-  return new ActionRowBuilder<ButtonBuilder>().addComponents(
-    button('yes', '✅ Voy', ButtonStyle.Success),
-    button('maybe', '❔ Tal vez', ButtonStyle.Secondary),
-    button('no', '❌ No voy', ButtonStyle.Danger),
-  );
-}
-
-/**
- * @param summary - An event and its answers.
- * @returns The message of the event, with its buttons.
- */
-export const buildEventMessage = (summary: EventSummary) => ({
-  embeds: [buildEventEmbed(summary)],
-  components: [buildEventButtons(summary.event.id, summary.event.cancelled)],
-});
-
-/**
- * @param summaries - The events that have not started.
- * @returns The embed of `/event list`.
- */
-export function buildEventListEmbed(summaries: EventSummary[]): EmbedBuilder {
-  const lines = summaries.map(
-    ({ event, yes }) =>
-      `\`#${event.id}\` **${shorten(event.title, 60)}** · ${discordTimestamp(event.startsAt, 'f')} · ✅ ${yes.length}`,
-  );
-
-  return new EmbedBuilder()
-    .setColor(COLOR)
-    .setTitle('📅 Próximos eventos')
-    .setDescription(lines.join('\n') || '_No hay eventos agendados._');
-}
-
-/**
  * @param title - Title of the menu.
  * @param description - What it says, if the creator wrote something.
  * @param roles - The roles it gives, in the order of the buttons (up to five).
@@ -209,7 +84,7 @@ export function buildEventListEmbed(summaries: EventSummary[]): EmbedBuilder {
 export function buildRoleMenuMessage(
   title: string,
   description: string | null,
-  roles: { id: string; name: string }[],
+  roles: RoleMenuOption[],
 ) {
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
     roles.map(role =>

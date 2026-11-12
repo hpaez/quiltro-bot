@@ -2,6 +2,7 @@ import { getModerationStore } from '../database';
 import { config } from '../helper/config';
 import { UserError } from '../helper/errors';
 import { askGemini } from '../integrations/gemini';
+import type { AiAnswer, AiRequest } from './types/ai.types';
 
 export const MAX_QUESTION = 1000;
 export const COOLDOWN_MS = 10_000;
@@ -22,11 +23,7 @@ export function clearCooldowns(): void {
  * @throws {UserError} When the AI is not set up, the question is empty or long, the person asks too fast or ran out of questions for today, or Google refuses.
  * @throws {UpstreamError} When the API fails.
  */
-export async function askAi(request: {
-  userId: string;
-  question: string;
-  now: number;
-}): Promise<{ answer: string; used: number; limit: number }> {
+export async function askAi(request: AiRequest): Promise<AiAnswer> {
   if (!config.GEMINI_API_KEY) {
     throw new UserError(
       '🤖 La IA no está activada: el dueño del bot debe poner GEMINI_API_KEY (gratis en Google AI Studio).',

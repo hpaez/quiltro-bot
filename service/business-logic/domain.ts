@@ -15,6 +15,7 @@ import type {
   DomainLinkEmbedData,
   DomainSectionEmbedData,
 } from './types/domain.types';
+import type { DomainSection } from './types/domain.types';
 
 const MAX_DOMAIN_LENGTH = 253;
 const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
@@ -174,10 +175,7 @@ function listRecords(label: string, records: string[]): string[] {
  * @param hasDns - Whether the domain has any DNS record.
  * @returns The block and how worrying the expiration is.
  */
-function buildRegistration(
-  rdap: RdapResult,
-  hasDns: boolean,
-): { section: DomainSectionEmbedData; alert: DomainAlert } {
+function buildRegistration(rdap: RdapResult, hasDns: boolean): DomainSection {
   const name = '📋 Registro';
 
   if (rdap.kind === 'unavailable') {
@@ -265,7 +263,7 @@ function buildDns(dns: DnsRecords): DomainSectionEmbedData {
 function buildCertificate(
   certificate: CertificateInfo | undefined,
   issue: CertificateIssue | undefined,
-): { section: DomainSectionEmbedData; alert: DomainAlert } {
+): DomainSection {
   const name = '🔒 Certificado TLS';
 
   if (!certificate) {

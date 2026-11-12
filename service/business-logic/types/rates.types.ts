@@ -40,3 +40,13 @@ export interface ConversionEmbedData {
 
 /** Currencies that need an indicator to know their value in pesos. */
 export type IndicatorCurrency = Exclude<Currency, typeof Currency.Clp>;
+
+/** One line of the rates embed: which indicator and how to write it. */
+export interface RateLine {
+  /** The indicator. */
+  currency: IndicatorCurrency;
+  /** Its name, with its emoji. */
+  label: string;
+  /** Decimals its value is shown with. */
+  decimals: number;
+}

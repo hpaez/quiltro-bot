@@ -50,20 +50,20 @@ describe('buildMarketEmbed', () => {
 
 describe('buildShoppingEmbed', () => {
   const data = {
-    title: 'Knasta',
+    title: 'SoloTodo',
     description: 'Ofertas',
     color: 0xabcdef,
     fields: [{ name: 'Tienda', value: 'Producto' }],
-    source: 'Fuente: Knasta',
+    source: 'Fuente: SoloTodo',
   };
 
   it('[SUCCESS] shows the offers without a link when there is none', () => {
     const embed = buildShoppingEmbed(data).toJSON();
 
     expect(embed).toMatchObject({
-      title: 'Knasta',
+      title: 'SoloTodo',
       description: 'Ofertas',
-      footer: { text: 'Fuente: Knasta' },
+      footer: { text: 'Fuente: SoloTodo' },
     });
     expect(embed.url).toBeUndefined();
   });
@@ -72,8 +72,8 @@ describe('buildShoppingEmbed', () => {
     expect(
       buildShoppingEmbed({
         ...data,
-        url: 'https://knasta.cl/results?q=x',
+        url: 'https://solotodo.cl/search?q=x',
       }).toJSON().url,
-    ).toBe('https://knasta.cl/results?q=x');
+    ).toBe('https://solotodo.cl/search?q=x');
   });
 });

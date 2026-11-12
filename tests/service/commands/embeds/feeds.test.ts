@@ -5,15 +5,14 @@ import {
   buildDealsEmbed,
   buildFeedListEmbed,
   buildFreeGameEmbed,
+  buildFreeGamePageEmbed,
   buildFreeGamesEmbed,
   buildStreamEmbed,
 } from '../../../../service/commands/embeds/feeds';
 import type { Feed } from '../../../../service/database/types/feeds-store.types';
-import type {
-  EpicGame,
-  SteamDeal,
-  TwitchStream,
-} from '../../../../service/integrations/types/feeds.types';
+import type { EpicGame } from '../../../../service/integrations/types/epicgames.types';
+import type { SteamDeal } from '../../../../service/integrations/types/cheapshark.types';
+import type { TwitchStream } from '../../../../service/integrations/types/twitch.types';
 
 const game = (overrides: Partial<EpicGame> = {}): EpicGame => ({
   id: 'g1',
@@ -48,6 +47,73 @@ const stream = (overrides: Partial<TwitchStream> = {}): TwitchStream => ({
   thumbnailUrl: 'https://img.test/s.jpg',
   startedAt: 1_000_000,
   ...overrides,
+});
+
+describe('buildFreeGamePageEmbed', () => {
+  it('[ERROR] says what Epic does not tell, and goes without synopsis, link and picture', () => {
+    const embed = buildFreeGamePageEmbed(
+      {
+        game: game({
+          seller: undefined,
+          url: undefined,
+          imageUrl: undefined,
+          normalPrice: undefined,
+        }),
+        isFreeNow: true,
+      },
+      1,
+      1,
+    ).toJSON();
+
+    expect(embed.description).toBeUndefined();
+    expect(embed.url).toBeUndefined();
+    expect(embed.image).toBeUndefined();
+    expect(embed.fields?.slice(1).map(field => field.value)).toEqual([
+      'N/D',
+      'N/D',
+      'N/D',
+    ]);
+  });
+
+  it('[SUCCESS] shows a game that is free now with its synopsis and who makes it', () => {
+    const embed = buildFreeGamePageEmbed(
+      {
+        game: game({
+          description: 'A game about games.',
+          developer: 'Dev Studio',
+          publisher: 'Big Publisher',
+        }),
+        isFreeNow: true,
+      },
+      1,
+      3,
+    ).toJSON();
+
+    expect(embed).toMatchObject({
+      title: 'Game One',
+      url: 'https://store.test/g1',
+      description: 'A game about games.',
+      image: { url: 'https://img.test/g1.png' },
+      footer: { text: 'Juego 1 de 3 · Fuente: Epic Games' },
+    });
+    expect(embed.fields?.[0]?.value).toContain('🟢 **Gratis ahora**');
+    expect(embed.fields?.slice(1)).toEqual([
+      { name: 'Desarrollador', value: 'Dev Studio', inline: true },
+      { name: 'Distribuidor', value: 'Big Publisher', inline: true },
+      { name: 'Precio normal', value: '~~$19.99~~', inline: true },
+    ]);
+  });
+
+  it('[SUCCESS] says a game is coming and uses the seller as publisher', () => {
+    const embed = buildFreeGamePageEmbed(
+      { game: game(), isFreeNow: false },
+      2,
+      3,
+    ).toJSON();
+
+    expect(embed.fields?.[0]?.value).toContain('🕒 **Próximamente**');
+    expect(embed.fields?.[2]?.value).toBe('Studio');
+  });
 });
 
 describe('buildFreeGamesEmbed', () => {

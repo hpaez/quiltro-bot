@@ -16,7 +16,7 @@ import {
   getLavalink,
   peekLavalink,
 } from '../integrations/lavalink';
-import { getSpotifyCollection } from '../integrations/spotify-embed';
+import { getSpotifyCollection } from '../integrations/spotify';
 import {
   getYoutubePlaylist,
   getYoutubeVideoInfo,
@@ -33,7 +33,11 @@ import type {
   SkipResult,
 } from './types/music.types';
 import { LEAVE_REASONS } from './types/music.types';
-import type { FoundTracks, ReadableLink } from './types/music.types';
+import type {
+  FoundTracks,
+  ReadableLink,
+  SpotifyLink,
+} from './types/music.types';
 
 const DEFAULT_VOLUME = 100;
 const MAX_QUEUE_SIZE = 500;
@@ -294,7 +298,7 @@ function listOf(
  * @throws {NotFoundError} When it has no songs.
  */
 async function spotifyList(
-  link: Extract<ReadableLink, { kind: 'spotify' }>,
+  link: SpotifyLink,
   userId: string,
 ): Promise<FoundTracks> {
   const collection = await getSpotifyCollection(link.collection, link.id);

@@ -4,7 +4,7 @@ import {
   PermissionFlagsBits,
   SlashCommandBuilder,
 } from 'discord.js';
-import { getFreeGames } from '../business-logic/offers';
+import { getFreeGamePages } from '../business-logic/offers';
 import {
   listFollowed,
   subscribeFreeGames,
@@ -12,6 +12,7 @@ import {
 } from '../business-logic/notifications';
 import { NotFoundError } from '../helper/errors';
 import { buildFreeGamesEmbed } from './embeds/feeds';
+import { buildFreeGamesMessage } from './shared/freegames-message';
 import { requireGuild, requirePermission } from './shared/guild';
 
 const CHANNEL_OPTION = 'channel';
@@ -53,9 +54,9 @@ export const data = new SlashCommandBuilder()
 export async function execute(interaction: ChatInputCommandInteraction) {
   const subcommand = interaction.options.getSubcommand();
   if (subcommand === 'now') {
-    return interaction.editReply({
-      embeds: [buildFreeGamesEmbed(await getFreeGames())],
-    });
+    return interaction.editReply(
+      buildFreeGamesMessage(await getFreeGamePages(), 0),
+    );
   }
 
   const guild = requireGuild(interaction);

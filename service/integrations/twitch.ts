@@ -2,7 +2,11 @@ import { dig, isRecord, numberOf, stringOf } from '../helper/guards';
 import { config } from '../helper/config';
 import { HttpError, http } from '../helper/http';
 import { callUpstream } from '../helper/upstream';
-import type { TwitchStream, TwitchUser } from './types/feeds.types';
+import type {
+  TwitchStream,
+  TwitchToken,
+  TwitchUser,
+} from './types/twitch.types';
 
 const TOKEN_URL = 'https://id.twitch.tv/oauth2/token';
 const API_URL = 'https://api.twitch.tv/helix';
@@ -11,7 +15,7 @@ export const TWITCH_BATCH = 100;
 const TOKEN_MARGIN_MS = 60_000;
 const THUMBNAIL_SIZE = { width: '440', height: '248' };
 
-let token: { value: string; expiresAt: number } | undefined;
+let token: TwitchToken | undefined;
 
 /** @returns Whether the owner gave the bot the keys of a Twitch application. */
 export const isTwitchConfigured = (): boolean =>

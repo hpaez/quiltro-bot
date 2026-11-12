@@ -1,5 +1,3 @@
-import type { ServerEvent } from '../../database/types/community-store.types';
-
 /** What a server chose for its welcome. */
 export interface WelcomeSettings {
   /** Where the welcome goes; without it nobody is welcomed with a message. */
@@ -54,34 +52,32 @@ export interface LeaderboardEntry {
   xp: number;
 }
 
-/** A reminder that was just created. */
-export interface CreatedReminder {
-  id: number;
-  dueAt: number;
+/** What to change in how a server welcomes new members; what is left out stays as it is. */
+export interface WelcomeSettingsChanges {
+  /** Channel of the welcome; `null` turns it off. */
+  channelId?: string | null;
+  /** Text of the welcome; `null` goes back to the default one. */
+  message?: string | null;
+  /** Role given to new members; `null` gives none. */
+  roleId?: string | null;
 }
 
-/** An event and who answered it. */
-export interface EventSummary {
-  event: ServerEvent;
-  yes: string[];
-  maybe: string[];
-  no: string[];
+/** What fills the places of a welcome message. */
+export interface WelcomeValues {
+  /** Goes in `{user}`: the mention of the new member. */
+  user: string;
+  /** Goes in `{server}`: the name of the server. */
+  server: string;
+  /** Goes in `{count}`: how many members the server has now. */
+  count: number;
 }
 
-/** What it takes to create an event from a command. */
-export interface EventRequest {
-  guildId: string;
-  channelId: string;
-  creatorId: string;
-  title: string;
-  /** Written the Chilean way: `25-12-2026 21:30`. */
-  when: string;
-  description: string | null;
-  capacity: number | null;
-}
-
-/** An event that is about to start, and who said they come. */
-export interface EventReminder {
-  event: ServerEvent;
-  going: string[];
+/** Somebody who just joined a server. */
+export interface NewMember {
+  /** Who joined. */
+  userId: string;
+  /** Name of the server they joined. */
+  serverName: string;
+  /** How many members the server has now. */
+  memberCount: number;
 }

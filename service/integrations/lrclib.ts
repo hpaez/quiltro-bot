@@ -1,7 +1,7 @@
 import { http } from '../helper/http';
 import { isRecord, stringOf } from '../helper/guards';
 import { callUpstream } from '../helper/upstream';
-import type { LrclibSong } from './types/lrclib.types';
+import type { LrclibSearch, LrclibSong } from './types/lrclib.types';
 
 const SEARCH_URL = 'https://lrclib.net/api/search';
 
@@ -13,7 +13,7 @@ const SEARCH_URL = 'https://lrclib.net/api/search';
  * @throws {UpstreamError} When LRCLIB fails.
  */
 export async function searchLyrics(
-  search: { track: string; artist: string } | { text: string },
+  search: LrclibSearch,
 ): Promise<LrclibSong[]> {
   const params =
     'text' in search

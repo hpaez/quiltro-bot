@@ -1,5 +1,9 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { GuildConfigStore } from './types/guild-config.types';
+import type {
+  ConfigDbRow,
+  ConfigValueRow,
+  GuildConfigStore,
+} from './types/guild-config.types';
 
 /**
  * Builds the access to the `guild_config` table.
@@ -27,7 +31,8 @@ export function createGuildConfigStore(db: DatabaseSync): GuildConfigStore {
 
   return {
     get: (guildId, key) =>
-      (select.get(guildId, key) as { value: string } | undefined)?.value,
+      (select.get(guildId, key) as unknown as ConfigValueRow | undefined)
+        ?.value,
 
     set: (guildId, key, value) => {
       upsert.run(guildId, key, value);
@@ -37,9 +42,10 @@ export function createGuildConfigStore(db: DatabaseSync): GuildConfigStore {
 
     all: guildId =>
       Object.fromEntries(
-        (selectAll.all(guildId) as { key: string; value: string }[]).map(
-          row => [row.key, row.value],
-        ),
+        (selectAll.all(guildId) as unknown as ConfigDbRow[]).map(row => [
+          row.key,
+          row.value,
+        ]),
       ),
 
     removeGuild: guildId => Number(deleteAll.run(guildId).changes),

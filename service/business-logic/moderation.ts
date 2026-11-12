@@ -2,7 +2,11 @@ import { getGuildConfig, getModerationStore } from '../database';
 import type { ModCase } from '../database/types/moderation-store.types';
 import { parseSpan } from '../helper/duration';
 import { UserError } from '../helper/errors';
-import type { ActionPeople } from './types/moderation.types';
+import type {
+  ActionPeople,
+  MemberHistory,
+  NewCase,
+} from './types/moderation.types';
 
 const LOG_CHANNEL_KEY = 'mod.log_channel';
 const MIN_TIMEOUT_MS = 60_000;
@@ -98,13 +102,7 @@ export function cleanReason(
  * @param entry - Who, to whom, what and why.
  * @returns The case, as saved.
  */
-export function recordCase(entry: {
-  guildId: string;
-  userId: string;
-  moderatorId: string;
-  action: string;
-  reason: string | undefined;
-}): ModCase {
+export function recordCase(entry: NewCase): ModCase {
   const store = getModerationStore();
   const id = store.addCase(entry);
   const saved = store
@@ -122,10 +120,7 @@ export function recordCase(entry: {
  * @param userId - The member.
  * @returns The history of the member (the last ones, newest first) and how many cases there are.
  */
-export function historyOf(
-  guildId: string,
-  userId: string,
-): { cases: ModCase[]; total: number; warnings: number } {
+export function historyOf(guildId: string, userId: string): MemberHistory {
   const all = getModerationStore().casesOf(guildId, userId);
 
   return {

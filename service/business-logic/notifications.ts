@@ -2,7 +2,7 @@ import { getFeedsStore } from '../database';
 import type { Feed } from '../database/types/feeds-store.types';
 import { NotFoundError, UserError } from '../helper/errors';
 import { logger } from '../helper/logger';
-import { getEpicFreeGames } from '../integrations/epic';
+import { getEpicFreeGames } from '../integrations/epicgames';
 import {
   getTwitchStreams,
   getTwitchUser,
@@ -10,8 +10,13 @@ import {
   TWITCH_BATCH,
 } from '../integrations/twitch';
 import { getYoutubeFeed, resolveYoutubeChannel } from '../integrations/youtube';
-import type { TwitchStream } from '../integrations/types/feeds.types';
-import type { Announcement, Subscribed } from './types/feeds.types';
+import type { TwitchStream } from '../integrations/types/twitch.types';
+import type {
+  Announcement,
+  FreeGameWindow,
+  Subscribed,
+} from './types/feeds.types';
+import type { FreeGamesRequest, SubscribeRequest } from './types/feeds.types';
 
 export const MAX_FEEDS = 25;
 const MAX_PER_ROUND = 3;
@@ -52,11 +57,9 @@ function subscribe(feed: Omit<Feed, 'id' | 'state'>): Feed {
  * @throws {UserError} When the channel is not found, is already followed or the server has too many.
  * @throws {UpstreamError} When YouTube fails.
  */
-export async function subscribeYoutube(request: {
-  guildId: string;
-  channelId: string;
-  input: string;
-}): Promise<Subscribed> {
+export async function subscribeYoutube(
+  request: SubscribeRequest,
+): Promise<Subscribed> {
   const youtubeId = await resolveYoutubeChannel(request.input);
   const youtube = await getYoutubeFeed(youtubeId);
   const feed = subscribe({
@@ -84,11 +87,9 @@ export async function subscribeYoutube(request: {
  * @throws {UserError} When Twitch is not set up, the account does not exist, is already followed or the server has too many.
  * @throws {UpstreamError} When Twitch fails.
  */
-export async function subscribeTwitch(request: {
-  guildId: string;
-  channelId: string;
-  input: string;
-}): Promise<Subscribed> {
+export async function subscribeTwitch(
+  request: SubscribeRequest,
+): Promise<Subscribed> {
   if (!isTwitchConfigured()) {
     throw new UserError(
       '🟣 Las alertas de Twitch no están activadas: el dueño del bot debe poner TWITCH_CLIENT_ID y TWITCH_CLIENT_SECRET (gratis en dev.twitch.tv).',
@@ -128,10 +129,9 @@ export async function subscribeTwitch(request: {
  * @throws {UserError} When the server already follows them or has too many.
  * @throws {UpstreamError} When Epic fails.
  */
-export async function subscribeFreeGames(request: {
-  guildId: string;
-  channelId: string;
-}): Promise<Subscribed> {
+export async function subscribeFreeGames(
+  request: FreeGamesRequest,
+): Promise<Subscribed> {
   const { now } = await getEpicFreeGames();
   const feed = subscribe({
     guildId: request.guildId,
@@ -178,8 +178,7 @@ export function unfollow(guildId: string, id: number): void {
  * @param game - A game that Epic gives away.
  * @returns The key under which its announcement is remembered.
  */
-const gameKey = (game: { id: string; startsAt: number }): string =>
-  `${game.id}:${game.startsAt}`;
+const gameKey = (game: FreeGameWindow): string => `${game.id}:${game.startsAt}`;
 
 /**
  * Looks for new videos in the channels that servers follow.

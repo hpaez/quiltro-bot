@@ -52,3 +52,9 @@ export interface StatusService {
   pageUrl: string;
   source: StatusSource;
 }
+
+/** An entry of a Statuspage answer that has a text `name`. */
+export type NamedRecord = Record<string, unknown> & {
+  /** Name of the entry (a component, an incident...). */
+  name: string;
+};

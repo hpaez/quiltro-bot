@@ -9,6 +9,7 @@ import type {
   StatusService,
 } from './types/status.types';
 import { ServiceHealth } from './types/status.types';
+import type { NamedRecord } from './types/status.types';
 
 const CACHE_TTL_MS = 60_000;
 const INDICATOR_HEALTH: Record<string, ServiceHealth> = {
@@ -32,12 +33,10 @@ const MAINTENANCE_IN_PROGRESS = 'in_progress';
  * @param list - The list as the API sent it (anything).
  * @returns The records of the list that have a `name`.
  */
-const namedRecords = (
-  list: unknown,
-): (Record<string, unknown> & { name: string })[] =>
+const namedRecords = (list: unknown): NamedRecord[] =>
   Array.isArray(list)
     ? list.filter(
-        (item): item is Record<string, unknown> & { name: string } =>
+        (item): item is NamedRecord =>
           isRecord(item) && typeof item.name === 'string',
       )
     : [];
@@ -48,9 +47,7 @@ const namedRecords = (
  * @param incident - The incident as the API sent it.
  * @returns The incident, with its latest update when it has one.
  */
-function parseIncident(
-  incident: Record<string, unknown> & { name: string },
-): OpenIncident {
+function parseIncident(incident: NamedRecord): OpenIncident {
   const updates = Array.isArray(incident.incident_updates)
     ? (incident.incident_updates as unknown[])
     : [];

@@ -12,6 +12,7 @@ import type {
   BattlefieldClass,
   BattlefieldGame,
   BattlefieldGear,
+  BattlefieldPlatoon,
   BattlefieldPlayer,
   BattlefieldServer,
   BattlefieldStatus,
@@ -20,7 +21,9 @@ import type {
 import type {
   BattlefieldBanEmbedData,
   BattlefieldField,
+  BattlefieldGameInfo,
   BattlefieldPlatoonEmbedData,
+  BattlefieldPlatoonRank,
   BattlefieldPlayerEmbedData,
   BattlefieldServersEmbedData,
   BattlefieldStatusEmbedData,
@@ -37,15 +40,50 @@ const NONE = '_Sin datos todavía._';
 const SVG = /\.svg(?:\?|$)/i;
 const DEFAULT_COLOR = 0x2b2d31;
 
-const GAMES: Readonly<
-  Record<BattlefieldGame, { name: string; color: number; steamAppId: string }>
-> = {
-  bf3: { name: 'Battlefield 3', color: 0xd9822b, steamAppId: '1238820' },
-  bf4: { name: 'Battlefield 4', color: 0xf08a24, steamAppId: '1238860' },
-  bf1: { name: 'Battlefield 1', color: 0xc8a24a, steamAppId: '1238840' },
-  bfv: { name: 'Battlefield V', color: 0x2f6db5, steamAppId: '1238810' },
-  bf6: { name: 'Battlefield 6', color: 0xff5a1f, steamAppId: '2807960' },
+const STEAM_ICON_URL =
+  'https://shared.akamai.steamstatic.com/community_assets/images/apps';
+
+const GAMES: Readonly<Record<BattlefieldGame, BattlefieldGameInfo>> = {
+  bf3: {
+    name: 'Battlefield 3',
+    color: 0xd9822b,
+    steamAppId: '1238820',
+    steamIcon: '48ec8b0881aeb00c57bad1af9f60a2c384ce1aed',
+  },
+  bf4: {
+    name: 'Battlefield 4',
+    color: 0xf08a24,
+    steamAppId: '1238860',
+    steamIcon: 'fe0bd4bd2adde978ca411a4b2725c1b6d72717ef',
+  },
+  bf1: {
+    name: 'Battlefield 1',
+    color: 0xc8a24a,
+    steamAppId: '1238840',
+    steamIcon: '325c78f6940b57a43b65468d2dc10e22601b0ec5',
+  },
+  bfv: {
+    name: 'Battlefield V',
+    color: 0x2f6db5,
+    steamAppId: '1238810',
+    steamIcon: '23ded6a957b5ec7525679c2e7bdac90c0653dbc8',
+  },
+  bf6: {
+    name: 'Battlefield 6',
+    color: 0xff5a1f,
+    steamAppId: '2807960',
+    steamIcon: '3059e94fb89816fe1929a238ac2b55e8be348408',
+  },
 };
+
+/**
+ * Builds the address of the small icon of a game, the one Steam shows next to its name.
+ *
+ * @param game - Code of the game.
+ * @returns The icon URL.
+ */
+const getGameIcon = (game: BattlefieldGame): string =>
+  `${STEAM_ICON_URL}/${GAMES[game].steamAppId}/${GAMES[game].steamIcon}.jpg`;
 
 const STATUS_GAMES = Object.keys(GAMES) as BattlefieldGame[];
 
@@ -93,7 +131,58 @@ const REGION_NAMES: Readonly<Record<string, string>> = {
   oc: '🌏 Oceanía',
   afr: '🌍 África',
   ac: '🧊 Antártica',
+  europe: '🇪🇺 Europa',
+  northamerica: '🇺🇸 Norteamérica',
+  southamerica: '🌎 Sudamérica',
+  australia: '🇦🇺 Australia',
+  oceania: '🌏 Oceanía',
+  africa: '🌍 África',
+  antartica: '🧊 Antártica',
+  middleeast: '🌍 Medio Oriente',
 };
+
+const MODE_NAMES: Readonly<Record<string, string>> = {
+  conquest: 'Conquista',
+  conquestlarge: 'Conquista grande',
+  conquestsmall: 'Conquista',
+  conquestassault: 'Conquista de asalto',
+  conquestassaultlarge: 'Conquista de asalto grande',
+  conquestassaultsmall: 'Conquista de asalto',
+  squadconquest: 'Conquista por escuadras',
+  rush: 'Asalto',
+  rushlarge: 'Asalto',
+  squadrush: 'Asalto por escuadras',
+  breakthrough: 'Avance',
+  breakthroughlarge: 'Avance grande',
+  frontlines: 'Líneas del frente',
+  operations: 'Operaciones',
+  shockoperations: 'Operaciones relámpago',
+  grandoperations: 'Grandes operaciones',
+  domination: 'Dominación',
+  teamdeathmatch: 'Duelo por equipos',
+  teamdeathmatchclosequarters: 'Duelo por equipos',
+  squaddeathmatch: 'Duelo por escuadras',
+  warpigeons: 'Palomas de guerra',
+  supplydrop: 'Suministros aéreos',
+  airassault: 'Asalto aéreo',
+  airsuperiority: 'Superioridad aérea',
+  tanksuperiority: 'Superioridad de tanques',
+  obliteration: 'Aniquilación',
+  defuse: 'Desactivación',
+  capturetheflag: 'Capturar la bandera',
+  gunmaster: 'Maestro de armas',
+  kingofthehill: 'Rey de la colina',
+  escalation: 'Escalada',
+  outpost: 'Puesto de avanzada',
+  custom: 'Personalizado',
+};
+
+const PLATOON_ROLES: readonly BattlefieldPlatoonRank[] = [
+  { role: 'general', title: 'General', emoji: '⭐' },
+  { role: 'colonel', title: 'Coronel', emoji: '🎖️' },
+  { role: 'lieutenant', title: 'Teniente', emoji: '🔰' },
+  { role: 'private', title: 'Soldado', emoji: '🪖' },
+];
 
 /**
  * Checks a name the user typed (a player, a server or a platoon).
@@ -327,6 +416,7 @@ export async function getBattlefieldPlayer(
 
   return {
     game: gameName,
+    gameIcon: getGameIcon(game),
     gameCode: game,
     title: player.name,
     website: `${PROFILE_URL}/pc/name/${encodeURIComponent(player.name)}?game=${game}`,
@@ -352,6 +442,33 @@ export async function getBattlefieldPlayer(
 }
 
 /**
+ * Turns a name into the key of a lookup table: lowercase, only letters and numbers.
+ *
+ * @param text - Name as the API sends it (`Conquest large`, `CONQUESTLARGE`, `SAm`).
+ * @returns The key (`conquestlarge`, `sam`).
+ */
+const toKey = (text: string): string =>
+  text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
+ * Names a region in Spanish with its flag.
+ *
+ * @param code - Region as the API sends it (`EU`, `SAm`, `South America`...).
+ * @param fallback - Name used when the region is not known.
+ * @returns The region name.
+ */
+const formatRegion = (code: string, fallback: string): string =>
+  REGION_NAMES[toKey(code)] ?? `🌐 ${fallback}`;
+
+/**
+ * Translates a game mode to Latin American Spanish.
+ *
+ * @param mode - Mode as the API sends it (`Conquest large`, `RUSH`...).
+ * @returns The Spanish name, or the same text when the mode is not known.
+ */
+const translateMode = (mode: string): string => MODE_NAMES[toKey(mode)] ?? mode;
+
+/**
  * Writes one server as a block: name, then players, map and mode.
  *
  * @param server - The server.
@@ -359,9 +476,13 @@ export async function getBattlefieldPlayer(
  */
 function formatServer(server: BattlefieldServer): string {
   const players = `👥 ${server.players}/${server.maxPlayers}${server.queue > 0 ? ` (+${server.queue} en cola)` : ''}`;
-  const details = [players, `🗺️ ${server.map}`, `🎮 ${server.mode}`];
+  const details = [
+    players,
+    `🗺️ ${server.map}`,
+    `🎮 ${translateMode(server.mode)}`,
+  ];
   if (server.region) {
-    details.push(`📍 ${server.region}`);
+    details.push(formatRegion(server.region, server.region));
   }
 
   return `**${shorten(server.name, MAX_SERVER_NAME)}**\n${details.join(' · ')}`;
@@ -385,7 +506,8 @@ export async function getBattlefieldServers(
 
   return {
     game: gameName,
-    title: `🖥️ Servidores con «${name}»`,
+    gameIcon: getGameIcon(game),
+    title: `🖥️ Servidores con la palabra «${name}»`,
     color,
     description:
       servers.length > 0
@@ -394,16 +516,6 @@ export async function getBattlefieldServers(
     image: servers[0]?.image,
   };
 }
-
-/**
- * Names a region in Spanish with its flag.
- *
- * @param code - Region code (`EU`, `Afr`...).
- * @param fallback - Name the API sends, used when the code is not known.
- * @returns The region name.
- */
-const formatRegion = (code: string, fallback: string): string =>
-  REGION_NAMES[code.toLowerCase()] ?? `🌐 ${fallback}`;
 
 /**
  * Writes the totals of a game (`👥 4.064 jugadores · 🖥️ 108 servidores`).
@@ -461,6 +573,7 @@ export async function getBattlefieldGameStatus(
 
   return {
     game: name,
+    gameIcon: getGameIcon(game),
     title: `📡 Estado de ${name}${PC_ONLY_STATUS.has(game) ? ' (PC)' : ''}`,
     color,
     banner,
@@ -499,6 +612,47 @@ export async function getBattlefieldOverview(): Promise<BattlefieldStatusEmbedDa
 }
 
 /**
+ * Groups the members of a platoon by rank, highest first: one field per rank
+ * with its emoji and how many there are. A rank that is not known goes last,
+ * under the name the API gives it.
+ *
+ * @param members - The members with their role.
+ * @returns One field per rank that has members.
+ */
+function buildRankFields(
+  members: BattlefieldPlatoon['members'],
+): BattlefieldField[] {
+  const known = new Set(PLATOON_ROLES.map(rank => rank.role));
+  const others = [
+    ...new Set(
+      members
+        .map(member => member.role)
+        .filter(role => !known.has(role.toLowerCase())),
+    ),
+  ].map(role => ({ role: role.toLowerCase(), title: role, emoji: '👤' }));
+
+  return [...PLATOON_ROLES, ...others].flatMap(rank => {
+    const names = members
+      .filter(member => member.role.toLowerCase() === rank.role)
+      .map(member => member.name);
+    if (names.length === 0) {
+      return [];
+    }
+
+    const shown = names.slice(0, MAX_MEMBERS).map(name => `• ${name}`);
+    if (names.length > shown.length) {
+      shown.push(`_…y ${names.length - shown.length} más_`);
+    }
+    return [
+      {
+        name: `${rank.emoji} ${rank.title} (${names.length})`,
+        value: shown.join('\n'),
+      },
+    ];
+  });
+}
+
+/**
  * Searches a platoon by name.
  * Throws a UserError / NotFoundError / UpstreamError when it cannot be fetched.
  *
@@ -509,18 +663,7 @@ export async function getBattlefieldPlatoon(
   query: string,
 ): Promise<BattlefieldPlatoonEmbedData> {
   const platoon = await fetchPlatoon(parseName(query));
-  const fields: BattlefieldField[] = [];
-
-  if (platoon.members.length > 0) {
-    const shown = platoon.members
-      .slice(0, MAX_MEMBERS)
-      .map(member => `**${member.name}** — ${member.role}`);
-    const hidden = platoon.members.length - shown.length;
-    if (hidden > 0) {
-      shown.push(`_…y ${hidden} más_`);
-    }
-    fields.push({ name: '👥 Miembros', value: shown.join('\n') });
-  }
+  const fields = buildRankFields(platoon.members);
   if (platoon.others.length > 0) {
     fields.push({
       name: '🔎 Otros pelotones parecidos',
@@ -530,9 +673,11 @@ export async function getBattlefieldPlatoon(
     });
   }
 
-  const lines = [`👥 **${whole(platoon.size)}** miembros`];
+  const lines = [`👥 **Miembros:** ${whole(platoon.size)}`];
   if (platoon.description.trim()) {
-    lines.unshift(`> ${shorten(platoon.description.trim(), MAX_DESCRIPTION)}`);
+    lines.unshift(
+      `📝 **Descripción:** ${shorten(platoon.description.trim(), MAX_DESCRIPTION)}`,
+    );
   }
 
   return {

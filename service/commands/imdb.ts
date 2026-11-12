@@ -18,7 +18,7 @@ function buildImdbEmbed(movie: ImdbEmbedData): EmbedBuilder {
     .setAuthor({
       name: 'IMDb',
       iconURL:
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/IMDB_Logo_2016.svg/200px-IMDB_Logo_2016.svg.png',
+        'https://m.media-amazon.com/images/G/01/imdb/images/social/imdb_logo.png',
       url: 'https://www.imdb.com',
     })
     .addFields(movie.fields)

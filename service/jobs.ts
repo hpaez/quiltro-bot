@@ -5,89 +5,18 @@ import {
   pollTwitch,
   pollYoutube,
 } from './business-logic/notifications';
-import { deliverDueReminders } from './business-logic/reminders';
-import { takeEventReminders } from './business-logic/server-events';
 import type { Announcement } from './business-logic/types/feeds.types';
 import {
   bossAlertText,
   buildFreeGameEmbed,
   buildStreamEmbed,
 } from './commands/embeds/feeds';
-import type { Reminder } from './database/types/community-store.types';
-import { discordTimestamp } from './helper/date';
 import { logger } from './helper/logger';
 import { startJob } from './helper/scheduler';
-
-const REMINDERS_EVERY_MS = 30_000;
-const EVENTS_EVERY_MS = 60_000;
 const YOUTUBE_EVERY_MS = 10 * 60_000;
 const TWITCH_EVERY_MS = 2 * 60_000;
 const FREE_GAMES_EVERY_MS = 60 * 60_000;
 const BOSSES_EVERY_MS = 60_000;
-const MAX_PINGS = 50;
-
-/**
- * Sends a reminder to its owner: first by private message and, when they cannot receive it,
- * in the channel where they asked for it.
- *
- * @param client - The Discord client.
- * @param reminder - The reminder.
- * @throws When it could not be sent anywhere.
- */
-export async function sendReminder(
-  client: Client,
-  reminder: Reminder,
-): Promise<void> {
-  const content = `⏰ <@${reminder.userId}> me pediste que te recordara: **${reminder.text}**`;
-
-  try {
-    const user = await client.users.fetch(reminder.userId);
-    await user.send({ content, allowedMentions: { parse: [] } });
-    return;
-  } catch (error) {
-    if (!reminder.channelId) {
-      throw error;
-    }
-  }
-
-  const channel = await client.channels.fetch(reminder.channelId);
-  if (!channel?.isSendable()) {
-    throw new Error('The channel cannot be written in');
-  }
-  await channel.send({
-    content,
-    allowedMentions: { users: [reminder.userId] },
-  });
-}
-
-/**
- * Tells the people who come to an event that it starts soon.
- *
- * @param client - The Discord client.
- */
-export async function sendEventReminders(client: Client): Promise<void> {
-  await Promise.all(
-    takeEventReminders(Date.now()).map(async ({ event, going }) => {
-      try {
-        const channel = await client.channels.fetch(event.channelId);
-        if (!channel?.isSendable()) {
-          return;
-        }
-
-        await channel.send({
-          content:
-            `📅 **${event.title}** empieza ${discordTimestamp(event.startsAt, 'R')}. ${going
-              .slice(0, MAX_PINGS)
-              .map(id => `<@${id}>`)
-              .join(' ')}`.trim(),
-          allowedMentions: { users: going.slice(0, MAX_PINGS) },
-        });
-      } catch (error) {
-        logger.warn(`Could not remind event #${event.id}`, error);
-      }
-    }),
-  );
-}
 
 /**
  * Posts one piece of news in the channel of its subscription.
@@ -170,20 +99,6 @@ export async function sendBossAlerts(client: Client): Promise<void> {
  * @param client - The Discord client.
  */
 export function startJobs(client: Client): void {
-  startJob({
-    name: 'reminders',
-    everyMs: REMINDERS_EVERY_MS,
-    run: () =>
-      deliverDueReminders(Date.now(), reminder =>
-        sendReminder(client, reminder),
-      ),
-  });
-  startJob({
-    name: 'event-reminders',
-    everyMs: EVENTS_EVERY_MS,
-    run: () => sendEventReminders(client),
-  });
-
   /**
    * Sends every announcement, each one to its channel.
    *

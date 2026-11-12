@@ -8,10 +8,11 @@ import { getApplicationEmoji } from '../../helper/application-emoji';
 import { orNothing } from '../../helper/optional';
 import { buildPlayerEmbed } from '../embeds/battlefield';
 import { BATTLEFIELD_BUTTON_PREFIX } from '../types/battlefield.types';
+import type { BattlefieldViewButton } from '../types/battlefield.types';
 
 const RANK_EMOJI_TIMEOUT_MS = 5000;
 
-const VIEW_BUTTONS: readonly { view: BattlefieldView; label: string }[] = [
+const VIEW_BUTTONS: readonly BattlefieldViewButton[] = [
   { view: 'summary', label: '📊 Resumen' },
   { view: 'weapons', label: '🔫 Armas' },
   { view: 'vehicles', label: '🚜 Vehículos' },

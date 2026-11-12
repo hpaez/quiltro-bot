@@ -1,0 +1,39 @@
+import { http } from '../helper/http';
+import { callUpstream } from '../helper/upstream';
+import type {
+  ValorantApiMap,
+  ValorantApiResponse,
+} from './types/valorant-api.types';
+
+const BASE_URL = 'https://valorant-api.com/v1';
+const UNAVAILABLE =
+  '🛠️ valorant-api.com no me está respondiendo. Prueba de nuevo en unos minutos.';
+
+/**
+ * Lists the screenshots of the maps played in competitive.
+ *
+ * @returns One wide screenshot (1920x1080) per competitive map.
+ * @throws {UpstreamError} When valorant-api.com does not answer.
+ */
+export async function getMapSplashes(): Promise<string[]> {
+  const maps = await callUpstream('Valorant maps', UNAVAILABLE, async () => {
+    const { data } = await http.get<ValorantApiResponse<ValorantApiMap[]>>(
+      `${BASE_URL}/maps`,
+    );
+    return data.data;
+  });
+
+  return maps.flatMap(map =>
+    map.tacticalDescription !== null && map.splash !== null ? [map.splash] : [],
+  );
+}
+
+/**
+ * Downloads a picture of valorant-api.com.
+ *
+ * @param url - Address of the picture.
+ * @returns The picture as it is served.
+ * @throws {UpstreamError} When it cannot be downloaded.
+ */
+export const downloadImage = (url: string): Promise<Buffer> =>
+  callUpstream('Valorant image', UNAVAILABLE, () => http.getBuffer(url));

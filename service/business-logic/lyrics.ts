@@ -1,7 +1,11 @@
 import { NotFoundError } from '../helper/errors';
 import { searchLyrics } from '../integrations/lrclib';
-import type { LrclibSong } from '../integrations/types/lrclib.types';
-import type { LyricsResult } from './types/lyrics.types';
+import type {
+  LrclibSong,
+  LrclibSongSearch,
+  LrclibSongWithLyrics,
+} from '../integrations/types/lrclib.types';
+import type { LyricsResult, LyricsSearch } from './types/lyrics.types';
 
 const NOISE_BRACKET =
   /\s*[([][^)\]]*(official|oficial|video|lyric|letra|audio|visuali[sz]er|clip|hd|4k|remaster)[^)\]]*[)\]]/gi;
@@ -14,10 +18,7 @@ const TOPIC_SUFFIX = / - Topic$/i;
  * @param author - Channel or artist.
  * @returns What is worth searching.
  */
-export function cleanSongName(
-  title: string,
-  author: string,
-): { track: string; artist: string } {
+export function cleanSongName(title: string, author: string): LrclibSongSearch {
   return {
     track: title
       .replace(NOISE_BRACKET, '')
@@ -31,11 +32,8 @@ export function cleanSongName(
  * @param song - A song that LRCLIB found.
  * @returns Whether it has lyrics in plain text.
  */
-const hasLyrics = (
-  song: LrclibSong,
-): song is LrclibSong & {
-  plainLyrics: string;
-} => Boolean(song.plainLyrics?.trim());
+const hasLyrics = (song: LrclibSong): song is LrclibSongWithLyrics =>
+  Boolean(song.plainLyrics?.trim());
 
 /**
  * Finds the lyrics of a song.
@@ -45,9 +43,7 @@ const hasLyrics = (
  * @throws {NotFoundError} When no lyrics are found.
  * @throws {UpstreamError} When the lyrics service fails.
  */
-export async function findLyrics(
-  search: { title: string; author: string } | { text: string },
-): Promise<LyricsResult> {
+export async function findLyrics(search: LyricsSearch): Promise<LyricsResult> {
   const query =
     'text' in search ? search : cleanSongName(search.title, search.author);
 

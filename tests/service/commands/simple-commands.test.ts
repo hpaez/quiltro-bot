@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as crypto from '../../../service/commands/crypto';
 import * as imdb from '../../../service/commands/imdb';
 import * as justwatch from '../../../service/commands/justwatch';
-import * as knasta from '../../../service/commands/knasta';
 import * as ping from '../../../service/commands/ping';
 import * as solotodo from '../../../service/commands/solotodo';
 import * as steam from '../../../service/commands/steam';
@@ -12,7 +11,6 @@ import * as weather from '../../../service/commands/weather';
 import { getCrypto } from '../../../service/business-logic/crypto';
 import { getImdb } from '../../../service/business-logic/imdb';
 import { getMovieStreaming } from '../../../service/business-logic/justwatch';
-import { getKnasta } from '../../../service/business-logic/knasta';
 import { getPingReply } from '../../../service/business-logic/ping';
 import { getSolotodo } from '../../../service/business-logic/solotodo';
 import { getSteamGame } from '../../../service/business-logic/steam';
@@ -24,7 +22,6 @@ import { fakeCommandInteraction } from '../../support/discord';
 vi.mock('../../../service/business-logic/crypto');
 vi.mock('../../../service/business-logic/imdb');
 vi.mock('../../../service/business-logic/justwatch');
-vi.mock('../../../service/business-logic/knasta');
 vi.mock('../../../service/business-logic/ping');
 vi.mock('../../../service/business-logic/solotodo');
 vi.mock('../../../service/business-logic/steam');
@@ -61,7 +58,6 @@ beforeEach(() => {
   vi.mocked(getCrypto).mockResolvedValue(market);
   vi.mocked(getStock).mockResolvedValue(market);
   vi.mocked(getSolotodo).mockResolvedValue({ ...market, url: undefined });
-  vi.mocked(getKnasta).mockResolvedValue(market);
 });
 
 describe('market and shopping commands', () => {
@@ -69,7 +65,6 @@ describe('market and shopping commands', () => {
     ['crypto', crypto, getCrypto],
     ['stock', stock, getStock],
     ['solotodo', solotodo, getSolotodo],
-    ['knasta', knasta, getKnasta],
   ])(
     '[ERROR] /%s lets the error of the business logic go through',
     async (_, command, getter) => {
@@ -87,7 +82,6 @@ describe('market and shopping commands', () => {
     ['crypto', crypto, getCrypto],
     ['stock', stock, getStock],
     ['solotodo', solotodo, getSolotodo],
-    ['knasta', knasta, getKnasta],
   ])(
     '[SUCCESS] /%s looks up the text and answers with an embed',
     async (_, command, getter) => {

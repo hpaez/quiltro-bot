@@ -1,22 +1,13 @@
 import { getAirQuality } from '../business-logic/air-quality';
+import { buildAirQualityEmbed } from './embeds/airquality';
 import { defineSearchCommand } from './shared/search-command';
-import {
-  buildAirQualityEmbed,
-  buildAirQualityLinkRow,
-} from './embeds/airquality';
 
 export const { data, execute } = defineSearchCommand({
   name: 'airquality',
   description:
-    'Show how the air is in a city of Chile, from the official SINCA stations',
-  hint: 'City or commune of Chile (e.g. Santiago)',
-  reply: async term => {
-    const airQuality = await getAirQuality(term);
-    const linkRow = buildAirQualityLinkRow(airQuality);
-
-    return {
-      embeds: [buildAirQualityEmbed(airQuality)],
-      components: linkRow ? [linkRow] : [],
-    };
-  },
+    'Show how the air is in a city, estimated by the Open-Meteo air quality model',
+  hint: 'City or commune (e.g. Santiago)',
+  reply: async term => ({
+    embeds: [buildAirQualityEmbed(await getAirQuality(term))],
+  }),
 });

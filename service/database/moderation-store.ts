@@ -1,10 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type {
-  ModCase,
-  ModerationStore,
-  Ticket,
-} from './types/moderation-store.types';
-import type { CaseDbRow, TicketDbRow } from './types/moderation-store.types';
+import type { ModCase, ModerationStore } from './types/moderation-store.types';
+import type { CaseDbRow, UseCountDbRow } from './types/moderation-store.types';
 
 /**
  * @param row - A row of `mod_cases`.
@@ -17,19 +13,6 @@ const toCase = (row: CaseDbRow): ModCase => ({
   moderatorId: row.moderator_id,
   action: row.action,
   reason: row.reason,
-  createdAt: row.created_at,
-});
-
-/**
- * @param row - A row of `tickets`.
- * @returns The ticket, with the names the bot uses.
- */
-const toTicket = (row: TicketDbRow): Ticket => ({
-  id: row.id,
-  guildId: row.guild_id,
-  channelId: row.channel_id,
-  userId: row.user_id,
-  status: row.status,
   createdAt: row.created_at,
 });
 
@@ -51,17 +34,6 @@ export function createModerationStore(db: DatabaseSync): ModerationStore {
     'SELECT * FROM mod_cases WHERE guild_id = ? ORDER BY id DESC LIMIT ?',
   );
 
-  const insertTicket = db.prepare(
-    'INSERT INTO tickets (guild_id, channel_id, user_id) VALUES (?, ?, ?)',
-  );
-  const selectOpenTicket = db.prepare(
-    "SELECT * FROM tickets WHERE guild_id = ? AND user_id = ? AND status = 'open'",
-  );
-  const selectTicket = db.prepare('SELECT * FROM tickets WHERE channel_id = ?');
-  const updateTicket = db.prepare(
-    "UPDATE tickets SET status = 'closed' WHERE channel_id = ? AND status = 'open'",
-  );
-
   const upsertUse = db.prepare(
     `INSERT INTO ai_usage (user_id, day, count) VALUES (?, ?, 1)
      ON CONFLICT (user_id, day) DO UPDATE SET count = count + 1`,
@@ -77,7 +49,8 @@ export function createModerationStore(db: DatabaseSync): ModerationStore {
    * @returns How many times the person asked the AI that day.
    */
   const usesOf = (userId: string, day: string): number =>
-    (selectUse.get(userId, day) as { count: number } | undefined)?.count ?? 0;
+    (selectUse.get(userId, day) as unknown as UseCountDbRow | undefined)
+      ?.count ?? 0;
 
   return {
     addCase: entry =>
@@ -100,22 +73,6 @@ export function createModerationStore(db: DatabaseSync): ModerationStore {
       (selectRecentCases.all(guildId, limit) as unknown as CaseDbRow[]).map(
         toCase,
       ),
-
-    createTicket: (guildId, channelId, userId) =>
-      Number(insertTicket.run(guildId, channelId, userId).lastInsertRowid),
-
-    openTicketOf: (guildId, userId) => {
-      const row = selectOpenTicket.get(guildId, userId) as
-        TicketDbRow | undefined;
-      return row ? toTicket(row) : undefined;
-    },
-
-    ticketByChannel: channelId => {
-      const row = selectTicket.get(channelId) as TicketDbRow | undefined;
-      return row ? toTicket(row) : undefined;
-    },
-
-    closeTicket: channelId => Number(updateTicket.run(channelId).changes) > 0,
 
     addAiUse: (userId, day) => {
       upsertUse.run(userId, day);

@@ -2,15 +2,12 @@ import { cached } from '../helper/cache';
 import { UserError } from '../helper/errors';
 import { toBanner } from '../helper/image';
 import { orNothing } from '../helper/optional';
-import {
-  downloadImage,
-  getMapSplashes,
-  getPlayer,
-} from '../integrations/valorant';
+import { getPlayer } from '../integrations/henrikdev';
+import { downloadImage, getMapSplashes } from '../integrations/valorant-api';
 import type {
   RiotId,
   ValorantRecord,
-} from '../integrations/types/valorant.types';
+} from '../integrations/types/henrikdev.types';
 import type { ValorantPlayerEmbedData } from './types/valorant.types';
 
 const NOT_AVAILABLE = 'N/D';

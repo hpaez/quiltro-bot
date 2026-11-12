@@ -57,3 +57,33 @@ export interface TrackRow {
   /** Length in milliseconds (`0` when it is not known). */
   duration_ms: number;
 }
+
+/** A saved playlist with how many songs it has, as SQLite returns it. */
+export interface PlaylistDbRow {
+  /** Id of the playlist. */
+  id: number;
+  /** Name the person gave it. */
+  name: string;
+  /** Songs it has. */
+  track_count: number;
+}
+
+/** The id of a saved playlist, as SQLite returns it. */
+export interface PlaylistIdDbRow {
+  /** Id of the playlist. */
+  id: number;
+}
+
+/** A saved playlist without its songs, as SQLite returns it. */
+export interface PlaylistNameDbRow extends PlaylistIdDbRow {
+  /** Name the person gave it. */
+  name: string;
+}
+
+/** A song of `play_history`, as SQLite returns it. */
+export interface PlayedTrackDbRow extends TrackRow {
+  /** Who asked for it; `null` when it is not known. */
+  requester_id: string | null;
+  /** When it played, as SQLite writes dates. */
+  played_at: string;
+}

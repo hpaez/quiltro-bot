@@ -1,6 +1,6 @@
 import type { MarketEmbedField } from './market.types';
 
-/** What the `/solotodo` and `/knasta` embeds show: a short list of offers. */
+/** What the `/solotodo` embed shows: a short list of offers. */
 export interface ShoppingEmbedData {
   /** What was searched. */
   title: string;

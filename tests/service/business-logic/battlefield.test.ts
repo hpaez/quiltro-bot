@@ -196,6 +196,8 @@ describe('getBattlefieldPlayer', () => {
     expect(getSteamBanner).toHaveBeenCalledWith('1238840');
     expect(result).toMatchObject({
       game: 'Battlefield 1',
+      gameIcon:
+        'https://shared.akamai.steamstatic.com/community_assets/images/apps/1238840/325c78f6940b57a43b65468d2dc10e22601b0ec5.jpg',
       gameCode: 'bf1',
       title: 'DerKows',
       website: 'https://gametools.network/stats/pc/name/DerKows?game=bf1',
@@ -306,7 +308,7 @@ describe('getBattlefieldServers', () => {
         queue: 3,
         map: 'Fao',
         mode: 'Rush',
-        region: 'EU',
+        region: 'SAm',
         image: 'fao.jpg',
       },
       {
@@ -315,7 +317,17 @@ describe('getBattlefieldServers', () => {
         maxPlayers: 64,
         queue: 0,
         map: 'Amiens',
-        mode: 'Conquest',
+        mode: 'CONQUESTLARGE',
+        region: 'South America',
+      },
+      {
+        name: 'Odd',
+        players: 1,
+        maxPlayers: 8,
+        queue: 0,
+        map: 'X',
+        mode: 'Weird mode',
+        region: 'Moon',
       },
     ]);
 
@@ -324,10 +336,13 @@ describe('getBattlefieldServers', () => {
     expect(fetchServers).toHaveBeenCalledWith('bf1', 'conquest');
     expect(result).toMatchObject({
       game: 'Battlefield 1',
-      title: '🖥️ Servidores con «conquest»',
+      title: '🖥️ Servidores con la palabra «conquest»',
       image: 'fao.jpg',
-      description:
-        '**Big**\n👥 60/64 (+3 en cola) · 🗺️ Fao · 🎮 Rush · 📍 EU\n\n**Small**\n👥 2/64 · 🗺️ Amiens · 🎮 Conquest',
+      description: [
+        '**Big**\n👥 60/64 (+3 en cola) · 🗺️ Fao · 🎮 Asalto · 🌎 Sudamérica',
+        '**Small**\n👥 2/64 · 🗺️ Amiens · 🎮 Conquista grande · 🌎 Sudamérica',
+        '**Odd**\n👥 1/8 · 🗺️ X · 🎮 Weird mode · 🌐 Moon',
+      ].join('\n\n'),
     });
   });
 });
@@ -402,13 +417,23 @@ describe('getBattlefieldPlatoon', () => {
 
     const result = await getBattlefieldPlatoon('sg');
 
-    expect(result.description).toBe('👥 **7** miembros');
+    expect(result.description).toBe('👥 **Miembros:** 7');
     expect(result.fields).toEqual([]);
     expect(result.thumbnail).toBeUndefined();
   });
 
   it('[SUCCESS] shows the description, members and similar platoons', async () => {
-    vi.mocked(fetchPlatoon).mockResolvedValue(platoon());
+    vi.mocked(fetchPlatoon).mockResolvedValue(
+      platoon({
+        members: [
+          { name: 'Feliax1', role: 'Private' },
+          { name: 'DerKows', role: 'Colonel' },
+          { name: 'L3cherooh', role: 'General' },
+          { name: 'MScyx', role: 'Colonel' },
+          { name: 'Rare', role: 'Mascot' },
+        ],
+      }),
+    );
 
     const result = await getBattlefieldPlatoon(' suicide ');
 
@@ -416,9 +441,12 @@ describe('getBattlefieldPlatoon', () => {
     expect(result).toMatchObject({
       title: '[SG] Suicide Guys',
       thumbnail: 'https://emblem.png',
-      description: '> nose perro\n👥 **7** miembros',
+      description: '📝 **Descripción:** nose perro\n👥 **Miembros:** 7',
       fields: [
-        { name: '👥 Miembros', value: '**DerKows** — Colonel' },
+        { name: '⭐ General (1)', value: '• L3cherooh' },
+        { name: '🎖️ Coronel (2)', value: '• DerKows\n• MScyx' },
+        { name: '🪖 Soldado (1)', value: '• Feliax1' },
+        { name: '👤 Mascot (1)', value: '• Rare' },
         {
           name: '🔎 Otros pelotones parecidos',
           value: '[SSS] South Side Suicide (4)',

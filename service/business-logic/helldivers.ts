@@ -18,6 +18,7 @@ import type {
 } from './types/helldivers.types';
 import { getSteamBanner } from './steam-banner';
 import { discordTimestamp } from '../helper/date';
+import type { TaskLine } from './types/helldivers.types';
 
 const ValueType = { Faction: 1, Goal: 3, Planet: 12 } as const;
 
@@ -79,7 +80,7 @@ function valueOf(task: MajorOrderTask, valueType: number): number | undefined {
 function describeTask(
   task: MajorOrderTask,
   planets: Map<number, WarPlanet>,
-): { line: string; isDone: boolean } {
+): TaskLine {
   const goal = valueOf(task, ValueType.Goal) ?? 0;
   const isDone = goal > 0 && task.progress >= goal;
   const mark = isDone ? '✅' : '⬜';

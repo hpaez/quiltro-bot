@@ -25,3 +25,11 @@ export interface DomainEmbedData {
   sections: DomainSectionEmbedData[];
   links: DomainLinkEmbedData[];
 }
+
+/** One section of the domain embed, with how worrying it is. */
+export interface DomainSection {
+  /** The section, ready to show. */
+  section: DomainSectionEmbedData;
+  /** How worrying what it says is. */
+  alert: DomainAlert;
+}

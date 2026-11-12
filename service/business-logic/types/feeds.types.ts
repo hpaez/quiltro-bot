@@ -1,8 +1,7 @@
 import type { Feed } from '../../database/types/feeds-store.types';
-import type {
-  EpicGame,
-  TwitchStream,
-} from '../../integrations/types/feeds.types';
+import type { EpicGame } from '../../integrations/types/epicgames.types';
+import type { SteamDeal } from '../../integrations/types/cheapshark.types';
+import type { TwitchStream } from '../../integrations/types/twitch.types';
 import type { YoutubeFeedVideo } from '../../integrations/types/youtube.types';
 
 /** Something a subscription has to tell a server. */
@@ -60,4 +59,56 @@ export interface BossSettings {
   roleId: string | undefined;
   /** Minutes before the spawn when the alert goes out. */
   minutes: number;
+}
+
+/** The Steam deals found under a price. */
+export interface SteamDealsResult {
+  /** The most a game could cost, in US dollars. */
+  maxPrice: number;
+  /** The deals, the best first. */
+  deals: SteamDeal[];
+}
+
+/** A free game and the window it is free in, enough to tell one giveaway from another. */
+export interface FreeGameWindow {
+  /** Epic's id of the offer. */
+  id: string;
+  /** When it starts to be free, in milliseconds since the epoch. */
+  startsAt: number;
+}
+
+/** How a server wants its alerts of bosses. */
+export interface BossAlertOptions {
+  /** Channel where to alert. */
+  channelId: string;
+  /** Role to ping; `null` or missing pings nobody. */
+  roleId?: string | null;
+  /** How many minutes before the boss to alert; `null` or missing uses the default. */
+  minutes?: number | null;
+}
+
+/** What somebody wrote to follow a channel of YouTube or Twitch. */
+export interface SubscribeRequest {
+  /** The server. */
+  guildId: string;
+  /** Channel where to announce. */
+  channelId: string;
+  /** What the person wrote: a link, a name or an id. */
+  input: string;
+}
+
+/** Where a server wants the free games announced. */
+export interface FreeGamesRequest {
+  /** The server. */
+  guildId: string;
+  /** Channel where to announce. */
+  channelId: string;
+}
+
+/** One free game of Epic with whether it is free now or soon, a page of `/freegames now`. */
+export interface FreeGamePage {
+  /** The game. */
+  game: EpicGame;
+  /** Whether it is free right now (`false`: it will be soon). */
+  isFreeNow: boolean;
 }

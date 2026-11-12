@@ -1,6 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { Feed, FeedsStore } from './types/feeds-store.types';
 import type { FeedDbRow } from './types/feeds-store.types';
+import type { CountDbRow } from './types/connection.types';
 
 /**
  * @param row - A row of `feeds`.
@@ -73,6 +74,6 @@ export function createFeedsStore(db: DatabaseSync): FeedsStore {
     markSeen: (feedId, itemId) =>
       Number(insertSeen.run(feedId, itemId).changes) > 0,
 
-    seenCount: feedId => (countSeen.get(feedId) as { n: number }).n,
+    seenCount: feedId => (countSeen.get(feedId) as unknown as CountDbRow).n,
   };
 }

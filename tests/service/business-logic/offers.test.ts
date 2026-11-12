@@ -2,21 +2,45 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   DEALS_SHOWN,
   findSteamDeals,
-  getFreeGames,
+  getFreeGamePages,
   MAX_DEAL_PRICE,
 } from '../../../service/business-logic/offers';
 import { UserError } from '../../../service/helper/errors';
 import { getSteamDeals } from '../../../service/integrations/cheapshark';
-import { getEpicFreeGames } from '../../../service/integrations/epic';
+import { getEpicFreeGames } from '../../../service/integrations/epicgames';
 
 vi.mock('../../../service/integrations/cheapshark');
-vi.mock('../../../service/integrations/epic');
+vi.mock('../../../service/integrations/epicgames');
 
-describe('getFreeGames', () => {
-  it('[SUCCESS] brings what Epic gives away', async () => {
+describe('getFreeGamePages', () => {
+  it('[ERROR] has no pages when Epic gives nothing away', async () => {
     vi.mocked(getEpicFreeGames).mockResolvedValue({ now: [], upcoming: [] });
 
-    await expect(getFreeGames()).resolves.toEqual({ now: [], upcoming: [] });
+    await expect(getFreeGamePages()).resolves.toEqual([]);
+  });
+
+  it('[SUCCESS] puts the games that are free now before the ones to come', async () => {
+    const game = (id: string) => ({
+      id,
+      title: id,
+      seller: undefined,
+      url: undefined,
+      imageUrl: undefined,
+      startsAt: 1,
+      endsAt: 2,
+      normalPrice: undefined,
+    });
+    vi.mocked(getEpicFreeGames).mockResolvedValue({
+      now: [game('a')],
+      upcoming: [game('b')],
+    });
+
+    const pages = await getFreeGamePages();
+
+    expect(pages.map(page => [page.game.id, page.isFreeNow])).toEqual([
+      ['a', true],
+      ['b', false],
+    ]);
   });
 });
 

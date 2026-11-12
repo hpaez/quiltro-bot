@@ -5,7 +5,13 @@ import type {
   PlaylistSummary,
   SavedTrack,
 } from './types/music-store.types';
-import type { TrackRow } from './types/music-store.types';
+import type {
+  PlayedTrackDbRow,
+  PlaylistDbRow,
+  PlaylistIdDbRow,
+  PlaylistNameDbRow,
+  TrackRow,
+} from './types/music-store.types';
 
 export const HISTORY_LIMIT = 200;
 
@@ -69,8 +75,8 @@ export function createMusicStore(db: DatabaseSync): MusicStore {
     savePlaylist: (userId, name, tracks) => {
       db.exec('BEGIN');
       try {
-        const existing = findPlaylist.get(userId, name) as
-          { id: number } | undefined;
+        const existing = findPlaylist.get(userId, name) as unknown as
+          PlaylistIdDbRow | undefined;
         const id =
           existing?.id ??
           Number(insertPlaylist.run(userId, name).lastInsertRowid);
@@ -94,8 +100,8 @@ export function createMusicStore(db: DatabaseSync): MusicStore {
     },
 
     getPlaylist: (userId, name) => {
-      const found = findPlaylist.get(userId, name) as
-        { id: number; name: string } | undefined;
+      const found = findPlaylist.get(userId, name) as unknown as
+        PlaylistNameDbRow | undefined;
       if (!found) {
         return undefined;
       }
@@ -110,17 +116,13 @@ export function createMusicStore(db: DatabaseSync): MusicStore {
     },
 
     listPlaylists: userId =>
-      (
-        selectPlaylists.all(userId) as unknown as {
-          id: number;
-          name: string;
-          track_count: number;
-        }[]
-      ).map((row): PlaylistSummary => ({
-        id: row.id,
-        name: row.name,
-        trackCount: row.track_count,
-      })),
+      (selectPlaylists.all(userId) as unknown as PlaylistDbRow[]).map(
+        (row): PlaylistSummary => ({
+          id: row.id,
+          name: row.name,
+          trackCount: row.track_count,
+        }),
+      ),
 
     deletePlaylist: (userId, name) =>
       Number(deleteOne.run(userId, name).changes) > 0,
@@ -138,15 +140,12 @@ export function createMusicStore(db: DatabaseSync): MusicStore {
     },
 
     recentHistory: (guildId, limit) =>
-      (
-        selectHistory.all(guildId, limit) as unknown as (TrackRow & {
-          requester_id: string | null;
-          played_at: string;
-        })[]
-      ).map((row): PlayedTrack => ({
-        ...toSaved(row),
-        requesterId: row.requester_id ?? undefined,
-        playedAt: row.played_at,
-      })),
+      (selectHistory.all(guildId, limit) as unknown as PlayedTrackDbRow[]).map(
+        (row): PlayedTrack => ({
+          ...toSaved(row),
+          requesterId: row.requester_id ?? undefined,
+          playedAt: row.played_at,
+        }),
+      ),
   };
 }

@@ -5,7 +5,7 @@ import {
   subscribeFreeGames,
   unfollow,
 } from '../../../service/business-logic/notifications';
-import { getFreeGames } from '../../../service/business-logic/offers';
+import { getFreeGamePages } from '../../../service/business-logic/offers';
 import * as freegames from '../../../service/commands/freegames';
 import type { Feed } from '../../../service/database/types/feeds-store.types';
 import { NotFoundError } from '../../../service/helper/errors';
@@ -69,10 +69,9 @@ describe('/freegames', () => {
   });
 
   it('[SUCCESS] shows what is free now, for anyone', async () => {
-    vi.mocked(getFreeGames).mockResolvedValue({
-      now: [epicGame],
-      upcoming: [],
-    });
+    vi.mocked(getFreeGamePages).mockResolvedValue([
+      { game: epicGame, isFreeNow: true },
+    ]);
     const { interaction, editReply } = fakeSlash({
       subcommand: 'now',
       guildId: null,
@@ -82,6 +81,7 @@ describe('/freegames', () => {
 
     expect(firstReply(editReply)).toMatchObject({
       embeds: [expect.anything()],
+      components: [expect.anything()],
     });
   });
 
