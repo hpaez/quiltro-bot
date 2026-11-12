@@ -1,4 +1,3 @@
-export const RSVP_BUTTON_PREFIX = 'rsvp:';
 export const ROLE_BUTTON_PREFIX = 'role:';
 
 /** What `/userinfo` shows about someone. */
@@ -49,4 +48,12 @@ export interface ServerProfile {
   boosts: number;
   /** The description of the server, if it has one. */
   description: string | undefined;
+}
+
+/** A role offered by a menu of roles. */
+export interface RoleMenuOption {
+  /** Id of the role. */
+  id: string;
+  /** Name of the role, the text of its button. */
+  name: string;
 }

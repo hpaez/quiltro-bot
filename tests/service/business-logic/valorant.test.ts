@@ -6,15 +6,17 @@ import {
 import { clearCache } from '../../../service/helper/cache';
 import { NotFoundError, UserError } from '../../../service/helper/errors';
 import { toBanner } from '../../../service/helper/image';
+import { getPlayer } from '../../../service/integrations/henrikdev';
 import {
   downloadImage,
   getMapSplashes,
-  getPlayer,
-} from '../../../service/integrations/valorant';
-import type { ValorantPlayer } from '../../../service/integrations/types/valorant.types';
+} from '../../../service/integrations/valorant-api';
+import type { ValorantPlayer } from '../../../service/integrations/types/henrikdev.types';
 
-vi.mock('../../../service/integrations/valorant', () => ({
+vi.mock('../../../service/integrations/henrikdev', () => ({
   getPlayer: vi.fn(),
+}));
+vi.mock('../../../service/integrations/valorant-api', () => ({
   getMapSplashes: vi.fn(),
   downloadImage: vi.fn(),
 }));

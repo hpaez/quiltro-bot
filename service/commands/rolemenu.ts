@@ -9,6 +9,7 @@ import {
   requirePermission,
   toRoleInfo,
 } from './shared/guild';
+import type { RoleMenuOption } from './types/community.types';
 
 const TITLE_OPTION = 'title';
 const DESCRIPTION_OPTION = 'description';
@@ -54,7 +55,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const guild = requireGuild(interaction);
   requirePermission(interaction, PermissionFlagsBits.ManageRoles);
 
-  const chosen = new Map<string, { id: string; name: string }>();
+  const chosen = new Map<string, RoleMenuOption>();
   for (const name of ROLE_OPTIONS) {
     const role = interaction.options.getRole(name);
     if (role) {

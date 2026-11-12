@@ -26,3 +26,9 @@ export interface HttpResponse<T> {
   /** Response headers (`last-modified`, for instance). */
   headers: Headers;
 }
+
+/** Something that carries a text `code`, as Node network errors do (`ECONNRESET`). */
+export interface ErrorWithCode {
+  /** The code of the error. */
+  code: string;
+}

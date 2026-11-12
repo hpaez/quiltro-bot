@@ -48,15 +48,6 @@ export function requirePermission(
 }
 
 /**
- * @param interaction - The command.
- * @returns Whether who uses it manages the server.
- */
-export const canManageGuild = (
-  interaction: Pick<BaseInteraction, 'memberPermissions'>,
-): boolean =>
-  interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) ?? false;
-
-/**
  * @param role - A role of the server.
  * @returns What the checks of roles need to know about it.
  */

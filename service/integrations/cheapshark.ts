@@ -1,7 +1,7 @@
 import { isRecord, numberOf, stringOf } from '../helper/guards';
 import { http } from '../helper/http';
 import { cachedUpstream } from '../helper/upstream';
-import type { SteamDeal } from './types/feeds.types';
+import type { SteamDeal, SteamDealsOptions } from './types/cheapshark.types';
 
 const DEALS_URL = 'https://www.cheapshark.com/api/1.0/deals';
 const REDIRECT_URL = 'https://www.cheapshark.com/redirect';
@@ -27,10 +27,9 @@ const amount = (value: unknown): number | undefined => {
  * @returns The deals, the best first.
  * @throws {UpstreamError} When CheapShark fails.
  */
-export function getSteamDeals(options: {
-  maxPrice: number;
-  limit: number;
-}): Promise<SteamDeal[]> {
+export function getSteamDeals(
+  options: SteamDealsOptions,
+): Promise<SteamDeal[]> {
   return cachedUpstream(
     `steam-deals:${options.maxPrice}:${options.limit}`,
     TTL_MS,

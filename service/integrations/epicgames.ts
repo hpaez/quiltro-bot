@@ -1,7 +1,7 @@
 import { dig, isRecord, numberOf, stringOf } from '../helper/guards';
 import { http } from '../helper/http';
 import { cachedUpstream } from '../helper/upstream';
-import type { EpicFreeGames, EpicGame } from './types/feeds.types';
+import type { EpicFreeGames, EpicGame } from './types/epicgames.types';
 
 const PROMOTIONS_URL =
   'https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions';
@@ -49,6 +49,27 @@ function pageOf(element: Record<string, unknown>): string | undefined {
 }
 
 /**
+ * Reads one of the extra attributes of an offer (`developerName`, `publisherName`).
+ *
+ * @param element - An offer of the store.
+ * @param key - Name of the attribute.
+ * @returns Its value, or `undefined` when the offer does not have it.
+ */
+function attributeOf(
+  element: Record<string, unknown>,
+  key: string,
+): string | undefined {
+  const attributes = Array.isArray(element.customAttributes)
+    ? element.customAttributes.filter(isRecord)
+    : [];
+  const value = stringOf(
+    attributes.find(attribute => attribute.key === key)?.value,
+  )?.trim();
+
+  return value === '' ? undefined : value;
+}
+
+/**
  * Reads the free windows of an offer.
  *
  * @param element - An offer of the store.
@@ -89,6 +110,9 @@ function freeWindows(
           id,
           title,
           seller: stringOf(dig(element, 'seller', 'name')),
+          description: stringOf(element.description)?.trim(),
+          developer: attributeOf(element, 'developerName'),
+          publisher: attributeOf(element, 'publisherName'),
           url: pageOf(element),
           imageUrl: stringOf(image?.url),
           startsAt,

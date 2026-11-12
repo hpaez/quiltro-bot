@@ -16,11 +16,14 @@ import {
   buildStatusEmbed,
 } from './embeds/battlefield';
 import { buildBattlefieldMessage } from './shared/battlefield-message';
-import { getSearchTerm, SEARCH_OPTION } from './shared/options';
+import { UserError } from '../helper/errors';
+import { SEARCH_OPTION } from './shared/options';
+import type { BattlefieldGameChoice } from './types/battlefield.types';
 
 const GAME_OPTION = 'game';
+const TYPE_OPTION = 'type';
 
-const SUBCOMMANDS = {
+const TYPES = {
   stats: 'stats',
   servers: 'servers',
   status: 'status',
@@ -30,7 +33,7 @@ const SUBCOMMANDS = {
 
 const DEFAULT_GAME = 'bf1';
 
-const GAMES: { name: string; value: BattlefieldGame }[] = [
+const GAMES: BattlefieldGameChoice[] = [
   { name: 'Battlefield 6', value: 'bf6' },
   { name: 'Battlefield V', value: 'bfv' },
   { name: 'Battlefield 1', value: 'bf1' },
@@ -43,73 +46,62 @@ export const data = new SlashCommandBuilder()
   .setDescription(
     'Battlefield stats, servers, players online, platoons and BFBan (gametools.network)',
   )
-  .addSubcommand(subcommand =>
-    subcommand
-      .setName(SUBCOMMANDS.stats)
-      .setDescription('Show the PC stats of a player')
-      .addStringOption(option =>
-        option
-          .setName(SEARCH_OPTION)
-          .setDescription('EA account name of the player')
-          .setRequired(true),
+  .addStringOption(option =>
+    option
+      .setName(SEARCH_OPTION)
+      .setDescription(
+        'Name to search: a player, a server or a platoon (leave empty to see the players online)',
+      ),
+  )
+  .addStringOption(option =>
+    option
+      .setName(TYPE_OPTION)
+      .setDescription('What to show (the stats of a player by default)')
+      .addChoices(
+        { name: 'Player stats', value: TYPES.stats },
+        { name: 'Servers by name', value: TYPES.servers },
+        { name: 'Platoon and its members', value: TYPES.platoon },
+        { name: 'BFBan check of a player', value: TYPES.ban },
+        { name: 'Players online right now', value: TYPES.status },
+      ),
+  )
+  .addStringOption(option =>
+    option
+      .setName(GAME_OPTION)
+      .setDescription(
+        'Game (Battlefield 1 by default; every game for the players online)',
       )
-      .addStringOption(option =>
-        option
-          .setName(GAME_OPTION)
-          .setDescription('Game (Battlefield 1 by default)')
-          .addChoices(...GAMES),
-      ),
-  )
-  .addSubcommand(subcommand =>
-    subcommand
-      .setName(SUBCOMMANDS.servers)
-      .setDescription('Search PC servers by name')
-      .addStringOption(option =>
-        option
-          .setName(SEARCH_OPTION)
-          .setDescription('Part of the server name')
-          .setRequired(true),
-      )
-      .addStringOption(option =>
-        option
-          .setName(GAME_OPTION)
-          .setDescription('Game (Battlefield 1 by default)')
-          .addChoices(...GAMES),
-      ),
-  )
-  .addSubcommand(subcommand =>
-    subcommand
-      .setName(SUBCOMMANDS.status)
-      .setDescription('Show the players and servers online right now')
-      .addStringOption(option =>
-        option
-          .setName(GAME_OPTION)
-          .setDescription('Game (every game by default)')
-          .addChoices(...GAMES),
-      ),
-  )
-  .addSubcommand(subcommand =>
-    subcommand
-      .setName(SUBCOMMANDS.platoon)
-      .setDescription('Search a platoon and show its members')
-      .addStringOption(option =>
-        option
-          .setName(SEARCH_OPTION)
-          .setDescription('Name of the platoon')
-          .setRequired(true),
-      ),
-  )
-  .addSubcommand(subcommand =>
-    subcommand
-      .setName(SUBCOMMANDS.ban)
-      .setDescription('Check whether BFBan marked a player as a cheater')
-      .addStringOption(option =>
-        option
-          .setName(SEARCH_OPTION)
-          .setDescription('EA account name of the player')
-          .setRequired(true),
-      ),
+      .addChoices(...GAMES),
   );
+
+/**
+ * Reads the name the user typed, which every type but the players online needs.
+ *
+ * @param interaction - The interaction triggering the command.
+ * @returns The name to search.
+ * @throws {UserError} When the user left it empty.
+ */
+function requireSearch(interaction: ChatInputCommandInteraction): string {
+  const search = interaction.options.getString(SEARCH_OPTION);
+  if (!search) {
+    throw new UserError(
+      '✍️ Escribe en `search` el nombre que quieres buscar (un jugador, un servidor o un pelotón).',
+      'typing keyboard',
+    );
+  }
+
+  return search;
+}
+
+/**
+ * Reads the game the user chose.
+ *
+ * @param interaction - The interaction triggering the command.
+ * @returns The game, Battlefield 1 when none was chosen.
+ */
+const getGame = (interaction: ChatInputCommandInteraction): BattlefieldGame =>
+  (interaction.options.getString(GAME_OPTION) ??
+    DEFAULT_GAME) as BattlefieldGame;
 
 /**
  * Shows the PC stats of a player, with buttons to see the weapons, vehicles and classes.
@@ -119,9 +111,8 @@ export const data = new SlashCommandBuilder()
  */
 async function runStats(interaction: ChatInputCommandInteraction) {
   const player = await getBattlefieldPlayer(
-    getSearchTerm(interaction),
-    (interaction.options.getString(GAME_OPTION) ??
-      DEFAULT_GAME) as BattlefieldGame,
+    requireSearch(interaction),
+    getGame(interaction),
   );
 
   return interaction.editReply(
@@ -145,35 +136,39 @@ async function runStatus(interaction: ChatInputCommandInteraction) {
 }
 
 /**
- * Answers the subcommand the user chose with its own embed.
+ * Answers what the user chose in `type` with its own embed. Without a type it
+ * shows the stats of the player typed, or the players online when nothing was typed.
  *
  * @param interaction - The interaction triggering the command (already deferred).
  * @returns The edited reply with the embed.
  */
 export async function execute(interaction: ChatInputCommandInteraction) {
-  switch (interaction.options.getSubcommand()) {
-    case SUBCOMMANDS.servers: {
+  const type =
+    interaction.options.getString(TYPE_OPTION) ??
+    (interaction.options.getString(SEARCH_OPTION) ? TYPES.stats : TYPES.status);
+
+  switch (type) {
+    case TYPES.servers: {
       const servers = await getBattlefieldServers(
-        (interaction.options.getString(GAME_OPTION) ??
-          DEFAULT_GAME) as BattlefieldGame,
-        getSearchTerm(interaction),
+        getGame(interaction),
+        requireSearch(interaction),
       );
       return interaction.editReply({ embeds: [buildServersEmbed(servers)] });
     }
-    case SUBCOMMANDS.status:
+    case TYPES.status:
       return runStatus(interaction);
-    case SUBCOMMANDS.platoon:
+    case TYPES.platoon:
       return interaction.editReply({
         embeds: [
           buildPlatoonEmbed(
-            await getBattlefieldPlatoon(getSearchTerm(interaction)),
+            await getBattlefieldPlatoon(requireSearch(interaction)),
           ),
         ],
       });
-    case SUBCOMMANDS.ban:
+    case TYPES.ban:
       return interaction.editReply({
         embeds: [
-          buildBanEmbed(await getBattlefieldBan(getSearchTerm(interaction))),
+          buildBanEmbed(await getBattlefieldBan(requireSearch(interaction))),
         ],
       });
     default:

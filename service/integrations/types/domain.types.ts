@@ -51,3 +51,18 @@ export interface DomainReport {
   certificate?: CertificateInfo;
   certificateIssue?: CertificateIssue;
 }
+
+/** An address the certificate can be read from. */
+export interface UsableAddress {
+  /** The IP address to connect to. */
+  address: string;
+}
+
+/** Why no address of the domain can be used. */
+export interface UnusableAddress {
+  /** What is wrong. */
+  issue: CertificateIssue;
+}
+
+/** Where to read the certificate from, or why it cannot be read. */
+export type AddressChoice = UsableAddress | UnusableAddress;

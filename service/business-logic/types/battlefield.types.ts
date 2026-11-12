@@ -3,6 +3,28 @@
 /** What the `/battlefield stats` reply can show about a player. */
 export type BattlefieldView = 'summary' | 'weapons' | 'vehicles' | 'classes';
 
+/** What Jarvis knows about a Battlefield game to present it. */
+export interface BattlefieldGameInfo {
+  /** Full name of the game (`Battlefield 1`). */
+  name: string;
+  /** Color of the game, for the side bar of the embeds. */
+  color: number;
+  /** Id of the game on Steam, where its banner comes from. */
+  steamAppId: string;
+  /** Hash of the small icon of the game on Steam. */
+  steamIcon: string;
+}
+
+/** A rank inside a platoon, and how it is shown. */
+export interface BattlefieldPlatoonRank {
+  /** Role as the API sends it, in lowercase (`colonel`). */
+  role: string;
+  /** Name of the rank in Spanish (`Coronel`). */
+  title: string;
+  /** Emoji shown before the name. */
+  emoji: string;
+}
+
 /** A small field of an embed. */
 export interface BattlefieldField {
   /** Name of the field, with its emoji (`🎯 K/D`). */
@@ -15,6 +37,8 @@ export interface BattlefieldField {
 export interface BattlefieldEmbedBase {
   /** Name of the game, for the author line (`Battlefield 1`). */
   game: string;
+  /** Small icon of the game, shown next to its name, when it is about one game. */
+  gameIcon?: string;
   /** Title of the embed. */
   title: string;
   /** Color of the game, for the side bar of the embed. */

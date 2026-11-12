@@ -23,6 +23,7 @@ import type {
 } from './types/music.types';
 import type { PlaylistSummary } from '../database/types/music-store.types';
 import type { Playlist } from '../database/types/music-store.types';
+import type { SeekResult } from './types/music.types';
 
 export const MAX_PLAYLISTS = 25;
 const MAX_PLAYLIST_SONGS = 200;
@@ -41,7 +42,7 @@ const AUTOCOMPLETE_LIMIT = 25;
 export async function seekMusic(
   context: MusicContext,
   positionMs: number,
-): Promise<{ track: MusicTrack; positionMs: number }> {
+): Promise<SeekResult> {
   const player = playingPlayer(context);
   const current = player.queue.current!;
 

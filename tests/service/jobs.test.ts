@@ -10,13 +10,9 @@ import {
   pollYoutube,
 } from '../../service/business-logic/notifications';
 import type { Announcement } from '../../service/business-logic/types/feeds.types';
-import { deliverDueReminders } from '../../service/business-logic/reminders';
-import { takeEventReminders } from '../../service/business-logic/server-events';
 import {
   sendAnnouncement,
   sendBossAlerts,
-  sendEventReminders,
-  sendReminder,
   startJobs,
 } from '../../service/jobs';
 import { stopAllJobs } from '../../service/helper/scheduler';
@@ -24,19 +20,9 @@ import { logger } from '../../service/helper/logger';
 
 vi.mock('../../service/business-logic/bdo-boss');
 vi.mock('../../service/business-logic/notifications');
-vi.mock('../../service/business-logic/reminders');
-vi.mock('../../service/business-logic/server-events');
 vi.mock('../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
-
-const reminder = {
-  id: 1,
-  userId: 'user-1',
-  channelId: 'chan-1' as string | null,
-  text: 'sacar la basura',
-  dueAt: 1000,
-};
 
 interface Setup {
   dm?: () => Promise<unknown>;
@@ -55,169 +41,9 @@ function clientWith({ dm, channel }: Setup = {}) {
   return { client: client as unknown as Client, send, fetchChannel };
 }
 
-describe('sendReminder', () => {
-  it('[ERROR] fails when it was asked in a private chat and the private messages are closed', async () => {
-    const { client } = clientWith({
-      dm: () => Promise.reject(new Error('Cannot send')),
-    });
-
-    await expect(
-      sendReminder(client, { ...reminder, channelId: null }),
-    ).rejects.toThrow('Cannot send');
-  });
-
-  it('[ERROR] fails when the channel cannot be written in either', async () => {
-    const { client } = clientWith({
-      dm: () => Promise.reject(new Error('Cannot send')),
-      channel: { isSendable: () => false },
-    });
-
-    await expect(sendReminder(client, reminder)).rejects.toThrow(
-      /cannot be written/,
-    );
-  });
-
-  it('[SUCCESS] writes to the user, without notifying anybody else', async () => {
-    const { client, send, fetchChannel } = clientWith();
-
-    await sendReminder(client, reminder);
-
-    expect(send).toHaveBeenCalledWith({
-      content: expect.stringContaining('sacar la basura') as unknown,
-      allowedMentions: { parse: [] },
-    });
-    expect(fetchChannel).not.toHaveBeenCalled();
-  });
-
-  it('[SUCCESS] uses the channel where it was asked when the private messages are closed', async () => {
-    const channelSend = vi.fn(() => Promise.resolve());
-    const { client } = clientWith({
-      dm: () => Promise.reject(new Error('Cannot send')),
-      channel: { isSendable: () => true, send: channelSend },
-    });
-
-    await sendReminder(client, reminder);
-
-    expect(channelSend).toHaveBeenCalledWith({
-      content: expect.stringContaining('<@user-1>') as unknown,
-      allowedMentions: { users: ['user-1'] },
-    });
-  });
-});
-
-describe('sendEventReminders', () => {
-  const event = {
-    id: 7,
-    channelId: 'chan-1',
-    title: 'Juegos',
-    startsAt: 5000,
-  } as never;
-
-  it('[ERROR] only logs an event whose channel fails, and goes on with the rest', async () => {
-    vi.mocked(takeEventReminders).mockReturnValue([
-      { event, going: [] },
-      { event: { ...(event as object), id: 8 } as never, going: [] },
-    ]);
-    const send = vi.fn(() => Promise.resolve());
-    const fetch = vi
-      .fn()
-      .mockRejectedValueOnce(new Error('Unknown Channel'))
-      .mockResolvedValueOnce({ isSendable: () => true, send });
-
-    await sendEventReminders({ channels: { fetch } } as unknown as Client);
-
-    expect(logger.warn).toHaveBeenCalledWith(
-      expect.stringContaining('#7'),
-      expect.any(Error),
-    );
-    expect(send).toHaveBeenCalledOnce();
-  });
-
-  it('[ERROR] skips a channel that cannot be written in', async () => {
-    vi.mocked(takeEventReminders).mockReturnValue([{ event, going: ['u1'] }]);
-    const fetch = vi.fn(() => Promise.resolve({ isSendable: () => false }));
-
-    await sendEventReminders({ channels: { fetch } } as unknown as Client);
-
-    expect(logger.warn).not.toHaveBeenCalled();
-  });
-
-  it('[SUCCESS] tells the people who come that it starts soon', async () => {
-    vi.mocked(takeEventReminders).mockReturnValue([
-      { event, going: ['u1', 'u2'] },
-    ]);
-    const send = vi.fn(() => Promise.resolve());
-    const fetch = vi.fn(() =>
-      Promise.resolve({ isSendable: () => true, send }),
-    );
-
-    await sendEventReminders({ channels: { fetch } } as unknown as Client);
-
-    expect(send).toHaveBeenCalledWith({
-      content: expect.stringMatching(/Juegos.*<@u1> <@u2>/) as unknown,
-      allowedMentions: { users: ['u1', 'u2'] },
-    });
-  });
-
-  it('[SUCCESS] does not mention anybody when nobody said yes', async () => {
-    vi.mocked(takeEventReminders).mockReturnValue([{ event, going: [] }]);
-    const send = vi.fn(() => Promise.resolve());
-    const fetch = vi.fn(() =>
-      Promise.resolve({ isSendable: () => true, send }),
-    );
-
-    await sendEventReminders({ channels: { fetch } } as unknown as Client);
-
-    expect(send).toHaveBeenCalledWith(
-      expect.objectContaining({ allowedMentions: { users: [] } }),
-    );
-  });
-});
-
-describe('startJobs', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    vi.mocked(pollYoutube).mockResolvedValue([]);
-    vi.mocked(pollTwitch).mockResolvedValue([]);
-    vi.mocked(pollFreeGames).mockResolvedValue([]);
-    vi.mocked(deliverDueReminders).mockResolvedValue(0);
-    vi.mocked(takeEventReminders).mockReturnValue([]);
-  });
-
-  afterEach(() => {
-    stopAllJobs();
-    vi.useRealTimers();
-  });
-
-  it('[SUCCESS] looks for due reminders and for events that are about to start', async () => {
-    const { client } = clientWith();
-
-    startJobs(client);
-    await vi.advanceTimersByTimeAsync(60_000);
-
-    expect(deliverDueReminders).toHaveBeenCalledTimes(2);
-    expect(takeEventReminders).toHaveBeenCalledOnce();
-  });
-
-  it('[SUCCESS] delivers each reminder through the client', async () => {
-    const { client, send } = clientWith();
-    vi.mocked(deliverDueReminders).mockImplementation(async (_now, deliver) => {
-      await deliver(reminder);
-      return 1;
-    });
-
-    startJobs(client);
-    await vi.advanceTimersByTimeAsync(30_000);
-
-    expect(send).toHaveBeenCalled();
-  });
-});
-
 describe('startJobs for the news', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.mocked(deliverDueReminders).mockResolvedValue(0);
-    vi.mocked(takeEventReminders).mockReturnValue([]);
     vi.mocked(pollYoutube).mockResolvedValue([]);
     vi.mocked(pollTwitch).mockResolvedValue([]);
     vi.mocked(pollFreeGames).mockResolvedValue([]);

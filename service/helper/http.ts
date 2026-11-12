@@ -3,6 +3,7 @@ import type {
   ProbeResult,
   RequestOptions,
 } from './types/http.types';
+import type { ErrorWithCode } from './types/http.types';
 const TIMEOUT_MS = 10_000;
 const USER_AGENT = 'jarvis-bot';
 const MAX_ERROR_BODY = 300;
@@ -177,7 +178,7 @@ export const http = {
  * @param value - Anything, usually the `cause` of an error.
  * @returns `true` when `value.code` is a string.
  */
-const hasCode = (value: unknown): value is { code: string } =>
+const hasCode = (value: unknown): value is ErrorWithCode =>
   typeof value === 'object' &&
   value !== null &&
   'code' in value &&

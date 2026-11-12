@@ -73,3 +73,11 @@ export interface HelldiversStationEmbedData {
   /** Banner image of the game, when it could be fetched. */
   image?: string;
 }
+
+/** One objective of a Major Order, written as a line. */
+export interface TaskLine {
+  /** The line, with its progress (`✅ Controlar FORI PRIME`). */
+  line: string;
+  /** Whether the objective is done. */
+  isDone: boolean;
+}

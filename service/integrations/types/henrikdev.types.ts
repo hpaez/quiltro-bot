@@ -69,14 +69,6 @@ export interface HenrikMmr {
   } | null;
 }
 
-/** A map of `GET https://valorant-api.com/v1/maps` (only what Jarvis reads). */
-export interface ValorantApiMap {
-  /** Wide screenshot of the map (1920x1080). */
-  splash: string | null;
-  /** Bomb sites of the maps played in competitive (`A/B Sites`); `null` for the other modes. */
-  tacticalDescription: string | null;
-}
-
 /** Competitive wins and losses over every season. */
 export interface ValorantRecord {
   /** Games won. */
@@ -117,4 +109,19 @@ export interface ValorantPlayer {
   peakRank?: string;
   /** Season of the best rank (`e6a3`), when the API knows it. */
   peakSeason?: string;
+}
+
+/** Body of a failed HenrikDev answer (`{"errors":[{"code":23,...}]}`). */
+export interface HenrikErrorBody {
+  /** The errors, the main one first. */
+  errors?: {
+    /** HenrikDev's own error code; a number when it is as expected. */
+    code?: unknown;
+  }[];
+}
+
+/** Why HenrikDev answered 404 for an account. */
+export interface HenrikMissing {
+  /** HenrikDev's error code, when it sent one. */
+  code?: number;
 }

@@ -9,6 +9,7 @@ import { IndicatorCode } from '../integrations/types/mindicador.types';
 import type { ConversionEmbedData, RatesEmbedData } from './types/rates.types';
 import { Currency } from './types/rates.types';
 import type { IndicatorCurrency } from './types/rates.types';
+import type { RateLine } from './types/rates.types';
 
 const INDICATOR_OF: Record<IndicatorCurrency, IndicatorCode> = {
   [Currency.Usd]: IndicatorCode.Dollar,
@@ -25,11 +26,7 @@ const SYMBOLS: Record<Currency, string> = {
   [Currency.Utm]: 'UTM ',
 };
 
-const RATE_LINES: readonly {
-  currency: IndicatorCurrency;
-  label: string;
-  decimals: number;
-}[] = [
+const RATE_LINES: readonly RateLine[] = [
   { currency: Currency.Uf, label: '📐 UF', decimals: 2 },
   { currency: Currency.Usd, label: '💵 Dólar observado', decimals: 2 },
   { currency: Currency.Eur, label: '💶 Euro', decimals: 2 },

@@ -5,13 +5,14 @@ import type {
   MusicSettings,
   SkipDecision,
 } from './types/music.types';
+import type { MusicSettingsChanges, SkipVote } from './types/music.types';
 
 const DJ_ROLE_KEY = 'music.dj_role';
 const VOTE_SKIP_KEY = 'music.vote_skip';
 const SPONSOR_BLOCK_KEY = 'music.sponsorblock';
 const ON = '1';
 
-const skipVotes = new Map<string, { songKey: string; voters: Set<string> }>();
+const skipVotes = new Map<string, SkipVote>();
 
 /**
  * @param guildId - The server.
@@ -36,11 +37,7 @@ export function getMusicSettings(guildId: string): MusicSettings {
  */
 export function updateMusicSettings(
   guildId: string,
-  changes: {
-    djRoleId?: string | null;
-    voteSkip?: boolean;
-    sponsorBlock?: boolean;
-  },
+  changes: MusicSettingsChanges,
 ): MusicSettings {
   const store = getGuildConfig();
 

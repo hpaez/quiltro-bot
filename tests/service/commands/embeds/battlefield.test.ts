@@ -12,6 +12,7 @@ const base = { game: 'Battlefield 1', title: 'DerKows', color: 0xc8a24a };
 const player = {
   ...base,
   gameCode: 'bf1',
+  gameIcon: 'https://icon.jpg',
   website: 'https://gametools.network/x',
   thumbnail: 'https://avatar.png',
   banner: 'https://banner.jpg',
@@ -60,7 +61,7 @@ describe('buildPlayerEmbed', () => {
     expect(embed).toMatchObject({
       title: 'DerKows',
       url: 'https://gametools.network/x',
-      author: { name: 'Battlefield 1' },
+      author: { name: 'Battlefield 1', icon_url: 'https://icon.jpg' },
       thumbnail: { url: 'https://avatar.png' },
       image: { url: 'https://banner.jpg' },
       description:

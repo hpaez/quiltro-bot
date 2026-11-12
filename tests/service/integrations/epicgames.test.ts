@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearCache } from '../../../service/helper/cache';
 import { UpstreamError } from '../../../service/helper/errors';
 import { HttpError, http } from '../../../service/helper/http';
-import { getEpicFreeGames } from '../../../service/integrations/epic';
+import { getEpicFreeGames } from '../../../service/integrations/epicgames';
 
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -67,6 +67,27 @@ describe('getEpicFreeGames', () => {
     await expect(getEpicFreeGames()).resolves.toEqual({
       now: [],
       upcoming: [],
+    });
+  });
+
+  it('[SUCCESS] reads the synopsis, the developer and the publisher when Epic sends them', async () => {
+    serve([
+      element({
+        description: '  A game about games.  ',
+        customAttributes: [
+          'junk',
+          { key: 'developerName', value: ' Dev Studio ' },
+          { key: 'publisherName', value: '' },
+        ],
+      }),
+    ]);
+
+    const { now } = await getEpicFreeGames();
+
+    expect(now[0]).toMatchObject({
+      description: 'A game about games.',
+      developer: 'Dev Studio',
+      publisher: undefined,
     });
   });
 

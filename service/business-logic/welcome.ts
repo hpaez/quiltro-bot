@@ -1,6 +1,11 @@
 import { getGuildConfig } from '../database';
 import { UserError } from '../helper/errors';
 import type { WelcomePlan, WelcomeSettings } from './types/community.types';
+import type {
+  NewMember,
+  WelcomeSettingsChanges,
+  WelcomeValues,
+} from './types/community.types';
 
 const CHANNEL_KEY = 'welcome.channel';
 const MESSAGE_KEY = 'welcome.message';
@@ -34,11 +39,7 @@ export function getWelcomeSettings(guildId: string): WelcomeSettings {
  */
 export function updateWelcomeSettings(
   guildId: string,
-  changes: {
-    channelId?: string | null;
-    message?: string | null;
-    roleId?: string | null;
-  },
+  changes: WelcomeSettingsChanges,
 ): WelcomeSettings {
   const message = changes.message?.trim();
   if (message && message.length > MAX_WELCOME_LENGTH) {
@@ -83,7 +84,7 @@ export function clearWelcome(guildId: string): void {
  */
 export const renderWelcome = (
   template: string,
-  values: { user: string; server: string; count: number },
+  values: WelcomeValues,
 ): string =>
   template
     .replaceAll('{user}', values.user)
@@ -99,7 +100,7 @@ export const renderWelcome = (
  */
 export function planWelcome(
   guildId: string,
-  member: { userId: string; serverName: string; memberCount: number },
+  member: NewMember,
 ): WelcomePlan | undefined {
   const settings = getWelcomeSettings(guildId);
   if (!settings.channelId && !settings.roleId) {

@@ -18,22 +18,23 @@ vi.mock('../../../service/helper/application-emoji', () => ({
 const base = { game: 'Battlefield 1', title: 'T', color: 1 };
 
 /**
- * Builds an interaction of one subcommand with the given option values.
+ * Builds an interaction with the given type and option values.
  *
- * @param subcommand - Subcommand the user ran.
+ * @param subcommand - What the user chose in `type`, when they chose something.
  * @param values - Value of each option, by name.
  * @returns The interaction and its `editReply`.
  */
 function fakeSubcommand(
-  subcommand: string,
+  subcommand: string | undefined,
   values: Record<string, string | undefined> = {},
 ) {
   const editReply = vi.fn(() => Promise.resolve());
   const interaction = {
     client: {},
     options: {
-      getSubcommand: () => subcommand,
-      getString: vi.fn((name: string) => values[name] ?? null),
+      getString: vi.fn((name: string) =>
+        name === 'type' ? (subcommand ?? null) : (values[name] ?? null),
+      ),
     },
     editReply,
   } as unknown as ChatInputCommandInteraction;
@@ -104,12 +105,52 @@ describe('/battlefield command', () => {
     expect(editReply).not.toHaveBeenCalled();
   });
 
-  it('[SUCCESS] offers the five subcommands', () => {
-    const names = (command.data.toJSON().options as { name: string }[]).map(
-      option => option.name,
-    );
+  it.each(['stats', 'servers', 'platoon', 'ban'])(
+    '[ERROR] asks for a name when %s gets none',
+    async type => {
+      const { interaction, editReply } = fakeSubcommand(type);
 
-    expect(names).toEqual(['stats', 'servers', 'status', 'platoon', 'ban']);
+      await expect(command.execute(interaction)).rejects.toThrow(/Escribe en/);
+      expect(editReply).not.toHaveBeenCalled();
+    },
+  );
+
+  it('[SUCCESS] is one command with an optional name, a type and a game', () => {
+    const options = command.data.toJSON().options as {
+      name: string;
+      required?: boolean;
+      choices?: { value: string }[];
+    }[];
+
+    expect(options.map(option => option.name)).toEqual([
+      'search',
+      'type',
+      'game',
+    ]);
+    expect(options.some(option => option.required)).toBe(false);
+    expect(options[1]?.choices?.map(choice => choice.value)).toEqual([
+      'stats',
+      'servers',
+      'platoon',
+      'ban',
+      'status',
+    ]);
+  });
+
+  it('[SUCCESS] shows the stats of the name typed when no type is chosen', async () => {
+    const { interaction } = fakeSubcommand(undefined, { search: 'DerKows' });
+
+    await command.execute(interaction);
+
+    expect(getBattlefieldPlayer).toHaveBeenCalledWith('DerKows', 'bf1');
+  });
+
+  it('[SUCCESS] shows the players online when nothing is typed', async () => {
+    const { interaction } = fakeSubcommand(undefined);
+
+    await command.execute(interaction);
+
+    expect(getBattlefieldOverview).toHaveBeenCalled();
   });
 
   it('[SUCCESS] shows the BF1 summary by default', async () => {

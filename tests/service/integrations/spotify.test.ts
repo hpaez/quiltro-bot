@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearCache } from '../../../service/helper/cache';
 import { UpstreamError } from '../../../service/helper/errors';
 import { HttpError, http } from '../../../service/helper/http';
-import { getSpotifyCollection } from '../../../service/integrations/spotify-embed';
+import { getSpotifyCollection } from '../../../service/integrations/spotify';
 
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },

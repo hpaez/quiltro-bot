@@ -1,22 +1,15 @@
 import type { ButtonInteraction } from 'discord.js';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { answerEvent } from '../../../../service/business-logic/server-events';
+import { describe, expect, it, vi } from 'vitest';
 import { handleButton } from '../../../../service/commands/shared/buttons';
-import { handleEventButton } from '../../../../service/commands/shared/event-buttons';
 import { handleMusicButton } from '../../../../service/commands/shared/music-buttons';
 import { handleRoleButton } from '../../../../service/commands/shared/role-buttons';
-import { handleTicketButton } from '../../../../service/commands/shared/ticket-buttons';
 import { replyToButtonError } from '../../../../service/commands/shared/button-error';
 import { UserError } from '../../../../service/helper/errors';
 import { logger } from '../../../../service/helper/logger';
 import { fakeRole } from '../../../support/discord';
 
-vi.mock('../../../../service/business-logic/server-events');
 vi.mock('../../../../service/commands/shared/music-buttons', () => ({
   handleMusicButton: vi.fn(() => Promise.resolve()),
-}));
-vi.mock('../../../../service/commands/shared/ticket-buttons', () => ({
-  handleTicketButton: vi.fn(() => Promise.resolve()),
 }));
 vi.mock('../../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -65,24 +58,10 @@ describe('handleButton', () => {
 
   it('[SUCCESS] sends each button to the one who made it', async () => {
     const music = press('music:pause');
-    const rsvp = press('rsvp:1:yes');
-    vi.mocked(answerEvent).mockImplementation(() => {
-      throw new UserError('hecho');
-    });
 
     await handleButton(music.interaction);
-    await handleButton(rsvp.interaction);
 
     expect(handleMusicButton).toHaveBeenCalledWith(music.interaction);
-    expect(rsvp.reply).toHaveBeenCalledWith({ content: 'hecho', flags: FLAGS });
-  });
-
-  it('[SUCCESS] sends the buttons of the tickets to the tickets', async () => {
-    const open = press('ticket:open');
-
-    await handleButton(open.interaction);
-
-    expect(handleTicketButton).toHaveBeenCalledWith(open.interaction);
   });
 });
 
@@ -129,64 +108,6 @@ describe('replyToButtonError', () => {
       flags: FLAGS,
     });
     expect(logger.error).not.toHaveBeenCalled();
-  });
-});
-
-describe('handleEventButton', () => {
-  it('[ERROR] ignores a button that is not an answer', async () => {
-    const { interaction, update, reply } = press('rsvp:abc');
-
-    await handleEventButton(interaction);
-
-    expect(update).not.toHaveBeenCalled();
-    expect(reply).not.toHaveBeenCalled();
-  });
-
-  it('[ERROR] tells who pressed why the answer was refused', async () => {
-    vi.mocked(answerEvent).mockImplementation(() => {
-      throw new UserError('El evento está lleno');
-    });
-    const { interaction, reply, update } = press('rsvp:7:yes');
-
-    await handleEventButton(interaction);
-
-    expect(update).not.toHaveBeenCalled();
-    expect(reply).toHaveBeenCalledWith({
-      content: 'El evento está lleno',
-      flags: FLAGS,
-    });
-  });
-
-  it('[SUCCESS] records the answer and redraws the event', async () => {
-    vi.mocked(answerEvent).mockReturnValue({
-      event: {
-        id: 7,
-        guildId: 'g',
-        channelId: 'c',
-        messageId: null,
-        title: 'Juegos',
-        description: null,
-        startsAt: 1,
-        capacity: null,
-        creatorId: 'u',
-        reminded: false,
-        cancelled: false,
-      },
-      yes: ['user-1'],
-      maybe: [],
-      no: [],
-    });
-    const { interaction, update } = press('rsvp:7:maybe');
-
-    await handleEventButton(interaction);
-
-    expect(answerEvent).toHaveBeenCalledWith(
-      7,
-      'user-1',
-      'maybe',
-      expect.any(Number),
-    );
-    expect(JSON.stringify(update.mock.calls)).toContain('Juegos');
   });
 });
 
@@ -290,8 +211,4 @@ describe('handleRoleButton', () => {
       'Te quité el rol **Gamers**',
     );
   });
-});
-
-beforeEach(() => {
-  vi.mocked(answerEvent).mockReset();
 });

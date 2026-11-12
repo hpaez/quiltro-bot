@@ -17,21 +17,6 @@ describe('moderation store', () => {
     db.close();
   });
 
-  it('[ERROR] has nothing for a member or channel that never appeared', () => {
-    expect(store.casesOf('guild-1', 'user-1')).toEqual([]);
-    expect(store.openTicketOf('guild-1', 'user-1')).toBeUndefined();
-    expect(store.ticketByChannel('chan-1')).toBeUndefined();
-    expect(store.aiUsesOf('user-1', '2026-11-09')).toBe(0);
-  });
-
-  it('[ERROR] cannot close a ticket twice', () => {
-    store.createTicket('guild-1', 'chan-1', 'user-1');
-    store.closeTicket('chan-1');
-
-    expect(store.closeTicket('chan-1')).toBe(false);
-    expect(store.closeTicket('missing')).toBe(false);
-  });
-
   it('[SUCCESS] records cases and lists them newest first', () => {
     store.addCase({
       guildId: 'g',
@@ -67,25 +52,6 @@ describe('moderation store', () => {
       'ban',
       'kick',
     ]);
-  });
-
-  it('[SUCCESS] opens a ticket and finds it by member and by channel', () => {
-    const id = store.createTicket('guild-1', 'chan-1', 'user-1');
-
-    expect(store.openTicketOf('guild-1', 'user-1')).toMatchObject({
-      id,
-      channelId: 'chan-1',
-      status: 'open',
-    });
-    expect(store.ticketByChannel('chan-1')?.userId).toBe('user-1');
-  });
-
-  it('[SUCCESS] stops counting a ticket as open once it is closed', () => {
-    store.createTicket('guild-1', 'chan-1', 'user-1');
-
-    expect(store.closeTicket('chan-1')).toBe(true);
-    expect(store.openTicketOf('guild-1', 'user-1')).toBeUndefined();
-    expect(store.ticketByChannel('chan-1')?.status).toBe('closed');
   });
 
   it('[SUCCESS] counts the uses of the AI command per day and forgets old days', () => {

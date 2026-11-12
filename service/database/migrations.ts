@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import type { VersionDbRow } from './types/connection.types';
 
 export const migrations: readonly string[] = [
   `CREATE TABLE guild_config (
@@ -132,8 +133,8 @@ export const migrations: readonly string[] = [
  * @returns The schema version it is at (`0` for a new database).
  */
 export function schemaVersion(db: DatabaseSync): number {
-  const row = db.prepare('PRAGMA user_version').get() as
-    { user_version: number } | undefined;
+  const row = db.prepare('PRAGMA user_version').get() as unknown as
+    VersionDbRow | undefined;
   return row?.user_version ?? 0;
 }
 

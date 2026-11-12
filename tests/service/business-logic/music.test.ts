@@ -55,7 +55,7 @@ const lists = vi.hoisted(() => ({
   getYoutubeVideoInfo: vi.fn(),
 }));
 
-vi.mock('../../../service/integrations/spotify-embed', () => ({
+vi.mock('../../../service/integrations/spotify', () => ({
   getSpotifyCollection: lists.getSpotifyCollection,
 }));
 vi.mock('../../../service/integrations/youtube', () => ({

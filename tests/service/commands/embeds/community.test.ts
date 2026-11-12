@@ -1,39 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { EventSummary } from '../../../../service/business-logic/types/community.types';
 import {
-  buildEventButtons,
-  buildEventEmbed,
-  buildEventListEmbed,
-  buildEventMessage,
   buildLeaderboardEmbed,
   buildRankEmbed,
-  buildReminderListEmbed,
   buildRoleMenuMessage,
   buildServerInfoEmbed,
   buildUserInfoEmbed,
   buildWelcomeEmbed,
 } from '../../../../service/commands/embeds/community';
-
-const event = {
-  id: 7,
-  guildId: 'guild-1',
-  channelId: 'chan-1',
-  messageId: null,
-  title: 'Noche de juegos',
-  description: null,
-  startsAt: Date.UTC(2026, 11, 25, 12),
-  capacity: null,
-  creatorId: 'user-1',
-  reminded: false,
-  cancelled: false,
-};
-const summary = (overrides: Partial<EventSummary> = {}): EventSummary => ({
-  event,
-  yes: [],
-  maybe: [],
-  no: [],
-  ...overrides,
-});
 
 const fields = (embed: {
   toJSON: () => { fields?: { name: string; value: string }[] };
@@ -74,94 +47,6 @@ describe('buildLeaderboardEmbed', () => {
     expect(text).toContain('🥇 <@u1>');
     expect(text).toContain('🥉 <@u3>');
     expect(text).toContain('`4.` <@u4>');
-  });
-});
-
-describe('buildReminderListEmbed', () => {
-  it('[SUCCESS] lists the reminders with their number', () => {
-    const embed = buildReminderListEmbed([
-      {
-        id: 3,
-        userId: 'u',
-        channelId: null,
-        text: 'llamar a mamá',
-        dueAt: 2_000_000,
-      },
-    ]).toJSON();
-
-    expect(embed.description).toContain('`#3`');
-    expect(embed.description).toContain('llamar a mamá');
-  });
-});
-
-describe('buildEventEmbed', () => {
-  it('[SUCCESS] shows the answers, the capacity and the description', () => {
-    const embed = buildEventEmbed(
-      summary({
-        event: { ...event, capacity: 4, description: 'Trae snacks' },
-        yes: ['u1', 'u2'],
-        maybe: ['u3'],
-        no: [],
-      }),
-    );
-
-    expect(embed.toJSON()).toMatchObject({
-      title: '📅 Noche de juegos',
-      description: 'Trae snacks',
-      footer: { text: 'Evento #7' },
-    });
-    expect(fields(embed)).toMatchObject({
-      '✅ Van (2/4)': '<@u1> <@u2>',
-      '❔ Tal vez (1)': '<@u3>',
-      '❌ No van (0)': '—',
-    });
-  });
-
-  it('[SUCCESS] says how many more people there are than the ones named', () => {
-    const many = Array.from({ length: 30 }, (_, index) => `u${index}`);
-
-    const value = fields(buildEventEmbed(summary({ yes: many })))[
-      '✅ Van (30)'
-    ];
-
-    expect(value).toContain('y 5 más');
-  });
-
-  it('[SUCCESS] marks a cancelled event', () => {
-    const embed = buildEventEmbed(
-      summary({ event: { ...event, cancelled: true } }),
-    ).toJSON();
-
-    expect(embed.title).toBe('🚫 CANCELADO · Noche de juegos');
-  });
-});
-
-describe('buildEventButtons and buildEventMessage', () => {
-  it('[SUCCESS] has a button for each answer, with the event in its id', () => {
-    const row = buildEventButtons(7).toJSON();
-
-    expect(
-      row.components.map(button => 'custom_id' in button && button.custom_id),
-    ).toEqual(['rsvp:7:yes', 'rsvp:7:maybe', 'rsvp:7:no']);
-  });
-
-  it('[SUCCESS] disables the buttons of a cancelled event', () => {
-    const { components } = buildEventMessage(
-      summary({ event: { ...event, cancelled: true } }),
-    );
-
-    expect(
-      components[0]?.toJSON().components.every(button => button.disabled),
-    ).toBe(true);
-  });
-});
-
-describe('buildEventListEmbed', () => {
-  it('[SUCCESS] lists the events with their number', () => {
-    const embed = buildEventListEmbed([summary({ yes: ['u1'] })]).toJSON();
-
-    expect(embed.description).toContain('`#7` **Noche de juegos**');
-    expect(embed.description).toContain('✅ 1');
   });
 });
 

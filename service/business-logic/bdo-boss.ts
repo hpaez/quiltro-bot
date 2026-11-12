@@ -14,6 +14,7 @@ import type {
   BossSettings,
   BossSpawn,
 } from './types/feeds.types';
+import type { BossAlertOptions } from './types/feeds.types';
 
 const CHANNEL_KEY = 'bdo.boss_channel';
 const ROLE_KEY = 'bdo.boss_role';
@@ -176,11 +177,7 @@ export function getBossSettings(guildId: string): BossSettings {
  */
 export function enableBossAlerts(
   guildId: string,
-  settings: {
-    channelId: string;
-    roleId?: string | null;
-    minutes?: number | null;
-  },
+  settings: BossAlertOptions,
 ): BossSettings {
   const { minutes } = settings;
   if (

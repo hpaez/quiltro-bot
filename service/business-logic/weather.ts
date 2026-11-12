@@ -2,6 +2,7 @@ import { getDailyForecast, searchCity } from '../integrations/open-meteo';
 import { getOptionalGif } from './gif';
 import type { WeatherEmbedData } from './types/weather.types';
 import type { WeatherStyle } from './types/weather.types';
+import type { WeatherCondition } from './types/weather.types';
 
 const NOT_AVAILABLE = 'N/D';
 const SITE_URL = 'https://open-meteo.com/';
@@ -22,9 +23,7 @@ const STYLES = {
   thunder: { emoji: '⛈️', gifTag: 'thunderstorm lightning', color: 0x6d28d9 },
 } as const satisfies Record<string, WeatherStyle>;
 
-const CONDITIONS: Readonly<
-  Record<number, { phrase: string; style: WeatherStyle }>
-> = {
+const CONDITIONS: Readonly<Record<number, WeatherCondition>> = {
   0: { phrase: 'despejado', style: STYLES.clear },
   1: { phrase: 'mayormente despejado', style: STYLES.fewClouds },
   2: { phrase: 'parcialmente nublado', style: STYLES.partly },

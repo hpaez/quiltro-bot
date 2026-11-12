@@ -1,11 +1,8 @@
 import { lookupDns } from './dns';
 import { lookupRdap } from './rdap';
 import { isPublicAddress, readCertificate } from './tls';
-import type {
-  CertificateIssue,
-  DomainReport,
-  DnsRecords,
-} from './types/domain.types';
+import type { DomainReport, DnsRecords } from './types/domain.types';
+import type { AddressChoice } from './types/domain.types';
 
 /**
  * Finds out which address to read the certificate from.
@@ -13,9 +10,7 @@ import type {
  * @param dns - The DNS records of the domain.
  * @returns The address to connect to, or why none can be used.
  */
-function pickAddress(
-  dns: DnsRecords,
-): { address: string } | { issue: CertificateIssue } {
+function pickAddress(dns: DnsRecords): AddressChoice {
   const addresses = [...dns.a, ...dns.aaaa];
   const [first] = addresses;
   if (first === undefined) {

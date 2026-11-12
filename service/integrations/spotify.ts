@@ -5,7 +5,7 @@ import type {
   SpotifyCollection,
   SpotifyCollectionKind,
   SpotifyEmbedTrack,
-} from './types/spotify-embed.types';
+} from './types/spotify.types';
 
 const EMBED_URL = 'https://open.spotify.com/embed';
 const CACHE_TTL_MS = 10 * 60_000;
@@ -83,7 +83,7 @@ export function getSpotifyCollection(
   id: string,
 ): Promise<SpotifyCollection> {
   return cachedUpstream(
-    `spotify-embed:${kind}:${id}`,
+    `spotify:${kind}:${id}`,
     CACHE_TTL_MS,
     'Spotify embed',
     '🛠️ No pude leer esa lista de Spotify. Revisa que sea pública o prueba de nuevo en unos minutos.',

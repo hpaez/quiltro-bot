@@ -1,3 +1,5 @@
+import type { SpanParts } from './types/duration.types';
+
 const MS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 3600;
@@ -78,7 +80,7 @@ export function formatSpan(ms: number): string {
       ['h', SECONDS_PER_HOUR],
       ['m', SECONDS_PER_MINUTE],
     ] as const
-  ).reduce<{ left: number; text: string[] }>(
+  ).reduce<SpanParts>(
     (state, [unit, size]) => {
       const amount = Math.floor(state.left / size);
       return amount > 0

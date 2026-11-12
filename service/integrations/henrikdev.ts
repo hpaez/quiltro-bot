@@ -8,13 +8,12 @@ import type {
   HenrikMmr,
   HenrikResponse,
   RiotId,
-  ValorantApiMap,
   ValorantPlayer,
   ValorantRecord,
-} from './types/valorant.types';
+} from './types/henrikdev.types';
+import type { HenrikErrorBody, HenrikMissing } from './types/henrikdev.types';
 
 const BASE_URL = 'https://api.henrikdev.xyz/valorant';
-const ASSETS_URL = 'https://valorant-api.com/v1';
 const PLATFORM = 'pc';
 const FIRST_RANKED_TIER = 3;
 
@@ -28,7 +27,7 @@ const NO_RECENT_DATA_CODES: ReadonlySet<number> = new Set([23, 24]);
  */
 function readErrorCode(body: string): number | undefined {
   try {
-    const parsed = JSON.parse(body) as { errors?: { code?: unknown }[] };
+    const parsed = JSON.parse(body) as HenrikErrorBody;
     const code = parsed.errors?.[0]?.code;
     return typeof code === 'number' ? code : undefined;
   } catch {
@@ -95,7 +94,7 @@ export async function getPlayer({
 
   const ref = `${encodeURIComponent(name)}/${encodeURIComponent(tag)}`;
 
-  const missing: { code?: number } = {};
+  const missing: HenrikMissing = {};
   const account = await getPayload<HenrikAccount>(
     'Valorant account',
     `/v2/account/${ref}`,
@@ -144,43 +143,6 @@ function sumRecord(mmr: HenrikMmr | undefined): ValorantRecord | undefined {
   const wins = seasons.reduce((sum, season) => sum + season.wins, 0);
   return { wins, losses: games - wins };
 }
-
-/**
- * Lists the screenshots of the maps played in competitive.
- *
- * @returns One wide screenshot (1920x1080) per competitive map.
- * @throws {UpstreamError} When valorant-api.com does not answer.
- */
-export async function getMapSplashes(): Promise<string[]> {
-  const maps = await callUpstream(
-    'Valorant maps',
-    '🛠️ valorant-api.com no me está respondiendo. Prueba de nuevo en unos minutos.',
-    async () => {
-      const { data } = await http.get<HenrikResponse<ValorantApiMap[]>>(
-        `${ASSETS_URL}/maps`,
-      );
-      return data.data;
-    },
-  );
-
-  return maps.flatMap(map =>
-    map.tacticalDescription !== null && map.splash !== null ? [map.splash] : [],
-  );
-}
-
-/**
- * Downloads a picture of valorant-api.com.
- *
- * @param url - Address of the picture.
- * @returns The picture as it is served.
- * @throws {UpstreamError} When it cannot be downloaded.
- */
-export const downloadImage = (url: string): Promise<Buffer> =>
-  callUpstream(
-    'Valorant image',
-    '🛠️ valorant-api.com no me está respondiendo. Prueba de nuevo en unos minutos.',
-    () => http.getBuffer(url),
-  );
 
 /**
  * Joins the account and the rank into our own shape.

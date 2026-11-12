@@ -11,17 +11,6 @@ export interface ModCase {
   createdAt: string;
 }
 
-/** A private channel opened by a member to talk with the staff. */
-export interface Ticket {
-  id: number;
-  guildId: string;
-  channelId: string;
-  userId: string;
-  status: 'open' | 'closed';
-  /** ISO timestamp. */
-  createdAt: string;
-}
-
 /** Cases, tickets and the daily use of the AI command. */
 export interface ModerationStore {
   /** @returns The number of the case. */
@@ -34,13 +23,6 @@ export interface ModerationStore {
   casesOf(guildId: string, userId: string): ModCase[];
   /** @returns The cases of a server, newest first. */
   recentCases(guildId: string, limit: number): ModCase[];
-
-  /** @returns The number of the ticket. */
-  createTicket(guildId: string, channelId: string, userId: string): number;
-  openTicketOf(guildId: string, userId: string): Ticket | undefined;
-  ticketByChannel(channelId: string): Ticket | undefined;
-  /** @returns Whether it was open. */
-  closeTicket(channelId: string): boolean;
 
   /** Counts one more use of the AI command today. @returns How many uses that user has today. */
   addAiUse(userId: string, day: string): number;
@@ -62,15 +44,8 @@ export interface CaseDbRow {
   created_at: string;
 }
 
-/** A row of `tickets`, as SQLite returns it. */
-export interface TicketDbRow {
-  id: number;
-  guild_id: string;
-  /** The private channel of the ticket. */
-  channel_id: string;
-  /** Discord id of who opened it. */
-  user_id: string;
-  status: 'open' | 'closed';
-  /** ISO timestamp. */
-  created_at: string;
+/** How many times somebody asked the AI in a day, as SQLite returns it. */
+export interface UseCountDbRow {
+  /** Questions asked that day. */
+  count: number;
 }

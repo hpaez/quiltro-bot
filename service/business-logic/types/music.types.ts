@@ -1,5 +1,5 @@
 import type { Track, UnresolvedTrack } from 'lavalink-client';
-import type { SpotifyCollectionKind } from '../../integrations/types/spotify-embed.types';
+import type { SpotifyCollectionKind } from '../../integrations/types/spotify.types';
 
 export const LEAVE_REASONS = {
   alone: 'Alone',
@@ -185,3 +185,32 @@ export interface FoundTracks {
   /** Whether the list may be longer than what could be read. */
   truncated: boolean;
 }
+
+/** What to change in the music settings of a server; what is left out stays as it is. */
+export interface MusicSettingsChanges {
+  /** Role that can control the music; `null` removes it. */
+  djRoleId?: string | null;
+  /** Whether skipping a song needs votes. */
+  voteSkip?: boolean;
+  /** Whether the sponsored parts of the videos are skipped. */
+  sponsorBlock?: boolean;
+}
+
+/** The votes to skip the song that is playing in a server. */
+export interface SkipVote {
+  /** Which song the votes are for, so they do not count for the next one. */
+  songKey: string;
+  /** Who voted. */
+  voters: Set<string>;
+}
+
+/** A song after moving to another place of it. */
+export interface SeekResult {
+  /** The song that plays. */
+  track: MusicTrack;
+  /** The place it went to, in milliseconds. */
+  positionMs: number;
+}
+
+/** A link to an album or playlist of Spotify. */
+export type SpotifyLink = Extract<ReadableLink, { kind: 'spotify' }>;

@@ -1,12 +1,15 @@
 import { EmbedBuilder } from 'discord.js';
-import type { BossSpawn } from '../../business-logic/types/feeds.types';
+import type {
+  BossSpawn,
+  FreeGamePage,
+} from '../../business-logic/types/feeds.types';
 import type { Feed } from '../../database/types/feeds-store.types';
 import type {
   EpicFreeGames,
   EpicGame,
-  SteamDeal,
-  TwitchStream,
-} from '../../integrations/types/feeds.types';
+} from '../../integrations/types/epicgames.types';
+import type { SteamDeal } from '../../integrations/types/cheapshark.types';
+import type { TwitchStream } from '../../integrations/types/twitch.types';
 import { discordTimestamp } from '../../helper/date';
 import { shorten } from '../../helper/string';
 
@@ -18,6 +21,9 @@ const COLORS = {
   list: 0x5865f2,
 };
 const TITLE_LENGTH = 250;
+const DESCRIPTION_LENGTH = 600;
+const NOT_AVAILABLE = 'N/D';
+const EPIC_STORE_URL = 'https://store.epicgames.com/es-ES/free-games';
 const KIND_NAMES = {
   youtube: '📺 YouTube',
   twitch: '🟣 Twitch',
@@ -72,6 +78,62 @@ export function buildFreeGamesEmbed(games: EpicFreeGames): EmbedBuilder {
         .join('\n')
         .slice(0, 1024),
     });
+  }
+
+  return embed;
+}
+
+/**
+ * Builds one page of `/freegames now`: a game with its synopsis, who makes it,
+ * whether it is free already and until when, and its picture.
+ *
+ * @param page - The game and whether it is free now.
+ * @param position - Which page it is, from 1.
+ * @param total - How many pages there are.
+ * @returns The embed of the page.
+ */
+export function buildFreeGamePageEmbed(
+  { game, isFreeNow }: FreeGamePage,
+  position: number,
+  total: number,
+): EmbedBuilder {
+  const embed = new EmbedBuilder()
+    .setColor(COLORS.epic)
+    .setAuthor({ name: 'Epic Games Store', url: EPIC_STORE_URL })
+    .setTitle(shorten(game.title, TITLE_LENGTH))
+    .addFields(
+      {
+        name: 'Estado',
+        value: isFreeNow
+          ? `🟢 **Gratis ahora**\nHasta ${discordTimestamp(game.endsAt, 'f')} (${discordTimestamp(game.endsAt)})`
+          : `🕒 **Próximamente**\nDesde ${discordTimestamp(game.startsAt, 'f')} (${discordTimestamp(game.startsAt)})\nHasta ${discordTimestamp(game.endsAt, 'f')}`,
+      },
+      {
+        name: 'Desarrollador',
+        value: game.developer ?? NOT_AVAILABLE,
+        inline: true,
+      },
+      {
+        name: 'Distribuidor',
+        value: game.publisher ?? game.seller ?? NOT_AVAILABLE,
+        inline: true,
+      },
+      {
+        name: 'Precio normal',
+        value: game.normalPrice ? `~~${game.normalPrice}~~` : NOT_AVAILABLE,
+        inline: true,
+      },
+    )
+    .setFooter({ text: `Juego ${position} de ${total} · Fuente: Epic Games` });
+
+  if (game.description) {
+    embed.setDescription(shorten(game.description, DESCRIPTION_LENGTH));
+  }
+  if (game.url) {
+    embed.setURL(game.url);
+  }
+  if (game.imageUrl) {
+    embed.setImage(game.imageUrl);
   }
 
   return embed;

@@ -39,3 +39,11 @@ export interface WeatherStyle {
   /** Embed color. */
   color: number;
 }
+
+/** How a weather code of Open-Meteo is described. */
+export interface WeatherCondition {
+  /** The weather in words (`despejado`). */
+  phrase: string;
+  /** Emoji, gif and color that go with it. */
+  style: WeatherStyle;
+}
