@@ -283,7 +283,7 @@ describe('/justwatch', () => {
       thumbnail: { url: 'https://i/p.jpg' },
       image: { url: 'https://i/b.jpg' },
       fields: movie.fields,
-      footer: { text: 'Datos de JustWatch · Chile' },
+      footer: { text: 'Datos de JustWatch' },
     });
     expect(reply.components?.[0]?.toJSON().components[0]).toMatchObject({
       label: 'Ver en JustWatch',

@@ -35,6 +35,31 @@ describe('defineSearchCommand', () => {
     ]);
   });
 
+  it('[SUCCESS] has no suggestions unless the command gives them', () => {
+    const { command } = build();
+
+    expect(command.data.toJSON().options?.[0]).not.toMatchObject({
+      autocomplete: true,
+    });
+    expect(command.autocomplete).toBeUndefined();
+  });
+
+  it('[SUCCESS] suggests values with the function the command gives', () => {
+    const autocomplete = vi.fn(() => Promise.resolve());
+    const command = defineSearchCommand({
+      name: 'lookup',
+      description: 'Looks something up',
+      hint: 'Anything (e.g. copec)',
+      reply: vi.fn(() => Promise.resolve({ content: 'hi' })),
+      autocomplete,
+    });
+
+    expect(command.data.toJSON().options?.[0]).toMatchObject({
+      autocomplete: true,
+    });
+    expect(command.autocomplete).toBe(autocomplete);
+  });
+
   it('[SUCCESS] looks up what the user typed and edits the deferred reply with the answer', async () => {
     const { command, reply } = build();
     const { interaction, editReply } = fakeCommandInteraction({

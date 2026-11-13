@@ -1,6 +1,7 @@
 import { EmbedBuilder } from 'discord.js';
 import { getWeather } from '../business-logic/weather';
 import type { WeatherEmbedData } from '../business-logic/types/weather.types';
+import { respondWithCommunes } from './shared/commune-autocomplete';
 import { buildLinkRow } from './shared/link-row';
 import { defineSearchCommand } from './shared/search-command';
 
@@ -49,11 +50,12 @@ function buildWeatherEmbed(weather: WeatherEmbedData): EmbedBuilder {
   return embed;
 }
 
-export const { data, execute } = defineSearchCommand({
+export const { data, execute, autocomplete } = defineSearchCommand({
   name: 'weather',
   description:
     "Show today's weather for a city: temperature, wind, chance of rain and UV index",
-  hint: 'City to check (e.g. Santiago)',
+  hint: 'City or commune (e.g. Santiago)',
+  autocomplete: respondWithCommunes,
   reply: async term => {
     const weather = await getWeather(term);
 

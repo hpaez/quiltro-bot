@@ -8,6 +8,7 @@ import * as commandDeals from './deals';
 import * as commandDomain from './domain';
 import * as commandEarthquake from './earthquake';
 import * as commandFreegames from './freegames';
+import * as commandFuel from './fuel';
 import * as commandHelldivers from './helldivers';
 import * as commandJustwatch from './justwatch';
 import * as commandMusic from './music';
@@ -34,6 +35,7 @@ export const commandModules = [
   commandDomain,
   commandEarthquake,
   commandFreegames,
+  commandFuel,
   commandHelldivers,
   commandJustwatch,
   commandMusic,

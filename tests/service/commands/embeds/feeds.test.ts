@@ -118,6 +118,10 @@ describe('buildFreeGamePageEmbed', () => {
     ).toJSON();
 
     expect(embed).toMatchObject({
+      author: {
+        name: 'Epic Games Store',
+        icon_url: expect.stringContaining('Epic_Games_logo') as unknown,
+      },
       title: 'Game One',
       url: 'https://store.test/g1',
       description: 'A game about games.',
@@ -227,6 +231,9 @@ describe('buildDealPageEmbed', () => {
     const embed = buildDealPageEmbed(dealPage()).toJSON();
 
     expect(embed.author?.name).toBe('Ofertas de Steam hasta US$15.00');
+    expect(embed.author?.icon_url).toBe(
+      'https://www.cheapshark.com/img/icons/round_114.png',
+    );
     expect(embed.title).toBe('Juego Genial');
     expect(embed.url).toBe('https://store.steampowered.com/app/1');
     expect(embed.description).toBe('Un juego muy bueno');
@@ -268,7 +275,10 @@ describe('buildFreeGamesSubscribedEmbed and buildFreeGamesUnsubscribedEmbed', ()
 
   it('[SUCCESS] confirms the announcements without games when nothing is free', () => {
     expect(buildFreeGamesSubscribedEmbed(feed).toJSON()).toMatchObject({
-      author: { name: 'Epic Games Store' },
+      author: {
+        name: 'Epic Games Store',
+        icon_url: expect.stringContaining('Epic_Games_logo') as unknown,
+      },
       description: 'Anunciaré en <#chan-1> cada juego gratis nuevo de Epic.',
       footer: { text: 'Aviso #4' },
     });

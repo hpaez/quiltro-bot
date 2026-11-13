@@ -94,6 +94,18 @@ describe('getAirQuality', () => {
     );
   });
 
+  it('[SUCCESS] searches a commune of Chile only in Chile, by its official name', async () => {
+    await getAirQuality('santa cruz');
+
+    expect(searchCity).toHaveBeenCalledWith('Santa Cruz', 'CL');
+  });
+
+  it('[SUCCESS] searches anywhere a city that is not a commune of Chile', async () => {
+    await getAirQuality('Lima');
+
+    expect(searchCity).toHaveBeenCalledWith('Lima');
+  });
+
   it('[SUCCESS] names the place without country when it is not known, and remembers the estimate', async () => {
     vi.mocked(searchCity).mockResolvedValue({ ...city, country: '' });
 
