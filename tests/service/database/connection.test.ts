@@ -73,6 +73,35 @@ describe('openDatabase', () => {
     db.close();
   });
 
+  it('[SUCCESS] drops the tables of the removed commands and the settings nobody reads', () => {
+    const file = join(dir, 'jarvis.db');
+    const old = new DatabaseSync(file);
+    for (const sql of migrations.slice(0, 8)) {
+      old.exec(sql);
+    }
+    old.exec('PRAGMA user_version = 8');
+    const config = createGuildConfigStore(old);
+    config.set('guild-1', 'welcome.channel', 'chan-1');
+    config.set('guild-1', 'music.dj_role', 'role-1');
+    old.close();
+
+    const db = openDatabase(file);
+    const tables = (
+      db
+        .prepare(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('levels', 'reminders', 'events', 'event_rsvps', 'mod_cases', 'tickets')",
+        )
+        .all() as { name: string }[]
+    ).map(row => row.name);
+
+    expect(tables).toEqual([]);
+    expect(createGuildConfigStore(db).all('guild-1')).toEqual({
+      'music.dj_role': 'role-1',
+    });
+    expect(readVersion(db)).toBe(migrations.length);
+    db.close();
+  });
+
   it('[SUCCESS] uses WAL and enforces foreign keys', () => {
     const db = openDatabase(join(dir, 'jarvis.db'));
     const journal = db.prepare('PRAGMA journal_mode').get() as {

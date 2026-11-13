@@ -129,11 +129,6 @@ jobs:
           export JARVIS_BOT_TAG=${JARVIS_BOT_TAG}
           docker compose pull
           docker logout ghcr.io
-          if [ -f /opt/apps/jarvis/docker-compose.yml ]; then
-            (cd /opt/apps/jarvis && docker compose down --remove-orphans </dev/null)
-            docker volume rm jarvis_lavalink-plugins >/dev/null 2>&1 || true
-            rm -rf /opt/apps/jarvis || echo 'Could not delete /opt/apps/jarvis: remove it by hand'
-          fi
           docker compose run -T --rm --no-deps --user root --entrypoint chown lavalink -R lavalink:lavalink /opt/Lavalink/plugins </dev/null
           if ! docker compose up -d --remove-orphans --wait --wait-timeout 120; then
             docker compose ps
