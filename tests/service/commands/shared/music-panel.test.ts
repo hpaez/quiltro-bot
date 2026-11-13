@@ -11,7 +11,10 @@ import {
   refreshPanel,
   watchPlayers,
 } from '../../../../service/commands/shared/music-panel';
-import { LEAVE_REASONS } from '../../../../service/business-logic/types/music.types';
+import {
+  LeaveReason,
+  LoopMode,
+} from '../../../../service/business-logic/types/music.types';
 import { recordHistory } from '../../../../service/business-logic/music-extras';
 import { logger } from '../../../../service/helper/logger';
 import { peekLavalink } from '../../../../service/integrations/lavalink';
@@ -89,7 +92,7 @@ beforeEach(() => {
     positionMs: 0,
     paused: false,
     volume: 50,
-    loop: 'off',
+    loop: LoopMode.Off,
     upNext: 0,
   });
 });
@@ -344,7 +347,7 @@ describe('when the music ends', () => {
     const { client } = fakeClient({ isSendable: () => true, send });
     const { emit } = watch(client);
 
-    await emit('playerDestroy', asPlayer(freshPlayer()), LEAVE_REASONS.alone);
+    await emit('playerDestroy', asPlayer(freshPlayer()), LeaveReason.Alone);
 
     expect(logger.error).toHaveBeenCalledWith('Could not say goodbye', failure);
   });
@@ -372,7 +375,7 @@ describe('when the music ends', () => {
     const player = freshPlayer({ voiceChannelId: 'voice-7' });
     const { emit, send } = await withPanel(player);
 
-    await emit('playerDestroy', asPlayer(player), LEAVE_REASONS.alone);
+    await emit('playerDestroy', asPlayer(player), LeaveReason.Alone);
 
     expect(send).toHaveBeenLastCalledWith(
       '👋 Me desconecté de <#voice-7> porque no quedó nadie escuchando.',
@@ -383,7 +386,7 @@ describe('when the music ends', () => {
     const player = freshPlayer({ voiceChannelId: null as unknown as string });
     const { emit, send } = await withPanel(player);
 
-    await emit('playerDestroy', asPlayer(player), LEAVE_REASONS.alone);
+    await emit('playerDestroy', asPlayer(player), LeaveReason.Alone);
 
     expect(send).toHaveBeenLastCalledWith(
       '👋 Me desconecté del canal de voz porque no quedó nadie escuchando.',
@@ -394,7 +397,7 @@ describe('when the music ends', () => {
     const player = freshPlayer();
     const { emit, send } = await withPanel(player);
 
-    await emit('playerDestroy', asPlayer(player), LEAVE_REASONS.queueEmpty);
+    await emit('playerDestroy', asPlayer(player), LeaveReason.QueueEmpty);
 
     expect(send).toHaveBeenLastCalledWith(
       '👋 Me desconecté porque se acabó la música de la cola. Usa `/music play` cuando quieras más.',

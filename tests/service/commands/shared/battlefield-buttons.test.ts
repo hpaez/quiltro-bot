@@ -8,6 +8,9 @@ import { UserError } from '../../../../service/helper/errors';
 import { logger } from '../../../../service/helper/logger';
 
 vi.mock('../../../../service/business-logic/battlefield');
+vi.mock('../../../../service/business-logic/gif', () => ({
+  getErrorGif: vi.fn(() => Promise.resolve(undefined)),
+}));
 vi.mock('../../../../service/helper/application-emoji', () => ({
   getApplicationEmoji: vi.fn(() => Promise.resolve(undefined)),
 }));
@@ -79,6 +82,7 @@ describe('handleBattlefieldButton', () => {
 
     expect(followUp).toHaveBeenCalledWith({
       content: '🔍 nope',
+      embeds: [],
       flags: MessageFlags.Ephemeral,
     });
     expect(logger.error).not.toHaveBeenCalled();

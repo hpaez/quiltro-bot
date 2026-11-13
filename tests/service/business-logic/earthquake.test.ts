@@ -4,12 +4,12 @@ import { NotFoundError, UpstreamError } from '../../../service/helper/errors';
 import { getEarthquakes } from '../../../service/integrations/earthquake';
 import type { Earthquake } from '../../../service/integrations/types/earthquake.types';
 import { EarthquakeSource } from '../../../service/integrations/types/earthquake.types';
-import { reverseGeocode } from '../../../service/integrations/nominatim';
+import { reverseGeocode } from '../../../service/integrations/openstreetmap';
 
 vi.mock('../../../service/integrations/earthquake', () => ({
   getEarthquakes: vi.fn(),
 }));
-vi.mock('../../../service/integrations/nominatim', () => ({
+vi.mock('../../../service/integrations/openstreetmap', () => ({
   reverseGeocode: vi.fn(),
 }));
 

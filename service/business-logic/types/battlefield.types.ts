@@ -1,7 +1,12 @@
 /** Data of the battlefield embeds, ready to show. */
 
 /** What the `/battlefield stats` reply can show about a player. */
-export type BattlefieldView = 'summary' | 'weapons' | 'vehicles' | 'classes';
+export enum BattlefieldView {
+  Summary = 'summary',
+  Weapons = 'weapons',
+  Vehicles = 'vehicles',
+  Classes = 'classes',
+}
 
 /** What Jarvis knows about a Battlefield game to present it. */
 export interface BattlefieldGameInfo {

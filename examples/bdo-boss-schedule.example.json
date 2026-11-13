@@ -1,7 +1,0 @@
-{
-  "timezone": "America/Santiago",
-  "spawns": [
-    { "time": "12:00", "bosses": ["EJEMPLO: no es un horario real"] },
-    { "days": [0, 6], "time": "20:30", "bosses": ["EJEMPLO fin de semana"] }
-  ]
-}

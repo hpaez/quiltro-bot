@@ -38,6 +38,7 @@ import {
   makePlayer,
   makeTrack,
 } from '../../support/music';
+import { LoopMode } from '../../../service/business-logic/types/music.types';
 
 const lavalink = vi.hoisted(() => ({
   getLavalink: vi.fn(),
@@ -117,7 +118,7 @@ afterEach(() => {
 describe('playMusic', () => {
   it('[ERROR] asks the user to join a voice channel first', async () => {
     await expect(
-      playMusic({ ...context, voiceChannelId: null }, 'x'),
+      playMusic({ ...context, voiceChannelId: undefined }, 'x'),
     ).rejects.toThrow(/canal de voz/);
     expect(setup.node.search).not.toHaveBeenCalled();
   });
@@ -829,7 +830,7 @@ describe('who can control the music', () => {
     ['skipMusic', who => skipMusic(who)],
     ['stopMusic', who => stopMusic(who)],
     ['setMusicVolume', who => setMusicVolume(who, 30)],
-    ['setLoopMode', who => setLoopMode(who, 'off')],
+    ['setLoopMode', who => setLoopMode(who, LoopMode.Off)],
     ['cycleLoopMode', who => cycleLoopMode(who)],
     ['shuffleQueue', who => shuffleQueue(who)],
     ['removeFromQueue', who => removeFromQueue(who, 1)],
@@ -849,9 +850,9 @@ describe('who can control the music', () => {
     '[ERROR] %s refuses someone who is not in the voice channel',
     async (_, act) => {
       await expect(act(elsewhere)).rejects.toThrow(/mi canal de voz/);
-      await expect(act({ ...context, voiceChannelId: null })).rejects.toThrow(
-        UserError,
-      );
+      await expect(
+        act({ ...context, voiceChannelId: undefined }),
+      ).rejects.toThrow(UserError);
     },
   );
 });
@@ -965,7 +966,7 @@ describe('volume and repeat', () => {
   });
 
   it('[SUCCESS] sets the repeat mode', async () => {
-    await setLoopMode(context, 'queue');
+    await setLoopMode(context, LoopMode.Queue);
 
     expect(player.setRepeatMode).toHaveBeenCalledWith('queue');
   });

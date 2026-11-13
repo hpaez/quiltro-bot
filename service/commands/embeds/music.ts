@@ -13,7 +13,6 @@ import type {
   HistoryEntry,
   LoadedPlaylistResult,
   SavedPlaylistResult,
-  LoopMode,
   MusicTrack,
   NowPlayingData,
   PlayResult,
@@ -22,6 +21,7 @@ import type {
 import { formatDuration } from '../../helper/date';
 import { shorten } from '../../helper/string';
 import { MUSIC_BUTTON_PREFIX } from '../types/music.types';
+import { PlayKind, LoopMode } from '../../business-logic/types/music.types';
 
 const COLOR = 0x5865f2;
 const PROGRESS_WIDTH = 16;
@@ -81,7 +81,7 @@ export function buildAddedEmbed(result: PlayResult): EmbedBuilder {
   const { first } = result;
   const embed = new EmbedBuilder().setColor(COLOR);
 
-  if (result.kind === 'playlist') {
+  if (result.kind === PlayKind.Playlist) {
     embed
       .setTitle('📚 Playlist agregada')
       .setDescription(
@@ -205,9 +205,9 @@ export function buildPlayerButtons(
     button('stop', '⏹️', 'Parar', ButtonStyle.Danger),
     button(
       'loop',
-      state.loop === 'track' ? '🔂' : '🔁',
+      state.loop === LoopMode.Track ? '🔂' : '🔁',
       LOOP_LABEL[state.loop],
-      state.loop === 'off' ? ButtonStyle.Secondary : ButtonStyle.Success,
+      state.loop === LoopMode.Off ? ButtonStyle.Secondary : ButtonStyle.Success,
     ),
   );
 }

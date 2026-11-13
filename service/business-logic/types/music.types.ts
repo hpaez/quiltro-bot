@@ -1,35 +1,46 @@
 import type { Track, UnresolvedTrack } from 'lavalink-client';
 import type { SpotifyCollectionKind } from '../../integrations/types/spotify.types';
 
-export const LEAVE_REASONS = {
-  alone: 'Alone',
-  queueEmpty: 'QueueEmpty',
-} as const;
+/** Why the bot leaves a voice channel (the reason Lavalink is told). */
+export enum LeaveReason {
+  Alone = 'Alone',
+  QueueEmpty = 'QueueEmpty',
+}
 
 /** How the queue repeats. */
-export type LoopMode = 'off' | 'track' | 'queue';
+export enum LoopMode {
+  Off = 'off',
+  Track = 'track',
+  Queue = 'queue',
+}
 
 /** A song, as the embeds show it. */
 export interface MusicTrack {
+  /** Name of the song. */
   title: string;
+  /** Artist or channel that uploaded it. */
   author: string;
   /** Page of the song (YouTube, Spotify...). */
-  url: string | undefined;
+  url?: string;
+  /** Length of the song, in milliseconds. */
   durationMs: number;
-  artworkUrl: string | undefined;
+  /** Cover or thumbnail of the song. */
+  artworkUrl?: string;
   /** Live streams have no end. */
   isStream: boolean;
   /** Discord id of whoever asked for it. */
-  requesterId: string | undefined;
+  requesterId?: string;
 }
 
 /** Who asks for something, and from where. */
 export interface MusicContext {
+  /** Server where the command was used. */
   guildId: string;
-  /** Voice channel the user is in, `null` when in none. */
-  voiceChannelId: string | null;
+  /** Voice channel the user is in, when in one. */
+  voiceChannelId?: string;
   /** Channel where the command was used: the bot writes there. */
   textChannelId: string;
+  /** Who used the command. */
   userId: string;
   /** Ids of the roles of the user. */
   roleIds?: string[];
@@ -42,21 +53,30 @@ export interface MusicContext {
 /** Who may control the music of a server. */
 export interface MusicSettings {
   /** Role that controls the music; when set, everybody else can only listen and add songs. */
-  djRoleId: string | undefined;
+  djRoleId?: string;
   /** Whether `/music skip` needs the vote of most listeners. */
   voteSkip: boolean;
   /** Whether the parts of a video that are not music are skipped. */
   sponsorBlock: boolean;
 }
 
+/** What `/play` added to the queue: one song or a playlist. */
+export enum PlayKind {
+  Track = 'track',
+  Playlist = 'playlist',
+}
+
 /** What `/play` added to the queue. */
 export interface PlayResult {
-  kind: 'track' | 'playlist';
+  /** Whether one song or a whole playlist was added. */
+  kind: PlayKind;
   /** The song, or the first song of the playlist. */
   first: MusicTrack;
   /** Songs added: 1, or the size of the playlist. */
   added: number;
-  playlistName: string | undefined;
+  /** Name of the playlist, when a playlist was added. */
+  playlistName?: string;
+  /** Length of everything that was added, in milliseconds. */
   totalDurationMs: number;
   /** Place in the queue (1 plays next), or 0 when it starts right away. */
   queuePosition: number;
@@ -66,34 +86,62 @@ export interface PlayResult {
 
 /** The song that plays now. */
 export interface NowPlayingData {
+  /** The song that is playing. */
   track: MusicTrack;
+  /** How far the song has played, in milliseconds. */
   positionMs: number;
+  /** Whether the player is paused. */
   paused: boolean;
+  /** Volume of the player (100 is normal). */
   volume: number;
+  /** How the queue repeats. */
   loop: LoopMode;
   /** Songs waiting in the queue. */
   upNext: number;
 }
 
+/** A song of the queue with its place in it. */
+export interface QueueEntry {
+  /** Place in the queue (the first waiting song is 1). */
+  position: number;
+  /** The song. */
+  track: MusicTrack;
+}
+
 /** One page of the queue. */
 export interface QueuePage {
-  current: MusicTrack | undefined;
+  /** The song that is playing, when there is one. */
+  current?: MusicTrack;
   /** Songs of this page with their place in the queue (the first waiting song is 1). */
-  tracks: { position: number; track: MusicTrack }[];
+  tracks: QueueEntry[];
+  /** The page shown, from 1. */
   page: number;
+  /** How many pages the queue has. */
   pages: number;
+  /** Songs waiting in the queue. */
   total: number;
+  /** Length of the whole queue, in milliseconds. */
   totalDurationMs: number;
+  /** How the queue repeats. */
   loop: LoopMode;
+}
+
+/** How a vote to skip the song is going. */
+export interface SkipVoteProgress {
+  /** Votes the song has. */
+  votes: number;
+  /** Votes it needs to be skipped. */
+  needed: number;
 }
 
 /** What `/skip` did. */
 export interface SkipResult {
+  /** The song that was skipped (or voted to skip). */
   skipped: MusicTrack;
   /** What plays now, `undefined` when it was the last song. */
-  next: MusicTrack | undefined;
+  next?: MusicTrack;
   /** Set when the song was not skipped yet because more votes are needed. */
-  vote?: { votes: number; needed: number };
+  vote?: SkipVoteProgress;
 }
 
 /** A choice of the autocomplete of `/play`. */
@@ -106,15 +154,19 @@ export interface MusicSuggestion {
 
 /** A song of the history, as `/music history` shows it. */
 export interface HistoryEntry {
+  /** The song that was played. */
   track: MusicTrack;
-  requesterId: string | undefined;
+  /** Discord id of who asked for it, when known. */
+  requesterId?: string;
   /** ISO timestamp. */
   playedAt: string;
 }
 
 /** What `/playlist save` kept. */
 export interface SavedPlaylistResult {
+  /** Name the playlist was saved with. */
   name: string;
+  /** How many songs were saved. */
   songs: number;
   /** Whether it replaced one with the same name. */
   replaced: boolean;
@@ -122,12 +174,16 @@ export interface SavedPlaylistResult {
 
 /** What `/playlist load` added to the queue. */
 export interface LoadedPlaylistResult extends PlayResult {
+  /** Name of the playlist that was loaded. */
   name: string;
 }
 
 /** What to do with a request to skip the song. */
 export type SkipDecision =
-  | { allowed: true }
+  | {
+      /** The song can be skipped right away. */
+      allowed: true;
+    }
   | {
       /** The skip waits for more votes. */
       allowed: false;
@@ -137,17 +193,15 @@ export type SkipDecision =
       needed: number;
     };
 
-export const MUSIC_FILTERS = [
-  'off',
-  'bassboost',
-  'nightcore',
-  'vaporwave',
-  '8d',
-  'karaoke',
-] as const;
-
-/** One of {@link MUSIC_FILTERS}. */
-export type MusicFilter = (typeof MUSIC_FILTERS)[number];
+/** Sound filters of `/music filter`. */
+export enum MusicFilter {
+  Off = 'off',
+  BassBoost = 'bassboost',
+  Nightcore = 'nightcore',
+  Vaporwave = 'vaporwave',
+  EightD = '8d',
+  Karaoke = 'karaoke',
+}
 
 /** A link that Lavalink cannot load from the server, which the bot reads by itself. */
 export type ReadableLink =
@@ -181,7 +235,7 @@ export interface FoundTracks {
   /** Whether it was one song or a playlist. */
   kind: PlayResult['kind'];
   /** Name of the playlist, when it was one. */
-  playlistName: string | undefined;
+  playlistName?: string;
   /** Whether the list may be longer than what could be read. */
   truncated: boolean;
 }

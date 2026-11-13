@@ -6,8 +6,8 @@ import type {
   BattlefieldPlayerEmbedData,
   BattlefieldServersEmbedData,
   BattlefieldStatusEmbedData,
-  BattlefieldView,
 } from '../../business-logic/types/battlefield.types';
+import { BattlefieldView } from '../../business-logic/types/battlefield.types';
 
 const FOOTER = 'Datos de gametools.network';
 
@@ -74,7 +74,7 @@ export function buildPlayerEmbed(
     embed.setImage(player.banner);
   }
 
-  if (view !== 'summary') {
+  if (view !== BattlefieldView.Summary) {
     const thumbnail = VIEW_IMAGES[view](player);
     if (thumbnail) {
       embed.setThumbnail(thumbnail);

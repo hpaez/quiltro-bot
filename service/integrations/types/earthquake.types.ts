@@ -1,17 +1,14 @@
 /** Where the earthquakes come from. */
-export const EarthquakeSource = {
-  Usgs: 'usgs',
-  Csn: 'csn',
-} as const;
-
-/** One of the values of {@link EarthquakeSource}. */
-export type EarthquakeSource =
-  (typeof EarthquakeSource)[keyof typeof EarthquakeSource];
+export enum EarthquakeSource {
+  Usgs = 'usgs',
+  Csn = 'csn',
+}
 
 /** An earthquake, as a source reports it. */
 export interface Earthquake {
   /** Moment of the earthquake, ISO timestamp in UTC. */
   time: string;
+  /** Magnitude of the earthquake. */
   magnitude: number;
   /** Kind of magnitude (`Ml`, `mb`, `Mww`...), when the source says it. */
   magnitudeType?: string;
@@ -19,6 +16,7 @@ export interface Earthquake {
   depthKm?: number;
   /** Where it happened; the CSN list does not say it until the report of the event is read. */
   latitude?: number;
+  /** Longitude of the epicenter, in degrees. */
   longitude?: number;
   /**
    * Where it happened, in the words and language of the source

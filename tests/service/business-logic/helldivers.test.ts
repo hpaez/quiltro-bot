@@ -18,6 +18,10 @@ import type {
   SpaceStation,
   WarPlanet,
 } from '../../../service/integrations/types/helldivers.types';
+import {
+  StationActionState,
+  FrontKind,
+} from '../../../service/integrations/types/helldivers.types';
 
 vi.mock('../../../service/integrations/helldivers', () => ({
   getGalacticWar: vi.fn(),
@@ -229,7 +233,7 @@ describe('getHelldiversFronts', () => {
     name: 'Fori',
     sector: 'Tau',
     enemy: 'Terminids',
-    kind: 'liberation',
+    kind: FrontKind.Liberation,
     liberated: 30,
     players: 100,
     ...overrides,
@@ -278,7 +282,11 @@ describe('getHelldiversFronts', () => {
   it('[SUCCESS] says when a defense ends instead of drawing a bar', async () => {
     war([]);
     vi.mocked(getFronts).mockResolvedValue([
-      front({ kind: 'defense', defenseEndsAt: EXPIRES, enemy: 'Automaton' }),
+      front({
+        kind: FrontKind.Defense,
+        defenseEndsAt: EXPIRES,
+        enemy: 'Automaton',
+      }),
     ]);
 
     const { fronts } = await getHelldiversFronts();
@@ -323,10 +331,14 @@ describe('getHelldiversStation', () => {
         {
           name: 'Escudo',
           description: 'x'.repeat(400),
-          state: 'active',
+          state: StationActionState.Active,
           endsAt: EXPIRES,
         },
-        { name: 'Misil', description: 'Boom', state: 'preparing' },
+        {
+          name: 'Misil',
+          description: 'Boom',
+          state: StationActionState.Preparing,
+        },
       ],
     } satisfies SpaceStation);
 

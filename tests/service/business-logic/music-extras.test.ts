@@ -38,6 +38,10 @@ import {
   makePlayer,
   makeTrack,
 } from '../../support/music';
+import {
+  MusicFilter,
+  PlayKind,
+} from '../../../service/business-logic/types/music.types';
 
 const lavalink = vi.hoisted(() => ({ getLavalink: vi.fn() }));
 vi.mock('../../../service/integrations/lavalink', () => ({
@@ -184,11 +188,11 @@ describe('previousMusic', () => {
 
 describe('setMusicFilter', () => {
   it.each([
-    ['bassboost', 'setEQPreset'],
-    ['nightcore', 'toggleNightcore'],
-    ['vaporwave', 'toggleVaporwave'],
-    ['8d', 'toggleRotation'],
-    ['karaoke', 'toggleKaraoke'],
+    [MusicFilter.BassBoost, 'setEQPreset'],
+    [MusicFilter.Nightcore, 'toggleNightcore'],
+    [MusicFilter.Vaporwave, 'toggleVaporwave'],
+    [MusicFilter.EightD, 'toggleRotation'],
+    [MusicFilter.Karaoke, 'toggleKaraoke'],
   ] as const)(
     '[SUCCESS] %s resets the filters and applies its own',
     async (name, method) => {
@@ -206,7 +210,7 @@ describe('setMusicFilter', () => {
     const player = playing();
     vi.mocked(controlledPlayer).mockReturnValue(asPlayer(player));
 
-    await setMusicFilter(context, 'off');
+    await setMusicFilter(context, MusicFilter.Off);
 
     expect(player.filterManager.resetFilters).toHaveBeenCalled();
     expect(player.filterManager.toggleNightcore).not.toHaveBeenCalled();
@@ -345,7 +349,7 @@ describe('playlists', () => {
     useManager(playing(1));
     saveQueueAsPlaylist(context, 'Mix');
     vi.mocked(playSaved).mockResolvedValue({
-      kind: 'playlist',
+      kind: PlayKind.Playlist,
       first: { title: 'Now' } as never,
       added: 2,
       playlistName: 'Mix',

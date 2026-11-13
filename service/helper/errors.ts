@@ -4,9 +4,10 @@
  * user only sees a generic message.
  */
 export class UserError extends Error {
-  readonly gifTag: string;
+  /** What to search on Giphy for this error; without it the gif is about the command. */
+  readonly gifTag: string | undefined;
 
-  constructor(message: string, gifTag = 'oops facepalm') {
+  constructor(message: string, gifTag?: string) {
     super(message);
     this.name = 'UserError';
     this.gifTag = gifTag;
@@ -15,7 +16,7 @@ export class UserError extends Error {
 
 /** The thing the user searched for does not exist (game, movie, player, city...). */
 export class NotFoundError extends UserError {
-  constructor(message: string, gifTag = 'confused searching') {
+  constructor(message: string, gifTag?: string) {
     super(message, gifTag);
     this.name = 'NotFoundError';
   }
@@ -23,7 +24,7 @@ export class NotFoundError extends UserError {
 
 /** An external API / website failed (timeout, 5xx, changed format...). */
 export class UpstreamError extends UserError {
-  constructor(message: string, gifTag = 'this is fine fire') {
+  constructor(message: string, gifTag?: string) {
     super(message, gifTag);
     this.name = 'UpstreamError';
   }

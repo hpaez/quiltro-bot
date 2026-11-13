@@ -6,6 +6,7 @@ import {
   buildTrackingRow,
 } from '../../../service/commands/embeds/tracking';
 import { fakeOptionsInteraction } from '../../support/discord';
+import { ShipmentHealth } from '../../../service/business-logic/types/tracking.types';
 
 vi.mock('../../../service/business-logic/tracking');
 
@@ -13,7 +14,7 @@ const shipment = {
   carrier: 'Blue Express',
   code: '3676291091',
   status: 'En tránsito',
-  health: 'moving' as const,
+  health: ShipmentHealth.Moving,
   stages: '✅ Recibido → 🚚 En camino',
   events: [],
   url: 'https://www.blue.cl/seguimiento?n_seguimiento=3676291091',
@@ -60,9 +61,9 @@ describe('/tracking command', () => {
 
 describe('buildTrackingEmbed', () => {
   it.each([
-    ['moving', 0x3498db],
-    ['delivered', 0x2ecc71],
-    ['exception', 0xe67e22],
+    [ShipmentHealth.Moving, 0x3498db],
+    [ShipmentHealth.Delivered, 0x2ecc71],
+    [ShipmentHealth.Exception, 0xe67e22],
   ] as const)('[SUCCESS] colors a shipment that is %s', (health, color) => {
     expect(buildTrackingEmbed({ ...shipment, health }).toJSON().color).toBe(
       color,

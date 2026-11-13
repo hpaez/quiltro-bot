@@ -1,15 +1,11 @@
 import { PermissionFlagsBits } from 'discord.js';
 import { describe, expect, it } from 'vitest';
 import {
-  botPositionIn,
   requireGuild,
   requirePermission,
-  toRoleInfo,
 } from '../../../../service/commands/shared/guild';
 import { UserError } from '../../../../service/helper/errors';
 
-type Guild = Parameters<typeof botPositionIn>[0];
-type Role = Parameters<typeof toRoleInfo>[0];
 type Perms = Parameters<typeof requirePermission>[0];
 
 const permissions = (...allowed: bigint[]) =>
@@ -61,34 +57,5 @@ describe('requirePermission', () => {
         PermissionFlagsBits.ManageGuild,
       ),
     ).not.toThrow();
-  });
-});
-
-describe('toRoleInfo and botPositionIn', () => {
-  it('[SUCCESS] copy what the checks of roles need', () => {
-    const role = {
-      id: 'r',
-      guild: { id: 'g' },
-      managed: true,
-      position: 3,
-      permissions: { has: () => true },
-    } as unknown as Role;
-
-    expect(toRoleInfo(role)).toMatchObject({
-      id: 'r',
-      guildId: 'g',
-      managed: true,
-      position: 3,
-    });
-  });
-
-  it('[SUCCESS] find the highest role of the bot, or zero when it is not in the server', () => {
-    const withBot = {
-      members: { me: { roles: { highest: { position: 7 } } } },
-    } as unknown as Guild;
-    const withoutBot = { members: { me: null } } as unknown as Guild;
-
-    expect(botPositionIn(withBot)).toBe(7);
-    expect(botPositionIn(withoutBot)).toBe(0);
   });
 });

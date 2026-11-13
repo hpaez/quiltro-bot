@@ -1,78 +1,22 @@
 import { http } from '../helper/http';
-import { cachedUpstream, callUpstream } from '../helper/upstream';
+import { callUpstream } from '../helper/upstream';
+import { SEARCH_TITLES_QUERY } from './queries/justwatch.queries';
 import type {
-  JustWatchDetails,
-  JustWatchGraphqlDetailsNode,
   JustWatchGraphqlNode,
   JustWatchGraphqlResponse,
   JustWatchItem,
+  JustWatchOffer,
   JustWatchSearchOptions,
 } from './types/justwatch.types';
+import { TitleKind } from './types/justwatch.types';
 
 const GRAPHQL_URL = 'https://apis.justwatch.com/graphql';
 const IMAGES_URL = 'https://images.justwatch.com';
 const COUNTRY = 'CL';
 const LANGUAGE = 'es';
-const DETAILS_TTL_MS = 60 * 60_000;
+const MAX_CAST = 5;
 const UPSTREAM_MESSAGE =
   '🛠️ JustWatch no me está respondiendo. Prueba de nuevo en unos minutos.';
-
-const SEARCH_QUERY = `
-query SearchTitles(
-  $filter: TitleFilter!
-  $country: Country!
-  $language: Language!
-  $first: Int!
-) {
-  popularTitles(country: $country, filter: $filter, first: $first) {
-    edges {
-      node {
-        content(country: $country, language: $language) {
-          title
-          fullPath
-          originalReleaseYear
-          posterUrl(profile: S592, format: JPG)
-        }
-        offers(country: $country, platform: WEB, filter: { bestOnly: true }) {
-          package {
-            clearName
-          }
-        }
-      }
-    }
-  }
-}`;
-
-const DETAILS_QUERY = `
-query SearchDetails(
-  $filter: TitleFilter!
-  $country: Country!
-  $language: Language!
-  $first: Int!
-) {
-  popularTitles(country: $country, filter: $filter, first: $first) {
-    edges {
-      node {
-        __typename
-        content(country: $country, language: $language) {
-          fullPath
-          shortDescription
-          runtime
-          genres {
-            translation(language: $language)
-          }
-          externalIds {
-            imdbId
-          }
-          scoring {
-            imdbScore
-            imdbVotes
-          }
-        }
-      }
-    }
-  }
-}`;
 
 /**
  * Runs a query on the JustWatch GraphQL API.
@@ -83,15 +27,16 @@ query SearchDetails(
  * @returns The answer, with its `data`.
  * @throws {Error} When the request fails or the query is rejected.
  */
-async function runQuery<Node>(
+async function runQuery(
   operationName: string,
   query: string,
   variables: Record<string, unknown>,
-): Promise<JustWatchGraphqlResponse<Node>> {
-  const { data } = await http.post<JustWatchGraphqlResponse<Node>>(
-    GRAPHQL_URL,
-    { operationName, query, variables },
-  );
+): Promise<JustWatchGraphqlResponse> {
+  const { data } = await http.post<JustWatchGraphqlResponse>(GRAPHQL_URL, {
+    operationName,
+    query,
+    variables,
+  });
 
   if (data.errors?.length) {
     throw new Error(`GraphQL: ${data.errors[0]?.message ?? 'unknown'}`);
@@ -100,47 +45,85 @@ async function runQuery<Node>(
 }
 
 /**
+ * @param path - A path of the JustWatch images server, or nothing.
+ * @returns The absolute URL, or `undefined` when there is no path.
+ */
+const imageUrl = (path: string | null | undefined): string | undefined =>
+  path ? `${IMAGES_URL}${path}` : undefined;
+
+/**
+ * @param credits - People who made the title, with their role.
+ * @param role - The role to keep (`ACTOR`, `DIRECTOR`).
+ * @returns The names with that role, without repeats, in JustWatch's order.
+ */
+const namesWithRole = (
+  credits: JustWatchGraphqlNode['content']['credits'],
+  role: string,
+): string[] => [
+  ...new Set(
+    (credits ?? []).flatMap(credit =>
+      credit.role === role && credit.name ? [credit.name] : [],
+    ),
+  ),
+];
+
+/**
+ * Converts the offers of a title, leaving out the ones without a type or a link.
+ *
+ * @param offers - The offers as JustWatch describes them.
+ * @returns The offers in our own shape.
+ */
+const toOffers = (offers: JustWatchGraphqlNode['offers']): JustWatchOffer[] =>
+  (offers ?? []).flatMap(offer =>
+    offer.monetizationType && offer.standardWebURL
+      ? [
+          {
+            type: offer.monetizationType,
+            platform: offer.package.clearName,
+            url: offer.standardWebURL,
+            price: offer.retailPrice ?? undefined,
+            priceValue: offer.retailPriceValue ?? undefined,
+          },
+        ]
+      : [],
+  );
+
+/**
  * Converts a GraphQL node into our own shape.
  *
  * @param node - The title as JustWatch describes it.
- * @returns The same title, with unique platform names and an absolute poster URL.
+ * @returns The same title, with absolute image URLs and without the empty (`null`) values.
  */
 const toJustWatchItem = ({
+  __typename: typename,
+  totalSeasonCount,
   content,
   offers,
 }: JustWatchGraphqlNode): JustWatchItem => ({
+  kind: typename === 'Show' ? TitleKind.Series : TitleKind.Movie,
   title: content.title,
+  originalTitle: content.originalTitle ?? undefined,
   fullPath: content.fullPath,
-  posterUrl: content.posterUrl
-    ? `${IMAGES_URL}${content.posterUrl}`
-    : undefined,
+  posterUrl: imageUrl(content.posterUrl),
+  backdropUrl: imageUrl(content.backdrops?.[0]?.backdropUrl),
   releaseYear: content.originalReleaseYear ?? undefined,
-  providers: [...new Set(offers?.map(offer => offer.package.clearName))],
-});
-
-/**
- * Converts a GraphQL details node into our own shape.
- *
- * @param node - The title as JustWatch describes it.
- * @returns The same title, without the empty (`null`) values.
- */
-const toJustWatchDetails = ({
-  __typename: kind,
-  content,
-}: JustWatchGraphqlDetailsNode): JustWatchDetails => ({
-  imdbId: content.externalIds?.imdbId ?? undefined,
-  kind: kind === 'Show' ? 'series' : 'movie',
-  fullPath: content.fullPath,
   description: content.shortDescription ?? undefined,
   runtimeMinutes: content.runtime ?? undefined,
+  seasons: totalSeasonCount ?? undefined,
+  ageCertification: content.ageCertification ?? undefined,
+  countries: content.productionCountries ?? [],
   genres: (content.genres ?? []).flatMap(genre => genre.translation ?? []),
-  imdbScore: content.scoring?.imdbScore ?? undefined,
-  imdbVotes: content.scoring?.imdbVotes ?? undefined,
+  jwRating: content.scoring?.jwRating ?? undefined,
+  tomatoMeter: content.scoring?.tomatoMeter ?? undefined,
+  certifiedFresh: content.scoring?.certifiedFresh ?? false,
+  directors: namesWithRole(content.credits, 'DIRECTOR'),
+  cast: namesWithRole(content.credits, 'ACTOR').slice(0, MAX_CAST),
+  offers: toOffers(offers),
 });
 
 /**
  * Searches titles (movies and series) on JustWatch, using its (unofficial)
- * GraphQL API.
+ * GraphQL API, with everything it knows about them in Chile.
  *
  * @param options - Text to search and how many results to ask for.
  * @returns The titles found (possibly none).
@@ -151,7 +134,7 @@ export async function searchTitles({
   query,
 }: JustWatchSearchOptions): Promise<JustWatchItem[]> {
   const body = await callUpstream('JustWatch search', UPSTREAM_MESSAGE, () =>
-    runQuery<JustWatchGraphqlNode>('SearchTitles', SEARCH_QUERY, {
+    runQuery('SearchTitles', SEARCH_TITLES_QUERY, {
       filter: { searchQuery: query },
       country: COUNTRY,
       language: LANGUAGE,
@@ -163,39 +146,3 @@ export async function searchTitles({
     toJustWatchItem(node),
   );
 }
-
-/**
- * Searches titles on JustWatch and reads their IMDb score, length, genres and
- * plot (all in Spanish). It is how `/imdb` gets them, since IMDb's own API
- * blocks the IP of the VPS.
- *
- * @param options - Text to search and how many results to ask for.
- * @returns The titles found (possibly none), in JustWatch's order.
- * @throws {UpstreamError} When the request fails or the query is rejected.
- */
-export const searchDetails = ({
-  count,
-  query,
-}: JustWatchSearchOptions): Promise<JustWatchDetails[]> =>
-  cachedUpstream(
-    `justwatch:details:${count}:${query.trim().toLowerCase()}`,
-    DETAILS_TTL_MS,
-    'JustWatch details',
-    UPSTREAM_MESSAGE,
-    async () => {
-      const body = await runQuery<JustWatchGraphqlDetailsNode>(
-        'SearchDetails',
-        DETAILS_QUERY,
-        {
-          filter: { searchQuery: query },
-          country: COUNTRY,
-          language: LANGUAGE,
-          first: count,
-        },
-      );
-
-      return (body.data?.popularTitles?.edges ?? []).map(({ node }) =>
-        toJustWatchDetails(node),
-      );
-    },
-  );

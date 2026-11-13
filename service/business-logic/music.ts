@@ -23,7 +23,6 @@ import {
 } from '../integrations/youtube';
 import { assertMayControl, decideSkip, getMusicSettings } from './music-access';
 import type {
-  LoopMode,
   MusicContext,
   MusicSuggestion,
   MusicTrack,
@@ -32,12 +31,13 @@ import type {
   QueuePage,
   SkipResult,
 } from './types/music.types';
-import { LEAVE_REASONS } from './types/music.types';
+import { LeaveReason, LoopMode, PlayKind } from './types/music.types';
 import type {
   FoundTracks,
   ReadableLink,
   SpotifyLink,
 } from './types/music.types';
+import { SpotifyCollectionKind } from '../integrations/types/spotify.types';
 
 const DEFAULT_VOLUME = 100;
 const MAX_QUEUE_SIZE = 500;
@@ -58,9 +58,9 @@ const YOUTUBE_LIST_ID = /^[\w-]{10,}$/;
 const NOTHING_PLAYING = '🔇 No estoy reproduciendo nada en este servidor.';
 
 const NEXT_LOOP_MODE: Record<LoopMode, LoopMode> = {
-  off: 'track',
-  track: 'queue',
-  queue: 'off',
+  off: LoopMode.Track,
+  track: LoopMode.Queue,
+  queue: LoopMode.Off,
 };
 
 const idleTimers = new Map<string, NodeJS.Timeout>();
@@ -154,7 +154,7 @@ function nowPlayingOf(player: Player): NowPlayingData {
     positionMs: player.position,
     paused: player.paused,
     volume: player.volume,
-    loop: player.repeatMode,
+    loop: player.repeatMode as LoopMode,
     upNext: player.queue.tracks.length,
   };
 }
@@ -207,7 +207,10 @@ function readLink(query: string): ReadableLink | undefined {
     }
     return {
       kind: 'spotify',
-      collection: parts[index] === 'album' ? 'album' : 'playlist',
+      collection:
+        parts[index] === 'album'
+          ? SpotifyCollectionKind.Album
+          : SpotifyCollectionKind.Playlist,
       id,
     };
   }
@@ -281,7 +284,7 @@ function listOf(
   return {
     first,
     tracks,
-    kind: 'playlist',
+    kind: PlayKind.Playlist,
     playlistName: name,
     truncated: tracks.length >= LIST_PAGE_SIZE,
   };
@@ -305,7 +308,7 @@ async function spotifyList(
 
   return listOf(
     collection.name ??
-      (link.collection === 'album'
+      (link.collection === SpotifyCollectionKind.Album
         ? 'Álbum de Spotify'
         : 'Playlist de Spotify'),
     collection.tracks.map(track => ({
@@ -384,7 +387,7 @@ async function youtubeVideo(
   return {
     first: match,
     tracks: [match],
-    kind: 'track',
+    kind: PlayKind.Track,
     playlistName: undefined,
     truncated: false,
   };
@@ -431,7 +434,7 @@ async function findTracks(query: string, userId: string): Promise<FoundTracks> {
     return {
       first,
       tracks: result.tracks,
-      kind: 'playlist',
+      kind: PlayKind.Playlist,
       playlistName: result.playlist?.name,
       truncated: false,
     };
@@ -440,7 +443,7 @@ async function findTracks(query: string, userId: string): Promise<FoundTracks> {
   return {
     first,
     tracks: [first],
-    kind: 'track',
+    kind: PlayKind.Track,
     playlistName: undefined,
     truncated: false,
   };
@@ -602,7 +605,7 @@ export function getQueue(guildId: string, page = 1): QueuePage {
     pages,
     total: waiting.length,
     totalDurationMs: player.queue.utils.totalDuration(),
-    loop: player.repeatMode,
+    loop: player.repeatMode as LoopMode,
   };
 }
 
@@ -813,7 +816,7 @@ export function scheduleIdleLeave(guildId: string): void {
     idleTimers.delete(guildId);
     peekLavalink()
       ?.getPlayer(guildId)
-      ?.destroy(LEAVE_REASONS.alone)
+      ?.destroy(LeaveReason.Alone)
       .catch((error: unknown) => {
         logger.error(`Could not leave the voice channel of ${guildId}`, error);
       });

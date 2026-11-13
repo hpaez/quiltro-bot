@@ -56,7 +56,7 @@ describe('buildMusicContext', () => {
       interaction({ user: { id: 'stranger' } }),
     );
 
-    expect(context.voiceChannelId).toBeNull();
+    expect(context.voiceChannelId).toBeUndefined();
     expect(context.listeners).toBe(0);
   });
 

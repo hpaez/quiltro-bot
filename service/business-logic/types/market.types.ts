@@ -2,8 +2,11 @@
 
 /** A field of a market embed. */
 export interface MarketEmbedField {
+  /** Title of the field. */
   name: string;
+  /** Text of the field, already formatted. */
   value: string;
+  /** Whether the field goes side by side with the next ones. */
   inline?: boolean;
 }
 
@@ -17,6 +20,7 @@ export interface MarketEmbedData {
   description: string;
   /** Green when it goes up, red when it goes down. */
   color: number;
+  /** Details shown as fields, in order. */
   fields: MarketEmbedField[];
   /** Where the data comes from, and its limits. */
   source: string;

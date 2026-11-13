@@ -45,6 +45,7 @@ export function getSteamDeals(
           sortBy: 'Deal Rating',
         },
       });
+
       if (!Array.isArray(data)) {
         return [];
       }
@@ -54,6 +55,7 @@ export function getSteamDeals(
         const dealId = stringOf(deal.dealID);
         const salePrice = amount(deal.salePrice);
         const normalPrice = amount(deal.normalPrice);
+
         if (
           !title ||
           !dealId ||
@@ -66,6 +68,7 @@ export function getSteamDeals(
         const appId = stringOf(deal.steamAppID);
         const metacritic = amount(deal.metacriticScore);
         const ratingCount = amount(deal.steamRatingCount);
+
         return [
           {
             title,

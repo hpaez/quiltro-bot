@@ -4,12 +4,18 @@ import type {
   RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from 'discord.js';
 
+/** Definition of a slash command, as Discord registers it. */
+export interface CommandData {
+  /** Name of the command (`ping`). */
+  readonly name: string;
+  /** @returns The body Discord expects to register the command. */
+  toJSON(): RESTPostAPIChatInputApplicationCommandsJSONBody;
+}
+
 /** A slash command available to the bot. */
 export interface Command {
-  data: {
-    readonly name: string;
-    toJSON(): RESTPostAPIChatInputApplicationCommandsJSONBody;
-  };
+  /** Definition of the command that is registered in Discord. */
+  data: CommandData;
   /**
    * The reply is already deferred by the dispatcher (see handle-interaction.ts),
    * so commands must answer with `interaction.editReply(...)`.

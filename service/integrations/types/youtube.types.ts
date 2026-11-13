@@ -2,43 +2,26 @@
 export interface YoutubeVideo {
   /** The 11 characters after `watch?v=`. */
   id: string;
+  /** Title of the video. */
   title: string;
   /** Channel that uploaded it. */
-  channel: string | undefined;
-  durationMs: number | undefined;
+  channel?: string;
+  /** Length of the video, in milliseconds. */
+  durationMs?: number;
 }
 
 /** A YouTube playlist, as its public page shows it. */
 export interface YoutubePlaylist {
-  name: string | undefined;
+  /** Name of the playlist, when YouTube shows it. */
+  name?: string;
   /** The videos in order; the page shows about the first 100. */
   videos: YoutubeVideo[];
 }
 
 /** What YouTube tells about a video without loading it. */
 export interface YoutubeVideoInfo {
-  title: string;
-  channel: string | undefined;
-}
-
-/** A video of a YouTube channel. */
-export interface YoutubeFeedVideo {
-  /** Id of the video. */
-  id: string;
   /** Title of the video. */
   title: string;
-  /** Link to watch it. */
-  url: string;
-  /** When it was published, in milliseconds since the epoch. */
-  publishedAt: number;
-}
-
-/** The latest videos of a YouTube channel. */
-export interface YoutubeFeed {
-  /** Id of the channel (`UC` and 22 characters). */
-  channelId: string;
-  /** Name of the channel. */
-  channelTitle: string;
-  /** The newest first. */
-  videos: YoutubeFeedVideo[];
+  /** Channel that uploaded it. */
+  channel?: string;
 }

@@ -11,6 +11,7 @@ import {
   buildStationEmbed,
 } from '../../../service/commands/embeds/helldivers';
 import { fakeOptionsInteraction } from '../../support/discord';
+import { StationActionState } from '../../../service/integrations/types/helldivers.types';
 
 vi.mock('../../../service/business-logic/helldivers');
 
@@ -214,16 +215,20 @@ describe('buildStationEmbed', () => {
         {
           name: 'Escudo',
           description: 'Protege',
-          state: 'active',
+          state: StationActionState.Active,
           endsAt: '<t:3:R>',
         },
         {
           name: 'Cañón',
           description: '',
-          state: 'cooldown',
+          state: StationActionState.Cooldown,
           endsAt: '<t:4:R>',
         },
-        { name: 'Radar', description: 'Detecta', state: 'preparing' },
+        {
+          name: 'Radar',
+          description: 'Detecta',
+          state: StationActionState.Preparing,
+        },
       ],
     }).toJSON();
 
@@ -240,7 +245,13 @@ describe('buildStationEmbed', () => {
 
   it('[SUCCESS] shows only the actions when the planet is unknown', () => {
     const embed = buildStationEmbed({
-      actions: [{ name: 'Radar', description: 'Detecta', state: 'preparing' }],
+      actions: [
+        {
+          name: 'Radar',
+          description: 'Detecta',
+          state: StationActionState.Preparing,
+        },
+      ],
     }).toJSON();
 
     expect(embed.description).toBeUndefined();
@@ -253,7 +264,7 @@ describe('buildStationEmbed', () => {
       actions: Array.from({ length: 30 }, (_, index) => ({
         name: `A${index}`,
         description: 'x'.repeat(2000),
-        state: 'active' as const,
+        state: StationActionState.Active,
         endsAt: '<t:1:R>',
       })),
     }).toJSON();

@@ -29,6 +29,10 @@ import {
   makeMusicTrack,
   repliedWith,
 } from '../../support/music';
+import {
+  LoopMode,
+  PlayKind,
+} from '../../../service/business-logic/types/music.types';
 
 vi.mock('../../../service/business-logic/music');
 vi.mock('../../../service/commands/shared/music-panel', () => ({
@@ -112,7 +116,7 @@ const emptyQueue: QueuePage = {
   pages: 1,
   total: 0,
   totalDurationMs: 0,
-  loop: 'off',
+  loop: LoopMode.Off,
 };
 
 describe('/music', () => {
@@ -417,7 +421,7 @@ describe('/nowplaying', () => {
       positionMs: 1000,
       paused: false,
       volume: 50,
-      loop: 'off',
+      loop: LoopMode.Off,
       upNext: 0,
     });
     const { interaction, editReply } = fakeMusicInteraction();
@@ -455,7 +459,7 @@ describe('/play', () => {
   it('[ERROR] lets the error of the business logic go through', async () => {
     vi.mocked(playMusic).mockRejectedValue(new UserError('entra a un canal'));
     const { interaction } = fakeMusicInteraction({
-      voiceChannelId: null,
+      voiceChannelId: undefined,
       strings: { query: 'song' },
     });
 
@@ -469,7 +473,7 @@ describe('/play', () => {
     ['a channel the bot does not know', undefined],
   ])('[SUCCESS] plays in %s', async (_, channel) => {
     vi.mocked(playMusic).mockResolvedValue({
-      kind: 'track',
+      kind: PlayKind.Track,
       first: makeMusicTrack({ title: 'Wanted song' }),
       added: 1,
       playlistName: undefined,

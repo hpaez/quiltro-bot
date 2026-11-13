@@ -31,16 +31,6 @@ export const configSchema = z.object({
     emptyToUndefined,
     z.coerce.number().int().min(1).default(5),
   ),
-  GUILD_MEMBERS_INTENT: z.preprocess(
-    emptyToUndefined,
-    z
-      .enum(['true', 'false', '1', '0'])
-      .default('false')
-      .transform(value => value === 'true' || value === '1'),
-  ),
-  TWITCH_CLIENT_ID: optionalText,
-  TWITCH_CLIENT_SECRET: optionalText,
-  BDO_BOSS_SCHEDULE_FILE: optionalText,
   GEMINI_API_KEY: optionalText,
   GEMINI_MODEL: z.preprocess(
     emptyToUndefined,

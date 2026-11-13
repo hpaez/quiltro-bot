@@ -1,6 +1,5 @@
-import type { BaseInteraction, Guild, Role } from 'discord.js';
+import type { BaseInteraction, Guild } from 'discord.js';
 import { PermissionFlagsBits } from 'discord.js';
-import type { RoleInfo } from '../../business-logic/types/community.types';
 import { UserError } from '../../helper/errors';
 
 const PERMISSION_NAMES = new Map<bigint, string>([
@@ -46,22 +45,3 @@ export function requirePermission(
   const name = PERMISSION_NAMES.get(permission) ?? 'necesario';
   throw new UserError(`🔒 Necesitas el permiso «${name}» para hacer esto.`);
 }
-
-/**
- * @param role - A role of the server.
- * @returns What the checks of roles need to know about it.
- */
-export const toRoleInfo = (role: Role): RoleInfo => ({
-  id: role.id,
-  guildId: role.guild.id,
-  managed: role.managed,
-  position: role.position,
-  permissions: role.permissions,
-});
-
-/**
- * @param guild - A server.
- * @returns The position of the highest role of the bot there (0 when it is not known).
- */
-export const botPositionIn = (guild: Guild): number =>
-  guild.members.me?.roles.highest.position ?? 0;

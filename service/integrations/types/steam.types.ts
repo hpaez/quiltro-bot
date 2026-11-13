@@ -15,33 +15,53 @@ export interface SteamApp {
   /** Publisher names (missing on some software). */
   publishers?: string[];
   /** Store genres (missing on some software). */
-  genres?: { description: string }[];
+  genres?: SteamGenre[];
   /** Price data; missing on free or unreleased games. */
-  price_overview?: {
-    /** Price before the discount, in cents. */
-    initial: number;
-    /** Price to pay, in cents. */
-    final: number;
-    /** Discount, in percent. */
-    discount_percent: number;
-  };
+  price_overview?: SteamPriceOverview;
+}
+
+/** What `appdetails` answers about one app id. */
+export interface SteamAppDetailsEntry {
+  /** Whether Steam found the app. */
+  success: boolean;
+  /** The app, when Steam found it. */
+  data?: SteamApp;
 }
 
 /** `appdetails` answers with one entry per requested app id. */
 export type SteamAppDetailsResponse = Record<
   string,
-  { success: boolean; data?: SteamApp } | undefined
+  SteamAppDetailsEntry | undefined
 >;
+
+/** A match of the store search. */
+export interface SteamSearchItem {
+  /** `app` for games and software, `sub` for store packages. */
+  type: string;
+  /** Steam app id (or package id when `type` is `sub`). */
+  id: number;
+}
 
 /** Response of the store search (`/api/storesearch/`), most relevant first. */
 export interface SteamStoreSearchResponse {
   /** Matches; missing when the store has none. */
-  items?: {
-    /** `app` for games and software, `sub` for store packages. */
-    type: string;
-    /** Steam app id (or package id when `type` is `sub`). */
-    id: number;
-  }[];
+  items?: SteamSearchItem[];
+}
+
+/** A genre of the Steam store. */
+export interface SteamGenre {
+  /** Name of the genre. */
+  description: string;
+}
+
+/** Price of a game in the Steam store. */
+export interface SteamPriceOverview {
+  /** Price before the discount, in cents. */
+  initial: number;
+  /** Price to pay, in cents. */
+  final: number;
+  /** Discount, in percent. */
+  discount_percent: number;
 }
 
 /** A Steam game or software, in our own shape. */

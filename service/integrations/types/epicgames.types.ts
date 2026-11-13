@@ -5,7 +5,7 @@ export interface EpicGame {
   /** Name of the game. */
   title: string;
   /** Who publishes it, when Epic says. */
-  seller: string | undefined;
+  seller?: string;
   /** What the game is about, as the store tells it, when Epic says. */
   description?: string;
   /** Studio that made it, when Epic says. */
@@ -13,15 +13,15 @@ export interface EpicGame {
   /** Company that publishes it, when Epic says. */
   publisher?: string;
   /** Page of the game in the store. */
-  url: string | undefined;
+  url?: string;
   /** A wide picture of the game. */
-  imageUrl: string | undefined;
+  imageUrl?: string;
   /** When it starts to be free, in milliseconds since the epoch. */
   startsAt: number;
   /** When it stops being free, in milliseconds since the epoch. */
   endsAt: number;
   /** What it costs when it is not free, written as the store writes it. */
-  normalPrice: string | undefined;
+  normalPrice?: string;
 }
 
 /** What Epic gives away now and soon. */

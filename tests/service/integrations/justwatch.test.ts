@@ -2,10 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearCache } from '../../../service/helper/cache';
 import { UpstreamError } from '../../../service/helper/errors';
 import { HttpError, http } from '../../../service/helper/http';
-import {
-  searchDetails,
-  searchTitles,
-} from '../../../service/integrations/justwatch';
+import { searchTitles } from '../../../service/integrations/justwatch';
 
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -53,44 +50,114 @@ describe('searchTitles', () => {
     await expect(searchTitles({ count: 1, query: 'x' })).resolves.toEqual([]);
   });
 
-  it('[SUCCESS] reads the titles with a full poster link and unique platforms', async () => {
+  it('[SUCCESS] reads everything JustWatch knows about a series', async () => {
     serve(
       edges({
+        __typename: 'Show',
+        totalSeasonCount: 5,
         content: {
-          title: 'Fight Club',
-          fullPath: '/cl/pelicula/fight-club',
-          originalReleaseYear: 1999,
-          posterUrl: '/poster/1/s592.jpg',
+          title: 'Breaking Bad',
+          originalTitle: 'Breaking Bad',
+          fullPath: '/cl/serie/breaking-bad',
+          originalReleaseYear: 2008,
+          posterUrl: '/poster/1/s592/bb.jpg',
+          backdrops: [{ backdropUrl: '/backdrop/2/s1440/bb.jpg' }, {}],
+          shortDescription: 'Un profesor de química.',
+          runtime: 47,
+          ageCertification: '18',
+          productionCountries: ['US'],
+          genres: [{ translation: 'Drama' }, { translation: null }, {}],
+          scoring: { jwRating: 0.98, tomatoMeter: 96, certifiedFresh: true },
+          credits: [
+            { role: 'ACTOR', name: 'Bryan Cranston' },
+            { role: 'DIRECTOR', name: 'Vince Gilligan' },
+            { role: 'ACTOR', name: 'Aaron Paul' },
+            { role: 'ACTOR', name: 'Bryan Cranston' },
+            { role: 'ACTOR', name: null },
+          ],
         },
         offers: [
-          { package: { clearName: 'Netflix' } },
-          { package: { clearName: 'Max' } },
-          { package: { clearName: 'Netflix' } },
+          {
+            monetizationType: 'FLATRATE',
+            standardWebURL: 'https://netflix.com/1',
+            retailPrice: null,
+            retailPriceValue: null,
+            package: { clearName: 'Netflix' },
+          },
+          {
+            monetizationType: 'BUY',
+            standardWebURL: 'https://prime.com/1',
+            retailPrice: '129.320 CLP',
+            retailPriceValue: 129320,
+            package: { clearName: 'Amazon Video' },
+          },
+          {
+            monetizationType: null,
+            standardWebURL: 'https://x.com',
+            package: { clearName: 'X' },
+          },
+          { monetizationType: 'RENT', package: { clearName: 'No link' } },
         ],
       }),
     );
 
     await expect(
-      searchTitles({ count: 1, query: 'fight club' }),
+      searchTitles({ count: 1, query: 'breaking bad' }),
     ).resolves.toEqual([
       {
-        title: 'Fight Club',
-        fullPath: '/cl/pelicula/fight-club',
-        posterUrl: 'https://images.justwatch.com/poster/1/s592.jpg',
-        releaseYear: 1999,
-        providers: ['Netflix', 'Max'],
+        kind: 'series',
+        title: 'Breaking Bad',
+        originalTitle: 'Breaking Bad',
+        fullPath: '/cl/serie/breaking-bad',
+        posterUrl: 'https://images.justwatch.com/poster/1/s592/bb.jpg',
+        backdropUrl: 'https://images.justwatch.com/backdrop/2/s1440/bb.jpg',
+        releaseYear: 2008,
+        description: 'Un profesor de química.',
+        runtimeMinutes: 47,
+        seasons: 5,
+        ageCertification: '18',
+        countries: ['US'],
+        genres: ['Drama'],
+        jwRating: 0.98,
+        tomatoMeter: 96,
+        certifiedFresh: true,
+        directors: ['Vince Gilligan'],
+        cast: ['Bryan Cranston', 'Aaron Paul'],
+        offers: [
+          {
+            type: 'FLATRATE',
+            platform: 'Netflix',
+            url: 'https://netflix.com/1',
+            price: undefined,
+            priceValue: undefined,
+          },
+          {
+            type: 'BUY',
+            platform: 'Amazon Video',
+            url: 'https://prime.com/1',
+            price: '129.320 CLP',
+            priceValue: 129320,
+          },
+        ],
       },
     ]);
   });
 
-  it('[SUCCESS] leaves out the poster and year that come as null, and has no platforms without offers', async () => {
+  it('[SUCCESS] leaves out what comes as null and keeps only five actors', async () => {
     serve(
       edges({
+        __typename: 'Movie',
         content: {
           title: 'Obscure',
           fullPath: '/x',
           originalReleaseYear: null,
           posterUrl: null,
+          backdrops: null,
+          scoring: null,
+          credits: ['A', 'B', 'C', 'D', 'E', 'F'].map(name => ({
+            role: 'ACTOR',
+            name,
+          })),
         },
         offers: null,
       }),
@@ -99,11 +166,25 @@ describe('searchTitles', () => {
     await expect(searchTitles({ count: 1, query: 'obscure' })).resolves.toEqual(
       [
         {
+          kind: 'movie',
           title: 'Obscure',
+          originalTitle: undefined,
           fullPath: '/x',
           posterUrl: undefined,
+          backdropUrl: undefined,
           releaseYear: undefined,
-          providers: [],
+          description: undefined,
+          runtimeMinutes: undefined,
+          seasons: undefined,
+          ageCertification: undefined,
+          countries: [],
+          genres: [],
+          jwRating: undefined,
+          tomatoMeter: undefined,
+          certifiedFresh: false,
+          directors: [],
+          cast: ['A', 'B', 'C', 'D', 'E'],
+          offers: [],
         },
       ],
     );
@@ -118,72 +199,10 @@ describe('searchTitles', () => {
       operationName: 'SearchTitles',
       variables: { country: 'CL', first: 3, filter: { searchQuery: 'dune' } },
     });
-  });
-});
-
-describe('searchDetails', () => {
-  it('[ERROR] turns a failure into an UpstreamError', async () => {
-    serve(new HttpError(500));
-
-    await expect(
-      searchDetails({ count: 1, query: 'x' }),
-    ).rejects.toBeInstanceOf(UpstreamError);
-  });
-
-  it('[SUCCESS] gives nothing when JustWatch finds nothing', async () => {
-    serve({});
-
-    await expect(searchDetails({ count: 1, query: 'x' })).resolves.toEqual([]);
-  });
-
-  it('[SUCCESS] reads score, length, genres and tells movies from series', async () => {
-    serve(
-      edges(
-        {
-          __typename: 'Movie',
-          content: {
-            fullPath: '/m',
-            shortDescription: 'Plot',
-            runtime: 139,
-            genres: [{ translation: 'Drama' }, { translation: null }, {}],
-            externalIds: { imdbId: 'tt0137523' },
-            scoring: { imdbScore: 8.8, imdbVotes: 2400000 },
-          },
-        },
-        { __typename: 'Show', content: { fullPath: '/s' } },
-      ),
-    );
-
-    await expect(searchDetails({ count: 2, query: 'fight' })).resolves.toEqual([
-      {
-        imdbId: 'tt0137523',
-        kind: 'movie',
-        fullPath: '/m',
-        description: 'Plot',
-        runtimeMinutes: 139,
-        genres: ['Drama'],
-        imdbScore: 8.8,
-        imdbVotes: 2400000,
-      },
-      {
-        imdbId: undefined,
-        kind: 'series',
-        fullPath: '/s',
-        description: undefined,
-        runtimeMinutes: undefined,
-        genres: [],
-        imdbScore: undefined,
-        imdbVotes: undefined,
-      },
-    ]);
-  });
-
-  it('[SUCCESS] keeps the answer for a while, whatever the case', async () => {
-    serve(edges());
-
-    await searchDetails({ count: 1, query: 'Dune' });
-    await searchDetails({ count: 1, query: ' dune ' });
-
-    expect(http.post).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(http.post).mock.calls[0]?.[1]).toMatchObject({
+      query: expect.stringContaining(
+        'fragment TitleFields on MovieOrShowContent',
+      ) as unknown,
+    });
   });
 });

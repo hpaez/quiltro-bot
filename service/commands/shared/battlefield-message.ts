@@ -1,22 +1,20 @@
 import type { Client, InteractionEditReplyOptions } from 'discord.js';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
-import type {
-  BattlefieldPlayerEmbedData,
-  BattlefieldView,
-} from '../../business-logic/types/battlefield.types';
+import type { BattlefieldPlayerEmbedData } from '../../business-logic/types/battlefield.types';
 import { getApplicationEmoji } from '../../helper/application-emoji';
 import { orNothing } from '../../helper/optional';
 import { buildPlayerEmbed } from '../embeds/battlefield';
 import { BATTLEFIELD_BUTTON_PREFIX } from '../types/battlefield.types';
 import type { BattlefieldViewButton } from '../types/battlefield.types';
+import { BattlefieldView } from '../../business-logic/types/battlefield.types';
 
 const RANK_EMOJI_TIMEOUT_MS = 5000;
 
 const VIEW_BUTTONS: readonly BattlefieldViewButton[] = [
-  { view: 'summary', label: '📊 Resumen' },
-  { view: 'weapons', label: '🔫 Armas' },
-  { view: 'vehicles', label: '🚜 Vehículos' },
-  { view: 'classes', label: '🪖 Clases' },
+  { view: BattlefieldView.Summary, label: '📊 Resumen' },
+  { view: BattlefieldView.Weapons, label: '🔫 Armas' },
+  { view: BattlefieldView.Vehicles, label: '🚜 Vehículos' },
+  { view: BattlefieldView.Classes, label: '🪖 Clases' },
 ];
 
 /**
@@ -72,7 +70,11 @@ function getRankEmoji(
   player: BattlefieldPlayerEmbedData,
   view: BattlefieldView,
 ): Promise<string | undefined> {
-  if (view !== 'summary' || !player.rankEmojiName || !player.rankIcon) {
+  if (
+    view !== BattlefieldView.Summary ||
+    !player.rankEmojiName ||
+    !player.rankIcon
+  ) {
     return Promise.resolve(undefined);
   }
 

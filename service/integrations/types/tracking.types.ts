@@ -1,10 +1,7 @@
 /** Couriers the bot can look a shipment up in. */
-export const Carrier = {
-  BlueExpress: 'bluex',
-} as const;
-
-/** One of the values of {@link Carrier}. */
-export type Carrier = (typeof Carrier)[keyof typeof Carrier];
+export enum Carrier {
+  BlueExpress = 'bluex',
+}
 
 /** One step of the journey of a shipment, in the order the courier lists them. */
 export interface ShipmentStage {
@@ -33,6 +30,7 @@ export interface ShipmentEvent {
  * involved (names, addresses, phones): the courier hides them and we do not read them.
  */
 export interface Shipment {
+  /** Courier that carries the shipment. */
   carrier: Carrier;
   /** The tracking code the user asked for. */
   code: string;

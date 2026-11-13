@@ -19,6 +19,7 @@ import type {
 import { getSteamBanner } from './steam-banner';
 import { discordTimestamp } from '../helper/date';
 import type { TaskLine } from './types/helldivers.types';
+import { FrontKind } from '../integrations/types/helldivers.types';
 
 const ValueType = { Faction: 1, Goal: 3, Planet: 12 } as const;
 
@@ -207,7 +208,7 @@ function toBar(percent: number): string {
  */
 function toFrontEmbedData(front: Front): FrontEmbedData {
   const progress =
-    front.kind === 'defense' && front.defenseEndsAt
+    front.kind === FrontKind.Defense && front.defenseEndsAt
       ? `🛡️ Defensa · termina ${discordTimestamp(front.defenseEndsAt)}`
       : `${toBar(front.liberated)} **${front.liberated}%**`;
 

@@ -1,17 +1,12 @@
 import { EmbedBuilder } from 'discord.js';
 import type {
-  BossSpawn,
   DealPage,
   FreeGamePage,
 } from '../../business-logic/types/feeds.types';
 import type { Feed } from '../../database/types/feeds-store.types';
-import type {
-  EpicFreeGames,
-  EpicGame,
-} from '../../integrations/types/epicgames.types';
+import type { EpicGame } from '../../integrations/types/epicgames.types';
 import type { SteamDeal } from '../../integrations/types/cheapshark.types';
 import type { SteamGame } from '../../integrations/types/steam.types';
-import type { TwitchStream } from '../../integrations/types/twitch.types';
 import { discordTimestamp } from '../../helper/date';
 import { formatNumber, formatPrice } from '../../helper/price';
 import { joinOrFallback, shorten } from '../../helper/string';
@@ -19,9 +14,6 @@ import { joinOrFallback, shorten } from '../../helper/string';
 const COLORS = {
   epic: 0x2a2a2a,
   steam: 0x1b2838,
-  twitch: 0x9146ff,
-  boss: 0xc0392b,
-  list: 0x5865f2,
 };
 const TITLE_LENGTH = 250;
 const DESCRIPTION_LENGTH = 600;
@@ -41,11 +33,7 @@ const REVIEW_LABELS: Record<string, [string, string]> = {
   'Very Negative': ['👎', 'Muy negativas'],
   'Overwhelmingly Negative': ['💀', 'Extremadamente negativas'],
 };
-const KIND_NAMES = {
-  youtube: '📺 YouTube',
-  twitch: '🟣 Twitch',
-  freegames: '🎁 Juegos gratis',
-} as const;
+const FIELD_LENGTH = 1024;
 
 /**
  * @param amount - A price in US dollars.
@@ -54,54 +42,19 @@ const KIND_NAMES = {
 const dollars = (amount: number): string => `US$${amount.toFixed(2)}`;
 
 /**
- * Writes a game as a line of a list.
+ * Writes a free game as a line of a list.
  *
  * @param game - A game that Epic gives away.
- * @param label - Whether to say when it ends or when it starts.
- * @returns The title (a link when it has a page) and the date.
+ * @returns The title (a link when it has a page) and until when it is free.
  */
-function gameLine(game: EpicGame, label: 'ends' | 'starts'): string {
+function gameLine(game: EpicGame): string {
   const title = game.url ? `[${game.title}](${game.url})` : game.title;
-  const when =
-    label === 'ends'
-      ? `gratis hasta ${discordTimestamp(game.endsAt, 'f')} (${discordTimestamp(game.endsAt)})`
-      : `gratis desde ${discordTimestamp(game.startsAt, 'f')} (${discordTimestamp(game.startsAt)})`;
 
-  return `• **${title}** — ${when}`;
+  return `• **${title}** — gratis hasta ${discordTimestamp(game.endsAt, 'f')} (${discordTimestamp(game.endsAt)})`;
 }
 
 /**
- * @param games - What Epic gives away now and soon.
- * @returns The embed of `/freegames now`.
- */
-export function buildFreeGamesEmbed(games: EpicFreeGames): EmbedBuilder {
-  const embed = new EmbedBuilder()
-    .setColor(COLORS.epic)
-    .setTitle('🎁 Juegos gratis en Epic Games')
-    .setDescription(
-      games.now.length > 0
-        ? games.now.map(game => gameLine(game, 'ends')).join('\n')
-        : 'Ahora no hay juegos gratis.',
-    );
-  const [first] = games.now;
-  if (first?.imageUrl) {
-    embed.setThumbnail(first.imageUrl);
-  }
-  if (games.upcoming.length > 0) {
-    embed.addFields({
-      name: 'Próximamente',
-      value: games.upcoming
-        .map(game => gameLine(game, 'starts'))
-        .join('\n')
-        .slice(0, 1024),
-    });
-  }
-
-  return embed;
-}
-
-/**
- * Builds one page of `/freegames now`: a game with its synopsis, who makes it,
+ * Builds one page of `/freegames`: a game with its synopsis, who makes it,
  * whether it is free already and until when, and its picture.
  *
  * @param page - The game and whether it is free now.
@@ -309,75 +262,53 @@ export function buildDealPageEmbed({
   return embed;
 }
 
+const EPIC_AUTHOR = 'Epic Games Store';
+
 /**
- * @param stream - A stream that just started.
- * @returns The embed that announces it.
+ * Builds the confirmation of the announcements of the free games, with the
+ * games that are free right now (they are not announced again).
+ *
+ * @param feed - The subscription that was just made.
+ * @param currentGames - What Epic gives away right now.
+ * @returns The embed ready to be sent.
  */
-export function buildStreamEmbed(stream: TwitchStream): EmbedBuilder {
+export function buildFreeGamesSubscribedEmbed(
+  feed: Feed,
+  currentGames: EpicGame[] = [],
+): EmbedBuilder {
   const embed = new EmbedBuilder()
-    .setColor(COLORS.twitch)
-    .setTitle(`🔴 ${stream.displayName} está en vivo`)
-    .setURL(`https://www.twitch.tv/${stream.login}`)
-    .setDescription(shorten(stream.title, TITLE_LENGTH) || null)
-    .setTimestamp(stream.startedAt);
-  if (stream.game) {
-    embed.addFields({ name: 'Jugando', value: stream.game });
+    .setColor(COLORS.epic)
+    .setAuthor({ name: EPIC_AUTHOR, url: EPIC_STORE_URL })
+    .setTitle('🔔 Aviso activado')
+    .setDescription(
+      `Anunciaré en <#${feed.channelId}> cada juego gratis nuevo de Epic.`,
+    )
+    .setFooter({ text: `Aviso #${feed.id}` });
+  if (currentGames.length > 0) {
+    embed.addFields({
+      name: 'Gratis ahora',
+      value: currentGames.map(gameLine).join('\n').slice(0, FIELD_LENGTH),
+    });
   }
-  if (stream.thumbnailUrl) {
-    embed.setImage(stream.thumbnailUrl);
+  const [first] = currentGames;
+  if (first?.imageUrl) {
+    embed.setThumbnail(first.imageUrl);
   }
 
   return embed;
 }
 
 /**
- * @param spawns - The next moments in which bosses appear.
- * @param timeZone - The zone of the schedule.
- * @returns The embed of `/bdotimer next`.
+ * Builds the confirmation that the free games are no longer announced.
+ *
+ * @param feed - The subscription that was removed.
+ * @returns The embed ready to be sent.
  */
-export function buildBossEmbed(
-  spawns: BossSpawn[],
-  timeZone: string,
-): EmbedBuilder {
+export function buildFreeGamesUnsubscribedEmbed(feed: Feed): EmbedBuilder {
   return new EmbedBuilder()
-    .setColor(COLORS.boss)
-    .setTitle('🐉 Próximos jefes de mundo')
-    .setDescription(
-      spawns.length > 0
-        ? spawns
-            .map(
-              spawn =>
-                `${discordTimestamp(spawn.at, 'f')} (${discordTimestamp(spawn.at)}) — **${spawn.bosses.join(', ')}**`,
-            )
-            .join('\n')
-        : 'No hay jefes en el horario cargado.',
-    )
-    .setFooter({ text: `Horario cargado por el dueño del bot (${timeZone})` });
-}
-
-/**
- * @param spawn - The moment that is about to come.
- * @returns The text of the alert.
- */
-export const bossAlertText = (spawn: BossSpawn): string =>
-  `🐉 Aparecen ${discordTimestamp(spawn.at)}: **${spawn.bosses.join(', ')}**`;
-
-/**
- * @param feeds - What the server follows.
- * @returns The embed of `/notify list`.
- */
-export function buildFeedListEmbed(feeds: Feed[]): EmbedBuilder {
-  return new EmbedBuilder()
-    .setColor(COLORS.list)
-    .setTitle('🔔 Avisos del servidor')
-    .setDescription(
-      feeds.length > 0
-        ? feeds
-            .map(
-              feed =>
-                `**#${feed.id}** ${KIND_NAMES[feed.kind]} · ${feed.label} → <#${feed.channelId}>`,
-            )
-            .join('\n')
-        : 'No sigo nada todavía. Usa /notify youtube, /notify twitch o /freegames subscribe.',
-    );
+    .setColor(COLORS.epic)
+    .setAuthor({ name: EPIC_AUTHOR, url: EPIC_STORE_URL })
+    .setTitle('🔕 Aviso desactivado')
+    .setDescription('Ya no anuncio los juegos gratis de Epic.')
+    .setFooter({ text: `Aviso #${feed.id}` });
 }

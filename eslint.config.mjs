@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
+import jsdoc from 'eslint-plugin-jsdoc';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
@@ -27,6 +28,25 @@ export default tseslint.config(
       'no-console': 'warn',
       'no-await-in-loop': 'error',
       curly: ['error', 'all'],
+    },
+  },
+  {
+    files: ['service/**/*.ts'],
+    plugins: { jsdoc },
+    rules: {
+      'jsdoc/require-jsdoc': [
+        'error',
+        {
+          require: { FunctionDeclaration: true },
+          contexts: [
+            'TSInterfaceDeclaration',
+            'TSTypeAliasDeclaration',
+            'TSEnumDeclaration',
+            'TSPropertySignature:not(TSTypeParameterInstantiation TSPropertySignature)',
+            'TSMethodSignature',
+          ],
+        },
+      ],
     },
   },
   {

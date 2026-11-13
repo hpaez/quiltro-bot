@@ -4,6 +4,7 @@ import { lookupDns } from '../../../service/integrations/dns';
 import { lookupDomain } from '../../../service/integrations/domain';
 import { lookupRdap } from '../../../service/integrations/rdap';
 import { readCertificate } from '../../../service/integrations/tls';
+import { CertificateIssue } from '../../../service/integrations/types/domain.types';
 
 vi.mock('../../../service/integrations/dns');
 vi.mock('../../../service/integrations/rdap');
@@ -39,7 +40,7 @@ describe('lookupDomain', () => {
     vi.mocked(lookupDns).mockResolvedValue(records({ a: [] }));
 
     await expect(lookupDomain('example.com')).resolves.toMatchObject({
-      certificateIssue: 'no-address',
+      certificate: { kind: 'missing', issue: CertificateIssue.NoAddress },
     });
     expect(readCertificate).not.toHaveBeenCalled();
   });
@@ -53,7 +54,7 @@ describe('lookupDomain', () => {
     vi.mocked(lookupDns).mockResolvedValue(records(dns));
 
     await expect(lookupDomain('internal.example')).resolves.toMatchObject({
-      certificateIssue: 'private-address',
+      certificate: { kind: 'missing', issue: CertificateIssue.PrivateAddress },
     });
     expect(readCertificate).not.toHaveBeenCalled();
   });
@@ -61,10 +62,9 @@ describe('lookupDomain', () => {
   it('[ERROR] reports that nothing answered when the certificate cannot be read', async () => {
     vi.mocked(readCertificate).mockResolvedValue(undefined);
 
-    const report = await lookupDomain('example.com');
-
-    expect(report).toMatchObject({ certificateIssue: 'no-answer' });
-    expect(report).not.toHaveProperty('certificate');
+    await expect(lookupDomain('example.com')).resolves.toMatchObject({
+      certificate: { kind: 'missing', issue: CertificateIssue.NoAnswer },
+    });
   });
 
   it('[SUCCESS] gives the registry, DNS and certificate of the domain', async () => {
@@ -72,7 +72,7 @@ describe('lookupDomain', () => {
       domain: 'example.com',
       rdap,
       dns: records(),
-      certificate,
+      certificate: { kind: 'found', info: certificate },
     });
   });
 

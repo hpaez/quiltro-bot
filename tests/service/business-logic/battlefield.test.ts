@@ -22,6 +22,7 @@ import type {
   BattlefieldPlayer,
   BattlefieldStatus,
 } from '../../../service/integrations/types/gametools.types';
+import { BattlefieldGame } from '../../../service/integrations/types/gametools.types';
 
 vi.mock('../../../service/integrations/gametools');
 vi.mock('../../../service/business-logic/steam-banner', () => ({
@@ -133,9 +134,9 @@ describe('parseName', () => {
 
 describe('getBattlefieldPlayer', () => {
   it('[ERROR] does not search an empty name', async () => {
-    await expect(getBattlefieldPlayer(' ', 'bf1')).rejects.toBeInstanceOf(
-      UserError,
-    );
+    await expect(
+      getBattlefieldPlayer(' ', BattlefieldGame.Bf1),
+    ).rejects.toBeInstanceOf(UserError);
     expect(getBattlefieldStats).not.toHaveBeenCalled();
   });
 
@@ -144,7 +145,7 @@ describe('getBattlefieldPlayer', () => {
       player({ weapons: [], vehicles: [], classes: [], progress: [] }),
     );
 
-    const result = await getBattlefieldPlayer('DerKows', 'bf1');
+    const result = await getBattlefieldPlayer('DerKows', BattlefieldGame.Bf1);
 
     expect(result.weapons).toBe('_Sin datos todavía._');
     expect(result.vehicles).toBe('_Sin datos todavía._');
@@ -167,7 +168,7 @@ describe('getBattlefieldPlayer', () => {
       }),
     );
 
-    const result = await getBattlefieldPlayer('DerKows', 'bfv');
+    const result = await getBattlefieldPlayer('DerKows', BattlefieldGame.BfV);
 
     expect(result).toMatchObject({
       rank: undefined,
@@ -187,7 +188,7 @@ describe('getBattlefieldPlayer', () => {
   });
 
   it('[SUCCESS] formats the summary and the lists of a BF1 player', async () => {
-    const result = await getBattlefieldPlayer(' DerKows ', 'bf1');
+    const result = await getBattlefieldPlayer(' DerKows ', BattlefieldGame.Bf1);
 
     expect(getBattlefieldStats).toHaveBeenCalledWith({
       name: 'DerKows',
@@ -236,9 +237,9 @@ describe('getBattlefieldPlayer', () => {
       player({ avatar: undefined }),
     );
 
-    expect((await getBattlefieldPlayer('X', 'bf4')).thumbnail).toBe(
-      'https://rank.png',
-    );
+    expect(
+      (await getBattlefieldPlayer('X', BattlefieldGame.Bf4)).thumbnail,
+    ).toBe('https://rank.png');
   });
 
   it.each([
@@ -251,7 +252,7 @@ describe('getBattlefieldPlayer', () => {
     );
 
     expect(
-      (await getBattlefieldPlayer('X', name.slice(0, 3) as 'bf1'))
+      (await getBattlefieldPlayer('X', name.slice(0, 3) as BattlefieldGame.Bf1))
         .rankEmojiName,
     ).toBe(name);
   });
@@ -261,7 +262,9 @@ describe('getBattlefieldPlayer', () => {
       player({ avatar: undefined, rankIcon: 'https://rank.svg' }),
     );
 
-    expect((await getBattlefieldPlayer('X', 'bfv')).thumbnail).toBeUndefined();
+    expect(
+      (await getBattlefieldPlayer('X', BattlefieldGame.BfV)).thumbnail,
+    ).toBeUndefined();
   });
 
   it('[SUCCESS] shows the damage and matches of BF6', async () => {
@@ -277,7 +280,7 @@ describe('getBattlefieldPlayer', () => {
 
     vi.mocked(getSteamBanner).mockResolvedValue(undefined);
 
-    const result = await getBattlefieldPlayer('X', 'bf6');
+    const result = await getBattlefieldPlayer('X', BattlefieldGame.Bf6);
 
     expect(getSteamBanner).toHaveBeenCalledWith('2807960');
     expect(result.thumbnail).toBeUndefined();
@@ -291,7 +294,7 @@ describe('getBattlefieldServers', () => {
   it('[ERROR] says nothing matched', async () => {
     vi.mocked(fetchServers).mockResolvedValue([]);
 
-    const result = await getBattlefieldServers('bf4', 'metro');
+    const result = await getBattlefieldServers(BattlefieldGame.Bf4, 'metro');
 
     expect(result.description).toBe(
       '_No encontré servidores de PC con ese nombre._',
@@ -331,7 +334,10 @@ describe('getBattlefieldServers', () => {
       },
     ]);
 
-    const result = await getBattlefieldServers('bf1', ' conquest ');
+    const result = await getBattlefieldServers(
+      BattlefieldGame.Bf1,
+      ' conquest ',
+    );
 
     expect(fetchServers).toHaveBeenCalledWith('bf1', 'conquest');
     expect(result).toMatchObject({
@@ -353,7 +359,7 @@ describe('getBattlefieldGameStatus', () => {
       status({ queue: undefined, regions: [], maps: [] }),
     );
 
-    const result = await getBattlefieldGameStatus('bf3');
+    const result = await getBattlefieldGameStatus(BattlefieldGame.Bf3);
 
     expect(result).toMatchObject({
       title: '📡 Estado de Battlefield 3',
@@ -365,7 +371,7 @@ describe('getBattlefieldGameStatus', () => {
   it('[SUCCESS] shows the totals, regions and maps of a PC game', async () => {
     vi.mocked(fetchStatus).mockResolvedValue(status());
 
-    const result = await getBattlefieldGameStatus('bf1');
+    const result = await getBattlefieldGameStatus(BattlefieldGame.Bf1);
 
     expect(result.banner).toBe('https://banner.jpg');
     expect(result.title).toBe('📡 Estado de Battlefield 1 (PC)');
@@ -396,7 +402,10 @@ describe('getBattlefieldOverview', () => {
   it('[SUCCESS] lists every game, busiest first', async () => {
     vi.mocked(fetchStatus).mockImplementation(game =>
       Promise.resolve(
-        status({ players: game === 'bf6' ? 900 : 10, servers: 5 }),
+        status({
+          players: game === BattlefieldGame.Bf6 ? 900 : 10,
+          servers: 5,
+        }),
       ),
     );
 

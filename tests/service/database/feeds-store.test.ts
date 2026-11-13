@@ -3,11 +3,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { IN_MEMORY, openDatabase } from '../../../service/database/connection';
 import { createFeedsStore } from '../../../service/database/feeds-store';
 import type { FeedsStore } from '../../../service/database/types/feeds-store.types';
+import { FeedKind } from '../../../service/database/types/feeds-store.types';
 
 const feed = {
   guildId: 'guild-1',
   channelId: 'chan-1',
-  kind: 'twitch' as const,
+  kind: FeedKind.Twitch,
   target: 'ibai',
   label: 'Ibai',
 };
@@ -40,19 +41,24 @@ describe('feeds store', () => {
 
   it('[SUCCESS] subscribes and lists by server and by kind', () => {
     store.addFeed(feed);
-    store.addFeed({ ...feed, kind: 'youtube', target: 'UC1', label: 'Canal' });
+    store.addFeed({
+      ...feed,
+      kind: FeedKind.Youtube,
+      target: 'UC1',
+      label: 'Canal',
+    });
     store.addFeed({ ...feed, guildId: 'guild-2' });
 
     expect(store.listFeeds('guild-1').map(row => row.kind)).toEqual([
       'twitch',
       'youtube',
     ]);
-    expect(store.feedsOfKind('twitch')).toHaveLength(2);
+    expect(store.feedsOfKind(FeedKind.Twitch)).toHaveLength(2);
   });
 
   it('[SUCCESS] remembers the state of a subscription', () => {
     const id = store.addFeed(feed)!;
-    expect(store.listFeeds('guild-1')[0]?.state).toBeNull();
+    expect(store.listFeeds('guild-1')[0]?.state).toBeUndefined();
 
     store.setState(id, 'live');
 

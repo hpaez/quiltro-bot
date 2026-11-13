@@ -1,29 +1,39 @@
 /** A song saved in a playlist or in the history. */
 export interface SavedTrack {
+  /** Name of the song. */
   title: string;
+  /** Artist or channel that uploaded it. */
   author: string;
   /** Page of the song, used to find it again. */
-  uri: string | undefined;
+  uri?: string;
+  /** Length of the song, in milliseconds. */
   durationMs: number;
 }
 
 /** A saved playlist, as `/playlist list` shows it. */
 export interface PlaylistSummary {
+  /** Number of the playlist. */
   id: number;
+  /** Name the user gave the playlist. */
   name: string;
+  /** How many songs it has. */
   trackCount: number;
 }
 
 /** A saved playlist with its songs. */
 export interface Playlist {
+  /** Number of the playlist. */
   id: number;
+  /** Name the user gave the playlist. */
   name: string;
+  /** The songs, in order. */
   tracks: SavedTrack[];
 }
 
 /** A song that a server played. */
 export interface PlayedTrack extends SavedTrack {
-  requesterId: string | undefined;
+  /** Discord id of who asked for the song, when known. */
+  requesterId?: string;
   /** ISO timestamp. */
   playedAt: string;
 }
@@ -32,7 +42,9 @@ export interface PlayedTrack extends SavedTrack {
 export interface MusicStore {
   /** Saves the playlist, replacing the one that has the same name. @returns Whether it replaced one. */
   savePlaylist(userId: string, name: string, tracks: SavedTrack[]): boolean;
+  /** @returns The playlist of a user with that name, or `undefined` when it does not exist. */
   getPlaylist(userId: string, name: string): Playlist | undefined;
+  /** @returns The playlists of a user. */
   listPlaylists(userId: string): PlaylistSummary[];
   /** @returns Whether the playlist existed. */
   deletePlaylist(userId: string, name: string): boolean;
@@ -43,12 +55,14 @@ export interface MusicStore {
 }
 
 /** What is stored of a song that started playing. */
-export type PlayedTrackInput = SavedTrack & {
-  requesterId: string | undefined;
-};
+export interface PlayedTrackInput extends SavedTrack {
+  /** Discord id of who asked for the song, when known. */
+  requesterId?: string;
+}
 
 /** A song of `playlist_tracks` or `play_history`, as SQLite returns it. */
 export interface TrackRow {
+  /** Name of the song. */
   title: string;
   /** Artist or channel. */
   author: string;

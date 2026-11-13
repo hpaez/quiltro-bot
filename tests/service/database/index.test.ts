@@ -4,10 +4,9 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   closeDatabase,
-  getCommunityStore,
+  getAiUsageStore,
   getFeedsStore,
   getGuildConfig,
-  getModerationStore,
   getMusicStore,
   initDatabase,
 } from '../../../service/database';
@@ -96,18 +95,16 @@ describe('closeDatabase', () => {
 describe('the other stores', () => {
   it('[ERROR] refuse to work before the database is initialized', () => {
     expect(() => getMusicStore()).toThrow('not initialized');
-    expect(() => getCommunityStore()).toThrow('not initialized');
     expect(() => getFeedsStore()).toThrow('not initialized');
-    expect(() => getModerationStore()).toThrow('not initialized');
+    expect(() => getAiUsageStore()).toThrow('not initialized');
   });
 
   it('[SUCCESS] are available once it is, and gone when it closes', () => {
     initDatabase();
 
     expect(getMusicStore().listPlaylists('u')).toEqual([]);
-    expect(getCommunityStore().topLevels('g', 1)).toEqual([]);
     expect(getFeedsStore().listFeeds('g')).toEqual([]);
-    expect(getModerationStore().casesOf('g', 'u')).toEqual([]);
+    expect(getAiUsageStore().aiUsesOf('u', '2026-11-12')).toBe(0);
 
     closeDatabase();
 
