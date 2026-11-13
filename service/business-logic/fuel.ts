@@ -176,6 +176,6 @@ export async function getCheapestFuel(text: string): Promise<FuelEmbedData> {
     sections: Object.values(Fuel).flatMap(
       fuel => buildSection(stations, fuel) ?? [],
     ),
-    source: 'Datos de la Comisión Nacional de Energía (Bencina en Línea)',
+    source: 'Datos de la Comisión Nacional de Energía',
   };
 }

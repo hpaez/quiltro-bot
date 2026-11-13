@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   closeDatabase,
   getAiUsageStore,
+  getBinCacheStore,
   getFeedsStore,
   getGuildConfig,
   getMusicStore,
@@ -97,6 +98,7 @@ describe('the other stores', () => {
     expect(() => getMusicStore()).toThrow('not initialized');
     expect(() => getFeedsStore()).toThrow('not initialized');
     expect(() => getAiUsageStore()).toThrow('not initialized');
+    expect(() => getBinCacheStore()).toThrow('not initialized');
   });
 
   it('[SUCCESS] are available once it is, and gone when it closes', () => {
@@ -105,6 +107,7 @@ describe('the other stores', () => {
     expect(getMusicStore().listPlaylists('u')).toEqual([]);
     expect(getFeedsStore().listFeeds('g')).toEqual([]);
     expect(getAiUsageStore().aiUsesOf('u', '2026-11-12')).toBe(0);
+    expect(getBinCacheStore().getBin('415283')).toBeUndefined();
 
     closeDatabase();
 

@@ -110,7 +110,11 @@ export async function handleInteraction(
   }
 
   try {
-    await interaction.deferReply();
+    if (command.ephemeral) {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    } else {
+      await interaction.deferReply();
+    }
     await command.execute(interaction);
   } catch (error) {
     await replyWithError(interaction, error);

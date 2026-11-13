@@ -21,6 +21,8 @@ export interface Command {
    * so commands must answer with `interaction.editReply(...)`.
    */
   execute: (interaction: ChatInputCommandInteraction) => Promise<unknown>;
+  /** Whether only the person who used the command sees the answer (personal data, like a card balance). */
+  ephemeral?: boolean;
   /** Suggests values while the user types an option marked with `setAutocomplete(true)`. */
   autocomplete?: (interaction: AutocompleteInteraction) => Promise<unknown>;
 }

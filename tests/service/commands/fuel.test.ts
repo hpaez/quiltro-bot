@@ -96,5 +96,8 @@ describe('buildFuelEmbed', () => {
       },
     ]);
     expect(embed.footer?.text).toBe('Datos de la CNE');
+    expect(embed.thumbnail?.url).toBe(
+      'https://bencinaenlinea.cl/assets/img/logo_bel.png',
+    );
   });
 });

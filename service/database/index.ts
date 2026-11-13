@@ -4,7 +4,9 @@ import { logger } from '../helper/logger';
 import { scheduleBackups } from './backup';
 import { openDatabase } from './connection';
 import { createAiUsageStore } from './ai-usage-store';
+import { createBinCacheStore } from './bin-cache-store';
 import type { AiUsageStore } from './types/ai-usage-store.types';
+import type { BinCacheStore } from './types/bin-cache-store.types';
 import type { FeedsStore } from './types/feeds-store.types';
 import type { GuildConfigStore } from './types/guild-config.types';
 import type { MusicStore } from './types/music-store.types';
@@ -17,6 +19,7 @@ let guildConfig: GuildConfigStore | undefined;
 let musicStore: MusicStore | undefined;
 let feedsStore: FeedsStore | undefined;
 let aiUsageStore: AiUsageStore | undefined;
+let binCacheStore: BinCacheStore | undefined;
 let stopBackups: (() => void) | undefined;
 
 /**
@@ -37,6 +40,7 @@ export function initDatabase(): void {
   musicStore = createMusicStore(database);
   feedsStore = createFeedsStore(database);
   aiUsageStore = createAiUsageStore(database);
+  binCacheStore = createBinCacheStore(database);
   stopBackups = scheduleBackups(database, {
     dir: config.BACKUP_DIR,
     keep: config.BACKUP_KEEP,
@@ -88,6 +92,17 @@ export function getAiUsageStore(): AiUsageStore {
   return aiUsageStore;
 }
 
+/**
+ * @returns The BINs already asked to binlist.net.
+ * @throws When {@link initDatabase} has not run.
+ */
+export function getBinCacheStore(): BinCacheStore {
+  if (!binCacheStore) {
+    throw new Error('The database was not initialized');
+  }
+  return binCacheStore;
+}
+
 /** Stops the copies and closes the database cleanly (the bot is shutting down). */
 export function closeDatabase(): void {
   stopBackups?.();
@@ -98,4 +113,5 @@ export function closeDatabase(): void {
   musicStore = undefined;
   feedsStore = undefined;
   aiUsageStore = undefined;
+  binCacheStore = undefined;
 }

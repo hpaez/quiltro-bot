@@ -56,6 +56,20 @@ describe('http.get', () => {
     expect((await http.get('https://x.test')).data).toBe('<html>hi</html>');
   });
 
+  it('[SUCCESS] reads an answer in another charset', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(
+        Uint8Array.from([
+          0x4e, 0xba, 0x20, 0x54, 0x61, 0x72, 0x6a, 0x65, 0x74, 0x61,
+        ]),
+      ),
+    );
+
+    expect((await http.get('https://x.test', { charset: 'latin1' })).data).toBe(
+      'Nº Tarjeta',
+    );
+  });
+
   it('[SUCCESS] exposes the headers of the answer', async () => {
     fetchMock.mockResolvedValue(
       new Response('{}', { headers: { 'last-modified': 'yesterday' } }),

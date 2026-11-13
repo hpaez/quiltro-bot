@@ -126,6 +126,12 @@ export const migrations: readonly string[] = [
   CREATE INDEX web_sessions_expiry ON web_sessions (expires_at)`,
 
   'DROP TABLE web_sessions',
+
+  `CREATE TABLE bin_cache (
+    bin TEXT PRIMARY KEY,
+    data TEXT NOT NULL,
+    fetched_at INTEGER NOT NULL
+  ) WITHOUT ROWID`,
 ];
 
 /**

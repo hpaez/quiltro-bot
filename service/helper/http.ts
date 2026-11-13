@@ -66,7 +66,7 @@ const parseBody = (text: string): unknown => {
  *
  * @param method - HTTP method.
  * @param url - URL without query string parameters.
- * @param options - Query string parameters and extra headers.
+ * @param options - Query string parameters, extra headers and the charset of the answer.
  * @param body - Body of a `POST`: sent as JSON, or as a form when it is `URLSearchParams`.
  * @returns The response status and its body, typed as `T` by the caller.
  * @throws {HttpError} When the response is not 2xx.
@@ -74,7 +74,7 @@ const parseBody = (text: string): unknown => {
 async function request<T>(
   method: 'GET' | 'POST',
   url: string,
-  { params, headers }: RequestOptions = {},
+  { params, headers, charset }: RequestOptions = {},
   body?: unknown,
 ): Promise<HttpResponse<T>> {
   const requestHeaders = new Headers({ 'user-agent': USER_AGENT, ...headers });
@@ -97,8 +97,12 @@ async function request<T>(
     throw new HttpError(response.status, body.slice(0, MAX_ERROR_BODY));
   }
 
+  const text = charset
+    ? new TextDecoder(charset).decode(await response.arrayBuffer())
+    : await response.text();
+
   return {
-    data: parseBody(await response.text()) as T,
+    data: parseBody(text) as T,
     status: response.status,
     headers: response.headers,
   };
