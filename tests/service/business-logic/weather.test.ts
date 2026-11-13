@@ -81,6 +81,18 @@ describe('getWeather', () => {
     );
   });
 
+  it('[SUCCESS] searches a commune of Chile only in Chile, by its official name', async () => {
+    await getWeather('victoria');
+
+    expect(searchCity).toHaveBeenCalledWith('Victoria', 'CL');
+  });
+
+  it('[SUCCESS] searches anywhere a city that is not a commune of Chile', async () => {
+    await getWeather('Paris');
+
+    expect(searchCity).toHaveBeenCalledWith('Paris');
+  });
+
   it('[SUCCESS] asks for the forecast of the place the geocoder found', async () => {
     await getWeather('valparaiso');
 

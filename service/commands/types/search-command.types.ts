@@ -1,4 +1,7 @@
-import type { InteractionEditReplyOptions } from 'discord.js';
+import type {
+  AutocompleteInteraction,
+  InteractionEditReplyOptions,
+} from 'discord.js';
 
 /** What makes one search command different from the others. */
 export interface SearchCommandSpec {
@@ -10,4 +13,6 @@ export interface SearchCommandSpec {
   hint: string;
   /** Looks the text up and builds the reply (embeds and, if any, buttons). */
   reply: (term: string) => Promise<InteractionEditReplyOptions>;
+  /** Suggests values while the user types the `search` option; without it there are no suggestions. */
+  autocomplete?: (interaction: AutocompleteInteraction) => Promise<unknown>;
 }

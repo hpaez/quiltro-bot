@@ -20,6 +20,10 @@ const DESCRIPTION_LENGTH = 600;
 const NOT_AVAILABLE = 'N/D';
 const EPIC_STORE_URL = 'https://store.epicgames.com/es-ES/free-games';
 const STEAM_SPECIALS_URL = 'https://store.steampowered.com/specials';
+const EPIC_ICON_URL =
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Epic_Games_logo.svg/120px-Epic_Games_logo.svg.png';
+const CHEAPSHARK_ICON_URL =
+  'https://www.cheapshark.com/img/icons/round_114.png';
 const METACRITIC_GOOD = 75;
 const METACRITIC_MIXED = 50;
 const REVIEW_LABELS: Record<string, [string, string]> = {
@@ -69,7 +73,11 @@ export function buildFreeGamePageEmbed(
 ): EmbedBuilder {
   const embed = new EmbedBuilder()
     .setColor(COLORS.epic)
-    .setAuthor({ name: 'Epic Games Store', url: EPIC_STORE_URL })
+    .setAuthor({
+      name: 'Epic Games Store',
+      iconURL: EPIC_ICON_URL,
+      url: EPIC_STORE_URL,
+    })
     .setTitle(shorten(game.title, TITLE_LENGTH))
     .addFields(
       {
@@ -210,6 +218,7 @@ export function buildDealPageEmbed({
 }: DealPage): EmbedBuilder {
   const embed = new EmbedBuilder().setColor(COLORS.steam).setAuthor({
     name: `Ofertas de Steam hasta ${dollars(maxPrice)}`,
+    iconURL: CHEAPSHARK_ICON_URL,
     url: STEAM_SPECIALS_URL,
   });
   if (!deal) {
@@ -278,7 +287,11 @@ export function buildFreeGamesSubscribedEmbed(
 ): EmbedBuilder {
   const embed = new EmbedBuilder()
     .setColor(COLORS.epic)
-    .setAuthor({ name: EPIC_AUTHOR, url: EPIC_STORE_URL })
+    .setAuthor({
+      name: EPIC_AUTHOR,
+      iconURL: EPIC_ICON_URL,
+      url: EPIC_STORE_URL,
+    })
     .setTitle('🔔 Aviso activado')
     .setDescription(
       `Anunciaré en <#${feed.channelId}> cada juego gratis nuevo de Epic.`,
@@ -307,7 +320,11 @@ export function buildFreeGamesSubscribedEmbed(
 export function buildFreeGamesUnsubscribedEmbed(feed: Feed): EmbedBuilder {
   return new EmbedBuilder()
     .setColor(COLORS.epic)
-    .setAuthor({ name: EPIC_AUTHOR, url: EPIC_STORE_URL })
+    .setAuthor({
+      name: EPIC_AUTHOR,
+      iconURL: EPIC_ICON_URL,
+      url: EPIC_STORE_URL,
+    })
     .setTitle('🔕 Aviso desactivado')
     .setDescription('Ya no anuncio los juegos gratis de Epic.')
     .setFooter({ text: `Aviso #${feed.id}` });

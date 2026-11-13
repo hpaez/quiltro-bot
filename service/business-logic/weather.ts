@@ -1,3 +1,4 @@
+import { CHILE_COUNTRY_CODE, findCommune } from '../helper/communes';
 import { getDailyForecast, searchCity } from '../integrations/open-meteo';
 import { getOptionalGif } from './gif';
 import type { WeatherEmbedData } from './types/weather.types';
@@ -116,14 +117,18 @@ const formatPlace = (name: string, country: string): string =>
     : `${name}, ${country}`;
 
 /**
- * Gets today's weather for the city that best matches the text.
+ * Gets today's weather for the city that best matches the text. A commune of
+ * Chile is searched only in Chile, so `Victoria` is not the one in Canada.
  * Throws a NotFoundError / UpstreamError when it cannot be fetched.
  *
- * @param query - City name written by the user.
+ * @param query - City or commune written or picked by the user.
  * @returns The weather, formatted for the embed.
  */
 export async function getWeather(query: string): Promise<WeatherEmbedData> {
-  const city = await searchCity(query);
+  const commune = findCommune(query);
+  const city = commune
+    ? await searchCity(commune.name, CHILE_COUNTRY_CODE)
+    : await searchCity(query);
   const forecast = await getDailyForecast(city.latitude, city.longitude);
   const { phrase, style } =
     CONDITIONS[forecast.weatherCode] ?? FALLBACK_CONDITION;

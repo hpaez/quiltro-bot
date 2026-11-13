@@ -22,7 +22,7 @@ export function buildMovieEmbed(movie: MovieEmbedData): EmbedBuilder {
       url: 'https://www.justwatch.com',
     })
     .addFields(movie.fields)
-    .setFooter({ text: 'Datos de JustWatch · Chile' });
+    .setFooter({ text: 'Datos de JustWatch' });
 
   if (movie.description) {
     embed.setDescription(movie.description);

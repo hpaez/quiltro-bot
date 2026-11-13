@@ -91,6 +91,26 @@ describe('searchCity', () => {
       country: '',
     });
   });
+
+  it('[SUCCESS] searches only in the country it is given', async () => {
+    serve({
+      results: [
+        {
+          name: 'Victoria',
+          country: 'Chile',
+          latitude: -38.2,
+          longitude: -72.3,
+        },
+      ],
+    });
+
+    await searchCity('Victoria', 'CL');
+
+    expect(vi.mocked(http.get).mock.calls[0]?.[1]?.params).toMatchObject({
+      name: 'Victoria',
+      countryCode: 'CL',
+    });
+  });
 });
 
 describe('getDailyForecast', () => {

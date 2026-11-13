@@ -1,4 +1,5 @@
 import { cached } from '../helper/cache';
+import { CHILE_COUNTRY_CODE, findCommune } from '../helper/communes';
 import { discordTimestamp } from '../helper/date';
 import { UpstreamError } from '../helper/errors';
 import { getModelAirQuality, searchCity } from '../integrations/open-meteo';
@@ -61,7 +62,8 @@ function usAqiLevel(usAqi: number): AirQualityLevel {
 
 /**
  * Tells how the air is in a place, with the estimate of the CAMS model that
- * Open-Meteo serves. It works for any city of the world.
+ * Open-Meteo serves. It works for any city of the world; a commune of Chile is
+ * searched only in Chile.
  *
  * @param query - City or commune written by the user.
  * @returns What the embed shows.
@@ -71,7 +73,10 @@ function usAqiLevel(usAqi: number): AirQualityLevel {
 export async function getAirQuality(
   query: string,
 ): Promise<AirQualityEmbedData> {
-  const city = await searchCity(query);
+  const commune = findCommune(query);
+  const city = commune
+    ? await searchCity(commune.name, CHILE_COUNTRY_CODE)
+    : await searchCity(query);
   const model = await cached(
     `open-meteo:air:${city.latitude.toFixed(2)},${city.longitude.toFixed(2)}`,
     CACHE_TTL_MS,

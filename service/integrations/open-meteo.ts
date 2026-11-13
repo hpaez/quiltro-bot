@@ -38,16 +38,26 @@ const DAILY_FIELDS = [
  * Finds the city that best matches the text.
  *
  * @param query - City name written by the user.
+ * @param countryCode - ISO code of the country to search in (`CL`); anywhere when missing.
  * @returns The first city the geocoder suggests.
  * @throws {NotFoundError} When no city matches.
  */
-export async function searchCity(query: string): Promise<City> {
+export async function searchCity(
+  query: string,
+  countryCode?: string,
+): Promise<City> {
   const body = await callUpstream(
     'Open-Meteo geocoding',
     '🌦️ El servicio de clima (Open-Meteo) no me está respondiendo. Prueba de nuevo en unos minutos.',
     async () => {
       const { data } = await http.get<GeocodingResponse>(GEOCODING_URL, {
-        params: { name: query, count: 1, language: LANGUAGE, format: 'json' },
+        params: {
+          name: query,
+          count: 1,
+          language: LANGUAGE,
+          format: 'json',
+          countryCode,
+        },
       });
       return data;
     },
