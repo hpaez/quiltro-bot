@@ -3,7 +3,9 @@ import * as commandAirquality from './airquality';
 import * as commandAsk from './ask';
 import * as commandBattlefield from './battlefield';
 import * as commandBlackdesert from './blackdesert';
+import * as commandCard from './card';
 import * as commandCrypto from './crypto';
+import * as commandCs2 from './cs2';
 import * as commandDeals from './deals';
 import * as commandDomain from './domain';
 import * as commandEarthquake from './earthquake';
@@ -24,13 +26,16 @@ import * as commandTeleton from './teleton';
 import * as commandTracking from './tracking';
 import * as commandValorant from './valorant';
 import * as commandWeather from './weather';
+import * as commandWow from './wow';
 
 export const commandModules = [
   commandAirquality,
   commandAsk,
   commandBattlefield,
   commandBlackdesert,
+  commandCard,
   commandCrypto,
+  commandCs2,
   commandDeals,
   commandDomain,
   commandEarthquake,
@@ -51,4 +56,5 @@ export const commandModules = [
   commandTracking,
   commandValorant,
   commandWeather,
+  commandWow,
 ] satisfies Command[];

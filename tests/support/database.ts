@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { createAiUsageStore } from '../../service/database/ai-usage-store';
+import { createBinCacheStore } from '../../service/database/bin-cache-store';
 import { IN_MEMORY, openDatabase } from '../../service/database/connection';
 import { createFeedsStore } from '../../service/database/feeds-store';
 import { createGuildConfigStore } from '../../service/database/guild-config';
@@ -11,6 +12,7 @@ interface Stores {
   guildConfig: ReturnType<typeof createGuildConfigStore>;
   feeds: ReturnType<typeof createFeedsStore>;
   aiUsage: ReturnType<typeof createAiUsageStore>;
+  binCache: ReturnType<typeof createBinCacheStore>;
   music: ReturnType<typeof createMusicStore>;
 }
 
@@ -29,6 +31,7 @@ export function useMemoryStores(): Stores {
     guildConfig: createGuildConfigStore(db),
     feeds: createFeedsStore(db),
     aiUsage: createAiUsageStore(db),
+    binCache: createBinCacheStore(db),
     music: createMusicStore(db),
   };
 
@@ -58,5 +61,6 @@ export const databaseMock = () => ({
   getGuildConfig: () => stores().guildConfig,
   getFeedsStore: () => stores().feeds,
   getAiUsageStore: () => stores().aiUsage,
+  getBinCacheStore: () => stores().binCache,
   getMusicStore: () => stores().music,
 });

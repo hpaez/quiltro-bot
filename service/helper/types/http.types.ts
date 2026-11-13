@@ -15,6 +15,8 @@ export interface RequestOptions {
   params?: Record<string, QueryValue>;
   /** Extra headers. */
   headers?: Record<string, string>;
+  /** Character set of the answer when it is not UTF-8 (`latin1` for old sites). */
+  charset?: string;
 }
 
 /** A successful response from an external API. */

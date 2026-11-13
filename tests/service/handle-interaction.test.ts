@@ -3,6 +3,7 @@ import type {
   ButtonInteraction,
   Interaction,
 } from 'discord.js';
+import { MessageFlags } from 'discord.js';
 import { describe, expect, it, vi } from 'vitest';
 import { getErrorGif, getOptionalGif } from '../../service/business-logic/gif';
 import { handleButton } from '../../service/commands/shared/buttons';
@@ -205,6 +206,21 @@ describe('handleInteraction', () => {
 
     expect(deferReply).toHaveBeenCalledOnce();
     expect(execute).toHaveBeenCalledWith(interaction);
+  });
+
+  it('[SUCCESS] defers the reply so only the user sees it when the command is private', async () => {
+    commands.set('private', {
+      data: { name: 'private' },
+      execute: vi.fn(() => Promise.resolve()),
+      ephemeral: true,
+    } as unknown as Command);
+    const { interaction, deferReply } = fakeCommandInteraction({
+      commandName: 'private',
+    });
+
+    await handleInteraction(interaction);
+
+    expect(deferReply).toHaveBeenCalledWith({ flags: MessageFlags.Ephemeral });
   });
 
   it('[SUCCESS] lets the command suggest values while the user types', async () => {

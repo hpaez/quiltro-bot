@@ -21,6 +21,10 @@ export const configSchema = z.object({
   DISCORD_CLIENT_ID: z.string().min(1),
   HENRIKDEV_API_KEY: optionalText,
   GIPHY_API_KEY: optionalText,
+  BATTLENET_CLIENT_ID: optionalText,
+  BATTLENET_CLIENT_SECRET: optionalText,
+  FACEIT_API_KEY: optionalText,
+  LEETIFY_API_KEY: optionalText,
   LAVALINK_PASSWORD: optionalText,
   LAVALINK_HOST: z.string().min(1).default('localhost'),
   LAVALINK_PORT: z.preprocess(
