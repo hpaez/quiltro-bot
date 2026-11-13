@@ -129,6 +129,7 @@ jobs:
           export JARVIS_BOT_TAG=${JARVIS_BOT_TAG}
           docker compose pull
           docker logout ghcr.io
+          docker volume create jarvis-bot_jarvis-data >/dev/null
           docker compose run -T --rm --no-deps --user root --entrypoint chown lavalink -R lavalink:lavalink /opt/Lavalink/plugins </dev/null
           if ! docker compose up -d --remove-orphans --wait --wait-timeout 120; then
             docker compose ps

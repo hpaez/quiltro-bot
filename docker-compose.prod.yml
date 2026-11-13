@@ -42,5 +42,5 @@ services:
 volumes:
   jarvis-data:
     external: true
-    name: jarvis_jarvis-data
+    name: jarvis-bot_jarvis-data
   lavalink-plugins:
