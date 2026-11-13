@@ -2,6 +2,7 @@ import type { Command } from './types/command.types';
 import * as commandAirquality from './airquality';
 import * as commandAsk from './ask';
 import * as commandBattlefield from './battlefield';
+import * as commandBip from './bip';
 import * as commandBlackdesert from './blackdesert';
 import * as commandCard from './card';
 import * as commandCrypto from './crypto';
@@ -32,6 +33,7 @@ export const commandModules = [
   commandAirquality,
   commandAsk,
   commandBattlefield,
+  commandBip,
   commandBlackdesert,
   commandCard,
   commandCrypto,

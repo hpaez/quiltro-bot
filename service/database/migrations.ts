@@ -132,6 +132,14 @@ export const migrations: readonly string[] = [
     data TEXT NOT NULL,
     fetched_at INTEGER NOT NULL
   ) WITHOUT ROWID`,
+
+  `DROP TABLE event_rsvps;
+  DROP TABLE events;
+  DROP TABLE reminders;
+  DROP TABLE levels;
+  DROP TABLE tickets;
+  DROP TABLE mod_cases;
+  DELETE FROM guild_config WHERE key NOT LIKE 'music.%'`,
 ];
 
 /**
