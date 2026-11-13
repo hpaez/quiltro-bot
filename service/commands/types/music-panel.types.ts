@@ -5,7 +5,7 @@ export interface Panel {
   /** The message with the player and its buttons. */
   message: Message;
   /** Page of the song it shows. */
-  uri: string | undefined;
+  uri?: string;
   /** Redraws the message while the song plays, so the bar moves. */
   timer: NodeJS.Timeout;
 }

@@ -8,10 +8,8 @@ import { setupLavalink } from './integrations/lavalink';
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
-    GatewayIntentBits.GuildMessages,
     GatewayIntentBits.DirectMessages,
     GatewayIntentBits.GuildVoiceStates,
-    ...(config.GUILD_MEMBERS_INTENT ? [GatewayIntentBits.GuildMembers] : []),
   ],
 });
 

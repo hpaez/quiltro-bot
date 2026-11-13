@@ -10,81 +10,117 @@ import {
   subscribeFreeGames,
   unfollow,
 } from '../business-logic/notifications';
-import { NotFoundError } from '../helper/errors';
-import { buildFreeGamesEmbed } from './embeds/feeds';
+import { NotFoundError, UserError } from '../helper/errors';
+import {
+  buildFreeGamesSubscribedEmbed,
+  buildFreeGamesUnsubscribedEmbed,
+} from './embeds/feeds';
 import { buildFreeGamesMessage } from './shared/freegames-message';
 import { requireGuild, requirePermission } from './shared/guild';
+import { FeedKind } from '../database/types/feeds-store.types';
 
+const ACTION_OPTION = 'action';
 const CHANNEL_OPTION = 'channel';
+
+const ACTIONS = {
+  now: 'now',
+  subscribe: 'subscribe',
+  unsubscribe: 'unsubscribe',
+} as const;
 
 export const data = new SlashCommandBuilder()
   .setName('freegames')
   .setDescription('Games that Epic Games gives away')
-  .addSubcommand(subcommand =>
-    subcommand.setName('now').setDescription('See what is free right now'),
-  )
-  .addSubcommand(subcommand =>
-    subcommand
-      .setName('subscribe')
-      .setDescription(
-        'Announce new free games in a channel (needs Manage Server)',
-      )
-      .addChannelOption(option =>
-        option
-          .setName(CHANNEL_OPTION)
-          .setDescription('Channel for the announcements (this one by default)')
-          .addChannelTypes(
-            ChannelType.GuildText,
-            ChannelType.GuildAnnouncement,
-          ),
+  .addStringOption(option =>
+    option
+      .setName(ACTION_OPTION)
+      .setDescription('What to do (see what is free by default)')
+      .addChoices(
+        { name: 'See what is free right now', value: ACTIONS.now },
+        {
+          name: 'Announce new free games (needs Manage Server)',
+          value: ACTIONS.subscribe,
+        },
+        {
+          name: 'Stop announcing them (needs Manage Server)',
+          value: ACTIONS.unsubscribe,
+        },
       ),
   )
-  .addSubcommand(subcommand =>
-    subcommand
-      .setName('unsubscribe')
-      .setDescription('Stop announcing free games (needs Manage Server)'),
+  .addChannelOption(option =>
+    option
+      .setName(CHANNEL_OPTION)
+      .setDescription('Channel for the announcements (this one by default)')
+      .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement),
   );
 
 /**
- * Shows the free games, or turns their announcements on or off.
+ * Turns on the announcements of the free games in a channel.
  *
  * @param interaction - The interaction triggering the command (already deferred).
- * @returns The edited reply.
+ * @returns The edited reply with the confirmation.
  */
-export async function execute(interaction: ChatInputCommandInteraction) {
-  const subcommand = interaction.options.getSubcommand();
-  if (subcommand === 'now') {
-    return interaction.editReply(
-      buildFreeGamesMessage(await getFreeGamePages(), 0),
-    );
-  }
-
+async function replyWithSubscribe(interaction: ChatInputCommandInteraction) {
   const guild = requireGuild(interaction);
   requirePermission(interaction, PermissionFlagsBits.ManageGuild);
 
-  if (subcommand === 'unsubscribe') {
-    const feed = listFollowed(guild.id).find(
-      ({ kind }) => kind === 'freegames',
-    );
-    if (!feed) {
-      throw new NotFoundError('🔍 Este servidor no sigue los juegos gratis.');
-    }
-    unfollow(guild.id, feed.id);
-    return interaction.editReply('🎁 Listo: ya no anuncio juegos gratis.');
-  }
-
-  const channel = interaction.options.getChannel(CHANNEL_OPTION);
-  const channelId = channel?.id ?? interaction.channelId;
-  const { currentGames = [] } = await subscribeFreeGames({
+  const { feed, currentGames } = await subscribeFreeGames({
     guildId: guild.id,
-    channelId,
+    channelId:
+      interaction.options.getChannel(CHANNEL_OPTION)?.id ??
+      interaction.channelId,
   });
 
   return interaction.editReply({
-    content: `🎁 Listo: anunciaré en <#${channelId}> cada juego gratis nuevo de Epic.`,
-    embeds:
-      currentGames.length > 0
-        ? [buildFreeGamesEmbed({ now: currentGames, upcoming: [] })]
-        : [],
+    embeds: [buildFreeGamesSubscribedEmbed(feed, currentGames)],
   });
+}
+
+/**
+ * Turns off the announcements of the free games.
+ *
+ * @param interaction - The interaction triggering the command (already deferred).
+ * @returns The edited reply with the confirmation.
+ * @throws {NotFoundError} When the server does not follow the free games.
+ */
+async function replyWithUnsubscribe(interaction: ChatInputCommandInteraction) {
+  const guild = requireGuild(interaction);
+  requirePermission(interaction, PermissionFlagsBits.ManageGuild);
+
+  const feed = listFollowed(guild.id).find(
+    ({ kind }) => kind === FeedKind.FreeGames,
+  );
+  if (!feed) {
+    throw new NotFoundError('🔍 Este servidor no sigue los juegos gratis.');
+  }
+  unfollow(guild.id, feed.id);
+
+  return interaction.editReply({
+    embeds: [buildFreeGamesUnsubscribedEmbed(feed)],
+  });
+}
+
+/**
+ * Shows the free games (by default), or turns their announcements on or off.
+ *
+ * @param interaction - The interaction triggering the command (already deferred).
+ * @returns The edited reply with the embed.
+ * @throws {UserError} When a channel is chosen without asking to announce.
+ */
+export async function execute(interaction: ChatInputCommandInteraction) {
+  switch (interaction.options.getString(ACTION_OPTION)) {
+    case ACTIONS.subscribe:
+      return replyWithSubscribe(interaction);
+    case ACTIONS.unsubscribe:
+      return replyWithUnsubscribe(interaction);
+    default:
+      if (interaction.options.getChannel(CHANNEL_OPTION)) {
+        throw new UserError(
+          '📢 El canal solo sirve para anunciar: elige esa opción en `action`.',
+        );
+      }
+      return interaction.editReply(
+        buildFreeGamesMessage(await getFreeGamePages(), 0),
+      );
+  }
 }

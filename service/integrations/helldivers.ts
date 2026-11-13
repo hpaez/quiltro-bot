@@ -13,6 +13,7 @@ import type {
   SpaceStation,
   WarPlanet,
 } from './types/helldivers.types';
+import { FrontKind, StationActionState } from './types/helldivers.types';
 
 const BASE_URL = 'https://api.helldivers2.dev/api';
 const CACHE_TTL_MS = 60_000;
@@ -171,7 +172,7 @@ function toFront({ planet }: HelldiversCampaign): Front {
     name: planet.name,
     sector: planet.sector,
     enemy: defense?.faction ?? planet.currentOwner,
-    kind: defense ? 'defense' : 'liberation',
+    kind: defense ? FrontKind.Defense : FrontKind.Liberation,
     liberated: toWarPlanet(planet).liberated,
     defenseEndsAt: defense ? Date.parse(defense.endTime) : undefined,
     players: planet.statistics?.playerCount ?? 0,
@@ -199,10 +200,10 @@ function toTime(date: string | null | undefined): number | undefined {
   return Number.isNaN(time) ? undefined : time;
 }
 
-const ACTION_STATES: Record<number, 'preparing' | 'active' | 'cooldown'> = {
-  1: 'preparing',
-  2: 'active',
-  3: 'cooldown',
+const ACTION_STATES: Record<number, StationActionState> = {
+  1: StationActionState.Preparing,
+  2: StationActionState.Active,
+  3: StationActionState.Cooldown,
 };
 
 /**
@@ -222,7 +223,7 @@ function toSpaceStation(station: HelldiversSpaceStation): SpaceStation {
       description: stripMarkup(
         action.strategicDescription ?? action.description ?? '',
       ),
-      state: ACTION_STATES[action.status ?? 0] ?? 'preparing',
+      state: ACTION_STATES[action.status ?? 0] ?? StationActionState.Preparing,
       endsAt: toTime(action.statusExpire),
     })),
   };

@@ -5,6 +5,7 @@ import {
   toButtonId,
 } from '../../../../service/commands/shared/battlefield-message';
 import { getApplicationEmoji } from '../../../../service/helper/application-emoji';
+import { BattlefieldView } from '../../../../service/business-logic/types/battlefield.types';
 
 vi.mock('../../../../service/helper/application-emoji');
 
@@ -60,7 +61,7 @@ beforeEach(() => {
 
 describe('toButtonId', () => {
   it('[SUCCESS] carries the view, game and name', () => {
-    expect(toButtonId('weapons', 'bf1', 'Der:Kows')).toBe(
+    expect(toButtonId(BattlefieldView.Weapons, 'bf1', 'Der:Kows')).toBe(
       'battlefield:weapons:bf1:Der:Kows',
     );
   });
@@ -70,7 +71,11 @@ describe('buildBattlefieldMessage', () => {
   it('[ERROR] uses a medal when the rank emoji cannot be made', async () => {
     vi.mocked(getApplicationEmoji).mockRejectedValue(new Error('no'));
 
-    const message = await buildBattlefieldMessage(client, player, 'summary');
+    const message = await buildBattlefieldMessage(
+      client,
+      player,
+      BattlefieldView.Summary,
+    );
 
     expect(description(message)).toBe('### 🎖️ Rango 94');
   });
@@ -79,14 +84,18 @@ describe('buildBattlefieldMessage', () => {
     await buildBattlefieldMessage(
       client,
       { ...player, rankIcon: undefined, rankEmojiName: undefined },
-      'summary',
+      BattlefieldView.Summary,
     );
 
     expect(getApplicationEmoji).not.toHaveBeenCalled();
   });
 
   it('[SUCCESS] shows the summary with the rank emoji and the buttons', async () => {
-    const message = await buildBattlefieldMessage(client, player, 'summary');
+    const message = await buildBattlefieldMessage(
+      client,
+      player,
+      BattlefieldView.Summary,
+    );
 
     expect(getApplicationEmoji).toHaveBeenCalledWith(
       client,
@@ -104,7 +113,11 @@ describe('buildBattlefieldMessage', () => {
   });
 
   it('[SUCCESS] shows a list without asking for the emoji', async () => {
-    const message = await buildBattlefieldMessage(client, player, 'vehicles');
+    const message = await buildBattlefieldMessage(
+      client,
+      player,
+      BattlefieldView.Vehicles,
+    );
 
     expect(getApplicationEmoji).not.toHaveBeenCalled();
     expect(description(message)).toBe('### 🚜 Mejores vehículos\nv');

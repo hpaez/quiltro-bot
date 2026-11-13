@@ -36,6 +36,7 @@ function readRegistrar(entities: unknown): string | undefined {
     if (!isRecord(entity) || !strings(entity.roles).includes('registrar')) {
       continue;
     }
+
     const card = entity.vcardArray;
     const fields = Array.isArray(card) && Array.isArray(card[1]) ? card[1] : [];
 
@@ -48,6 +49,7 @@ function readRegistrar(entities: unknown): string | undefined {
       }
     }
   }
+
   return undefined;
 }
 
@@ -78,10 +80,12 @@ export function parseRdap(raw: unknown): RdapInfo {
     if (!isRecord(event)) {
       continue;
     }
+
     const { eventAction, eventDate } = event;
     if (typeof eventAction !== 'string' || typeof eventDate !== 'string') {
       continue;
     }
+
     const key = (EVENT_KEYS as Record<string, keyof RdapInfo | undefined>)[
       eventAction
     ];
@@ -89,6 +93,7 @@ export function parseRdap(raw: unknown): RdapInfo {
       info[key] = eventDate;
     }
   }
+
   return info;
 }
 
@@ -105,12 +110,15 @@ export async function lookupRdap(domain: string): Promise<RdapResult> {
       `${RDAP_URL}/${encodeURIComponent(domain)}`,
       { headers: { accept: 'application/rdap+json' } },
     );
+
     return { kind: 'found', info: parseRdap(data) };
   } catch (error) {
     if (error instanceof HttpError && error.status === 404) {
       return { kind: 'not-found' };
     }
+
     logger.error('RDAP lookup failed:', describeHttpError(error));
+
     return { kind: 'unavailable' };
   }
 }

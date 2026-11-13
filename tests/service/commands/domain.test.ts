@@ -6,12 +6,13 @@ import {
   buildDomainRow,
 } from '../../../service/commands/embeds/domain';
 import { fakeOptionsInteraction } from '../../support/discord';
+import { DomainAlert } from '../../../service/business-logic/types/domain.types';
 
 vi.mock('../../../service/business-logic/domain');
 
 const info = {
   domain: 'example.com',
-  alert: 'ok' as const,
+  alert: DomainAlert.Ok,
   sections: [
     { name: 'Registro', lines: ['Línea 1', 'Línea 2'] },
     { name: 'DNS', lines: ['A 1.2.3.4'] },
@@ -62,10 +63,10 @@ describe('/domain command', () => {
 
 describe('buildDomainEmbed', () => {
   it.each([
-    ['ok', 0x2ecc71],
-    ['warning', 0xf1c40f],
-    ['critical', 0xe74c3c],
-    ['unknown', 0x95a5a6],
+    [DomainAlert.Ok, 0x2ecc71],
+    [DomainAlert.Warning, 0xf1c40f],
+    [DomainAlert.Critical, 0xe74c3c],
+    [DomainAlert.Unknown, 0x95a5a6],
   ] as const)('[SUCCESS] colors the alert %s', (alert, color) => {
     expect(buildDomainEmbed({ ...info, alert }).toJSON().color).toBe(color);
   });

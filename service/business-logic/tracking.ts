@@ -8,7 +8,8 @@ import type {
   Shipment,
   ShipmentStage,
 } from '../integrations/types/tracking.types';
-import type { ShipmentHealth, TrackingEmbedData } from './types/tracking.types';
+import type { TrackingEmbedData } from './types/tracking.types';
+import { ShipmentHealth } from './types/tracking.types';
 
 const CARRIER_NAME = '📦 Blue Express';
 const SOURCE =
@@ -47,9 +48,9 @@ function parseCode(input: string): string {
  */
 const healthOf = (current: ShipmentStage, isLast: boolean): ShipmentHealth => {
   if (current.isException) {
-    return 'exception';
+    return ShipmentHealth.Exception;
   }
-  return isLast ? 'delivered' : 'moving';
+  return isLast ? ShipmentHealth.Delivered : ShipmentHealth.Moving;
 };
 
 /**
@@ -143,7 +144,7 @@ export async function getShipmentInfo(
     health,
     stages: describeStages(shipment.stages, health),
     promised:
-      health === 'delivered' || !shipment.promiseDate
+      health === ShipmentHealth.Delivered || !shipment.promiseDate
         ? undefined
         : formatDate(shipment.promiseDate),
     lastMovement,

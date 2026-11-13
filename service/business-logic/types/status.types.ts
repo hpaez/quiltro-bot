@@ -4,6 +4,7 @@ import type { ServiceHealth } from '../../integrations/types/status.types';
 export interface StatusEmbedData {
   /** Name with its icon (`🤖 Claude`). */
   title: string;
+  /** How well the service is working; it sets the color of the embed. */
   health: ServiceHealth;
   /** Health in words (`🟢 Operativo`). */
   label: string;

@@ -7,12 +7,15 @@ import { EmbedBuilder, MessageFlags } from 'discord.js';
 import { getOptionalGif } from './business-logic/gif';
 import { commands } from './commands';
 import { handleButton } from './commands/shared/buttons';
+import { buildErrorReply } from './commands/shared/error-reply';
 import { UserError } from './helper/errors';
 import { logger } from './helper/logger';
 
 const GENERIC_ERROR_MESSAGE =
   '💥 Uy, algo se rompió por mi lado. Ya quedó anotado, intenta de nuevo en un ratito.';
-const GENERIC_ERROR_GIF_TAG = 'computer explosion';
+const UNKNOWN_COMMAND_MESSAGE =
+  '🤔 No conozco ese comando. Si me están actualizando, prueba otra vez en un minuto.';
+const UNKNOWN_COMMAND_GIF_TAG = 'confused who';
 
 /**
  * Tells the user that a command failed. UserErrors carry a message meant for
@@ -31,19 +34,17 @@ async function replyWithError(
     logger.error(`Command "${interaction.commandName}" failed`, error);
   }
 
-  const content = isUserError ? error.message : GENERIC_ERROR_MESSAGE;
-  const gif = await getOptionalGif(
-    isUserError ? error.gifTag : GENERIC_ERROR_GIF_TAG,
+  const reply = await buildErrorReply(
+    error,
+    interaction.commandName,
+    GENERIC_ERROR_MESSAGE,
   );
 
   try {
     if (interaction.deferred || interaction.replied) {
-      await interaction.editReply({
-        content,
-        embeds: gif ? [new EmbedBuilder().setImage(gif)] : [],
-      });
+      await interaction.editReply(reply);
     } else {
-      await interaction.reply({ content, flags: MessageFlags.Ephemeral });
+      await interaction.reply({ ...reply, flags: MessageFlags.Ephemeral });
     }
   } catch (replyError) {
     logger.error('Could not send the error message', replyError);
@@ -99,9 +100,10 @@ export async function handleInteraction(
 
   if (!command) {
     logger.warn(`Unknown command: ${interaction.commandName}`);
+    const gif = await getOptionalGif(UNKNOWN_COMMAND_GIF_TAG);
     await interaction.reply({
-      content:
-        '🤔 No conozco ese comando. Si me están actualizando, prueba otra vez en un minuto.',
+      content: UNKNOWN_COMMAND_MESSAGE,
+      embeds: gif ? [new EmbedBuilder().setImage(gif)] : [],
       flags: MessageFlags.Ephemeral,
     });
     return;

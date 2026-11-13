@@ -23,19 +23,19 @@ function parseIndicator(code: IndicatorCode, raw: unknown): Indicator {
     throw new Error(`"${code}" is missing`);
   }
 
-  const { nombre, fecha, valor } = raw;
+  const { nombre: name, fecha: date, valor: value } = raw;
 
-  if (typeof valor !== 'number' || !Number.isFinite(valor) || valor <= 0) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
     throw new Error(`"${code}" has no valid value`);
   }
-  if (typeof fecha !== 'string' || !ISO_DATE.test(fecha)) {
+  if (typeof date !== 'string' || !ISO_DATE.test(date)) {
     throw new Error(`"${code}" has no valid date`);
   }
 
   return {
-    name: typeof nombre === 'string' ? nombre : code,
-    date: fecha,
-    value: valor,
+    name: typeof name === 'string' ? name : code,
+    date,
+    value,
   };
 }
 

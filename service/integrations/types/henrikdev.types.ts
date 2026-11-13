@@ -38,35 +38,58 @@ export interface HenrikAccount {
   card: string;
 }
 
+/** Position of a player on the regional leaderboard. */
+export interface HenrikLeaderboardPlacement {
+  /** Place on the leaderboard. */
+  rank: number;
+}
+
+/** Current competitive state of a player. */
+export interface HenrikCurrentMmr {
+  /** Current rank. */
+  tier: HenrikTier;
+  /** Rank rating inside the tier (0-100). */
+  rr: number;
+  /** Placement games still needed to get a rank (0 when ranked). */
+  games_needed_for_rating: number;
+  /** Rank shields the player has (they absorb a rank drop). */
+  rank_protection_shields: number;
+  /** Position on the regional leaderboard; `null` when the player is not on it. */
+  leaderboard_placement: HenrikLeaderboardPlacement | null;
+}
+
+/** Competitive results of a player in one season. */
+export interface HenrikSeasonResult {
+  /** Games won in that season. */
+  wins: number;
+  /** Games played in that season. */
+  games: number;
+}
+
+/** A competitive season. */
+export interface HenrikSeason {
+  /** Id of the season. */
+  id: string;
+  /** Short name of the season (`e9a3`). */
+  short: string;
+}
+
+/** Best rank a player ever reached. */
+export interface HenrikPeak {
+  /** Best rank. */
+  tier: HenrikTier;
+  /** Season where it was reached. */
+  season: HenrikSeason;
+}
+
 /** `GET /valorant/v3/mmr/{affinity}/{platform}/{name}/{tag}` */
 export interface HenrikMmr {
   /** Current competitive state. */
-  current: {
-    /** Current rank. */
-    tier: HenrikTier;
-    /** Rank rating inside the tier (0-100). */
-    rr: number;
-    /** Placement games still needed to get a rank (0 when ranked). */
-    games_needed_for_rating: number;
-    /** Rank shields the player has (they absorb a rank drop). */
-    rank_protection_shields: number;
-    /** Position on the regional leaderboard; `null` when the player is not on it. */
-    leaderboard_placement: { rank: number } | null;
-  };
+  current: HenrikCurrentMmr;
   /** Competitive results of every season the player has played. */
-  seasonal?: {
-    /** Games won in that season. */
-    wins: number;
-    /** Games played in that season. */
-    games: number;
-  }[];
+  seasonal?: HenrikSeasonResult[];
   /** Best rank ever reached; `null` when the player never got one. */
-  peak: {
-    /** Best rank. */
-    tier: HenrikTier;
-    /** Season where it was reached. */
-    season: { id: string; short: string };
-  } | null;
+  peak: HenrikPeak | null;
 }
 
 /** Competitive wins and losses over every season. */
@@ -111,13 +134,16 @@ export interface ValorantPlayer {
   peakSeason?: string;
 }
 
+/** One error of a failed HenrikDev answer. */
+export interface HenrikError {
+  /** HenrikDev's own error code; a number when it is as expected. */
+  code?: unknown;
+}
+
 /** Body of a failed HenrikDev answer (`{"errors":[{"code":23,...}]}`). */
 export interface HenrikErrorBody {
   /** The errors, the main one first. */
-  errors?: {
-    /** HenrikDev's own error code; a number when it is as expected. */
-    code?: unknown;
-  }[];
+  errors?: HenrikError[];
 }
 
 /** Why HenrikDev answered 404 for an account. */

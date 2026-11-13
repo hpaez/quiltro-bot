@@ -8,8 +8,9 @@ import {
 import { getFreeGamePages } from '../../../service/business-logic/offers';
 import * as freegames from '../../../service/commands/freegames';
 import type { Feed } from '../../../service/database/types/feeds-store.types';
-import { NotFoundError } from '../../../service/helper/errors';
+import { NotFoundError, UserError } from '../../../service/helper/errors';
 import { fakeSlash, firstReply } from '../../support/discord';
+import { FeedKind } from '../../../service/database/types/feeds-store.types';
 
 vi.mock('../../../service/business-logic/notifications');
 vi.mock('../../../service/business-logic/offers');
@@ -19,7 +20,7 @@ const feed = (overrides: Partial<Feed> = {}): Feed => ({
   id: 7,
   guildId: 'guild-1',
   channelId: 'chan-1',
-  kind: 'freegames',
+  kind: FeedKind.FreeGames,
   target: 'epic',
   label: 'Juegos gratis de Epic',
   state: 'seeded',
@@ -36,9 +37,15 @@ const epicGame = {
   normalPrice: undefined,
 };
 
+/** The embed the command answered with, as JSON. */
+const replyEmbed = (editReply: ReturnType<typeof vi.fn>) =>
+  (
+    firstReply(editReply) as { embeds: { toJSON(): Record<string, unknown> }[] }
+  ).embeds[0]?.toJSON();
+
 describe('/freegames', () => {
   it('[ERROR] is only for who manages the server when it subscribes', async () => {
-    const { interaction } = fakeSlash({ subcommand: 'subscribe' });
+    const { interaction } = fakeSlash({ strings: { action: 'subscribe' } });
 
     await expect(freegames.execute(interaction)).rejects.toThrow(
       /Administrar servidor/,
@@ -48,7 +55,7 @@ describe('/freegames', () => {
 
   it('[ERROR] only works inside a server when it subscribes', async () => {
     const { interaction } = fakeSlash({
-      subcommand: 'subscribe',
+      strings: { action: 'subscribe' },
       guildId: null,
       permissions: MANAGE,
     });
@@ -56,26 +63,33 @@ describe('/freegames', () => {
     await expect(freegames.execute(interaction)).rejects.toThrow(/servidor/);
   });
 
-  it('[ERROR] says the server does not follow the free games', async () => {
-    vi.mocked(listFollowed).mockReturnValue([feed({ kind: 'youtube' })]);
+  it('[ERROR] says the channel is only for the announcements', async () => {
     const { interaction } = fakeSlash({
-      subcommand: 'unsubscribe',
+      channels: { channel: { id: 'chan-9' } },
+    });
+
+    await expect(freegames.execute(interaction)).rejects.toThrow(UserError);
+    expect(getFreeGamePages).not.toHaveBeenCalled();
+  });
+
+  it('[ERROR] says the server does not follow the free games', async () => {
+    vi.mocked(listFollowed).mockReturnValue([feed({ kind: FeedKind.Youtube })]);
+    const { interaction } = fakeSlash({
+      strings: { action: 'unsubscribe' },
       permissions: MANAGE,
     });
 
     await expect(freegames.execute(interaction)).rejects.toBeInstanceOf(
       NotFoundError,
     );
+    expect(unfollow).not.toHaveBeenCalled();
   });
 
-  it('[SUCCESS] shows what is free now, for anyone', async () => {
+  it('[SUCCESS] shows what is free now by default, for anyone', async () => {
     vi.mocked(getFreeGamePages).mockResolvedValue([
       { game: epicGame, isFreeNow: true },
     ]);
-    const { interaction, editReply } = fakeSlash({
-      subcommand: 'now',
-      guildId: null,
-    });
+    const { interaction, editReply } = fakeSlash({ guildId: null });
 
     await freegames.execute(interaction);
 
@@ -91,7 +105,7 @@ describe('/freegames', () => {
       currentGames: [epicGame],
     });
     const { interaction, editReply } = fakeSlash({
-      subcommand: 'subscribe',
+      strings: { action: 'subscribe' },
       permissions: MANAGE,
     });
 
@@ -101,18 +115,15 @@ describe('/freegames', () => {
       guildId: 'guild-1',
       channelId: 'chan-1',
     });
-    const reply = firstReply(editReply) as {
-      content: string;
-      embeds: unknown[];
-    };
-    expect(reply.content).toContain('<#chan-1>');
-    expect(reply.embeds).toHaveLength(1);
+    const embed = replyEmbed(editReply);
+    expect(embed?.description).toContain('<#chan-1>');
+    expect(embed?.fields).toHaveLength(1);
   });
 
   it('[SUCCESS] subscribes in the channel that was chosen, even if nothing is free', async () => {
     vi.mocked(subscribeFreeGames).mockResolvedValue({ feed: feed() });
     const { interaction, editReply } = fakeSlash({
-      subcommand: 'subscribe',
+      strings: { action: 'subscribe' },
       permissions: MANAGE,
       channels: { channel: { id: 'chan-9' } },
     });
@@ -123,19 +134,21 @@ describe('/freegames', () => {
       guildId: 'guild-1',
       channelId: 'chan-9',
     });
-    expect(firstReply(editReply)).toMatchObject({ embeds: [] });
+    expect(replyEmbed(editReply)?.fields).toBeUndefined();
   });
 
   it('[SUCCESS] stops announcing', async () => {
     vi.mocked(listFollowed).mockReturnValue([feed()]);
     const { interaction, editReply } = fakeSlash({
-      subcommand: 'unsubscribe',
+      strings: { action: 'unsubscribe' },
       permissions: MANAGE,
     });
 
     await freegames.execute(interaction);
 
     expect(unfollow).toHaveBeenCalledWith('guild-1', 7);
-    expect(editReply).toHaveBeenCalledOnce();
+    expect(replyEmbed(editReply)?.description).toContain(
+      'Ya no anuncio los juegos gratis',
+    );
   });
 });

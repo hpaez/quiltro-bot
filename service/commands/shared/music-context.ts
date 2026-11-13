@@ -37,7 +37,7 @@ export function buildMusicContext(
   }
 
   const voiceChannelId =
-    guild.voiceStates.cache.get(user.id)?.channelId ?? null;
+    guild.voiceStates.cache.get(user.id)?.channelId ?? undefined;
 
   return {
     guildId,

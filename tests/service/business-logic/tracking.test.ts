@@ -7,6 +7,7 @@ import type {
   ShipmentStage,
 } from '../../../service/integrations/types/tracking.types';
 import { getShipmentInfo } from '../../../service/business-logic/tracking';
+import { Carrier } from '../../../service/integrations/types/tracking.types';
 
 vi.mock('../../../service/integrations/tracking', async importOriginal => ({
   ...(await importOriginal<typeof Tracking>()),
@@ -21,7 +22,7 @@ const stage = (title: string, state: Partial<ShipmentStage> = {}) => ({
 });
 
 const shipment: Shipment = {
-  carrier: 'bluex',
+  carrier: Carrier.BlueExpress,
   code: '3676291091',
   stages: [
     stage('Admitido'),

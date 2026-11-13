@@ -1,14 +1,11 @@
 /** Currencies and units the converter understands. */
-export const Currency = {
-  Clp: 'CLP',
-  Usd: 'USD',
-  Eur: 'EUR',
-  Uf: 'UF',
-  Utm: 'UTM',
-} as const;
-
-/** One of the values of {@link Currency}. */
-export type Currency = (typeof Currency)[keyof typeof Currency];
+export enum Currency {
+  Clp = 'CLP',
+  Usd = 'USD',
+  Eur = 'EUR',
+  Uf = 'UF',
+  Utm = 'UTM',
+}
 
 /** One indicator of the `/rates` embed, every value already formatted as text. */
 export interface RateEmbedData {

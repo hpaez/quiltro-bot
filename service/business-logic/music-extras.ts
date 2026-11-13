@@ -17,13 +17,13 @@ import type {
   HistoryEntry,
   LoadedPlaylistResult,
   MusicContext,
-  MusicFilter,
   MusicTrack,
   SavedPlaylistResult,
 } from './types/music.types';
 import type { PlaylistSummary } from '../database/types/music-store.types';
 import type { Playlist } from '../database/types/music-store.types';
 import type { SeekResult } from './types/music.types';
+import { MusicFilter } from './types/music.types';
 
 export const MAX_PLAYLISTS = 25;
 const MAX_PLAYLIST_SONGS = 200;
@@ -101,21 +101,21 @@ export async function setMusicFilter(
 
   await filterManager.resetFilters();
   switch (filter) {
-    case 'off':
+    case MusicFilter.Off:
       return;
-    case 'bassboost':
+    case MusicFilter.BassBoost:
       await filterManager.setEQPreset('BassboostMedium');
       return;
-    case 'nightcore':
+    case MusicFilter.Nightcore:
       await filterManager.toggleNightcore();
       return;
-    case 'vaporwave':
+    case MusicFilter.Vaporwave:
       await filterManager.toggleVaporwave();
       return;
-    case '8d':
+    case MusicFilter.EightD:
       await filterManager.toggleRotation();
       return;
-    case 'karaoke':
+    case MusicFilter.Karaoke:
       await filterManager.toggleKaraoke();
   }
 }

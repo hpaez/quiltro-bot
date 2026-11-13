@@ -1,5 +1,9 @@
 /** What a subscription follows. */
-export type FeedKind = 'youtube' | 'twitch' | 'freegames';
+export enum FeedKind {
+  Youtube = 'youtube',
+  Twitch = 'twitch',
+  FreeGames = 'freegames',
+}
 
 /** A subscription: a channel of a server that gets told about something. */
 export interface Feed {
@@ -15,8 +19,8 @@ export interface Feed {
   target: string;
   /** Name to show. */
   label: string;
-  /** What was last seen (for Twitch: `live` or `offline`). */
-  state: string | null;
+  /** What was last seen (`seeded`); missing before the first check. */
+  state?: string;
 }
 
 /** What it takes to subscribe. */
@@ -45,10 +49,13 @@ export interface FeedsStore {
 
 /** A row of `feeds`, as SQLite returns it. */
 export interface FeedDbRow {
+  /** Number of the subscription. */
   id: number;
+  /** Server that owns the subscription. */
   guild_id: string;
   /** Channel where the announcements go. */
   channel_id: string;
+  /** What kind of thing is followed. */
   kind: FeedKind;
   /** What is followed: a YouTube channel id, a Twitch login or `epic`. */
   target: string;

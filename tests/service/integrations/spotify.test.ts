@@ -3,6 +3,7 @@ import { clearCache } from '../../../service/helper/cache';
 import { UpstreamError } from '../../../service/helper/errors';
 import { HttpError, http } from '../../../service/helper/http';
 import { getSpotifyCollection } from '../../../service/integrations/spotify';
+import { SpotifyCollectionKind } from '../../../service/integrations/types/spotify.types';
 
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -48,9 +49,9 @@ describe('getSpotifyCollection', () => {
   it('[ERROR] turns a failure into an UpstreamError', async () => {
     serve(new HttpError(404));
 
-    await expect(getSpotifyCollection('playlist', 'x')).rejects.toBeInstanceOf(
-      UpstreamError,
-    );
+    await expect(
+      getSpotifyCollection(SpotifyCollectionKind.Playlist, 'x'),
+    ).rejects.toBeInstanceOf(UpstreamError);
   });
 
   it.each([
@@ -61,9 +62,9 @@ describe('getSpotifyCollection', () => {
   ])('[ERROR] fails when the page has %s', async (_, data) => {
     serve(data);
 
-    await expect(getSpotifyCollection('album', 'x')).rejects.toThrow(
-      /lista de Spotify/,
-    );
+    await expect(
+      getSpotifyCollection(SpotifyCollectionKind.Album, 'x'),
+    ).rejects.toThrow(/lista de Spotify/);
   });
 
   it('[SUCCESS] reads the name and the songs, with a link to each one', async () => {
@@ -83,7 +84,7 @@ describe('getSpotifyCollection', () => {
     );
 
     const collection = await getSpotifyCollection(
-      'playlist',
+      SpotifyCollectionKind.Playlist,
       '37i9dQZF1DWWOaP4H0w5b0',
     );
 
@@ -122,7 +123,10 @@ describe('getSpotifyCollection', () => {
       }),
     );
 
-    const collection = await getSpotifyCollection('album', 'x');
+    const collection = await getSpotifyCollection(
+      SpotifyCollectionKind.Album,
+      'x',
+    );
 
     expect(collection).toEqual({
       name: 'The Dark Side of the Moon',
@@ -146,8 +150,8 @@ describe('getSpotifyCollection', () => {
   it('[SUCCESS] remembers a list for a while', async () => {
     const get = serve(page({ name: 'A', trackList: [song()] }));
 
-    await getSpotifyCollection('album', 'same');
-    await getSpotifyCollection('album', 'same');
+    await getSpotifyCollection(SpotifyCollectionKind.Album, 'same');
+    await getSpotifyCollection(SpotifyCollectionKind.Album, 'same');
 
     expect(get).toHaveBeenCalledOnce();
   });

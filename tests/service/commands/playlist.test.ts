@@ -15,6 +15,7 @@ import {
   makeMusicTrack,
   repliedWith,
 } from '../../support/music';
+import { PlayKind } from '../../../service/business-logic/types/music.types';
 
 vi.mock('../../../service/business-logic/music-extras');
 vi.mock('../../../service/commands/shared/music-panel', () => ({
@@ -99,7 +100,7 @@ describe('/playlist', () => {
   it('[SUCCESS] load plays it', async () => {
     vi.mocked(loadPlaylist).mockResolvedValue({
       name: 'Gym',
-      kind: 'playlist',
+      kind: PlayKind.Playlist,
       first: makeMusicTrack(),
       added: 3,
       playlistName: 'Gym',

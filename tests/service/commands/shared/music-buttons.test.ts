@@ -13,8 +13,12 @@ import { clearPanel } from '../../../../service/commands/shared/music-panel';
 import { UserError } from '../../../../service/helper/errors';
 import { logger } from '../../../../service/helper/logger';
 import { fakeMusicInteraction, makeMusicTrack } from '../../../support/music';
+import { LoopMode } from '../../../../service/business-logic/types/music.types';
 
 vi.mock('../../../../service/business-logic/music');
+vi.mock('../../../../service/business-logic/gif', () => ({
+  getErrorGif: vi.fn(() => Promise.resolve(undefined)),
+}));
 vi.mock('../../../../service/commands/shared/music-panel', () => ({
   clearPanel: vi.fn(() => Promise.resolve()),
   refreshPanel: vi.fn(() => Promise.resolve()),
@@ -40,7 +44,7 @@ beforeEach(() => {
     positionMs: 0,
     paused: true,
     volume: 50,
-    loop: 'off',
+    loop: LoopMode.Off,
     upNext: 0,
   });
 });
@@ -83,6 +87,7 @@ describe('handleMusicButton', () => {
 
     expect(reply).toHaveBeenCalledWith({
       content: 'Entra a un canal',
+      embeds: [],
       flags: MessageFlags.Ephemeral,
     });
     expect(logger.error).not.toHaveBeenCalled();
@@ -101,6 +106,7 @@ describe('handleMusicButton', () => {
     );
     expect(reply).toHaveBeenCalledWith({
       content: expect.stringContaining('Algo se rompió') as string,
+      embeds: [],
       flags: MessageFlags.Ephemeral,
     });
   });
@@ -113,6 +119,7 @@ describe('handleMusicButton', () => {
     expect(skipMusic).not.toHaveBeenCalled();
     expect(reply).toHaveBeenCalledWith({
       content: expect.stringContaining('dentro de un servidor') as string,
+      embeds: [],
       flags: MessageFlags.Ephemeral,
     });
   });

@@ -51,7 +51,7 @@ function buildPageButtons(
 }
 
 /**
- * Builds the reply of `/freegames now` on one page: the game of that page and
+ * Builds the reply of `/freegames` on one page: the game of that page and
  * the buttons to go back and forward. A page past either end shows the nearest one.
  *
  * @param pages - Every free game, one per page.

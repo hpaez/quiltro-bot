@@ -128,7 +128,7 @@ export async function getDailyForecast(
 
 /**
  * Gets the air quality the CAMS model estimates now for a place. It is a model, not
- * a measurement, so it is only the backup of the official stations.
+ * a measurement of a station.
  *
  * @param latitude - Latitude of the place.
  * @param longitude - Longitude of the place.
@@ -141,7 +141,7 @@ export async function getModelAirQuality(
 ): Promise<ModelAirQuality> {
   const body = await callUpstream(
     'Open-Meteo air quality',
-    '🌬️ No pude consultar la calidad del aire: ni el SINCA ni el servicio de respaldo (Open-Meteo) responden. Prueba de nuevo en unos minutos.',
+    '🌬️ No pude consultar la calidad del aire: Open-Meteo no responde. Prueba de nuevo en unos minutos.',
     async () => {
       const { data } = await http.get<AirQualityResponse>(AIR_QUALITY_URL, {
         params: {
@@ -158,7 +158,7 @@ export async function getModelAirQuality(
   const { current } = body;
   if (!current) {
     throw new UpstreamError(
-      '🌬️ El servicio de respaldo (Open-Meteo) no tiene datos de calidad del aire para ese lugar.',
+      '🌬️ Open-Meteo no tiene datos de calidad del aire para ese lugar.',
     );
   }
 

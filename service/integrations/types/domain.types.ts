@@ -4,32 +4,52 @@ export interface RdapInfo {
   registrar?: string;
   /** ISO timestamps, as the registry sends them. */
   createdAt?: string;
+  /** ISO date when the registration expires. */
   expiresAt?: string;
+  /** ISO date of the last change to the registration. */
   updatedAt?: string;
   /** Registry flags (`client transfer prohibited`...). */
   status: string[];
+  /** Name servers of the domain, as the registry lists them. */
   nameservers: string[];
 }
 
 /** Outcome of asking the registry. */
 export type RdapResult =
-  | { kind: 'found'; info: RdapInfo }
-  | { kind: 'not-found' }
-  | { kind: 'unavailable' };
+  | {
+      /** The registry knows the domain. */
+      kind: 'found';
+      /** What the registry knows about it. */
+      info: RdapInfo;
+    }
+  | {
+      /** The registry does not have the domain. */
+      kind: 'not-found';
+    }
+  | {
+      /** The registry could not be asked. */
+      kind: 'unavailable';
+    };
 
 /** DNS records of a domain; a kind of record with none is an empty list. */
 export interface DnsRecords {
+  /** IPv4 addresses. */
   a: string[];
+  /** IPv6 addresses. */
   aaaa: string[];
+  /** Names the domain is an alias of. */
   cname: string[];
   /** `10 mail.example.com`, by priority. */
   mx: string[];
+  /** Name servers. */
   ns: string[];
+  /** TXT records (SPF, verifications...). */
   txt: string[];
 }
 
 /** The certificate a website shows on port 443. */
 export interface CertificateInfo {
+  /** Who issued the certificate (`Let's Encrypt`). */
   issuer?: string;
   /** ISO timestamp of the expiration. */
   validTo: string;
@@ -40,16 +60,37 @@ export interface CertificateInfo {
 }
 
 /** Why there is no certificate to show. */
-export type CertificateIssue = 'no-address' | 'private-address' | 'no-answer';
+export enum CertificateIssue {
+  NoAddress = 'no-address',
+  PrivateAddress = 'private-address',
+  NoAnswer = 'no-answer',
+}
+
+/** What happened when the certificate of the website was read. */
+export type CertificateResult =
+  | {
+      /** The certificate could be read. */
+      kind: 'found';
+      /** The certificate. */
+      info: CertificateInfo;
+    }
+  | {
+      /** The certificate could not be read. */
+      kind: 'missing';
+      /** Why it could not be read. */
+      issue: CertificateIssue;
+    };
 
 /** Everything found about a domain. */
 export interface DomainReport {
   /** The domain in ASCII form (`xn--` for accents). */
   domain: string;
+  /** What the registry says about the domain. */
   rdap: RdapResult;
+  /** The DNS records of the domain. */
   dns: DnsRecords;
-  certificate?: CertificateInfo;
-  certificateIssue?: CertificateIssue;
+  /** The HTTPS certificate, or why it could not be read. */
+  certificate: CertificateResult;
 }
 
 /** An address the certificate can be read from. */

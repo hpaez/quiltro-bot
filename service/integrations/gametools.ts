@@ -4,7 +4,6 @@ import { HttpError, http } from '../helper/http';
 import { callUpstream } from '../helper/upstream';
 import type { RequestOptions } from '../helper/types/http.types';
 import type {
-  BattlefieldGame,
   BattlefieldGear,
   BattlefieldLookup,
   BattlefieldPlatoon,
@@ -19,6 +18,7 @@ import type {
   GametoolsStats,
   GametoolsStatus,
 } from './types/gametools.types';
+import { BattlefieldGame } from './types/gametools.types';
 
 const BASE_URL = 'https://api.gametools.network';
 const STATS_TTL_MS = 10 * 60 * 1000;
@@ -35,7 +35,7 @@ const UNAVAILABLE =
 
 const PLATFORM = 'pc';
 
-const NEW_GAMES: ReadonlySet<BattlefieldGame> = new Set(['bf6']);
+const NEW_GAMES: ReadonlySet<BattlefieldGame> = new Set([BattlefieldGame.Bf6]);
 
 const STATUS_PARAMS: Partial<
   Record<BattlefieldGame, RequestOptions['params']>

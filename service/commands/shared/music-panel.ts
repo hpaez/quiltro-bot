@@ -3,7 +3,7 @@ import type { Player, Track, UnresolvedTrack } from 'lavalink-client';
 import { cancelIdleLeave, getNowPlaying } from '../../business-logic/music';
 import { clearSkipVotes } from '../../business-logic/music-access';
 import { recordHistory } from '../../business-logic/music-extras';
-import { LEAVE_REASONS } from '../../business-logic/types/music.types';
+import { LeaveReason } from '../../business-logic/types/music.types';
 import { logger } from '../../helper/logger';
 import { shorten } from '../../helper/string';
 import { peekLavalink } from '../../integrations/lavalink';
@@ -140,13 +140,13 @@ function goodbyeFor(
   player: Player,
   reason: string | undefined,
 ): string | undefined {
-  if (reason === LEAVE_REASONS.alone) {
+  if (reason === LeaveReason.Alone) {
     const from = player.voiceChannelId
       ? `de <#${player.voiceChannelId}>`
       : 'del canal de voz';
     return `👋 Me desconecté ${from} porque no quedó nadie escuchando.`;
   }
-  if (reason === LEAVE_REASONS.queueEmpty) {
+  if (reason === LeaveReason.QueueEmpty) {
     return '👋 Me desconecté porque se acabó la música de la cola. Usa `/music play` cuando quieras más.';
   }
   return undefined;

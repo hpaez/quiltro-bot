@@ -7,7 +7,7 @@ import { buildFreeGamesMessage } from './freegames-message';
 const PAGE_BUTTON = new RegExp(`^${FREEGAMES_BUTTON_PREFIX}(-?\\d+)$`);
 
 /**
- * Turns the page of `/freegames now` in the same message. A button that is not
+ * Turns the page of `/freegames` in the same message. A button that is not
  * one of these is ignored.
  *
  * @param interaction - The press.

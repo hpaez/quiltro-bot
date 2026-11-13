@@ -1,7 +1,12 @@
 /** Data of the domain embeds, ready to show. */
 
 /** How worrying the state of a domain is; it sets the color of the `/domain` embed. */
-export type DomainAlert = 'ok' | 'warning' | 'critical' | 'unknown';
+export enum DomainAlert {
+  Ok = 'ok',
+  Warning = 'warning',
+  Critical = 'critical',
+  Unknown = 'unknown',
+}
 
 /** One block of the `/domain` embed. */
 export interface DomainSectionEmbedData {
@@ -13,7 +18,9 @@ export interface DomainSectionEmbedData {
 
 /** A link to another place where the domain can be looked up. */
 export interface DomainLinkEmbedData {
+  /** Text of the button (`RDAP`). */
   label: string;
+  /** Page the button opens. */
   url: string;
 }
 
@@ -21,8 +28,11 @@ export interface DomainLinkEmbedData {
 export interface DomainEmbedData {
   /** The domain, as the user would write it. */
   domain: string;
+  /** The most worrying state of the domain; it sets the color of the embed. */
   alert: DomainAlert;
+  /** Registration, DNS and certificate, each one as a field. */
   sections: DomainSectionEmbedData[];
+  /** Buttons to the pages where the data comes from. */
   links: DomainLinkEmbedData[];
 }
 

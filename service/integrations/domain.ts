@@ -3,6 +3,7 @@ import { lookupRdap } from './rdap';
 import { isPublicAddress, readCertificate } from './tls';
 import type { DomainReport, DnsRecords } from './types/domain.types';
 import type { AddressChoice } from './types/domain.types';
+import { CertificateIssue } from './types/domain.types';
 
 /**
  * Finds out which address to read the certificate from.
@@ -14,10 +15,10 @@ function pickAddress(dns: DnsRecords): AddressChoice {
   const addresses = [...dns.a, ...dns.aaaa];
   const [first] = addresses;
   if (first === undefined) {
-    return { issue: 'no-address' };
+    return { issue: CertificateIssue.NoAddress };
   }
   if (!addresses.every(isPublicAddress)) {
-    return { issue: 'private-address' };
+    return { issue: CertificateIssue.PrivateAddress };
   }
   return { address: first };
 }
@@ -37,11 +38,21 @@ export async function lookupDomain(domain: string): Promise<DomainReport> {
 
   const target = pickAddress(dns);
   if ('issue' in target) {
-    return { domain, rdap, dns, certificateIssue: target.issue };
+    return {
+      domain,
+      rdap,
+      dns,
+      certificate: { kind: 'missing', issue: target.issue },
+    };
   }
 
-  const certificate = await readCertificate(target.address, domain);
-  return certificate
-    ? { domain, rdap, dns, certificate }
-    : { domain, rdap, dns, certificateIssue: 'no-answer' };
+  const info = await readCertificate(target.address, domain);
+  return {
+    domain,
+    rdap,
+    dns,
+    certificate: info
+      ? { kind: 'found', info }
+      : { kind: 'missing', issue: CertificateIssue.NoAnswer },
+  };
 }

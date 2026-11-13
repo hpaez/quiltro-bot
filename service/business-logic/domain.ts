@@ -3,19 +3,19 @@ import { daysUntil, formatDate } from '../helper/date';
 import { NotFoundError, UserError } from '../helper/errors';
 import { lookupDomain } from '../integrations/domain';
 import type {
-  CertificateInfo,
+  CertificateResult,
   CertificateIssue,
   DnsRecords,
   DomainReport,
   RdapResult,
 } from '../integrations/types/domain.types';
 import type {
-  DomainAlert,
   DomainEmbedData,
   DomainLinkEmbedData,
   DomainSectionEmbedData,
 } from './types/domain.types';
 import type { DomainSection } from './types/domain.types';
+import { DomainAlert } from './types/domain.types';
 
 const MAX_DOMAIN_LENGTH = 253;
 const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
@@ -117,12 +117,12 @@ function describeExpiry(iso: string): string {
 function alertOf(iso: string | undefined): DomainAlert {
   const days = iso ? daysUntil(iso) : undefined;
   if (days === undefined) {
-    return 'unknown';
+    return DomainAlert.Unknown;
   }
   if (days < 0) {
-    return 'critical';
+    return DomainAlert.Critical;
   }
-  return days <= EXPIRY_WARNING_DAYS ? 'warning' : 'ok';
+  return days <= EXPIRY_WARNING_DAYS ? DomainAlert.Warning : DomainAlert.Ok;
 }
 
 /**
@@ -132,12 +132,16 @@ function alertOf(iso: string | undefined): DomainAlert {
  * @returns The worst one; `ok` when there are only `ok` and `unknown`.
  */
 function worstAlert(alerts: DomainAlert[]): DomainAlert {
-  for (const alert of ['critical', 'warning', 'ok'] as const) {
+  for (const alert of [
+    DomainAlert.Critical,
+    DomainAlert.Warning,
+    DomainAlert.Ok,
+  ]) {
     if (alerts.includes(alert)) {
       return alert;
     }
   }
-  return 'unknown';
+  return DomainAlert.Unknown;
 }
 
 /**
@@ -186,7 +190,7 @@ function buildRegistration(rdap: RdapResult, hasDns: boolean): DomainSection {
           'No pude consultar el registro (algunas extensiones no tienen RDAP). Mira el botón para verlo en otra fuente.',
         ],
       },
-      alert: 'unknown',
+      alert: DomainAlert.Unknown,
     };
   }
   if (rdap.kind === 'not-found') {
@@ -199,7 +203,7 @@ function buildRegistration(rdap: RdapResult, hasDns: boolean): DomainSection {
             : 'El registro no tiene este nombre.',
         ],
       },
-      alert: 'unknown',
+      alert: DomainAlert.Unknown,
     };
   }
 
@@ -256,25 +260,20 @@ function buildDns(dns: DnsRecords): DomainSectionEmbedData {
 /**
  * Writes the block with the certificate of the website.
  *
- * @param certificate - The certificate, if any.
- * @param issue - Why there is none.
+ * @param result - The certificate, or why it could not be read.
  * @returns The block and how worrying the certificate is.
  */
-function buildCertificate(
-  certificate: CertificateInfo | undefined,
-  issue: CertificateIssue | undefined,
-): DomainSection {
+function buildCertificate(result: CertificateResult): DomainSection {
   const name = '🔒 Certificado TLS';
 
-  if (!certificate) {
+  if (result.kind === 'missing') {
     return {
-      section: {
-        name,
-        lines: [CERTIFICATE_ISSUES[issue ?? 'no-answer']],
-      },
-      alert: 'unknown',
+      section: { name, lines: [CERTIFICATE_ISSUES[result.issue]] },
+      alert: DomainAlert.Unknown,
     };
   }
+
+  const certificate = result.info;
 
   const lines = [
     certificate.trusted
@@ -288,7 +287,9 @@ function buildCertificate(
 
   return {
     section: { name, lines },
-    alert: certificate.trusted ? alertOf(certificate.validTo) : 'critical',
+    alert: certificate.trusted
+      ? alertOf(certificate.validTo)
+      : DomainAlert.Critical,
   };
 }
 
@@ -320,10 +321,7 @@ function buildLinks(domain: string): DomainLinkEmbedData[] {
 export function describeDomain(report: DomainReport): DomainEmbedData {
   const hasDns = hasDnsRecords(report.dns);
   const registration = buildRegistration(report.rdap, hasDns);
-  const certificate = buildCertificate(
-    report.certificate,
-    report.certificateIssue,
-  );
+  const certificate = buildCertificate(report.certificate);
 
   const sections = [registration.section, buildDns(report.dns)];
   const nameservers =

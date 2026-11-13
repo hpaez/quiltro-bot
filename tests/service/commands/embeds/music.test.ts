@@ -14,9 +14,13 @@ import type {
   QueuePage,
 } from '../../../../service/business-logic/types/music.types';
 import { makeMusicTrack } from '../../../support/music';
+import {
+  LoopMode,
+  PlayKind,
+} from '../../../../service/business-logic/types/music.types';
 
 const played = (overrides: Partial<PlayResult> = {}): PlayResult => ({
-  kind: 'track',
+  kind: PlayKind.Track,
   first: makeMusicTrack(),
   added: 1,
   playlistName: undefined,
@@ -32,7 +36,7 @@ const nowPlaying = (
   positionMs: 90_000,
   paused: false,
   volume: 50,
-  loop: 'off',
+  loop: LoopMode.Off,
   upNext: 2,
   ...overrides,
 });
@@ -44,7 +48,7 @@ const queuePage = (overrides: Partial<QueuePage> = {}): QueuePage => ({
   pages: 1,
   total: 0,
   totalDurationMs: 0,
-  loop: 'off',
+  loop: LoopMode.Off,
   ...overrides,
 });
 
@@ -104,7 +108,7 @@ describe('buildAddedEmbed', () => {
   it('[SUCCESS] describes a playlist with its name, size and first song', () => {
     const embed = buildAddedEmbed(
       played({
-        kind: 'playlist',
+        kind: PlayKind.Playlist,
         added: 12,
         playlistName: 'Road trip',
         totalDurationMs: 3_725_000,
@@ -118,7 +122,9 @@ describe('buildAddedEmbed', () => {
   });
 
   it('[SUCCESS] calls a playlist without a name just "Playlist"', () => {
-    const embed = buildAddedEmbed(played({ kind: 'playlist', added: 3 }));
+    const embed = buildAddedEmbed(
+      played({ kind: PlayKind.Playlist, added: 3 }),
+    );
 
     expect(embed.toJSON().description).toContain('**Playlist**');
     expect(embed.toJSON().description).not.toContain('✂️');
@@ -126,7 +132,7 @@ describe('buildAddedEmbed', () => {
 
   it('[SUCCESS] warns when only the first songs of a long playlist were read', () => {
     const embed = buildAddedEmbed(
-      played({ kind: 'playlist', added: 100, truncated: true }),
+      played({ kind: PlayKind.Playlist, added: 100, truncated: true }),
     );
 
     expect(embed.toJSON().description).toContain(
@@ -182,7 +188,7 @@ describe('buildNowPlayingEmbed', () => {
           requesterId: '42',
           artworkUrl: 'https://img.test/a.jpg',
         }),
-        loop: 'queue',
+        loop: LoopMode.Queue,
       }),
     );
 
@@ -218,7 +224,7 @@ describe('buildQueueEmbed', () => {
         pages: 3,
         total: 22,
         totalDurationMs: 3_600_000,
-        loop: 'track',
+        loop: LoopMode.Track,
       }),
     ).toJSON();
 
@@ -248,7 +254,7 @@ describe('buildPlayerButtons', () => {
       }));
 
   it('[SUCCESS] offers pause, skip, stop and loop in that order', () => {
-    expect(buttonsOf({ paused: false, loop: 'off' })).toEqual([
+    expect(buttonsOf({ paused: false, loop: LoopMode.Off })).toEqual([
       { id: 'music:pause', label: 'Pausa', emoji: '⏸️', style: 2 },
       { id: 'music:skip', label: 'Saltar', emoji: '⏭️', style: 2 },
       { id: 'music:stop', label: 'Parar', emoji: '⏹️', style: 4 },
@@ -257,14 +263,14 @@ describe('buildPlayerButtons', () => {
   });
 
   it('[SUCCESS] turns the pause button into a resume button while paused', () => {
-    const [pause] = buttonsOf({ paused: true, loop: 'off' });
+    const [pause] = buttonsOf({ paused: true, loop: LoopMode.Off });
 
     expect(pause).toMatchObject({ label: 'Seguir', emoji: '▶️' });
   });
 
   it.each([
-    ['track', 'La canción', '🔂'],
-    ['queue', 'Toda la cola', '🔁'],
+    [LoopMode.Track, 'La canción', '🔂'],
+    [LoopMode.Queue, 'Toda la cola', '🔁'],
   ] as const)(
     '[SUCCESS] highlights the loop button when it repeats %s',
     (loop, label, emoji) => {

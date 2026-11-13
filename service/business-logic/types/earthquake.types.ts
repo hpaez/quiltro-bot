@@ -14,6 +14,7 @@ export interface EarthquakesEmbedData {
   title: string;
   /** Biggest magnitude of the list; it sets the color. */
   maxMagnitude: number;
+  /** The earthquakes, the newest first. */
   items: EarthquakeItemEmbedData[];
   /** Where the data comes from. */
   source: string;

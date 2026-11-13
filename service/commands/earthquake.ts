@@ -16,8 +16,14 @@ export const data = new SlashCommandBuilder()
       .setName(SOURCE_OPTION)
       .setDescription('Where to read them from (USGS by default)')
       .addChoices(
-        { name: 'USGS (whole world)', value: EarthquakeSource.Usgs },
-        { name: 'CSN (Chile and surroundings)', value: EarthquakeSource.Csn },
+        {
+          name: 'USGS (Servicio Geológico de EE. UU.)',
+          value: EarthquakeSource.Usgs,
+        },
+        {
+          name: 'CSN (Centro Sismológico Nacional Chile)',
+          value: EarthquakeSource.Csn,
+        },
       ),
   )
   .addNumberOption(option =>

@@ -1,6 +1,6 @@
 import pino from 'pino';
 import { config } from './config';
-import type { Level } from './types/logger.types';
+import { Level } from './types/logger.types';
 
 const log = pino({
   level: config.LOG_LEVEL,
@@ -22,7 +22,10 @@ function write(level: Level, message: string, detail?: unknown): void {
 }
 
 export const logger = {
-  info: (message: string, detail?: unknown) => write('info', message, detail),
-  warn: (message: string, detail?: unknown) => write('warn', message, detail),
-  error: (message: string, detail?: unknown) => write('error', message, detail),
+  info: (message: string, detail?: unknown) =>
+    write(Level.Info, message, detail),
+  warn: (message: string, detail?: unknown) =>
+    write(Level.Warn, message, detail),
+  error: (message: string, detail?: unknown) =>
+    write(Level.Error, message, detail),
 };

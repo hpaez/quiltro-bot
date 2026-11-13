@@ -9,6 +9,7 @@ import {
   getBattlefieldStatus,
   isBannedOnBfban,
 } from '../../../service/integrations/gametools';
+import { BattlefieldGame } from '../../../service/integrations/types/gametools.types';
 
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -124,7 +125,7 @@ describe('getBattlefieldStats', () => {
     serve(new HttpError(404, '{"errors":["Player not found"]}'));
 
     await expect(
-      getBattlefieldStats({ name: 'Nadie', game: 'bf1' }),
+      getBattlefieldStats({ name: 'Nadie', game: BattlefieldGame.Bf1 }),
     ).rejects.toBeInstanceOf(NotFoundError);
   });
 
@@ -132,7 +133,7 @@ describe('getBattlefieldStats', () => {
     serve(new HttpError(500));
 
     await expect(
-      getBattlefieldStats({ name: 'A', game: 'bf1' }),
+      getBattlefieldStats({ name: 'A', game: BattlefieldGame.Bf1 }),
     ).rejects.toBeInstanceOf(UpstreamError);
   });
 
@@ -140,14 +141,17 @@ describe('getBattlefieldStats', () => {
     serve({ ...stats, secondsPlayed: 0 });
 
     await expect(
-      getBattlefieldStats({ name: 'DerKows', game: 'bf6' }),
+      getBattlefieldStats({ name: 'DerKows', game: BattlefieldGame.Bf6 }),
     ).rejects.toThrow(/no registra partidas/);
   });
 
   it('[ERROR] ignores a best class that is not a name and an empty platoon', async () => {
     serve({ ...stats, bestClass: 0, activePlatoon: { tag: null, name: null } });
 
-    const player = await getBattlefieldStats({ name: 'X', game: 'bfv' });
+    const player = await getBattlefieldStats({
+      name: 'X',
+      game: BattlefieldGame.BfV,
+    });
 
     expect(player).toMatchObject({
       bestClass: undefined,
@@ -161,7 +165,7 @@ describe('getBattlefieldStats', () => {
 
     const player = await getBattlefieldStats({
       name: 'DerKows',
-      game: 'bf1',
+      game: BattlefieldGame.Bf1,
     });
 
     expect(get).toHaveBeenCalledWith(
@@ -219,7 +223,7 @@ describe('getBattlefieldStats', () => {
 
     const player = await getBattlefieldStats({
       name: 'X',
-      game: 'bf6',
+      game: BattlefieldGame.Bf6,
     });
 
     expect(get).toHaveBeenCalledWith(
@@ -247,7 +251,10 @@ describe('getBattlefieldStats', () => {
       classes: undefined,
     });
 
-    const player = await getBattlefieldStats({ name: 'X', game: 'bf4' });
+    const player = await getBattlefieldStats({
+      name: 'X',
+      game: BattlefieldGame.Bf4,
+    });
 
     expect(player.weapons[0]?.name).toBe('?');
     expect(player.vehicles[0]?.name).toBe('?');
@@ -257,7 +264,10 @@ describe('getBattlefieldStats', () => {
   it('[SUCCESS] gives empty lists when the game sends no weapons or vehicles', async () => {
     serve({ ...stats, weapons: undefined, vehicles: undefined });
 
-    const player = await getBattlefieldStats({ name: 'X', game: 'bf3' });
+    const player = await getBattlefieldStats({
+      name: 'X',
+      game: BattlefieldGame.Bf3,
+    });
 
     expect(player.weapons).toEqual([]);
     expect(player.vehicles).toEqual([]);
@@ -268,15 +278,15 @@ describe('getBattlefieldServers', () => {
   it('[ERROR] turns a failure into an UpstreamError', async () => {
     serve(new HttpError(500));
 
-    await expect(getBattlefieldServers('bf1', 'x')).rejects.toBeInstanceOf(
-      UpstreamError,
-    );
+    await expect(
+      getBattlefieldServers(BattlefieldGame.Bf1, 'x'),
+    ).rejects.toBeInstanceOf(UpstreamError);
   });
 
   it('[ERROR] answers an empty list on a 404', async () => {
     serve(new HttpError(404));
 
-    expect(await getBattlefieldServers('bf1', 'x')).toEqual([]);
+    expect(await getBattlefieldServers(BattlefieldGame.Bf1, 'x')).toEqual([]);
   });
 
   it('[SUCCESS] puts the busiest servers first', async () => {
@@ -303,7 +313,10 @@ describe('getBattlefieldServers', () => {
       ],
     });
 
-    const servers = await getBattlefieldServers('bf1', 'conquest');
+    const servers = await getBattlefieldServers(
+      BattlefieldGame.Bf1,
+      'conquest',
+    );
 
     expect(servers.map(server => server.name)).toEqual(['Big', 'Small']);
     expect(servers[0]).toMatchObject({ queue: 3, region: undefined });
@@ -315,7 +328,7 @@ describe('getBattlefieldServers in BF3', () => {
   it('[ERROR] uses placeholders when a server has no name or map', async () => {
     serve({ servers: [{ playerAmount: 1, maxPlayers: 64, mode: 'Rush' }] });
 
-    expect(await getBattlefieldServers('bf3', 'x')).toEqual([
+    expect(await getBattlefieldServers(BattlefieldGame.Bf3, 'x')).toEqual([
       expect.objectContaining({ name: '?', map: '?', queue: 0 }),
     ]);
   });
@@ -335,7 +348,7 @@ describe('getBattlefieldServers in BF3', () => {
       ],
     });
 
-    expect(await getBattlefieldServers('bf3', 'old')).toEqual([
+    expect(await getBattlefieldServers(BattlefieldGame.Bf3, 'old')).toEqual([
       expect.objectContaining({
         name: 'Oldies',
         map: 'Operation 925',
@@ -349,15 +362,15 @@ describe('getBattlefieldStatus', () => {
   it('[ERROR] turns a failure into an UpstreamError', async () => {
     serve(new HttpError(503));
 
-    await expect(getBattlefieldStatus('bf6')).rejects.toBeInstanceOf(
-      UpstreamError,
-    );
+    await expect(
+      getBattlefieldStatus(BattlefieldGame.Bf6),
+    ).rejects.toBeInstanceOf(UpstreamError);
   });
 
   it('[ERROR] counts zero when the API sends nothing', async () => {
     serve(new HttpError(404));
 
-    expect(await getBattlefieldStatus('bf3')).toEqual({
+    expect(await getBattlefieldStatus(BattlefieldGame.Bf3)).toEqual({
       servers: 0,
       players: 0,
       regions: [],
@@ -368,7 +381,7 @@ describe('getBattlefieldStatus', () => {
   it('[ERROR] counts zero when there is no total', async () => {
     serve({ regions: {} });
 
-    expect(await getBattlefieldStatus('bf3')).toMatchObject({
+    expect(await getBattlefieldStatus(BattlefieldGame.Bf3)).toMatchObject({
       servers: 0,
       players: 0,
       queue: undefined,
@@ -407,7 +420,7 @@ describe('getBattlefieldStatus', () => {
       },
     });
 
-    const status = await getBattlefieldStatus('bf1');
+    const status = await getBattlefieldStatus(BattlefieldGame.Bf1);
 
     expect(status).toMatchObject({ servers: 108, players: 4064, queue: 9 });
     expect(status.regions.map(region => region.code)).toEqual([

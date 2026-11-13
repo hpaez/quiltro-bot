@@ -19,7 +19,6 @@ describe('parseConfig', () => {
     ['BACKUP_KEEP', '0'],
     ['BACKUP_KEEP', 'many'],
     ['BACKUP_KEEP', '2.5'],
-    ['GUILD_MEMBERS_INTENT', 'maybe'],
     ['AI_DAILY_LIMIT', '0'],
   ])('[ERROR] rejects %s=%s', (name, value) => {
     expect(() => parseConfig({ ...required, [name]: value })).toThrow(name);
@@ -48,10 +47,6 @@ describe('parseConfig', () => {
       LAVALINK_HOST: 'localhost',
       LAVALINK_PORT: 2333,
       MUSIC_IDLE_MINUTES: 5,
-      GUILD_MEMBERS_INTENT: false,
-      TWITCH_CLIENT_ID: undefined,
-      TWITCH_CLIENT_SECRET: undefined,
-      BDO_BOSS_SCHEDULE_FILE: undefined,
       GEMINI_API_KEY: undefined,
       GEMINI_MODEL: 'gemini-flash-latest',
       AI_DAILY_LIMIT: 20,
@@ -74,19 +69,6 @@ describe('parseConfig', () => {
       BACKUP_KEEP: 3,
       LOG_LEVEL: 'debug',
     });
-  });
-
-  it.each([
-    ['true', true],
-    ['1', true],
-    ['false', false],
-    ['0', false],
-    ['', false],
-  ])('[SUCCESS] reads GUILD_MEMBERS_INTENT=%s as %s', (value, expected) => {
-    expect(
-      parseConfig({ ...required, GUILD_MEMBERS_INTENT: value })
-        .GUILD_MEMBERS_INTENT,
-    ).toBe(expected);
   });
 
   it('[SUCCESS] counts a variable left empty as not set', () => {

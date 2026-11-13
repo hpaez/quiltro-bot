@@ -2,7 +2,7 @@ import { NotFoundError } from '../helper/errors';
 import { getEarthquakes } from '../integrations/earthquake';
 import type { Earthquake } from '../integrations/types/earthquake.types';
 import { EarthquakeSource } from '../integrations/types/earthquake.types';
-import { reverseGeocode } from '../integrations/nominatim';
+import { reverseGeocode } from '../integrations/openstreetmap';
 import type {
   EarthquakeItemEmbedData,
   EarthquakesEmbedData,
@@ -17,7 +17,7 @@ const DEFAULT_MIN_MAGNITUDE: Record<EarthquakeSource, number> = {
 };
 const SOURCE_NAMES: Record<EarthquakeSource, string> = {
   [EarthquakeSource.Usgs]: 'Servicio Geológico de EE. UU.',
-  [EarthquakeSource.Csn]: 'Centro Sismológico Nacional (U. de Chile)',
+  [EarthquakeSource.Csn]: 'Centro Sismológico Nacional Chile',
 };
 const SCOPES: Record<EarthquakeSource, string> = {
   [EarthquakeSource.Usgs]: 'todo el mundo',

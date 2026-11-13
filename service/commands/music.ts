@@ -23,11 +23,8 @@ import {
   setSponsorBlock,
 } from '../business-logic/music-extras';
 import { updateMusicSettings } from '../business-logic/music-access';
-import { MUSIC_FILTERS } from '../business-logic/types/music.types';
-import type {
-  LoopMode,
-  MusicFilter,
-} from '../business-logic/types/music.types';
+import { MusicFilter } from '../business-logic/types/music.types';
+import type { LoopMode } from '../business-logic/types/music.types';
 import { parseClock } from '../helper/duration';
 import { formatDuration } from '../helper/date';
 import { UserError } from '../helper/errors';
@@ -333,7 +330,7 @@ const filter: MusicSubcommand = {
         .setDescription('The effect')
         .setRequired(true)
         .addChoices(
-          ...MUSIC_FILTERS.map(value => ({
+          ...Object.values(MusicFilter).map(value => ({
             name: FILTER_NAMES[value],
             value,
           })),
@@ -345,7 +342,7 @@ const filter: MusicSubcommand = {
       true,
     ) as MusicFilter;
     await setMusicFilter(context, name);
-    return name === 'off'
+    return name === MusicFilter.Off
       ? '🎚️ Quité el filtro.'
       : `🎚️ Filtro activado: **${FILTER_NAMES[name]}**.`;
   },

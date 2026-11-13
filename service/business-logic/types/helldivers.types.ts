@@ -1,4 +1,5 @@
 /** Data of the helldivers embeds, ready to show. */
+import type { StationActionState } from '../../integrations/types/helldivers.types';
 
 /** One Major Order of the `/helldivers` embed, every value already formatted as text. */
 export interface MajorOrderEmbedData {
@@ -57,7 +58,7 @@ export interface StationActionEmbedData {
   /** What it does, shortened if it is very long. */
   description: string;
   /** Where the action is in its cycle. */
-  state: 'preparing' | 'active' | 'cooldown';
+  state: StationActionState;
   /** When the current state ends, as a Discord timestamp (the effect, or the cooldown). */
   endsAt?: string;
 }

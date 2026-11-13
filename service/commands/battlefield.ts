@@ -8,7 +8,6 @@ import {
   getBattlefieldPlayer,
   getBattlefieldServers,
 } from '../business-logic/battlefield';
-import type { BattlefieldGame } from '../integrations/types/gametools.types';
 import {
   buildBanEmbed,
   buildPlatoonEmbed,
@@ -19,6 +18,8 @@ import { buildBattlefieldMessage } from './shared/battlefield-message';
 import { UserError } from '../helper/errors';
 import { SEARCH_OPTION } from './shared/options';
 import type { BattlefieldGameChoice } from './types/battlefield.types';
+import { BattlefieldGame } from '../integrations/types/gametools.types';
+import { BattlefieldView } from '../business-logic/types/battlefield.types';
 
 const GAME_OPTION = 'game';
 const TYPE_OPTION = 'type';
@@ -34,11 +35,11 @@ const TYPES = {
 const DEFAULT_GAME = 'bf1';
 
 const GAMES: BattlefieldGameChoice[] = [
-  { name: 'Battlefield 6', value: 'bf6' },
-  { name: 'Battlefield V', value: 'bfv' },
-  { name: 'Battlefield 1', value: 'bf1' },
-  { name: 'Battlefield 4', value: 'bf4' },
-  { name: 'Battlefield 3', value: 'bf3' },
+  { name: 'Battlefield 6', value: BattlefieldGame.Bf6 },
+  { name: 'Battlefield V', value: BattlefieldGame.BfV },
+  { name: 'Battlefield 1', value: BattlefieldGame.Bf1 },
+  { name: 'Battlefield 4', value: BattlefieldGame.Bf4 },
+  { name: 'Battlefield 3', value: BattlefieldGame.Bf3 },
 ];
 
 export const data = new SlashCommandBuilder()
@@ -116,7 +117,11 @@ async function runStats(interaction: ChatInputCommandInteraction) {
   );
 
   return interaction.editReply(
-    await buildBattlefieldMessage(interaction.client, player, 'summary'),
+    await buildBattlefieldMessage(
+      interaction.client,
+      player,
+      BattlefieldView.Summary,
+    ),
   );
 }
 

@@ -1,5 +1,11 @@
 /** Battlefield games Jarvis reads from gametools.network: stats, servers and players online. */
-export type BattlefieldGame = 'bf3' | 'bf4' | 'bf1' | 'bfv' | 'bf6';
+export enum BattlefieldGame {
+  Bf3 = 'bf3',
+  Bf4 = 'bf4',
+  Bf1 = 'bf1',
+  BfV = 'bfv',
+  Bf6 = 'bf6',
+}
 
 /** Who to look up, and in which game (always on PC). */
 export interface BattlefieldLookup {
@@ -169,6 +175,16 @@ export interface GametoolsServers {
   servers: GametoolsServer[];
 }
 
+/** How many servers, players and queued players a region has. */
+export interface GametoolsRegionAmounts {
+  /** Servers online. */
+  serverAmount: number;
+  /** Players online. */
+  soldierAmount: number;
+  /** Players waiting to get into a server. */
+  queueAmount?: number;
+}
+
 /** One region of `GET /{game}/status/`. */
 export interface GametoolsRegion {
   /** Region code (`ALL`, `EU`, `Afr`...). */
@@ -176,14 +192,7 @@ export interface GametoolsRegion {
   /** Region name in English (`Total`, `Europe`...). */
   regionName: string;
   /** How many servers, players and queued players there are. */
-  amounts: {
-    /** Servers online. */
-    serverAmount: number;
-    /** Players online. */
-    soldierAmount: number;
-    /** Players waiting to get into a server. */
-    queueAmount?: number;
-  };
+  amounts: GametoolsRegionAmounts;
   /** Players on each map. */
   mapPlayers?: Record<string, number>;
 }
@@ -212,6 +221,14 @@ export interface GametoolsPlatoonSearch {
   platoons: GametoolsPlatoonResult[];
 }
 
+/** A member of a platoon, as `GET /bfglobal/detailedplatoon/` describes it. */
+export interface GametoolsPlatoonMember {
+  /** EA account name. */
+  name: string;
+  /** Role in the platoon (`General`, `Colonel`, `Private`). */
+  role: string;
+}
+
 /** `GET /bfglobal/detailedplatoon/` (only what Jarvis reads). */
 export interface GametoolsPlatoonDetail {
   /** Short tag (`SG`). */
@@ -225,18 +242,19 @@ export interface GametoolsPlatoonDetail {
   /** Emblem of the platoon. */
   emblem: string | null;
   /** Members with their role. */
-  members: {
-    /** EA account name. */
-    name: string;
-    /** Role in the platoon (`General`, `Colonel`, `Private`). */
-    role: string;
-  }[];
+  members: GametoolsPlatoonMember[];
+}
+
+/** What BFBan says about one player. */
+export interface GametoolsBanEntry {
+  /** Whether BFBan confirmed the player cheats. */
+  hacker: boolean;
 }
 
 /** `GET /bfban/checkban/` */
 export interface GametoolsBanCheck {
   /** Result by name, in lowercase. */
-  names: Record<string, { hacker: boolean }>;
+  names: Record<string, GametoolsBanEntry>;
 }
 
 /** A weapon or vehicle of the player, in our own shape. */
@@ -376,7 +394,33 @@ export interface BattlefieldStatus {
   /** Each region with players or servers, busiest first. */
   regions: BattlefieldRegionStatus[];
   /** Maps with players, busiest first. */
-  maps: { name: string; players: number }[];
+  maps: BattlefieldMapStatus[];
+}
+
+/** A map with the players on it, in our own shape. */
+export interface BattlefieldMapStatus {
+  /** Name of the map. */
+  name: string;
+  /** Players on it right now. */
+  players: number;
+}
+
+/** A member of a platoon, in our own shape. */
+export interface BattlefieldPlatoonMember {
+  /** EA account name. */
+  name: string;
+  /** Role in the platoon. */
+  role: string;
+}
+
+/** Another platoon whose name matched the search. */
+export interface BattlefieldPlatoonSummary {
+  /** Short tag (`SG`). */
+  tag: string;
+  /** Full name. */
+  name: string;
+  /** Members. */
+  size: number;
 }
 
 /** A platoon, in our own shape. */
@@ -392,7 +436,7 @@ export interface BattlefieldPlatoon {
   /** Emblem, when it has one. */
   emblem?: string;
   /** Members with their role, in the order the API sends them (leaders first). */
-  members: { name: string; role: string }[];
+  members: BattlefieldPlatoonMember[];
   /** Other platoons whose name also matched. */
-  others: { tag: string; name: string; size: number }[];
+  others: BattlefieldPlatoonSummary[];
 }

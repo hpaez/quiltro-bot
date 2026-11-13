@@ -192,16 +192,3 @@ export function fakeSlash({
  */
 export const firstReply = (editReply: ReturnType<typeof vi.fn>): unknown =>
   (editReply.mock.calls as unknown as [unknown][])[0]?.[0];
-
-/** Roles as the checks see them: harmless unless the test says otherwise. */
-export const fakeRole = (
-  overrides: Record<string, unknown> = {},
-): Record<string, unknown> => ({
-  id: 'role-1',
-  name: 'Gamers',
-  managed: false,
-  position: 2,
-  guild: { id: 'guild-1' },
-  permissions: { has: () => false },
-  ...overrides,
-});

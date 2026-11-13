@@ -3,23 +3,20 @@ import { config } from '../helper/config';
 import { logger } from '../helper/logger';
 import { scheduleBackups } from './backup';
 import { openDatabase } from './connection';
-import type { CommunityStore } from './types/community-store.types';
+import { createAiUsageStore } from './ai-usage-store';
+import type { AiUsageStore } from './types/ai-usage-store.types';
 import type { FeedsStore } from './types/feeds-store.types';
 import type { GuildConfigStore } from './types/guild-config.types';
-import type { ModerationStore } from './types/moderation-store.types';
 import type { MusicStore } from './types/music-store.types';
-import { createCommunityStore } from './community-store';
 import { createFeedsStore } from './feeds-store';
 import { createGuildConfigStore } from './guild-config';
-import { createModerationStore } from './moderation-store';
 import { createMusicStore } from './music-store';
 
 let database: DatabaseSync | undefined;
 let guildConfig: GuildConfigStore | undefined;
 let musicStore: MusicStore | undefined;
-let communityStore: CommunityStore | undefined;
 let feedsStore: FeedsStore | undefined;
-let moderationStore: ModerationStore | undefined;
+let aiUsageStore: AiUsageStore | undefined;
 let stopBackups: (() => void) | undefined;
 
 /**
@@ -38,9 +35,8 @@ export function initDatabase(): void {
   });
   guildConfig = createGuildConfigStore(database);
   musicStore = createMusicStore(database);
-  communityStore = createCommunityStore(database);
   feedsStore = createFeedsStore(database);
-  moderationStore = createModerationStore(database);
+  aiUsageStore = createAiUsageStore(database);
   stopBackups = scheduleBackups(database, {
     dir: config.BACKUP_DIR,
     keep: config.BACKUP_KEEP,
@@ -71,18 +67,7 @@ export function getMusicStore(): MusicStore {
 }
 
 /**
- * @returns XP, reminders and events.
- * @throws When {@link initDatabase} has not run.
- */
-export function getCommunityStore(): CommunityStore {
-  if (!communityStore) {
-    throw new Error('The database was not initialized');
-  }
-  return communityStore;
-}
-
-/**
- * @returns The subscriptions to YouTube, Twitch and free games.
+ * @returns The subscriptions to the free games.
  * @throws When {@link initDatabase} has not run.
  */
 export function getFeedsStore(): FeedsStore {
@@ -93,14 +78,14 @@ export function getFeedsStore(): FeedsStore {
 }
 
 /**
- * @returns Moderation cases, tickets and the use of the AI command.
+ * @returns The daily use of the AI command.
  * @throws When {@link initDatabase} has not run.
  */
-export function getModerationStore(): ModerationStore {
-  if (!moderationStore) {
+export function getAiUsageStore(): AiUsageStore {
+  if (!aiUsageStore) {
     throw new Error('The database was not initialized');
   }
-  return moderationStore;
+  return aiUsageStore;
 }
 
 /** Stops the copies and closes the database cleanly (the bot is shutting down). */
@@ -111,7 +96,6 @@ export function closeDatabase(): void {
   database = undefined;
   guildConfig = undefined;
   musicStore = undefined;
-  communityStore = undefined;
   feedsStore = undefined;
-  moderationStore = undefined;
+  aiUsageStore = undefined;
 }

@@ -7,6 +7,7 @@ import { logger } from '../../helper/logger';
 import type { BattlefieldGame } from '../../integrations/types/gametools.types';
 import { BATTLEFIELD_BUTTON_PREFIX } from '../types/battlefield.types';
 import { buildBattlefieldMessage } from './battlefield-message';
+import { buildErrorReply } from './error-reply';
 
 const VIEWS: ReadonlySet<string> = new Set([
   'summary',
@@ -36,11 +37,12 @@ async function reportError(
   }
 
   try {
-    await interaction.followUp({
-      content:
-        error instanceof UserError ? error.message : BUTTON_ERROR_MESSAGE,
-      flags: MessageFlags.Ephemeral,
-    });
+    const reply = await buildErrorReply(
+      error,
+      'battlefield',
+      BUTTON_ERROR_MESSAGE,
+    );
+    await interaction.followUp({ ...reply, flags: MessageFlags.Ephemeral });
   } catch (replyError) {
     logger.error('Could not answer a button of /battlefield', replyError);
   }

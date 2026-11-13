@@ -87,9 +87,7 @@ export async function getPlayer({
 }: RiotId): Promise<ValorantPlayer> {
   const apiKey = config.HENRIKDEV_API_KEY;
   if (!apiKey) {
-    throw new UserError(
-      '⚙️ El comando de Valorant no está configurado (falta la API key de HenrikDev). Avísale al dueño del bot.',
-    );
+    throw new UserError('⚙️ El comando de Valorant no está configurado.');
   }
 
   const ref = `${encodeURIComponent(name)}/${encodeURIComponent(tag)}`;

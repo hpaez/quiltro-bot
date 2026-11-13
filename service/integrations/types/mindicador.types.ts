@@ -1,13 +1,10 @@
 /** Indicators of mindicador.cl that the bot reads (the keys of its answer). */
-export const IndicatorCode = {
-  Uf: 'uf',
-  Dollar: 'dolar',
-  Euro: 'euro',
-  Utm: 'utm',
-} as const;
-
-/** One of the values of {@link IndicatorCode}. */
-export type IndicatorCode = (typeof IndicatorCode)[keyof typeof IndicatorCode];
+export enum IndicatorCode {
+  Uf = 'uf',
+  Dollar = 'dolar',
+  Euro = 'euro',
+  Utm = 'utm',
+}
 
 /** One indicator, checked and ready to use. */
 export interface Indicator {

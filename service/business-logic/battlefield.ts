@@ -10,7 +10,6 @@ import {
 } from '../integrations/gametools';
 import type {
   BattlefieldClass,
-  BattlefieldGame,
   BattlefieldGear,
   BattlefieldPlatoon,
   BattlefieldPlayer,
@@ -29,6 +28,7 @@ import type {
   BattlefieldStatusEmbedData,
 } from './types/battlefield.types';
 import { getSteamBanner } from './steam-banner';
+import { BattlefieldGame } from '../integrations/types/gametools.types';
 
 const PROFILE_URL = 'https://gametools.network/stats';
 const SECONDS_PER_HOUR = 3600;
@@ -87,10 +87,10 @@ const getGameIcon = (game: BattlefieldGame): string =>
 
 const STATUS_GAMES = Object.keys(GAMES) as BattlefieldGame[];
 
-const PC_ONLY_STATUS: ReadonlySet<BattlefieldGame> = new Set([
-  'bf1',
-  'bfv',
-  'bf4',
+const PC_ONLY_STATUS: ReadonlySet<BattlefieldGame> = new Set<BattlefieldGame>([
+  BattlefieldGame.Bf1,
+  BattlefieldGame.BfV,
+  BattlefieldGame.Bf4,
 ]);
 
 const CLASS_NAMES: Readonly<Record<string, string>> = {

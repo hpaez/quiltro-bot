@@ -1,18 +1,16 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { createCommunityStore } from '../../service/database/community-store';
+import { createAiUsageStore } from '../../service/database/ai-usage-store';
 import { IN_MEMORY, openDatabase } from '../../service/database/connection';
 import { createFeedsStore } from '../../service/database/feeds-store';
 import { createGuildConfigStore } from '../../service/database/guild-config';
-import { createModerationStore } from '../../service/database/moderation-store';
 import { createMusicStore } from '../../service/database/music-store';
 
 /** Every store of the bot, over a database that lives in memory. */
 interface Stores {
   db: DatabaseSync;
   guildConfig: ReturnType<typeof createGuildConfigStore>;
-  community: ReturnType<typeof createCommunityStore>;
   feeds: ReturnType<typeof createFeedsStore>;
-  moderation: ReturnType<typeof createModerationStore>;
+  aiUsage: ReturnType<typeof createAiUsageStore>;
   music: ReturnType<typeof createMusicStore>;
 }
 
@@ -29,9 +27,8 @@ export function useMemoryStores(): Stores {
   current = {
     db,
     guildConfig: createGuildConfigStore(db),
-    community: createCommunityStore(db),
     feeds: createFeedsStore(db),
-    moderation: createModerationStore(db),
+    aiUsage: createAiUsageStore(db),
     music: createMusicStore(db),
   };
 
@@ -59,8 +56,7 @@ const stores = (): Stores => {
  */
 export const databaseMock = () => ({
   getGuildConfig: () => stores().guildConfig,
-  getCommunityStore: () => stores().community,
   getFeedsStore: () => stores().feeds,
-  getModerationStore: () => stores().moderation,
+  getAiUsageStore: () => stores().aiUsage,
   getMusicStore: () => stores().music,
 });

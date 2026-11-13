@@ -1,20 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bossAlertText,
-  buildBossEmbed,
   buildDealPageEmbed,
-  buildFeedListEmbed,
   buildFreeGameEmbed,
   buildFreeGamePageEmbed,
-  buildFreeGamesEmbed,
-  buildStreamEmbed,
+  buildFreeGamesSubscribedEmbed,
+  buildFreeGamesUnsubscribedEmbed,
 } from '../../../../service/commands/embeds/feeds';
 import type { DealPage } from '../../../../service/business-logic/types/feeds.types';
 import type { Feed } from '../../../../service/database/types/feeds-store.types';
 import type { EpicGame } from '../../../../service/integrations/types/epicgames.types';
 import type { SteamDeal } from '../../../../service/integrations/types/cheapshark.types';
 import type { SteamGame } from '../../../../service/integrations/types/steam.types';
-import type { TwitchStream } from '../../../../service/integrations/types/twitch.types';
+import { FeedKind } from '../../../../service/database/types/feeds-store.types';
 
 const game = (overrides: Partial<EpicGame> = {}): EpicGame => ({
   id: 'g1',
@@ -80,17 +77,6 @@ const field = (
   name: string,
 ): string | undefined => embed.fields?.find(item => item.name === name)?.value;
 
-const stream = (overrides: Partial<TwitchStream> = {}): TwitchStream => ({
-  login: 'ana',
-  displayName: 'Ana',
-  title: 'Ranked',
-  game: 'Chess',
-  viewers: 10,
-  thumbnailUrl: 'https://img.test/s.jpg',
-  startedAt: 1_000_000,
-  ...overrides,
-});
-
 describe('buildFreeGamePageEmbed', () => {
   it('[ERROR] says what Epic does not tell, and goes without synopsis, link and picture', () => {
     const embed = buildFreeGamePageEmbed(
@@ -155,32 +141,6 @@ describe('buildFreeGamePageEmbed', () => {
 
     expect(embed.fields?.[0]?.value).toContain('🕒 **Próximamente**');
     expect(embed.fields?.[2]?.value).toBe('Studio');
-  });
-});
-
-describe('buildFreeGamesEmbed', () => {
-  it('[SUCCESS] lists the games that are free and the ones that will be', () => {
-    const embed = buildFreeGamesEmbed({
-      now: [game()],
-      upcoming: [game({ id: 'g2', title: 'Game Two', url: undefined })],
-    }).toJSON();
-
-    expect(embed.description).toContain('[Game One](https://store.test/g1)');
-    expect(embed.description).toContain('gratis hasta');
-    expect(embed.thumbnail?.url).toBe('https://img.test/g1.png');
-    expect(embed.fields?.[0]?.value).toContain('**Game Two** — gratis desde');
-  });
-
-  it('[SUCCESS] says when nothing is free and shows no extras', () => {
-    const embed = buildFreeGamesEmbed({
-      now: [game({ imageUrl: undefined })],
-      upcoming: [],
-    }).toJSON();
-    const empty = buildFreeGamesEmbed({ now: [], upcoming: [] }).toJSON();
-
-    expect(embed.thumbnail).toBeUndefined();
-    expect(embed.fields).toBeUndefined();
-    expect(empty.description).toContain('no hay juegos gratis');
   });
 });
 
@@ -296,84 +256,39 @@ describe('buildDealPageEmbed', () => {
   });
 });
 
-describe('buildStreamEmbed', () => {
-  it('[SUCCESS] announces who is live, with the game and the picture', () => {
-    const embed = buildStreamEmbed(stream()).toJSON();
-
-    expect(embed.title).toContain('Ana');
-    expect(embed.url).toBe('https://www.twitch.tv/ana');
-    expect(embed.description).toBe('Ranked');
-    expect(embed.fields?.[0]).toMatchObject({
-      name: 'Jugando',
-      value: 'Chess',
-    });
-    expect(embed.image?.url).toBe('https://img.test/s.jpg');
-  });
-
-  it('[SUCCESS] leaves out what is missing', () => {
-    const embed = buildStreamEmbed(
-      stream({ title: '', game: undefined, thumbnailUrl: undefined }),
-    ).toJSON();
-
-    expect(embed.description).toBeUndefined();
-    expect(embed.fields).toBeUndefined();
-    expect(embed.image).toBeUndefined();
-  });
-});
-
-describe('boss embeds', () => {
-  it('[SUCCESS] lists the next bosses with the zone of the schedule', () => {
-    const embed = buildBossEmbed(
-      [{ at: 1_000_000, bosses: ['Kzarka', 'Nouver'] }],
-      'America/Santiago',
-    ).toJSON();
-
-    expect(embed.description).toContain('**Kzarka, Nouver**');
-    expect(embed.footer?.text).toContain('America/Santiago');
-  });
-
-  it('[SUCCESS] says when the schedule has nothing ahead', () => {
-    expect(buildBossEmbed([], 'UTC').toJSON().description).toContain(
-      'No hay jefes',
-    );
-  });
-
-  it('[SUCCESS] writes the alert with the time left and the bosses', () => {
-    expect(bossAlertText({ at: 1_000_000, bosses: ['Kzarka'] })).toBe(
-      '🐉 Aparecen <t:1000:R>: **Kzarka**',
-    );
-  });
-});
-
-describe('buildFeedListEmbed', () => {
-  const feed = (overrides: Partial<Feed>): Feed => ({
-    id: 1,
+describe('buildFreeGamesSubscribedEmbed and buildFreeGamesUnsubscribedEmbed', () => {
+  const feed: Feed = {
+    id: 4,
     guildId: 'guild-1',
     channelId: 'chan-1',
-    kind: 'youtube',
-    target: 'UC1',
-    label: 'Ana TV',
-    state: null,
-    ...overrides,
+    kind: FeedKind.FreeGames,
+    target: 'epic',
+    label: 'Juegos gratis de Epic',
+  };
+
+  it('[SUCCESS] confirms the announcements without games when nothing is free', () => {
+    expect(buildFreeGamesSubscribedEmbed(feed).toJSON()).toMatchObject({
+      author: { name: 'Epic Games Store' },
+      description: 'Anunciaré en <#chan-1> cada juego gratis nuevo de Epic.',
+      footer: { text: 'Aviso #4' },
+    });
+    expect(buildFreeGamesSubscribedEmbed(feed).toJSON().fields).toBeUndefined();
   });
 
-  it('[SUCCESS] lists each subscription with its number, kind and channel', () => {
-    const embed = buildFeedListEmbed([
-      feed({}),
-      feed({ id: 2, kind: 'twitch', label: 'Ana' }),
-      feed({ id: 3, kind: 'freegames', label: 'Epic' }),
-    ]).toJSON();
+  it('[SUCCESS] lists the games that are free right now', () => {
+    const embed = buildFreeGamesSubscribedEmbed(feed, [game()]).toJSON();
 
-    expect(embed.description).toContain(
-      '**#1** 📺 YouTube · Ana TV → <#chan-1>',
+    expect(embed.fields?.[0]?.value).toContain(
+      '**[Game One](https://store.test/g1)** — gratis hasta',
     );
-    expect(embed.description).toContain('**#2** 🟣 Twitch · Ana');
-    expect(embed.description).toContain('**#3** 🎁 Juegos gratis · Epic');
+    expect(embed.thumbnail?.url).toBe('https://img.test/g1.png');
   });
 
-  it('[SUCCESS] explains how to start when there is nothing', () => {
-    expect(buildFeedListEmbed([]).toJSON().description).toContain(
-      '/notify youtube',
-    );
+  it('[SUCCESS] confirms the announcements were turned off', () => {
+    expect(buildFreeGamesUnsubscribedEmbed(feed).toJSON()).toMatchObject({
+      title: '🔕 Aviso desactivado',
+      description: 'Ya no anuncio los juegos gratis de Epic.',
+      footer: { text: 'Aviso #4' },
+    });
   });
 });

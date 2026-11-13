@@ -6,6 +6,7 @@ import {
   buildServersEmbed,
   buildStatusEmbed,
 } from '../../../../service/commands/embeds/battlefield';
+import { BattlefieldView } from '../../../../service/business-logic/types/battlefield.types';
 
 const base = { game: 'Battlefield 1', title: 'DerKows', color: 0xc8a24a };
 
@@ -37,7 +38,7 @@ describe('buildPlayerEmbed', () => {
         platoon: undefined,
         rank: undefined,
       },
-      'summary',
+      BattlefieldView.Summary,
     ).toJSON();
 
     expect(embed.image).toBeUndefined();
@@ -46,7 +47,7 @@ describe('buildPlayerEmbed', () => {
   });
 
   it('[ERROR] keeps the avatar when the list has no picture', () => {
-    const embed = buildPlayerEmbed(player, 'vehicles').toJSON();
+    const embed = buildPlayerEmbed(player, BattlefieldView.Vehicles).toJSON();
 
     expect(embed.thumbnail).toEqual({ url: 'https://avatar.png' });
   });
@@ -54,7 +55,7 @@ describe('buildPlayerEmbed', () => {
   it('[SUCCESS] shows the summary with the rank emoji, the banner and inline stats', () => {
     const embed = buildPlayerEmbed(
       player,
-      'summary',
+      BattlefieldView.Summary,
       '<:bf1_rank_94:1>',
     ).toJSON();
 
@@ -75,9 +76,13 @@ describe('buildPlayerEmbed', () => {
   });
 
   it.each([
-    ['weapons', '### 🔫 Mejores armas\nw', 'https://weapon.png'],
-    ['vehicles', '### 🚜 Mejores vehículos\nv', 'https://avatar.png'],
-    ['classes', '### 🪖 Clases\nc', 'https://class.png'],
+    [BattlefieldView.Weapons, '### 🔫 Mejores armas\nw', 'https://weapon.png'],
+    [
+      BattlefieldView.Vehicles,
+      '### 🚜 Mejores vehículos\nv',
+      'https://avatar.png',
+    ],
+    [BattlefieldView.Classes, '### 🪖 Clases\nc', 'https://class.png'],
   ] as const)(
     '[SUCCESS] shows the %s list with its picture',
     (view, description, thumbnail) => {

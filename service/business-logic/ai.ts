@@ -1,4 +1,4 @@
-import { getModerationStore } from '../database';
+import { getAiUsageStore } from '../database';
 import { config } from '../helper/config';
 import { UserError } from '../helper/errors';
 import { askGemini } from '../integrations/gemini';
@@ -48,7 +48,7 @@ export async function askAi(request: AiRequest): Promise<AiAnswer> {
 
   const limit = config.AI_DAILY_LIMIT;
   const day = new Date(request.now).toISOString().slice(0, 10);
-  const store = getModerationStore();
+  const store = getAiUsageStore();
   if (store.aiUsesOf(request.userId, day) >= limit) {
     throw new UserError(
       `🌙 Llegaste a tus ${limit} preguntas de hoy. Se reinician a medianoche (UTC).`,

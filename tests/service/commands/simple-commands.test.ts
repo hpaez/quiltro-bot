@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as crypto from '../../../service/commands/crypto';
-import * as imdb from '../../../service/commands/imdb';
 import * as justwatch from '../../../service/commands/justwatch';
 import * as ping from '../../../service/commands/ping';
 import * as solotodo from '../../../service/commands/solotodo';
@@ -9,7 +8,6 @@ import * as stock from '../../../service/commands/stock';
 import * as teleton from '../../../service/commands/teleton';
 import * as weather from '../../../service/commands/weather';
 import { getCrypto } from '../../../service/business-logic/crypto';
-import { getImdb } from '../../../service/business-logic/imdb';
 import { getMovieStreaming } from '../../../service/business-logic/justwatch';
 import { getPingReply } from '../../../service/business-logic/ping';
 import { getSolotodo } from '../../../service/business-logic/solotodo';
@@ -20,7 +18,6 @@ import { getWeather } from '../../../service/business-logic/weather';
 import { fakeCommandInteraction } from '../../support/discord';
 
 vi.mock('../../../service/business-logic/crypto');
-vi.mock('../../../service/business-logic/imdb');
 vi.mock('../../../service/business-logic/justwatch');
 vi.mock('../../../service/business-logic/ping');
 vi.mock('../../../service/business-logic/solotodo');
@@ -264,80 +261,48 @@ describe('/weather', () => {
   });
 });
 
-describe('/imdb', () => {
-  const movie = {
-    title: 'Fight Club (1999)',
-    url: 'https://www.imdb.com/title/tt0137523/',
-    description: 'Trama',
-    poster: 'https://m/p.jpg',
-    fields: [{ name: 'Puntaje', value: '8,8', inline: true }],
-    justWatchUrl: 'https://www.justwatch.com/x',
-  };
-
-  it('[SUCCESS] shows the card with a button to IMDb and one to JustWatch', async () => {
-    vi.mocked(getImdb).mockResolvedValue(movie);
-
-    const reply = await answer(imdb, 'fight club');
-
-    expect(reply.embeds?.[0]?.toJSON()).toMatchObject({
-      title: 'Fight Club (1999)',
-      description: 'Trama',
-      image: { url: 'https://m/p.jpg' },
-    });
-    expect(
-      reply.components?.[0]?.toJSON().components.map(button => button.label),
-    ).toEqual(['Ver en IMDb']);
-  });
-
-  it('[SUCCESS] shows only the IMDb button, and no plot or poster, when they are unknown', async () => {
-    vi.mocked(getImdb).mockResolvedValue({
-      ...movie,
-      description: undefined,
-      poster: undefined,
-      justWatchUrl: undefined,
-    });
-
-    const reply = await answer(imdb);
-    const embed = reply.embeds?.[0]?.toJSON();
-
-    expect(embed?.description).toBeUndefined();
-    expect(embed?.image).toBeUndefined();
-    expect(reply.components?.[0]?.toJSON().components).toHaveLength(1);
-  });
-});
-
 describe('/justwatch', () => {
   const movie = {
-    title: '¿Dónde ver Fight Club?',
-    description: 'Puedes ver Fight Club en: Netflix.',
+    title: 'Origen (2010)',
+    url: 'https://www.justwatch.com/x',
+    description: 'Trama',
     poster: 'https://i/p.jpg',
-    website: 'https://www.justwatch.com/x',
+    backdrop: 'https://i/b.jpg',
+    fields: [{ name: 'Tipo', value: '🎬 Película', inline: true }],
   };
 
-  it('[SUCCESS] shows where to watch with a link to JustWatch and its source', async () => {
+  it('[SUCCESS] shows the details with the pictures and a link to JustWatch', async () => {
     vi.mocked(getMovieStreaming).mockResolvedValue(movie);
 
-    const reply = await answer(justwatch, 'fight club');
+    const reply = await answer(justwatch, 'inception');
 
     expect(reply.embeds?.[0]?.toJSON()).toMatchObject({
       title: movie.title,
-      url: movie.website,
-      image: { url: 'https://i/p.jpg' },
-      footer: { text: 'Datos de JustWatch' },
+      url: movie.url,
+      description: 'Trama',
+      thumbnail: { url: 'https://i/p.jpg' },
+      image: { url: 'https://i/b.jpg' },
+      fields: movie.fields,
+      footer: { text: 'Datos de JustWatch · Chile' },
     });
     expect(reply.components?.[0]?.toJSON().components[0]).toMatchObject({
       label: 'Ver en JustWatch',
+      url: movie.url,
     });
   });
 
-  it('[SUCCESS] shows no image when the title has no poster', async () => {
+  it('[SUCCESS] shows no plot or pictures when the title has none', async () => {
     vi.mocked(getMovieStreaming).mockResolvedValue({
       ...movie,
+      description: undefined,
       poster: undefined,
+      backdrop: undefined,
     });
 
-    expect(
-      (await answer(justwatch)).embeds?.[0]?.toJSON().image,
-    ).toBeUndefined();
+    const embed = (await answer(justwatch)).embeds?.[0]?.toJSON();
+
+    expect(embed?.description).toBeUndefined();
+    expect(embed?.thumbnail).toBeUndefined();
+    expect(embed?.image).toBeUndefined();
   });
 });

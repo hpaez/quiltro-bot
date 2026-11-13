@@ -11,11 +11,8 @@ import type { MusicContext } from '../../business-logic/types/music.types';
 import { UserError } from '../../helper/errors';
 import { logger } from '../../helper/logger';
 import { buildPlayerMessage } from '../embeds/music';
-import type { MusicButtonAction } from '../types/music.types';
-import {
-  MUSIC_BUTTON_ACTIONS,
-  MUSIC_BUTTON_PREFIX,
-} from '../types/music.types';
+import { MUSIC_BUTTON_PREFIX, MusicButtonAction } from '../types/music.types';
+import { buildErrorReply } from './error-reply';
 import { buildMusicContext } from './music-context';
 import { clearPanel } from './music-panel';
 
@@ -35,9 +32,9 @@ async function runAction(
   interaction: ButtonInteraction,
 ): Promise<void> {
   switch (action) {
-    case 'pause':
-    case 'loop':
-      await (action === 'pause'
+    case MusicButtonAction.Pause:
+    case MusicButtonAction.Loop:
+      await (action === MusicButtonAction.Pause
         ? togglePause(context)
         : cycleLoopMode(context));
       await interaction.update(
@@ -45,7 +42,7 @@ async function runAction(
       );
       return;
 
-    case 'skip': {
+    case MusicButtonAction.Skip: {
       const { next } = await skipMusic(context);
       if (!next) {
         await clearPanel(context.guildId);
@@ -54,7 +51,7 @@ async function runAction(
       return;
     }
 
-    case 'stop':
+    case MusicButtonAction.Stop:
       await stopMusic(context);
       await clearPanel(context.guildId);
       await interaction.deferUpdate();
@@ -70,7 +67,7 @@ async function runAction(
 export async function handleMusicButton(
   interaction: ButtonInteraction,
 ): Promise<void> {
-  const action = MUSIC_BUTTON_ACTIONS.find(
+  const action = Object.values(MusicButtonAction).find(
     name => interaction.customId === `${MUSIC_BUTTON_PREFIX}${name}`,
   );
   if (!action) {
@@ -85,11 +82,8 @@ export async function handleMusicButton(
     }
 
     try {
-      await interaction.reply({
-        content:
-          error instanceof UserError ? error.message : BUTTON_ERROR_MESSAGE,
-        flags: MessageFlags.Ephemeral,
-      });
+      const reply = await buildErrorReply(error, 'music', BUTTON_ERROR_MESSAGE);
+      await interaction.reply({ ...reply, flags: MessageFlags.Ephemeral });
     } catch (replyError) {
       logger.error('Could not answer a music button', replyError);
     }

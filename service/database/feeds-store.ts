@@ -14,7 +14,7 @@ const toFeed = (row: FeedDbRow): Feed => ({
   kind: row.kind,
   target: row.target,
   label: row.label,
-  state: row.state,
+  state: row.state ?? undefined,
 });
 
 /**

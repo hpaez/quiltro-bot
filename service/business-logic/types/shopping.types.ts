@@ -8,6 +8,7 @@ export interface ShoppingEmbedData {
   url?: string;
   /** How many results there are and how they were picked. */
   description: string;
+  /** Color of the embed. */
   color: number;
   /** One field per offer. */
   fields: MarketEmbedField[];

@@ -1,2 +1,6 @@
 /** Levels the logger writes with. */
-export type Level = 'info' | 'warn' | 'error';
+export enum Level {
+  Info = 'info',
+  Warn = 'warn',
+  Error = 'error',
+}

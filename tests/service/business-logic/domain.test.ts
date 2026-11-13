@@ -10,6 +10,7 @@ import type {
   DnsRecords,
   DomainReport,
 } from '../../../service/integrations/types/domain.types';
+import { CertificateIssue } from '../../../service/integrations/types/domain.types';
 
 vi.mock('../../../service/integrations/domain', () => ({
   lookupDomain: vi.fn(),
@@ -28,6 +29,7 @@ const report = (overrides: Partial<DomainReport> = {}): DomainReport => ({
   domain: 'ejemplo.cl',
   rdap: { kind: 'unavailable' },
   dns: { ...emptyDns, a: ['203.0.113.10'] },
+  certificate: { kind: 'missing', issue: CertificateIssue.NoAnswer },
   ...overrides,
 });
 
@@ -112,33 +114,30 @@ describe('describeDomain', () => {
   });
 
   it.each([
-    ['unreachable certificate', undefined, 'no-answer', 'puerto 443'],
-    ['no IP', undefined, 'no-address', 'no apunta a ninguna IP'],
-    ['private IP', undefined, 'private-address', 'privada o reservada'],
+    ['unreachable certificate', CertificateIssue.NoAnswer, 'puerto 443'],
+    ['no IP', CertificateIssue.NoAddress, 'no apunta a ninguna IP'],
+    ['private IP', CertificateIssue.PrivateAddress, 'privada o reservada'],
   ] as const)(
     '[ERROR] explains why there is no certificate (%s)',
-    (_, certificate, issue, text) => {
+    (_, issue, text) => {
       const data = describeDomain(
-        report({ certificate, certificateIssue: issue }),
+        report({ certificate: { kind: 'missing', issue } }),
       );
 
       expect(section(data, 'Certificado')?.lines[0]).toContain(text);
     },
   );
 
-  it('[ERROR] explains a missing certificate even without a reason', () => {
-    const data = describeDomain(report());
-
-    expect(section(data, 'Certificado')?.lines[0]).toContain('puerto 443');
-  });
-
   it('[ERROR] is critical when the certificate is not trusted', () => {
     const data = describeDomain(
       report({
         certificate: {
-          trusted: false,
-          problem: 'CERT_HAS_EXPIRED',
-          validTo: '2030-01-01T00:00:00Z',
+          kind: 'found',
+          info: {
+            trusted: false,
+            problem: 'CERT_HAS_EXPIRED',
+            validTo: '2030-01-01T00:00:00Z',
+          },
         },
       }),
     );
@@ -247,9 +246,12 @@ describe('describeDomain', () => {
           },
         },
         certificate: {
-          trusted: true,
-          issuer: "Let's Encrypt",
-          validTo: '2027-02-01T00:00:00Z',
+          kind: 'found',
+          info: {
+            trusted: true,
+            issuer: "Let's Encrypt",
+            validTo: '2027-02-01T00:00:00Z',
+          },
         },
       }),
     );
@@ -284,7 +286,10 @@ describe('describeDomain', () => {
             nameservers: [],
           },
         },
-        certificate: { trusted: true, validTo: '2026-11-10T00:00:00Z' },
+        certificate: {
+          kind: 'found',
+          info: { trusted: true, validTo: '2026-11-10T00:00:00Z' },
+        },
       }),
     );
 

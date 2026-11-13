@@ -1,7 +1,11 @@
 /** Data of the tracking embeds, ready to show. */
 
 /** How a shipment is doing; it sets the color of the `/tracking` embed. */
-export type ShipmentHealth = 'moving' | 'delivered' | 'exception';
+export enum ShipmentHealth {
+  Moving = 'moving',
+  Delivered = 'delivered',
+  Exception = 'exception',
+}
 
 /** What the `/tracking` embed shows about a shipment. */
 export interface TrackingEmbedData {
@@ -13,6 +17,7 @@ export interface TrackingEmbedData {
   status: string;
   /** What the courier says about the current step. */
   message?: string;
+  /** How the shipment is doing; it sets the color of the embed. */
   health: ShipmentHealth;
   /** One line per step of the journey, marking the ones done and the current one. */
   stages: string;

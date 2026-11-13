@@ -1,3 +1,16 @@
+/** Where an action of the Democracy Space Station is in its cycle. */
+export enum StationActionState {
+  Preparing = 'preparing',
+  Active = 'active',
+  Cooldown = 'cooldown',
+}
+
+/** What kind of fight a front is. */
+export enum FrontKind {
+  Liberation = 'liberation',
+  Defense = 'defense',
+}
+
 /** One objective of a Major Order, as the API sends it (numeric codes). */
 export interface HelldiversTask {
   /** Kind of objective (3 = eradicate, 13 = control a planet...). */
@@ -21,9 +34,31 @@ export interface HelldiversAssignment {
   /** Objectives of the order. */
   tasks: HelldiversTask[];
   /** Main reward; `null` when the order gives none. */
-  reward: { type: number; amount: number } | null;
+  reward: HelldiversReward | null;
   /** When the order ends (ISO date). */
   expiration: string;
+}
+
+/** Main reward of a Major Order. */
+export interface HelldiversReward {
+  /** Kind of reward (1 is medals). */
+  type: number;
+  /** How much of it. */
+  amount: number;
+}
+
+/** A defense in progress on a planet. */
+export interface HelldiversPlanetEvent {
+  /** Faction that attacks. */
+  faction: string;
+  /** When the defense ends (ISO date). */
+  endTime: string;
+}
+
+/** Live numbers of a planet. */
+export interface HelldiversPlanetStatistics {
+  /** Helldivers on the planet right now. */
+  playerCount?: number;
 }
 
 /** `GET /api/v1/planets` returns a list of these. */
@@ -41,15 +76,29 @@ export interface HelldiversPlanet {
   /** Health of the planet at full strength. */
   maxHealth: number;
   /** Defense in progress (the enemy attacks a planet that is ours); `null` otherwise. */
-  event?: { faction: string; endTime: string } | null;
+  event?: HelldiversPlanetEvent | null;
   /** Live numbers of the planet. */
-  statistics?: { playerCount?: number };
+  statistics?: HelldiversPlanetStatistics;
 }
 
 /** `GET /api/v1/campaigns` returns a list of these (the fronts being fought). */
 export interface HelldiversCampaign {
   /** Planet where the front is. */
   planet: HelldiversPlanet;
+}
+
+/** An action of the Democracy Space Station, as the API describes it. */
+export interface HelldiversTacticalAction {
+  /** Name of the action. */
+  name?: string | null;
+  /** Short text about what it does. */
+  description?: string | null;
+  /** Longer text about what it does in the war. */
+  strategicDescription?: string | null;
+  /** 1 = being prepared, 2 = active, 3 = cooling down. */
+  status?: number;
+  /** When the current status ends (ISO date): the effect, or the cooldown. */
+  statusExpire?: string | null;
 }
 
 /** `GET /api/v2/space-stations` returns a list of these (the Democracy Space Station). */
@@ -59,15 +108,7 @@ export interface HelldiversSpaceStation {
   /** When the vote for the next planet ends (ISO date). */
   electionEnd?: string | null;
   /** Actions the station can take or is taking. */
-  tacticalActions?: {
-    name?: string | null;
-    description?: string | null;
-    strategicDescription?: string | null;
-    /** 1 = being prepared, 2 = active, 3 = cooling down. */
-    status?: number;
-    /** When the current status ends (ISO date): the effect, or the cooldown. */
-    statusExpire?: string | null;
-  }[];
+  tacticalActions?: HelldiversTacticalAction[];
 }
 
 /** `GET /api/v1/war` */
@@ -132,7 +173,7 @@ export interface Front {
   /** Faction the Helldivers fight there (`Terminids`...). */
   enemy: string;
   /** What kind of fight it is. */
-  kind: 'liberation' | 'defense';
+  kind: FrontKind;
   /** Percent already liberated (0-100); meaningful only for a liberation. */
   liberated: number;
   /** When the defense ends, in milliseconds since epoch; only for a defense. */
@@ -141,19 +182,32 @@ export interface Front {
   players: number;
 }
 
+/** Planet the Democracy Space Station is over, in our own shape. */
+export interface StationPlanet {
+  /** Name of the planet. */
+  name: string;
+  /** Name of the sector. */
+  sector: string;
+}
+
+/** An action of the Democracy Space Station, in our own shape. */
+export interface StationAction {
+  /** Name of the action. */
+  name: string;
+  /** What it does. */
+  description: string;
+  /** Where the action is in its cycle. */
+  state: StationActionState;
+  /** When the current state ends, in milliseconds since epoch (the effect, or the cooldown). */
+  endsAt?: number;
+}
+
 /** What the Democracy Space Station is doing, in our own shape. */
 export interface SpaceStation {
   /** Planet the station is over, when known. */
-  planet?: { name: string; sector: string };
+  planet?: StationPlanet;
   /** When the vote for the next planet ends, in milliseconds since epoch. */
   electionEndsAt?: number;
   /** Actions of the station. */
-  actions: {
-    name: string;
-    description: string;
-    /** Where the action is in its cycle. */
-    state: 'preparing' | 'active' | 'cooldown';
-    /** When the current state ends, in milliseconds since epoch (the effect, or the cooldown). */
-    endsAt?: number;
-  }[];
+  actions: StationAction[];
 }
