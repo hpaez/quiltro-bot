@@ -1,5 +1,5 @@
 # First Stage: Build image
-FROM node:26.13.0-slim AS builder
+FROM node:26.13.1-slim AS builder
 
 # Set the npm_config_user environment variable to root
 ENV npm_config_user=root
@@ -22,7 +22,7 @@ RUN npm run build && \
 
 
 # Second Stage: Final image
-FROM node:26.13.0-slim
+FROM node:26.13.1-slim
 
 # Set working directory
 WORKDIR /app
