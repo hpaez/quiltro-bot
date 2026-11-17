@@ -1,12 +1,49 @@
-import type { ChatInputCommandInteraction } from 'discord.js';
+import type { ChatInputCommandInteraction, Client } from 'discord.js';
 import { SlashCommandBuilder } from 'discord.js';
 import { getCs2Profile } from '../business-logic/cs2';
-import { Cs2Source } from '../business-logic/types/cs2.types';
+import type { Cs2Link } from '../business-logic/types/cs2.types';
+import { Cs2Site, Cs2Source } from '../business-logic/types/cs2.types';
+import { getApplicationEmoji } from '../helper/application-emoji';
+import { orNothing } from '../helper/optional';
 import { buildCs2Embed } from './embeds/cs2';
+import type { LinkButton } from './types/link-row.types';
 import { buildLinkRow } from './shared/link-row';
 
 const SOURCE_OPTION = 'source';
 const PLAYER_OPTION = 'player';
+const SITE_EMOJI_TIMEOUT_MS = 5_000;
+
+/** Icon of each website, made once into an emoji of the bot. */
+const SITE_ICONS: Record<Cs2Site, { name: string; url: string }> = {
+  [Cs2Site.Faceit]: {
+    name: 'site_faceit',
+    url: 'https://www.google.com/s2/favicons?domain=faceit.com&sz=128',
+  },
+  [Cs2Site.Leetify]: {
+    name: 'site_leetify',
+    url: 'https://www.google.com/s2/favicons?domain=leetify.com&sz=128',
+  },
+};
+
+/**
+ * Puts the icon of its website on a button, or keeps its plain emoji when the
+ * icon cannot be made in time.
+ *
+ * @param client - The logged-in Discord client, owner of the emojis.
+ * @param link - The button.
+ * @returns The button, ready for the row.
+ */
+async function withSiteIcon(
+  client: Client<true>,
+  { site, emoji, label, url }: Cs2Link,
+): Promise<LinkButton> {
+  const icon = SITE_ICONS[site];
+  const siteEmoji = await orNothing(
+    getApplicationEmoji(client, icon.name, icon.url),
+    SITE_EMOJI_TIMEOUT_MS,
+  );
+  return { label, url, emoji: siteEmoji ?? emoji };
+}
 
 export const data = new SlashCommandBuilder()
   .setName('cs2')
@@ -19,7 +56,7 @@ export const data = new SlashCommandBuilder()
       .setDescription('Where to read the player from')
       .setRequired(true)
       .addChoices(
-        { name: 'Premier (Leetify)', value: Cs2Source.Premier },
+        { name: 'Premier', value: Cs2Source.Premier },
         { name: 'FACEIT', value: Cs2Source.Faceit },
       ),
   )
@@ -49,8 +86,12 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     interaction.options.getString(PLAYER_OPTION, true),
   );
 
+  const links = await Promise.all(
+    profile.links.map(link => withSiteIcon(interaction.client, link)),
+  );
+
   return interaction.editReply({
     embeds: [buildCs2Embed(profile)],
-    components: [buildLinkRow(...profile.links)],
+    components: [buildLinkRow(...links)],
   });
 }

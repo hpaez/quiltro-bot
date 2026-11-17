@@ -29,7 +29,7 @@ import type {
   Cs2Field,
   Cs2Link,
 } from './types/cs2.types';
-import { Cs2Source } from './types/cs2.types';
+import { Cs2Site, Cs2Source } from './types/cs2.types';
 
 const OPTIONAL_TIMEOUT_MS = 5_000;
 const RECENT_MATCHES = 5;
@@ -245,8 +245,12 @@ async function getPremierProfile(text: string): Promise<Cs2EmbedData> {
     fields: leetifyFields(profile),
     source: 'Datos de Leetify',
     links: [
-      { emoji: '📈', label: 'Leetify', url: leetifyUrl },
-      { emoji: '🎮', label: 'Steam', url: steam.url },
+      {
+        site: Cs2Site.Leetify,
+        emoji: '📈',
+        label: 'Ver en Leetify',
+        url: leetifyUrl,
+      },
     ],
   };
 }
@@ -362,10 +366,14 @@ function faceitFields(stats: FaceitStats | undefined): Cs2Field[] {
 async function getFaceitProfile(text: string): Promise<Cs2EmbedData> {
   const { player, steam } = await requireFaceitPlayer(text);
   const stats = await orNothing(getFaceitStats(player.id), OPTIONAL_TIMEOUT_MS);
-  const links: Cs2Link[] = [{ emoji: '🟧', label: 'FACEIT', url: player.url }];
-  if (steam) {
-    links.push({ emoji: '🎮', label: 'Steam', url: steam.url });
-  }
+  const links: Cs2Link[] = [
+    {
+      site: Cs2Site.Faceit,
+      emoji: '🟧',
+      label: 'Ver en FACEIT',
+      url: player.url,
+    },
+  ];
 
   return {
     game: 'Counter-Strike 2 · FACEIT',

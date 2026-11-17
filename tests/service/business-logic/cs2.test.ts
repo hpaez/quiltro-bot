@@ -4,7 +4,10 @@ import {
   mapName,
   premierColor,
 } from '../../../service/business-logic/cs2';
-import { Cs2Source } from '../../../service/business-logic/types/cs2.types';
+import {
+  Cs2Site,
+  Cs2Source,
+} from '../../../service/business-logic/types/cs2.types';
 import {
   NotFoundError,
   UpstreamError,
@@ -170,11 +173,11 @@ describe('getCs2Profile with Premier', () => {
       source: 'Datos de Leetify',
       links: [
         {
+          site: Cs2Site.Leetify,
           emoji: '📈',
-          label: 'Leetify',
+          label: 'Ver en Leetify',
           url: 'https://leetify.com/app/profile/76561197969209908',
         },
-        { emoji: '🎮', label: 'Steam', url: steam.url },
       ],
     });
   });
@@ -260,11 +263,18 @@ describe('getCs2Profile with FACEIT', () => {
         },
       ],
       source: 'Datos de FACEIT',
-      links: [{ emoji: '🟧', label: 'FACEIT', url: faceit.url }],
+      links: [
+        {
+          site: Cs2Site.Faceit,
+          emoji: '🟧',
+          label: 'Ver en FACEIT',
+          url: faceit.url,
+        },
+      ],
     });
   });
 
-  it('[SUCCESS] searches through Steam and adds its button and avatar', async () => {
+  it('[SUCCESS] searches through Steam and uses its avatar, with only the FACEIT button', async () => {
     vi.mocked(isSteamReference).mockReturnValue(true);
     vi.mocked(findFaceitPlayerBySteamId).mockResolvedValue({
       ...faceit,
@@ -288,7 +298,7 @@ describe('getCs2Profile with FACEIT', () => {
     expect(profile.color).toBe(0xfe1f00);
     expect(profile.thumbnail).toBe('https://steam/avatar.jpg');
     expect(profile.fields).toHaveLength(5);
-    expect(profile.links.map(link => link.label)).toEqual(['FACEIT', 'Steam']);
+    expect(profile.links.map(link => link.label)).toEqual(['Ver en FACEIT']);
   });
 
   it('[SUCCESS] goes without statistics when FACEIT has none, and says the player has no CS2', async () => {
