@@ -27,6 +27,10 @@ for (const [network, prefix] of [
   ['fc00::', 7],
   ['fe80::', 10],
   ['ff00::', 8],
+  ['64:ff9b::', 96],
+  ['64:ff9b:1::', 48],
+  ['2001:db8::', 32],
+  ['2002::', 16],
 ] as const) {
   NON_PUBLIC.addSubnet(network, prefix, 'ipv6');
 }

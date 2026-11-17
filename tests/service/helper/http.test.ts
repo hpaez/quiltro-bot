@@ -190,6 +190,23 @@ describe('http.getBuffer', () => {
     );
   });
 
+  it('[ERROR] refuses a file that says it is bigger than 16 MB without reading it', async () => {
+    const body = new ReadableStream<Uint8Array>({
+      pull: () => {
+        throw new Error('the body should not be read');
+      },
+    });
+    fetchMock.mockResolvedValue(
+      new Response(body, {
+        headers: { 'content-length': String(16 * 1024 * 1024 + 1) },
+      }),
+    );
+
+    await expect(http.getBuffer('https://x.test/big.png')).rejects.toThrow(
+      /too big/,
+    );
+  });
+
   it('[SUCCESS] downloads the file', async () => {
     fetchMock.mockResolvedValue(new Response(new Uint8Array([1, 2, 3])));
 

@@ -15,7 +15,6 @@ lavalink:
       youtube: false
       soundcloud: true
       bandcamp: true
-      # Off: with it, /play could make Lavalink open any address (SSRF).
       http: false
     playerUpdateInterval: 5
     youtubeSearchEnabled: true

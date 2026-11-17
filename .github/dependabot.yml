@@ -18,11 +18,23 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: '08:00'
       timezone: America/Santiago
     groups:
       actions:
         patterns: ['*']
 
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+      time: '08:00'
+      timezone: America/Santiago
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+      time: '08:00'
+      timezone: America/Santiago

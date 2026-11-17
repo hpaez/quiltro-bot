@@ -8,6 +8,11 @@ on:
       - '.github/dependabot.yml'
       - '.vscode/**'
       - 'tests/**'
+      - '.github/workflows/quality-checks.yml'
+      - '.prettierrc'
+      - '.prettierignore'
+      - '.editorconfig'
+      - 'eslint.config.mjs'
   workflow_dispatch:
 
 concurrency:
@@ -18,35 +23,33 @@ env:
   IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
-  checks:
-    name: Quality checks
-    permissions:
-      contents: read
-    uses: ./.github/workflows/quality-checks.yml
-
-  build:
-    needs: checks
+  deploy:
+    name: Build and deploy
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: write
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      APP_DIR: /opt/apps/jarvis-bot
+      SSH_OPTS: -o BatchMode=yes -o StrictHostKeyChecking=yes
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Set up Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
 
       - name: Log in to GHCR
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
         with:
           context: .
           platforms: linux/amd64
@@ -56,21 +59,6 @@ jobs:
             ${{ env.IMAGE }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      packages: read
-    env:
-      VPS_HOST: ${{ secrets.VPS_HOST }}
-      APP_DIR: /opt/apps/jarvis-bot
-      SSH_OPTS: -o BatchMode=yes -o StrictHostKeyChecking=yes
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
 
       - name: Configure SSH
         env:
@@ -107,6 +95,12 @@ jobs:
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
           AI_DAILY_LIMIT: ${{ secrets.AI_DAILY_LIMIT }}
         run: |
+          for name in DISCORD_TOKEN DISCORD_CLIENT_ID HENRIKDEV_API_KEY GIPHY_API_KEY LAVALINK_PASSWORD SPOTIFY_CLIENT_ID SPOTIFY_CLIENT_SECRET YOUTUBE_REFRESH_TOKEN GEMINI_API_KEY GEMINI_MODEL AI_DAILY_LIMIT BATTLENET_CLIENT_ID BATTLENET_CLIENT_SECRET FACEIT_API_KEY LEETIFY_API_KEY; do
+            if [[ "${!name}" == *$'\n'* || "${!name}" == *$'\r'* ]]; then
+              echo "The secret $name has a line break; fix it in GitHub."
+              exit 1
+            fi
+          done
           printf 'DISCORD_TOKEN=%s\nDISCORD_CLIENT_ID=%s\nHENRIKDEV_API_KEY=%s\nGIPHY_API_KEY=%s\nLAVALINK_PASSWORD=%s\nSPOTIFY_CLIENT_ID=%s\nSPOTIFY_CLIENT_SECRET=%s\nYOUTUBE_REFRESH_TOKEN=%s\nGEMINI_API_KEY=%s\nGEMINI_MODEL=%s\nAI_DAILY_LIMIT=%s\nBATTLENET_CLIENT_ID=%s\nBATTLENET_CLIENT_SECRET=%s\nFACEIT_API_KEY=%s\nLEETIFY_API_KEY=%s\n' \
             "$DISCORD_TOKEN" "$DISCORD_CLIENT_ID" "$HENRIKDEV_API_KEY" "$GIPHY_API_KEY" \
             "$LAVALINK_PASSWORD" "$SPOTIFY_CLIENT_ID" "$SPOTIFY_CLIENT_SECRET" "$YOUTUBE_REFRESH_TOKEN" \
@@ -131,6 +125,7 @@ jobs:
           docker logout ghcr.io
           docker volume create jarvis-bot_jarvis-data >/dev/null
           docker compose run -T --rm --no-deps --user root --entrypoint chown lavalink -R lavalink:lavalink /opt/Lavalink/plugins </dev/null
+          docker compose run -T --rm --no-deps --user root --entrypoint chown bot -R node:node /app/data </dev/null
           if ! docker compose up -d --remove-orphans --wait --wait-timeout 120; then
             docker compose ps
             docker compose logs --tail 50

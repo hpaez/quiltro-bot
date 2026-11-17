@@ -21,7 +21,7 @@ services:
 
   lavalink:
     container_name: jarvis-bot-lavalink
-    image: ghcr.io/lavalink-devs/lavalink:4
+    image: ghcr.io/lavalink-devs/lavalink:4.2.2
     restart: unless-stopped
     environment:
       _JAVA_OPTIONS: -Xmx512m
