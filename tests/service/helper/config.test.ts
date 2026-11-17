@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import type * as Fs from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
 import { parseConfig } from '../../../service/helper/config';
 
 const required = { DISCORD_TOKEN: 'secret-token', DISCORD_CLIENT_ID: '123' };
@@ -104,5 +105,21 @@ describe('parseConfig', () => {
       parseConfig({ ...required, GIPHY_API_KEY: '<not a placeholder>' })
         .GIPHY_API_KEY,
     ).toBe('<not a placeholder>');
+  });
+});
+
+describe('config', () => {
+  it('[SUCCESS] loads the .env file when there is one', async () => {
+    vi.resetModules();
+    vi.doMock('node:fs', async importOriginal => ({
+      ...(await importOriginal<typeof Fs>()),
+      existsSync: () => true,
+    }));
+    const load = vi.spyOn(process, 'loadEnvFile').mockReturnValue(undefined);
+
+    await import('../../../service/helper/config.js');
+
+    expect(load).toHaveBeenCalledOnce();
+    vi.doUnmock('node:fs');
   });
 });

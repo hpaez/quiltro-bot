@@ -112,6 +112,24 @@ describe('handleInteraction', () => {
     );
   });
 
+  it('[ERROR] adds a gif to the message of a command that does not exist', async () => {
+    vi.mocked(getOptionalGif).mockResolvedValue(
+      'https://gif.test/confused.gif',
+    );
+    const { interaction, reply } = fakeCommandInteraction({
+      commandName: 'does-not-exist',
+    });
+
+    await handleInteraction(interaction);
+
+    const [[sent]] = reply.mock.calls as unknown as [
+      [{ embeds: { toJSON: () => { image?: { url: string } } }[] }],
+    ];
+    expect(sent.embeds[0]?.toJSON().image?.url).toBe(
+      'https://gif.test/confused.gif',
+    );
+  });
+
   describe('when the command fails', () => {
     it('[ERROR] shows the message of a UserError and does not log it as a bug', async () => {
       vi.mocked(getErrorGif).mockResolvedValue('https://gif.test/a.gif');

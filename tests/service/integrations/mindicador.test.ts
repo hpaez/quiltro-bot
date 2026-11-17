@@ -77,6 +77,12 @@ describe('getIndicators', () => {
     });
   });
 
+  it('[SUCCESS] names an indicator by its code when the API sends no name', async () => {
+    answerWith({ ...validBody, uf: { fecha: date, valor: 39500.12 } });
+
+    expect((await getIndicators()).uf.name).toBe('uf');
+  });
+
   it('[SUCCESS] asks the API once for several calls', async () => {
     const request = answerWith(validBody);
 

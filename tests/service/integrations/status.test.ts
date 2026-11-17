@@ -69,6 +69,18 @@ describe('parseStatuspage', () => {
     ]);
   });
 
+  it('[SUCCESS] reads no components, incidents or maintenances when they are not lists', () => {
+    expect(
+      parseStatuspage(
+        summary({
+          components: 'nope',
+          incidents: null,
+          scheduled_maintenances: {},
+        }),
+      ),
+    ).toMatchObject({ components: [], incidents: [] });
+  });
+
   it('[SUCCESS] reads the incidents with their newest update', () => {
     const report = parseStatuspage(
       summary({

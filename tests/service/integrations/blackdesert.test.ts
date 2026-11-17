@@ -195,6 +195,22 @@ describe('getProfileDetails', () => {
     });
   });
 
+  it('[SUCCESS] reads the main character without pictures when the page has none', async () => {
+    serve({
+      '/Adventure/Profile': profilePage()
+        .replace('<img src="/es-MX/img/main.png">', '')
+        .replace('<img src="/es-MX/img/icon.svg">', ''),
+    });
+
+    const details = await getProfileDetails(url);
+
+    expect(details?.mainCharacter).toMatchObject({
+      characterName: 'MainChar',
+      classImage: undefined,
+      classIcon: undefined,
+    });
+  });
+
   it('[SUCCESS] has no main character when the page marks none', async () => {
     serve({ '/Adventure/Profile': profilePage({ noMain: '1' }) });
 

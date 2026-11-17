@@ -22,6 +22,7 @@ function parseOffer(raw: unknown): Offer | undefined {
   }
 
   const { name, store, currency, condition, external_url: url } = raw;
+  const storeId = numberOf(store);
   const offerPrice = Number(
     stringOf(dig(raw, 'active_registry', 'offer_price')),
   );
@@ -33,7 +34,7 @@ function parseOffer(raw: unknown): Offer | undefined {
     typeof name !== 'string' ||
     typeof url !== 'string' ||
     !url.startsWith('https://') ||
-    numberOf(store) === undefined ||
+    storeId === undefined ||
     currency !== CLP_CURRENCY ||
     condition !== NEW_CONDITION ||
     !(offerPrice > 0)
@@ -43,7 +44,7 @@ function parseOffer(raw: unknown): Offer | undefined {
 
   return {
     name,
-    storeId: numberOf(store) ?? 0,
+    storeId,
     offerPrice,
     normalPrice: normalPrice > 0 ? normalPrice : offerPrice,
     url,

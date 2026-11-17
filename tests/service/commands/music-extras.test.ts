@@ -211,4 +211,19 @@ describe('/music setup', () => {
     expect(setSponsorBlock).toHaveBeenCalledWith(expect.anything(), true);
     expect(repliedWith(editReply)).toContain('todos controlan');
   });
+
+  it('[SUCCESS] leaves the DJ role as it is when no role is given', async () => {
+    vi.mocked(updateMusicSettings).mockReturnValue(settings);
+    const { done } = run('setup', {
+      canManage: true,
+      booleans: { 'vote-skip': false },
+    });
+
+    await done();
+
+    expect(updateMusicSettings).toHaveBeenCalledWith('guild-1', {
+      djRoleId: undefined,
+      voteSkip: false,
+    });
+  });
 });

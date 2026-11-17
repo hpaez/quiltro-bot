@@ -49,6 +49,14 @@ describe('getCrypto', () => {
     expect(fields).toEqual([]);
   });
 
+  it('[ERROR] leaves out the change of the day when CoinMarketCap does not send it', async () => {
+    vi.mocked(findCoin).mockResolvedValue({ ...bitcoin, change24h: undefined });
+
+    const { description } = await getCrypto('btc');
+
+    expect(description).not.toContain('en 24 horas');
+  });
+
   it('[ERROR] still answers in dollars when the exchange rate is not available', async () => {
     vi.mocked(getQuote).mockRejectedValue(new Error('Yahoo is down'));
 

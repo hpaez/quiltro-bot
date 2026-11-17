@@ -62,11 +62,9 @@ function attributeOf(
   const attributes = Array.isArray(element.customAttributes)
     ? element.customAttributes.filter(isRecord)
     : [];
-  const value = stringOf(
+  return stringOf(
     attributes.find(attribute => attribute.key === key)?.value,
   )?.trim();
-
-  return value === '' ? undefined : value;
 }
 
 /**

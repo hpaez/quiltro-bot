@@ -31,6 +31,7 @@ function parseCoin(raw: unknown): Coin | undefined {
   }
 
   const price = numberOf(usd.price);
+  const marketRank = numberOf(rank);
   const updatedAt = usd.last_updated;
   if (
     typeof name !== 'string' ||
@@ -39,7 +40,7 @@ function parseCoin(raw: unknown): Coin | undefined {
     typeof updatedAt !== 'string' ||
     active !== 1 ||
     price === undefined ||
-    numberOf(rank) === undefined
+    marketRank === undefined
   ) {
     return undefined;
   }
@@ -48,7 +49,7 @@ function parseCoin(raw: unknown): Coin | undefined {
     name,
     symbol,
     slug,
-    rank: numberOf(rank) ?? 0,
+    rank: marketRank,
     price,
     change1h: numberOf(usd.percent_change_1h),
     change24h: numberOf(usd.percent_change_24h),

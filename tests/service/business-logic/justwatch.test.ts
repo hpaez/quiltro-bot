@@ -209,4 +209,56 @@ describe('getMovieStreaming', () => {
       },
     ]);
   });
+
+  it('[SUCCESS] writes several seasons in the plural and a runtime of whole hours', async () => {
+    vi.mocked(searchTitles).mockResolvedValue([
+      movie({ kind: TitleKind.Series, seasons: 3, runtimeMinutes: 120 }),
+    ]);
+
+    const data = await getMovieStreaming('x');
+
+    expect(field(data, 'Tipo')).toBe('📺 Serie · 3 temporadas');
+    expect(field(data, 'Duración')).toBe('2 h por episodio');
+  });
+
+  it('[SUCCESS] shows the Rotten Tomatoes score without the seal when it is not Certified Fresh', async () => {
+    vi.mocked(searchTitles).mockResolvedValue([
+      movie({ certifiedFresh: false }),
+    ]);
+
+    const data = await getMovieStreaming('x');
+
+    expect(field(data, 'Rotten Tomatoes')).toBe('🍅 **86%**');
+  });
+
+  it('[SUCCESS] keeps the cheaper offer of a platform over a pricier one or ones without price', async () => {
+    vi.mocked(searchTitles).mockResolvedValue([
+      movie({
+        offers: [
+          offer({ type: 'RENT', platform: 'Amazon Video', url: 'https://a0' }),
+          offer({
+            type: 'RENT',
+            platform: 'Amazon Video',
+            url: 'https://a',
+            price: '1.990 CLP',
+            priceValue: 1990,
+          }),
+          offer({
+            type: 'RENT',
+            platform: 'Amazon Video',
+            url: 'https://a2',
+            price: '2.990 CLP',
+            priceValue: 2990,
+          }),
+          offer({ type: 'RENT', platform: 'Amazon Video', url: 'https://a3' }),
+        ],
+      }),
+    ]);
+
+    const data = await getMovieStreaming('x');
+
+    expect(field(data, '🎟️ Arriendo')).toBe(
+      '[Amazon Video](https://a) · 1.990 CLP',
+    );
+  });
 });

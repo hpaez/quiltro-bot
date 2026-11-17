@@ -348,4 +348,8 @@ describe('premierColor', () => {
     expect(premierColor(26_000)).toBe(0xeb4b4b);
     expect(premierColor(31_000)).toBe(0xffd700);
   });
+
+  it('[SUCCESS] uses the grey of the lowest band for a rating below zero', () => {
+    expect(premierColor(-1)).toBe(0xb0c3d9);
+  });
 });

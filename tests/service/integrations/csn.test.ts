@@ -124,6 +124,15 @@ describe('completeFromReport', () => {
     ).toThrow('report without coordinates');
   });
 
+  it('[ERROR] fails when the report has no coordinate rows, skipping the title rows', () => {
+    expect(() =>
+      completeFromReport(
+        listed,
+        '<table class="informe"><tr><td>Informe</td></tr><tr><td>Magnitud</td><td>3.1 Ml</td></tr></table>',
+      ),
+    ).toThrow('report without coordinates');
+  });
+
   it('[SUCCESS] adds the coordinates, the UTC time and the kind of magnitude', () => {
     const complete = completeFromReport(
       listed,

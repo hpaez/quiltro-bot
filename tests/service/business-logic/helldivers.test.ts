@@ -112,6 +112,18 @@ describe('getHelldiversStatus', () => {
     expect(orders[0]?.objectives).toBe('⬜ Eliminar 100 enemigos (1 / 100)');
   });
 
+  it('[ERROR] still describes an eradication that says neither the goal nor the faction', async () => {
+    war([
+      order({
+        tasks: [{ type: 3, values: [], valueTypes: [], progress: 1 }],
+      }),
+    ]);
+
+    const { orders } = await getHelldiversStatus();
+
+    expect(orders[0]?.objectives).toBe('⬜ Eliminar 0 enemigos (1 / 0)');
+  });
+
   it('[SUCCESS] shows the players, the banner and the end of each order', async () => {
     war([order()]);
 

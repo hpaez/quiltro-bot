@@ -41,6 +41,19 @@ describe('http.get', () => {
     expect(error.body).toHaveLength(300);
   });
 
+  it('[ERROR] throws an HttpError with an empty body when the body of the error cannot be read', async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 502,
+      text: () => Promise.reject(new Error('stream broken')),
+    } as unknown as Response);
+
+    await expect(http.get('https://x.test')).rejects.toMatchObject({
+      status: 502,
+      body: '',
+    });
+  });
+
   it('[SUCCESS] parses a JSON answer', async () => {
     fetchMock.mockResolvedValue(Response.json({ ok: true }));
 
@@ -205,6 +218,12 @@ describe('http.getBuffer', () => {
     await expect(http.getBuffer('https://x.test/big.png')).rejects.toThrow(
       /too big/,
     );
+  });
+
+  it('[SUCCESS] gives an empty file when the answer has no body', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 200 }));
+
+    expect(await http.getBuffer('https://x.test/empty.png')).toHaveLength(0);
   });
 
   it('[SUCCESS] downloads the file', async () => {

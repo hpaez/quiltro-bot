@@ -351,6 +351,25 @@ describe('getBattlefieldServers', () => {
       ].join('\n\n'),
     });
   });
+
+  it('[SUCCESS] leaves out the region of a server that has none', async () => {
+    vi.mocked(fetchServers).mockResolvedValue([
+      {
+        name: 'Nowhere',
+        players: 10,
+        maxPlayers: 64,
+        queue: 0,
+        map: 'Fao',
+        mode: 'Rush',
+      },
+    ]);
+
+    const result = await getBattlefieldServers(BattlefieldGame.Bf1, 'x');
+
+    expect(result.description).toBe(
+      '**Nowhere**\n👥 10/64 · 🗺️ Fao · 🎮 Asalto',
+    );
+  });
 });
 
 describe('getBattlefieldGameStatus', () => {

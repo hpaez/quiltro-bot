@@ -102,6 +102,19 @@ describe('getServiceStatus', () => {
     ]);
   });
 
+  it('[SUCCESS] lists an incident without update on a single line', async () => {
+    answerWith(
+      report({
+        health: ServiceHealth.Degraded,
+        incidents: [{ name: 'Slow responses' }],
+      }),
+    );
+
+    const { details } = await getServiceStatus('github');
+
+    expect(details).toEqual(['⚠️ Slow responses']);
+  });
+
   it('[SUCCESS] shortens an update that is too long', async () => {
     answerWith(
       report({

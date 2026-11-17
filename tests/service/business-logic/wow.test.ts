@@ -217,6 +217,33 @@ describe('getWowProfile', () => {
     });
   });
 
+  it('[SUCCESS] lists the current raids with the most bosses first', async () => {
+    vi.mocked(getRaidInfo).mockResolvedValue(
+      new Map([
+        ['sporefall', { name: 'Sporefall', endsAt: '2099-01-01T00:00:00Z' }],
+        [
+          'the-venomous-abyss',
+          { name: 'The Venomous Abyss', endsAt: '2099-01-01T00:00:00Z' },
+        ],
+        ['tier-mn-1', { name: 'MN Tier 1', endsAt: '2099-01-01T00:00:00Z' }],
+      ]),
+    );
+
+    const profile = await getWowProfile(retail);
+
+    expect(profile.fields.at(-1)?.value).toBe(
+      'MN Tier 1: **8/9 M**\nThe Venomous Abyss: **8/8 M**\nSporefall: **1/1 M**',
+    );
+  });
+
+  it('[SUCCESS] sends the name as it was typed when it has no letters to split', async () => {
+    await getWowProfile({ ...retail, character: ' - ' });
+
+    expect(getWowCharacter).toHaveBeenCalledWith(
+      expect.objectContaining({ name: ' - ' }) as unknown,
+    );
+  });
+
   it('[SUCCESS] builds the realm slug when the list does not have it or cannot be read', async () => {
     vi.mocked(getWowRealms).mockRejectedValue(new UpstreamError('caído'));
 
