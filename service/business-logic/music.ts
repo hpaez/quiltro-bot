@@ -49,6 +49,20 @@ const SUGGESTION_TTL_MS = 60_000;
 const MAX_CHOICE_LENGTH = 100;
 const MS_PER_MINUTE = 60_000;
 const LINK_PATTERN = /^https?:\/\//i;
+/**
+ * Sites whose links can be played. Any other link is refused before it reaches
+ * Lavalink, which would otherwise open it from the server (SSRF).
+ */
+const ALLOWED_LINK_HOSTS: readonly string[] = [
+  'youtube.com',
+  'youtu.be',
+  'spotify.com',
+  'spotify.link',
+  'soundcloud.com',
+  'bandcamp.com',
+];
+const UNSUPPORTED_LINK =
+  '🔗 Solo puedo reproducir links de YouTube, Spotify, SoundCloud o Bandcamp. Para otra cosa escribe el nombre de la canción.';
 const SOURCE_BLOCKED_PATTERN = /sign in|not a bot|login/i;
 const LIST_PAGE_SIZE = 100;
 const SPOTIFY_ID = /^[A-Za-z0-9]{22}$/;
@@ -173,6 +187,24 @@ function pickNode(manager: ReturnType<typeof getLavalink>): LavalinkNode {
   }
 
   return node;
+}
+
+/**
+ * Tells whether a link points to one of the sites that can be played.
+ *
+ * @param query - A text that starts with `http://` or `https://`.
+ * @returns `true` when its host is one of {@link ALLOWED_LINK_HOSTS} or a subdomain of one.
+ */
+export function isAllowedLink(query: string): boolean {
+  let host: string;
+  try {
+    host = new URL(query.trim()).hostname.toLowerCase().replace(/\.$/, '');
+  } catch {
+    return false;
+  }
+  return ALLOWED_LINK_HOSTS.some(
+    allowed => host === allowed || host.endsWith(`.${allowed}`),
+  );
 }
 
 /**
@@ -402,8 +434,12 @@ async function youtubeVideo(
  * @returns The songs, and the name of the playlist when it is one.
  * @throws {NotFoundError} When nothing matches.
  * @throws {UpstreamError} When the source refuses or fails.
+ * @throws {UserError} When it is a link of a site that cannot be played.
  */
 async function findTracks(query: string, userId: string): Promise<FoundTracks> {
+  if (LINK_PATTERN.test(query) && !isAllowedLink(query)) {
+    throw new UserError(UNSUPPORTED_LINK);
+  }
   const node = pickNode(getLavalink());
   const link = readLink(query);
 
@@ -878,7 +914,7 @@ export async function searchSuggestions(
   }
 
   if (LINK_PATTERN.test(query)) {
-    return query.length <= MAX_CHOICE_LENGTH
+    return query.length <= MAX_CHOICE_LENGTH && isAllowedLink(query)
       ? [{ name: query, value: query }]
       : [];
   }

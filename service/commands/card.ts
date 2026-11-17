@@ -20,6 +20,8 @@ const PROVIDER_OPTION = 'provider';
 const BANKS: readonly string[] = Object.values(ChileanBank);
 const PROVIDERS: readonly string[] = Object.values(TestCardProvider);
 
+export const ephemeral = true;
+
 export const data = new SlashCommandBuilder()
   .setName('card')
   .setDescription(
@@ -37,7 +39,8 @@ export const data = new SlashCommandBuilder()
           .setDescription('The first 6 to 8 digits (never the whole number)')
           .setRequired(true)
           .setMinLength(6)
-          .setMaxLength(23),
+          // 8 digits and a space or dash: a whole card number does not fit.
+          .setMaxLength(9),
       ),
   )
   .addSubcommand(subcommand =>
