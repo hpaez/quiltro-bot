@@ -6,7 +6,7 @@ import type { AiAnswer, AiRequest } from './types/ai.types';
 
 export const MAX_QUESTION = 1000;
 export const COOLDOWN_MS = 10_000;
-export const MAX_ANSWER = 1700;
+export const MAX_ANSWER = 3800;
 
 const lastQuestion = new Map<string, number>();
 
@@ -62,14 +62,14 @@ export async function askAi(request: AiRequest): Promise<AiAnswer> {
   }
   lastQuestion.set(request.userId, request.now);
 
-  const answer = await askGemini(question);
+  const { text, truncated } = await askGemini(question);
   const used = store.addAiUse(request.userId, day);
+  const tooLong = text.length > MAX_ANSWER;
 
   return {
-    answer:
-      answer.length > MAX_ANSWER
-        ? `${answer.slice(0, MAX_ANSWER - 1).trimEnd()}…`
-        : answer,
+    question,
+    answer: tooLong ? `${text.slice(0, MAX_ANSWER - 1).trimEnd()}…` : text,
+    truncated: truncated || tooLong,
     used,
     limit,
   };

@@ -24,7 +24,10 @@ beforeEach(() => {
   clearCooldowns();
   config.GEMINI_API_KEY = 'key';
   config.AI_DAILY_LIMIT = 3;
-  vi.mocked(askGemini).mockResolvedValue('Una respuesta');
+  vi.mocked(askGemini).mockResolvedValue({
+    text: 'Una respuesta',
+    truncated: false,
+  });
 });
 
 afterEach(() => {
@@ -91,16 +94,35 @@ describe('askAi', () => {
     const result = await ask();
 
     expect(askGemini).toHaveBeenCalledWith('¿Qué es un byte?');
-    expect(result).toEqual({ answer: 'Una respuesta', used: 1, limit: 3 });
+    expect(result).toEqual({
+      question: '¿Qué es un byte?',
+      answer: 'Una respuesta',
+      truncated: false,
+      used: 1,
+      limit: 3,
+    });
   });
 
   it('[SUCCESS] cuts an answer that is too long', async () => {
-    vi.mocked(askGemini).mockResolvedValue('a'.repeat(MAX_ANSWER + 500));
+    vi.mocked(askGemini).mockResolvedValue({
+      text: 'a'.repeat(MAX_ANSWER + 500),
+      truncated: false,
+    });
 
-    const { answer } = await ask();
+    const { answer, truncated } = await ask();
 
     expect(answer).toHaveLength(MAX_ANSWER);
     expect(answer.endsWith('…')).toBe(true);
+    expect(truncated).toBe(true);
+  });
+
+  it('[SUCCESS] says the answer is incomplete when Gemini cut it', async () => {
+    vi.mocked(askGemini).mockResolvedValue({
+      text: '1. **18',
+      truncated: true,
+    });
+
+    await expect(ask()).resolves.toMatchObject({ truncated: true });
   });
 
   it('[SUCCESS] lets other people ask while one waits', async () => {
