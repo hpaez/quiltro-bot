@@ -49,10 +49,6 @@ const SUGGESTION_TTL_MS = 60_000;
 const MAX_CHOICE_LENGTH = 100;
 const MS_PER_MINUTE = 60_000;
 const LINK_PATTERN = /^https?:\/\//i;
-/**
- * Sites whose links can be played. Any other link is refused before it reaches
- * Lavalink, which would otherwise open it from the server (SSRF).
- */
 const ALLOWED_LINK_HOSTS: readonly string[] = [
   'youtube.com',
   'youtu.be',
