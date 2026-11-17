@@ -11,7 +11,6 @@ const client = new Client({
     GatewayIntentBits.DirectMessages,
     GatewayIntentBits.GuildVoiceStates,
   ],
-  // No message of the bot pings anyone unless it says so: replies repeat what users typed.
   allowedMentions: { parse: [] },
 });
 

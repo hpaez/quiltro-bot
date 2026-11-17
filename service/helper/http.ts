@@ -112,6 +112,56 @@ const DOWNLOAD_TIMEOUT_MS = 20_000;
 const MAX_DOWNLOAD_BYTES = 16 * 1024 * 1024;
 
 /**
+ * Reads the rest of a body, giving up as soon as it goes over the limit.
+ *
+ * @param reader - Reader of the body.
+ * @param chunks - What was read so far.
+ * @param size - Bytes read so far.
+ * @returns Every chunk of the body.
+ * @throws {Error} When the body is bigger than the limit.
+ */
+async function readChunks(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  chunks: Uint8Array[],
+  size: number,
+): Promise<Uint8Array[]> {
+  const { done, value } = await reader.read();
+  if (done) {
+    return chunks;
+  }
+
+  const total = size + value.byteLength;
+  if (total > MAX_DOWNLOAD_BYTES) {
+    await reader.cancel();
+    throw new Error(`File too big (more than ${MAX_DOWNLOAD_BYTES} bytes)`);
+  }
+  chunks.push(value);
+  return readChunks(reader, chunks, total);
+}
+
+/**
+ * Reads a response body, giving up as soon as it goes over the limit, so a huge
+ * file never ends up whole in memory.
+ *
+ * @param response - The response to read.
+ * @returns The body.
+ * @throws {Error} When the body is bigger than the limit.
+ */
+async function readLimited(response: Response): Promise<Buffer> {
+  const declared = Number(response.headers.get('content-length'));
+  if (declared > MAX_DOWNLOAD_BYTES) {
+    await response.body?.cancel();
+    throw new Error(`File too big (${declared} bytes)`);
+  }
+  if (!response.body) {
+    return Buffer.alloc(0);
+  }
+
+  const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+  return Buffer.concat(await readChunks(reader, [], 0));
+}
+
+/**
  * Downloads a file as it is (an image, for instance).
  *
  * @param url - Address of the file.
@@ -129,11 +179,7 @@ async function getBuffer(url: string): Promise<Buffer> {
     throw new HttpError(response.status);
   }
 
-  const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.length > MAX_DOWNLOAD_BYTES) {
-    throw new Error(`File too big (${bytes.length} bytes)`);
-  }
-  return bytes;
+  return readLimited(response);
 }
 
 /**

@@ -15,7 +15,9 @@ RUN npm ci
 
 # Copy and build the source code
 COPY . .
-RUN npm run build
+RUN npm run build && \
+  npm prune --omit=dev && \
+  npm cache clean --force
 
 
 
@@ -29,12 +31,13 @@ WORKDIR /app
 COPY --from=builder /app/dist ./dist
 # Territory emblems that become emojis of the bot
 COPY --from=builder /app/assets ./assets
+COPY --from=builder /app/node_modules ./node_modules
 COPY package*.json ./
 
-# Install only production dependencies
-RUN npm ci --omit=dev && \
-  npm cache clean --force && \
-  rm -rf /root/.npm /tmp/*
+RUN mkdir -p /app/data && \
+  chown node:node /app/data
+
+USER node
 
 # The bot has no HTTP server: it writes a heartbeat file (service/helper/health.ts)
 # every 30 s while it is connected to Discord. The container is unhealthy when the
