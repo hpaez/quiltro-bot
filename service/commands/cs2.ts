@@ -6,6 +6,7 @@ import { Cs2Site, Cs2Source } from '../business-logic/types/cs2.types';
 import { getApplicationEmoji } from '../helper/application-emoji';
 import { orNothing } from '../helper/optional';
 import { buildCs2Embed } from './embeds/cs2';
+import type { SiteIcon } from './types/cs2.types';
 import type { LinkButton } from './types/link-row.types';
 import { buildLinkRow } from './shared/link-row';
 
@@ -13,8 +14,7 @@ const SOURCE_OPTION = 'source';
 const PLAYER_OPTION = 'player';
 const SITE_EMOJI_TIMEOUT_MS = 5_000;
 
-/** Icon of each website, made once into an emoji of the bot. */
-const SITE_ICONS: Record<Cs2Site, { name: string; url: string }> = {
+const SITE_ICONS: Record<Cs2Site, SiteIcon> = {
   [Cs2Site.Faceit]: {
     name: 'site_faceit',
     url: 'https://www.google.com/s2/favicons?domain=faceit.com&sz=128',
