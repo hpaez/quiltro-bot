@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { config } from '../../../service/helper/config';
 import { UpstreamError, UserError } from '../../../service/helper/errors';
-import { askGemini } from '../../../service/integrations/gemini';
+import {
+  askGemini,
+  thinkingConfigFor,
+} from '../../../service/integrations/gemini';
 
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -80,7 +83,10 @@ describe('askGemini', () => {
     const fetchMock = vi.fn(() => Promise.resolve(answer(200, reply('Hola!'))));
     vi.stubGlobal('fetch', fetchMock);
 
-    await expect(askGemini('¿Qué tal?')).resolves.toBe('Hola!');
+    await expect(askGemini('¿Qué tal?')).resolves.toEqual({
+      text: 'Hola!',
+      truncated: false,
+    });
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as FetchCall;
     expect(url).toBe(
@@ -90,7 +96,10 @@ describe('askGemini', () => {
     expect(init.headers['x-goog-api-key']).toBe('secret-key');
     expect(JSON.parse(init.body)).toMatchObject({
       contents: [{ role: 'user', parts: [{ text: '¿Qué tal?' }] }],
-      generationConfig: { maxOutputTokens: 600 },
+      generationConfig: {
+        maxOutputTokens: 4096,
+        thinkingConfig: { thinkingLevel: 'low' },
+      },
     });
   });
 
@@ -117,7 +126,33 @@ describe('askGemini', () => {
       ),
     );
 
-    await expect(askGemini('x')).resolves.toBe('Uno dos');
+    await expect(askGemini('x')).resolves.toEqual({
+      text: 'Uno dos',
+      truncated: false,
+    });
+  });
+
+  it('[SUCCESS] says the answer is incomplete when the model reached the token limit', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          answer(200, {
+            candidates: [
+              {
+                content: { parts: [{ text: '1. **18' }] },
+                finishReason: 'MAX_TOKENS',
+              },
+            ],
+          }),
+        ),
+      ),
+    );
+
+    await expect(askGemini('x')).resolves.toEqual({
+      text: '1. **18',
+      truncated: true,
+    });
   });
 
   it('[SUCCESS] works when the key is missing by sending an empty one that Google refuses', async () => {
@@ -128,5 +163,28 @@ describe('askGemini', () => {
     await expect(askGemini('x')).rejects.toBeInstanceOf(UpstreamError);
     const [, init] = fetchMock.mock.calls[0] as unknown as FetchCall;
     expect(init.headers['x-goog-api-key']).toBe('');
+  });
+});
+
+describe('thinkingConfigFor', () => {
+  it.each(['gemini-1.5-flash', 'gemini-2.0-flash'])(
+    '[SUCCESS] sends no thinking settings to %s, which does not think',
+    model => {
+      expect(thinkingConfigFor(model)).toBeUndefined();
+    },
+  );
+
+  it('[SUCCESS] turns thinking off in Gemini 2.5, which takes a budget', () => {
+    expect(thinkingConfigFor('gemini-2.5-flash')).toEqual({
+      thinkingBudget: 0,
+    });
+  });
+
+  it.each([
+    'gemini-flash-latest',
+    'gemini-3-flash-preview',
+    'gemini-3.8-flash',
+  ])('[SUCCESS] asks %s to think little, so the answer has room', model => {
+    expect(thinkingConfigFor(model)).toEqual({ thinkingLevel: 'low' });
   });
 });

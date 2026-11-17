@@ -20,9 +20,11 @@ describe('/ask', () => {
     expect(editReply).not.toHaveBeenCalled();
   });
 
-  it('[SUCCESS] answers with the notice that it is an AI, and never pings anybody', async () => {
+  it('[SUCCESS] answers with an embed of Gemini, and never pings anybody', async () => {
     vi.mocked(askAi).mockResolvedValue({
+      question: '¿Qué es un byte?',
       answer: 'Un byte son 8 bits.',
+      truncated: false,
       used: 2,
       limit: 20,
     });
@@ -39,12 +41,14 @@ describe('/ask', () => {
       now: expect.any(Number) as unknown,
     });
     const reply = firstReply(editReply) as {
-      content: string;
+      embeds: { toJSON: () => Record<string, unknown> }[];
       allowedMentions: unknown;
     };
-    expect(reply.content).toContain('Un byte son 8 bits.');
-    expect(reply.content).toContain('puede usarse para mejorar sus productos');
-    expect(reply.content).toContain('2/20');
+    expect(reply.embeds[0]?.toJSON()).toMatchObject({
+      title: '❓ ¿Qué es un byte?',
+      description: 'Un byte son 8 bits.',
+      footer: { text: expect.stringContaining('2/20') as unknown },
+    });
     expect(reply.allowedMentions).toEqual({ parse: [] });
   });
 });

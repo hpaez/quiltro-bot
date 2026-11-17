@@ -1,6 +1,7 @@
 import type { ChatInputCommandInteraction } from 'discord.js';
 import { SlashCommandBuilder } from 'discord.js';
 import { askAi, MAX_QUESTION } from '../business-logic/ai';
+import { buildAiEmbed } from './embeds/ai';
 
 const QUESTION_OPTION = 'question';
 
@@ -22,17 +23,14 @@ export const data = new SlashCommandBuilder()
  * @returns The edited reply.
  */
 export async function execute(interaction: ChatInputCommandInteraction) {
-  const { answer, used, limit } = await askAi({
+  const answer = await askAi({
     userId: interaction.user.id,
     question: interaction.options.getString(QUESTION_OPTION, true),
     now: Date.now(),
   });
 
   return interaction.editReply({
-    content:
-      `${answer}\n\n-# 🤖 Respuesta de IA (Gemini): puede equivocarse. ` +
-      `Tu pregunta se envía a Google y, en el plan gratuito, puede usarse para mejorar sus productos. ` +
-      `Preguntas de hoy: ${used}/${limit}.`,
+    embeds: [buildAiEmbed(answer)],
     allowedMentions: { parse: [] },
   });
 }
