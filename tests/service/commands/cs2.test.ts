@@ -1,12 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getCs2Profile } from '../../../service/business-logic/cs2';
 import type { Cs2EmbedData } from '../../../service/business-logic/types/cs2.types';
-import { Cs2Source } from '../../../service/business-logic/types/cs2.types';
+import {
+  Cs2Site,
+  Cs2Source,
+} from '../../../service/business-logic/types/cs2.types';
 import * as command from '../../../service/commands/cs2';
 import { buildCs2Embed } from '../../../service/commands/embeds/cs2';
+import { getApplicationEmoji } from '../../../service/helper/application-emoji';
 import { fakeOptionsInteraction } from '../../support/discord';
 
 vi.mock('../../../service/business-logic/cs2');
+vi.mock('../../../service/helper/application-emoji');
+
+interface Reply {
+  embeds: unknown[];
+  components: { toJSON: () => { components: Record<string, unknown>[] } }[];
+}
 
 const profile: Cs2EmbedData = {
   game: 'Counter-Strike 2 · FACEIT',
@@ -17,7 +27,14 @@ const profile: Cs2EmbedData = {
   thumbnail: 'https://faceit/avatar.jpg',
   fields: [{ name: '🔫 K/D', value: '1,12', inline: true }],
   source: 'Datos de FACEIT',
-  links: [{ emoji: '🟧', label: 'FACEIT', url: 'https://faceit/x' }],
+  links: [
+    {
+      site: Cs2Site.Faceit,
+      emoji: '🟧',
+      label: 'Ver en FACEIT',
+      url: 'https://faceit/x',
+    },
+  ],
 };
 
 beforeEach(() => {
@@ -47,7 +64,52 @@ describe('/cs2 command', () => {
       ['source', true],
       ['player', true],
     ]);
-    expect(options[0]?.choices).toHaveLength(2);
+    expect(options[0]?.choices).toEqual([
+      { name: 'Premier', value: Cs2Source.Premier },
+      { name: 'FACEIT', value: Cs2Source.Faceit },
+    ]);
+  });
+
+  it('[SUCCESS] keeps the plain emoji when the icon of the site cannot be made', async () => {
+    vi.mocked(getCs2Profile).mockResolvedValue(profile);
+    vi.mocked(getApplicationEmoji).mockResolvedValue(undefined);
+    const { interaction, editReply } = fakeOptionsInteraction({
+      source: Cs2Source.Faceit,
+      player: 'ElCapo',
+    });
+
+    await command.execute(interaction);
+
+    const reply = (editReply.mock.calls as unknown as [Reply][])[0]?.[0];
+    expect(reply?.components[0]?.toJSON().components[0]).toMatchObject({
+      label: 'Ver en FACEIT',
+      emoji: { name: '🟧' },
+    });
+  });
+
+  it('[SUCCESS] shows the icon of the website on the button', async () => {
+    vi.mocked(getCs2Profile).mockResolvedValue(profile);
+    vi.mocked(getApplicationEmoji).mockResolvedValue(
+      '<:site_faceit:1234567890123456789>',
+    );
+    const { interaction, editReply } = fakeOptionsInteraction({
+      source: Cs2Source.Faceit,
+      player: 'ElCapo',
+    });
+
+    await command.execute(interaction);
+
+    expect(getApplicationEmoji).toHaveBeenCalledWith(
+      interaction.client,
+      'site_faceit',
+      expect.stringContaining('faceit.com'),
+    );
+    const reply = (editReply.mock.calls as unknown as [Reply][])[0]?.[0];
+    expect(reply?.components[0]?.toJSON().components[0]).toMatchObject({
+      label: 'Ver en FACEIT',
+      url: 'https://faceit/x',
+      emoji: { name: 'site_faceit', id: '1234567890123456789' },
+    });
   });
 
   it.each([

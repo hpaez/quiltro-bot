@@ -6,6 +6,7 @@ import {
   cycleLoopMode,
   getNowPlaying,
   getQueue,
+  isAllowedLink,
   leaveVoice,
   pauseMusic,
   playMusic,
@@ -238,7 +239,10 @@ describe('playMusic', () => {
       tracks,
     });
 
-    const result = await playMusic(context, 'https://list.test');
+    const result = await playMusic(
+      context,
+      'https://soundcloud.com/artist/sets/list',
+    );
 
     expect(player.queue.add).toHaveBeenCalledWith(tracks);
     expect(result).toMatchObject({
@@ -257,7 +261,10 @@ describe('playMusic', () => {
       tracks: [makeTrack()],
     });
 
-    const result = await playMusic(context, 'https://list.test');
+    const result = await playMusic(
+      context,
+      'https://soundcloud.com/artist/sets/list',
+    );
 
     expect(result.playlistName).toBeUndefined();
   });
@@ -448,6 +455,18 @@ describe('playMusic with links that the bot reads by itself', () => {
     ).rejects.toThrow(/No encontré «Never Gonna Give You Up» en YouTube/);
   });
 
+  it.each([
+    'http://169.254.169.254/latest/meta-data/',
+    'http://localhost:2333/version',
+    'https://example.test/song.mp3',
+    'https://youtube.com.evil.test/watch?v=dQw4w9WgXcQ',
+  ])('[ERROR] refuses to play the link %s', async link => {
+    await expect(playMusic(context, link)).rejects.toThrow(
+      /Solo puedo reproducir links/,
+    );
+    expect(setup.node.search).not.toHaveBeenCalled();
+  });
+
   it('[ERROR] only searches by title the links of YouTube videos', async () => {
     setup.node.search.mockResolvedValue({
       loadType: 'error',
@@ -475,7 +494,6 @@ describe('playMusic with links that the bot reads by itself', () => {
     ['a YouTube video page without a video', 'https://www.youtube.com/watch'],
     ['a YouTube channel', 'https://www.youtube.com/@Musicadders'],
     ['a short link without an id', 'https://youtu.be/'],
-    ['a link that is not a valid address', 'https://exa mple'],
   ])('[SUCCESS] hands %s to Lavalink', async (_, link) => {
     const song = makeTrack();
     setup.node.search.mockResolvedValue({ loadType: 'track', tracks: [song] });
@@ -1157,9 +1175,15 @@ describe('searchSuggestions', () => {
   });
 
   it('[ERROR] does not suggest a link that Discord would cut', async () => {
-    const link = `https://example.test/${'a'.repeat(100)}`;
+    const link = `https://soundcloud.com/${'a'.repeat(100)}`;
 
     await expect(searchSuggestions(link, 'user-1')).resolves.toEqual([]);
+  });
+
+  it('[ERROR] does not suggest a link that cannot be played', async () => {
+    await expect(
+      searchSuggestions('http://169.254.169.254/', 'user-1'),
+    ).resolves.toEqual([]);
   });
 
   it('[ERROR] suggests nothing when music is not configured', async () => {
@@ -1343,5 +1367,16 @@ describe('playSaved', () => {
       playlistName: 'Gym',
       added: 2,
     });
+  });
+});
+
+describe('isAllowedLink', () => {
+  it.each([
+    'https://soundcloud.com/artist/song',
+    'https://on.soundcloud.com/abc',
+    'https://artist.bandcamp.com/track/song',
+    'https://music.youtube.com/watch?v=dQw4w9WgXcQ',
+  ])('[SUCCESS] accepts the link %s', link => {
+    expect(isAllowedLink(link)).toBe(true);
   });
 });

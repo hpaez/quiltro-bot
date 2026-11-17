@@ -7,6 +7,12 @@ export enum Cs2Source {
   Faceit = 'faceit',
 }
 
+/** Website a button of `/cs2` opens; its icon goes on the button. */
+export enum Cs2Site {
+  Faceit = 'faceit',
+  Leetify = 'leetify',
+}
+
 /** A field of the `/cs2` embed. */
 export interface Cs2Field {
   /** Title of the field. */
@@ -23,7 +29,9 @@ export interface Cs2Link {
   label: string;
   /** Page the button opens. */
   url: string;
-  /** Emoji shown before the text. */
+  /** Website the page belongs to, whose icon is shown before the text. */
+  site: Cs2Site;
+  /** Emoji shown instead when the icon of the site cannot be used. */
   emoji: string;
 }
 
