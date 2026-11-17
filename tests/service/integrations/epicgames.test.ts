@@ -219,6 +219,26 @@ describe('getEpicFreeGames', () => {
     });
   });
 
+  it('[SUCCESS] ignores a free window that comes without dates', async () => {
+    serve([
+      element({
+        promotions: {
+          promotionalOffers: [
+            {
+              promotionalOffers: [
+                { discountSetting: { discountPercentage: 0 } },
+              ],
+            },
+          ],
+        },
+      }),
+    ]);
+
+    const { now } = await getEpicFreeGames();
+
+    expect(now).toEqual([]);
+  });
+
   it('[SUCCESS] remembers the answer for a while', async () => {
     serve([element()]);
 

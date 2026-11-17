@@ -75,6 +75,20 @@ describe('getLatestEarthquakes', () => {
     expect(items[0]?.lines).toContain('🗺️ Chile');
   });
 
+  it('[ERROR] shows no place when there are no coordinates and the reference names no country', async () => {
+    vi.mocked(getEarthquakes).mockResolvedValue([
+      quake({
+        latitude: undefined,
+        longitude: undefined,
+        reference: '45 km SW of Valparaíso',
+      }),
+    ]);
+
+    const { items } = await getLatestEarthquakes(EarthquakeSource.Usgs);
+
+    expect(items[0]?.lines.some(line => line.startsWith('🗺️'))).toBe(false);
+  });
+
   it('[ERROR] keeps a reference that does not follow the usual pattern', async () => {
     answerWith(quake({ reference: 'Somewhere strange' }));
 

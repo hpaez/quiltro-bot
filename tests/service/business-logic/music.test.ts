@@ -1371,6 +1371,13 @@ describe('playSaved', () => {
 });
 
 describe('isAllowedLink', () => {
+  it.each(['https://exa mple', 'http://'])(
+    '[ERROR] refuses %s, which is not a valid address',
+    link => {
+      expect(isAllowedLink(link)).toBe(false);
+    },
+  );
+
   it.each([
     'https://soundcloud.com/artist/song',
     'https://on.soundcloud.com/abc',

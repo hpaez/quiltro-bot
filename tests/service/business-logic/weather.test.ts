@@ -188,4 +188,20 @@ describe('getWeather', () => {
 
     expect((await getWeather('x')).uvIndex).toBe(text);
   });
+
+  it('[SUCCESS] points the wind north when the direction is out of range', async () => {
+    forecastFor({ windDirection: -90 });
+
+    const weather = await getWeather('valparaiso');
+
+    expect(weather.windSpeed).toBe('⬇️ 12 km/h');
+  });
+
+  it('[SUCCESS] rates as low a UV index that is not a number', async () => {
+    forecastFor({ uvIndex: Number.NaN });
+
+    const weather = await getWeather('valparaiso');
+
+    expect(weather.uvIndex).toMatch(/^🟢/);
+  });
 });

@@ -460,6 +460,30 @@ describe('refreshing the player', () => {
     expect(message.edit).toHaveBeenCalledOnce();
   });
 
+  it('[ERROR] keeps redrawing the new player when the old message fails late', async () => {
+    const first = fakeMessage();
+    const second = fakeMessage();
+    const send = vi
+      .fn()
+      .mockResolvedValueOnce(first)
+      .mockResolvedValueOnce(second);
+    const { client } = fakeClient({ isSendable: () => true, send });
+    const { emit } = watch(client);
+    const player = freshPlayer();
+    await emit('trackStart', asPlayer(player));
+    const lateFailure = Promise.withResolvers<void>();
+    first.edit.mockReturnValueOnce(lateFailure.promise);
+
+    const refreshing = refreshPanel(player.guildId);
+    await emit('trackStart', asPlayer(player));
+    lateFailure.reject(new Error('Unknown Message'));
+    await refreshing;
+    second.edit.mockClear();
+    await refreshPanel(player.guildId);
+
+    expect(second.edit).toHaveBeenCalledOnce();
+  });
+
   it('[SUCCESS] redraws the message with how the player is now', async () => {
     const { player, message } = await onScreen();
 

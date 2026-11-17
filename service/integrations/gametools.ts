@@ -91,8 +91,8 @@ const pickTop = (gear: BattlefieldGear[]): BattlefieldGear[] =>
  * @returns The same player in our own shape.
  */
 function toBattlefieldPlayer(stats: GametoolsStats): BattlefieldPlayer {
-  const platoon = stats.activePlatoon;
-  const hasPlatoon = !!platoon?.tag && !!platoon.name;
+  const { tag, name: platoonName } = stats.activePlatoon ?? {};
+  const platoonTag = tag && platoonName ? tag : undefined;
   const bestClass =
     typeof stats.bestClass === 'string' &&
     stats.bestClass.toLowerCase() !== EVERY_CLASS
@@ -121,8 +121,8 @@ function toBattlefieldPlayer(stats: GametoolsStats): BattlefieldPlayer {
     revives: stats.revives,
     longestHeadShot: stats.longestHeadShot,
     highestKillStreak: stats.highestKillStreak,
-    platoon: hasPlatoon ? `[${platoon.tag}] ${platoon.name}` : undefined,
-    platoonTag: hasPlatoon ? (platoon.tag ?? undefined) : undefined,
+    platoon: platoonTag ? `[${platoonTag}] ${platoonName}` : undefined,
+    platoonTag,
     weapons: pickTop(
       (stats.weapons ?? []).map(weapon => ({
         name: weapon.weaponName ?? weapon.name ?? '?',

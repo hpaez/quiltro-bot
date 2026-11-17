@@ -114,4 +114,18 @@ describe('getEarthquakes from the CSN', () => {
     expect(fetchCsnEarthquakes).toHaveBeenCalledTimes(1);
     expect(completeCsnEarthquake).toHaveBeenCalledTimes(1);
   });
+
+  it('[SUCCESS] keeps the report of an earthquake without a link by its time', async () => {
+    vi.mocked(fetchCsnEarthquakes).mockResolvedValue([
+      { ...quake(4, 'a'), url: undefined },
+    ]);
+    vi.mocked(completeCsnEarthquake).mockImplementation(item =>
+      Promise.resolve(item),
+    );
+
+    await getEarthquakes(EarthquakeSource.Csn, 3, 5);
+    await getEarthquakes(EarthquakeSource.Csn, 3, 5);
+
+    expect(completeCsnEarthquake).toHaveBeenCalledTimes(1);
+  });
 });

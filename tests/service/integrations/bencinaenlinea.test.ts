@@ -149,6 +149,20 @@ describe('getFuelStations', () => {
     expect(result[1]?.coordinates).toBeUndefined();
   });
 
+  it('[SUCCESS] leaves the date of a price empty when the API sends none', async () => {
+    serve({
+      data: [
+        station({
+          combustibles: [{ ...price('93', '1701.000'), precio_fecha: null }],
+        }),
+      ],
+    });
+
+    const [result] = await getFuelStations();
+
+    expect(result?.prices[0]?.updatedAt).toBeUndefined();
+  });
+
   it('[SUCCESS] works when the brands come without a list', async () => {
     serve({ data: [station()] }, '<html></html>');
 

@@ -157,4 +157,18 @@ describe('readCertificate', () => {
       }),
     );
   });
+
+  it('[SUCCESS] leaves out an issuer that is not text', async () => {
+    const socket = new FakeSocket();
+    socket.certificate = {
+      valid_to: 'Aug 14 12:00:00 2030 GMT',
+      issuer: { O: ['Odd', 'Issuer'] },
+    };
+    connectTo(socket);
+
+    const result = readCertificate('203.0.113.10', 'ejemplo.cl');
+    socket.emit('secureConnect');
+
+    await expect(result).resolves.toMatchObject({ issuer: undefined });
+  });
 });

@@ -83,4 +83,11 @@ describe('convertCurrency', () => {
 
     expect(result.date).toBe('06/11/2026 y 01/11/2026');
   });
+
+  it('[SUCCESS] shows a tiny amount written with an exponent', async () => {
+    const result = await convertCurrency(1e-7, Currency.Usd, Currency.Clp);
+
+    expect(result.from).toMatch(/^US\$/);
+    expect(result.to).toMatch(/^\$/);
+  });
 });

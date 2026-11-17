@@ -77,6 +77,17 @@ describe('getBankBins', () => {
     });
   });
 
+  it('[ERROR] still fails with a friendly message when the main page fails without a reason', async () => {
+    vi.spyOn(http, 'get').mockImplementation(() =>
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+      Promise.reject(undefined),
+    );
+
+    await expect(getBankBins(ChileanBank.Chile)).rejects.toMatchObject({
+      name: 'UpstreamError',
+    });
+  });
+
   it('[SUCCESS] joins every page of a bank without repeating BINs, and skips the extra pages that fail', async () => {
     const pageWith = (rows: string[]): string =>
       PAGE.replace(

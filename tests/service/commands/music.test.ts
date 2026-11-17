@@ -459,7 +459,7 @@ describe('/play', () => {
   it('[ERROR] lets the error of the business logic go through', async () => {
     vi.mocked(playMusic).mockRejectedValue(new UserError('entra a un canal'));
     const { interaction } = fakeMusicInteraction({
-      voiceChannelId: undefined,
+      voiceChannelId: '',
       strings: { query: 'song' },
     });
 

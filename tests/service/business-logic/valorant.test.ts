@@ -152,6 +152,14 @@ describe('getValorantPlayer', () => {
     );
   });
 
+  it('[SUCCESS] shows the peak rank alone when its season is not known', async () => {
+    vi.mocked(getPlayer).mockResolvedValue(player({ peakSeason: undefined }));
+
+    const data = await getValorantPlayer('Jett#LAS');
+
+    expect(data.peak).toBe('Ascendant 2');
+  });
+
   it('[SUCCESS] shows the leaderboard position and the rank shields', async () => {
     vi.mocked(getPlayer).mockResolvedValue(
       player({ leaderboardRank: 321, shields: 2 }),

@@ -24,7 +24,7 @@ describe('buildAiEmbed', () => {
       title: '❓ ¿Qué es un byte?',
       description: 'Un byte son **8 bits**.',
       footer: {
-        text: 'Respuesta de Gemini: puede equivocarse · Preguntas de hoy: 3/20',
+        text: 'Recuerda que Gemini puede equivocarse · Preguntas de hoy: 3/20',
       },
     });
   });

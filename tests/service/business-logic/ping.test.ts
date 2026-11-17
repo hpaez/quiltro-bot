@@ -60,4 +60,10 @@ describe('getPingReply', () => {
 
     expect((await getPingReply(1)).text).toContain('el abuelo');
   });
+
+  it('[SUCCESS] still answers if the random pick falls outside the list', async () => {
+    rolls(1, 0.9);
+
+    expect((await getPingReply(5)).text).toMatch(/\(5 ms\)$/);
+  });
 });

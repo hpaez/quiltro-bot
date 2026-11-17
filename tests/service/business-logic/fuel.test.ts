@@ -139,6 +139,22 @@ describe('getCheapestFuel', () => {
     ]);
   });
 
+  it('[SUCCESS] puts a price without date after a dated one with the same value', async () => {
+    serve([
+      station(1, { [Fuel.Diesel]: 1700 }),
+      station(2, {}, { prices: prices({ [Fuel.Diesel]: 1700 }, null) }),
+      station(3, { [Fuel.Diesel]: 1700 }),
+    ]);
+
+    const diesel = (await getCheapestFuel('Vallenar')).sections[3];
+
+    expect(diesel?.lines.map(line => line.split(' · ')[1])).toEqual([
+      'MARCA1',
+      'MARCA3',
+      'MARCA2',
+    ]);
+  });
+
   it('[SUCCESS] leaves out the address, the map and the date when the station does not tell them', async () => {
     serve([
       station(

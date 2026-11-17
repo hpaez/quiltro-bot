@@ -272,6 +272,22 @@ describe('getBattlefieldStats', () => {
     expect(player.weapons).toEqual([]);
     expect(player.vehicles).toEqual([]);
   });
+
+  it('[SUCCESS] leaves out the empty pictures of weapons and vehicles', async () => {
+    serve({
+      ...stats,
+      weapons: [{ name: 'Smg', image: '', kills: 1, killsPerMinute: 1 }],
+      vehicles: [{ name: 'Tank', image: '', kills: 1, killsPerMinute: 1 }],
+    });
+
+    const player = await getBattlefieldStats({
+      name: 'X',
+      game: BattlefieldGame.Bf4,
+    });
+
+    expect(player.weapons[0]?.image).toBeUndefined();
+    expect(player.vehicles[0]?.image).toBeUndefined();
+  });
 });
 
 describe('getBattlefieldServers', () => {
@@ -432,6 +448,27 @@ describe('getBattlefieldStatus', () => {
       { name: 'Fort De Vaux', players: 543 },
       { name: 'Amiens', players: 220 },
     ]);
+  });
+
+  it('[SUCCESS] puts first, on a tie of players, the region with more servers', async () => {
+    serve({
+      regions: {
+        EU: {
+          region: 'EU',
+          regionName: 'Europe',
+          amounts: { serverAmount: 5, soldierAmount: 100 },
+        },
+        NAm: {
+          region: 'NAm',
+          regionName: 'North America',
+          amounts: { serverAmount: 9, soldierAmount: 100 },
+        },
+      },
+    });
+
+    const status = await getBattlefieldStatus(BattlefieldGame.Bf1);
+
+    expect(status.regions.map(region => region.code)).toEqual(['NAm', 'EU']);
   });
 });
 

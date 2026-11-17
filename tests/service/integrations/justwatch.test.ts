@@ -42,6 +42,14 @@ describe('searchTitles', () => {
     );
   });
 
+  it('[ERROR] turns a rejected query without message into an UpstreamError', async () => {
+    serve({ errors: [{}] });
+
+    await expect(searchTitles({ count: 1, query: 'x' })).rejects.toBeInstanceOf(
+      UpstreamError,
+    );
+  });
+
   it('[SUCCESS] gives nothing when JustWatch finds nothing', async () => {
     serve({});
     await expect(searchTitles({ count: 1, query: 'x' })).resolves.toEqual([]);
@@ -188,6 +196,20 @@ describe('searchTitles', () => {
         },
       ],
     );
+  });
+
+  it('[SUCCESS] has no directors or cast when JustWatch sends no credits', async () => {
+    serve(
+      edges({
+        __typename: 'Movie',
+        content: { title: 'Nobody', fullPath: '/n', credits: null },
+        offers: null,
+      }),
+    );
+
+    const [title] = await searchTitles({ count: 1, query: 'nobody' });
+
+    expect(title).toMatchObject({ directors: [], cast: [] });
   });
 
   it('[SUCCESS] asks for Chile and the count', async () => {

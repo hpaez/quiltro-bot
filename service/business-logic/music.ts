@@ -208,20 +208,10 @@ export function isAllowedLink(query: string): boolean {
  * API no longer gives them), and YouTube playlists and videos (YouTube refuses to load them
  * from a datacenter).
  *
- * @param query - What the user wrote.
+ * @param url - The link, already checked by {@link isAllowedLink}.
  * @returns The kind of link and its id, or `undefined` for anything else.
  */
-function readLink(query: string): ReadableLink | undefined {
-  if (!LINK_PATTERN.test(query)) {
-    return undefined;
-  }
-
-  let url: URL;
-  try {
-    url = new URL(query.trim());
-  } catch {
-    return undefined;
-  }
+function readLink(url: URL): ReadableLink | undefined {
   const host = url.hostname.replace(/^(?:www|m|music)\./, '');
   const parts = url.pathname.split('/').filter(Boolean);
 
@@ -422,6 +412,20 @@ async function youtubeVideo(
 }
 
 /**
+ * Reads a link the user wrote, refusing the sites that cannot be played.
+ *
+ * @param query - A text that starts with `http://` or `https://`.
+ * @returns The kind of link and its id, or `undefined` when Lavalink loads it as it is.
+ * @throws {UserError} When it is not a link of a site that can be played.
+ */
+function readAllowedLink(query: string): ReadableLink | undefined {
+  if (!isAllowedLink(query)) {
+    throw new UserError(UNSUPPORTED_LINK);
+  }
+  return readLink(new URL(query.trim()));
+}
+
+/**
  * Finds the songs behind a link or a name: Lavalink loads most of them, and the bot reads by
  * itself the links that Lavalink cannot load from the server.
  *
@@ -433,11 +437,8 @@ async function youtubeVideo(
  * @throws {UserError} When it is a link of a site that cannot be played.
  */
 async function findTracks(query: string, userId: string): Promise<FoundTracks> {
-  if (LINK_PATTERN.test(query) && !isAllowedLink(query)) {
-    throw new UserError(UNSUPPORTED_LINK);
-  }
+  const link = LINK_PATTERN.test(query) ? readAllowedLink(query) : undefined;
   const node = pickNode(getLavalink());
-  const link = readLink(query);
 
   if (link?.kind === 'spotify') {
     return spotifyList(link, userId);

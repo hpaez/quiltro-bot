@@ -148,6 +148,21 @@ describe('describeDomain', () => {
     expect(data.alert).toBe('critical');
   });
 
+  it('[ERROR] says the certificate is not trusted even when the reason is unknown', () => {
+    const data = describeDomain(
+      report({
+        certificate: {
+          kind: 'found',
+          info: { trusted: false, validTo: '2030-01-01T00:00:00Z' },
+        },
+      }),
+    );
+
+    expect(section(data, 'Certificado')?.lines[0]).toContain(
+      'No es de confianza (error)',
+    );
+  });
+
   it('[ERROR] is critical once the domain has expired, and says since when', () => {
     const data = describeDomain(
       report({
@@ -372,6 +387,12 @@ describe('describeDomain', () => {
     const data = describeDomain(report({ domain: 'xn--and-6ma2c.cl' }));
 
     expect(data.domain).toBe('ñandú.cl');
+  });
+
+  it('[SUCCESS] keeps the ASCII name when it cannot be shown with accents', () => {
+    const data = describeDomain(report({ domain: 'xn--a.com' }));
+
+    expect(data.domain).toBe('xn--a.com');
   });
 });
 

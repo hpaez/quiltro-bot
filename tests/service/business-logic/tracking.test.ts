@@ -81,6 +81,19 @@ describe('getShipmentInfo', () => {
     expect(info.stages).toBe('✅ Admitido\n🔵 **En tránsito**\n⚪ Entregado');
   });
 
+  it('[SUCCESS] leaves out the last movement and the service when Blue Express does not send them', async () => {
+    vi.mocked(getBlueExpressShipment).mockResolvedValue({
+      ...shipment,
+      lastMovement: undefined,
+      serviceType: undefined,
+    });
+
+    const info = await getShipmentInfo('3676291091');
+
+    expect(info.lastMovement).toBeUndefined();
+    expect(info.service).toBeUndefined();
+  });
+
   it('[SUCCESS] lists the movements, with the place when there is one', async () => {
     const { events } = await getShipmentInfo('3676291091');
 

@@ -118,6 +118,21 @@ describe('getBinInfo', () => {
     });
   });
 
+  it('[SUCCESS] shows the country without a flag when binlist has none', async () => {
+    vi.mocked(lookupBin).mockResolvedValue({
+      ...visa,
+      countryEmoji: undefined,
+    });
+
+    const card = await getBinInfo('415283');
+
+    expect(card.fields).toContainEqual({
+      name: '🌎 País',
+      value: 'Chile',
+      inline: true,
+    });
+  });
+
   it('[SUCCESS] uses only the first 8 digits of a whole card number and warns about it', async () => {
     vi.mocked(lookupBin).mockResolvedValue({
       scheme: 'elo',
