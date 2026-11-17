@@ -39,7 +39,6 @@ export const data = new SlashCommandBuilder()
           .setDescription('The first 6 to 8 digits (never the whole number)')
           .setRequired(true)
           .setMinLength(6)
-          // 8 digits and a space or dash: a whole card number does not fit.
           .setMaxLength(9),
       ),
   )
