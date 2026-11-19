@@ -10,12 +10,33 @@ import { handleButton } from './commands/shared/buttons';
 import { buildErrorReply } from './commands/shared/error-reply';
 import { UserError } from './helper/errors';
 import { logger } from './helper/logger';
+import { createRateLimiter } from './helper/rate-limit';
 
 const GENERIC_ERROR_MESSAGE =
   '💥 Uy, algo se rompió por mi lado. Ya quedó anotado, intenta de nuevo en un ratito.';
 const UNKNOWN_COMMAND_MESSAGE =
   '🤔 No conozco ese comando. Si me están actualizando, prueba otra vez en un minuto.';
 const UNKNOWN_COMMAND_GIF_TAG = 'confused who';
+/** Uses of one command a user gets in {@link COMMAND_WINDOW_MS}. */
+export const COMMAND_USES_PER_WINDOW = 5;
+const COMMAND_WINDOW_MS = 30_000;
+const MAX_TRACKED_USERS = 5000;
+
+const commandLimiter = createRateLimiter({
+  limit: COMMAND_USES_PER_WINDOW,
+  windowMs: COMMAND_WINDOW_MS,
+  maxKeys: MAX_TRACKED_USERS,
+});
+
+/**
+ * Message for a user who repeats a command too fast.
+ *
+ * @param commandName - The command.
+ * @param waitMs - Milliseconds until it can be used again.
+ * @returns The message.
+ */
+const slowDownMessage = (commandName: string, waitMs: number): string =>
+  `⏳ Vas muy rápido. Puedes usar \`/${commandName}\` de nuevo en ${Math.ceil(waitMs / 1000)} s.`;
 
 /**
  * Tells the user that a command failed. UserErrors carry a message meant for
@@ -74,7 +95,9 @@ async function handleAutocomplete(
 
 /**
  * Finds the command behind a slash-command interaction, defers the reply and
- * runs it. Any failure is turned into a friendly message for the user.
+ * runs it. Any failure is turned into a friendly message for the user. A user
+ * who repeats a command more than {@link COMMAND_USES_PER_WINDOW} times in 30
+ * seconds is asked to wait, so nobody can use up the limits of the external APIs.
  * Autocomplete requests and the buttons (music player, events, menus of roles) go to their own handlers.
  *
  * @param interaction - Any interaction received from Discord.
@@ -104,6 +127,17 @@ export async function handleInteraction(
     await interaction.reply({
       content: UNKNOWN_COMMAND_MESSAGE,
       embeds: gif ? [new EmbedBuilder().setImage(gif)] : [],
+      flags: MessageFlags.Ephemeral,
+    });
+    return;
+  }
+
+  const waitMs = commandLimiter.take(
+    `${interaction.user.id}:${interaction.commandName}`,
+  );
+  if (waitMs > 0) {
+    await interaction.reply({
+      content: slowDownMessage(interaction.commandName, waitMs),
       flags: MessageFlags.Ephemeral,
     });
     return;

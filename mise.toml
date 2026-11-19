@@ -1,6 +1,6 @@
 [tools]
 node = "26.13.0"
-npm = "12.2.2"
+npm = "12.2.3"
 
 [tasks.install]
 description = "Install dependencies exactly as pinned in package-lock.json (npm ci)"

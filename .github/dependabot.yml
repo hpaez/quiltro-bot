@@ -25,6 +25,13 @@ updates:
       actions:
         patterns: ['*']
 
+  - package-ecosystem: pip
+    directory: /.github
+    schedule:
+      interval: monthly
+      time: '08:00'
+      timezone: America/Santiago
+
   - package-ecosystem: docker-compose
     directory: /
     schedule:

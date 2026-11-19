@@ -11,7 +11,10 @@ import type { Command } from '../../service/commands/types/command.types';
 import { commands } from '../../service/commands';
 import { NotFoundError } from '../../service/helper/errors';
 import { logger } from '../../service/helper/logger';
-import { handleInteraction } from '../../service/handle-interaction';
+import {
+  COMMAND_USES_PER_WINDOW,
+  handleInteraction,
+} from '../../service/handle-interaction';
 import { fakeCommandInteraction } from '../support/discord';
 
 vi.mock('../../service/business-logic/gif', () => ({
@@ -130,6 +133,32 @@ describe('handleInteraction', () => {
     );
   });
 
+  it('[ERROR] asks a user who repeats a command too fast to wait, and only they see it', async () => {
+    const execute = vi.fn(() => Promise.resolve());
+    registerCommand('spammed', execute);
+    await Promise.all(
+      Array.from({ length: COMMAND_USES_PER_WINDOW }, () =>
+        handleInteraction(
+          fakeCommandInteraction({ commandName: 'spammed', userId: 'fast' })
+            .interaction,
+        ),
+      ),
+    );
+    const { interaction, reply, deferReply } = fakeCommandInteraction({
+      commandName: 'spammed',
+      userId: 'fast',
+    });
+
+    await handleInteraction(interaction);
+
+    expect(execute).toHaveBeenCalledTimes(COMMAND_USES_PER_WINDOW);
+    expect(deferReply).not.toHaveBeenCalled();
+    expect(reply).toHaveBeenCalledWith({
+      content: expect.stringContaining('Vas muy rápido') as unknown,
+      flags: MessageFlags.Ephemeral,
+    });
+  });
+
   describe('when the command fails', () => {
     it('[ERROR] shows the message of a UserError and does not log it as a bug', async () => {
       vi.mocked(getErrorGif).mockResolvedValue('https://gif.test/a.gif');
@@ -239,6 +268,26 @@ describe('handleInteraction', () => {
     await handleInteraction(interaction);
 
     expect(deferReply).toHaveBeenCalledWith({ flags: MessageFlags.Ephemeral });
+  });
+
+  it('[SUCCESS] does not slow down other users of the same command', async () => {
+    const execute = vi.fn(() => Promise.resolve());
+    registerCommand('popular', execute);
+    await Promise.all(
+      Array.from({ length: COMMAND_USES_PER_WINDOW }, () =>
+        handleInteraction(
+          fakeCommandInteraction({ commandName: 'popular', userId: 'busy' })
+            .interaction,
+        ),
+      ),
+    );
+
+    await handleInteraction(
+      fakeCommandInteraction({ commandName: 'popular', userId: 'calm' })
+        .interaction,
+    );
+
+    expect(execute).toHaveBeenCalledTimes(COMMAND_USES_PER_WINDOW + 1);
   });
 
   it('[SUCCESS] lets the command suggest values while the user types', async () => {

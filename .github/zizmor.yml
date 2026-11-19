@@ -1,0 +1,5 @@
+rules:
+  secrets-outside-env:
+    disable: true
+  self-repository:
+    disable: true
