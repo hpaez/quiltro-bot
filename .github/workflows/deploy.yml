@@ -138,5 +138,7 @@ jobs:
             exit 1
           fi
           docker image prune -f
+          docker images ghcr.io/hpaez/quiltro-bot --format '{{.CreatedAt}}\t{{.Repository}}:{{.Tag}}' \
+            | sort -r | cut -f2 | { grep -v ':latest$' || true; } | tail -n +3 | xargs -r docker rmi || true
           docker compose ps
           REMOTE

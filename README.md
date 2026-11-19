@@ -179,7 +179,7 @@ Every push to `main` (a merged PR) runs the **Deploy to VPS** workflow:
 
 1. **Quality checks** — lint, Prettier, typecheck, tests with coverage and build.
 2. **Build** — the Docker image is pushed to `ghcr.io/hpaez/quiltro-bot`, tagged with the commit SHA and `latest`.
-3. **Deploy** — over SSH as the `deploy` user, it uploads `docker-compose.prod.yml` and the Lavalink config to `/opt/apps/quiltro-bot`, writes the `.env` from the repository secrets and restarts the containers, waiting for them to be healthy.
+3. **Deploy** — over SSH as the `deploy` user, it uploads `docker-compose.prod.yml` and the Lavalink config to `/opt/apps/quiltro-bot`, writes the `.env` from the repository secrets and restarts the containers, waiting for them to be healthy. Then it deletes the images of older deploys, keeping the current one and the one before it for a rollback.
 
 The bot has no HTTP server: it writes a heartbeat file every 30 seconds and the Docker health check fails when it is older than 90 seconds.
 
