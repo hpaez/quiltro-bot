@@ -28,7 +28,7 @@ services:
 
   lavalink:
     container_name: quiltro-bot-lavalink
-    image: ghcr.io/lavalink-devs/lavalink:4.2.2
+    image: ghcr.io/lavalink-devs/lavalink:4.2.2@sha256:87ae53e60dc147c9dddb28e126ce503a26bc8d1477ed8d99543614677882afff
     restart: unless-stopped
     environment:
       _JAVA_OPTIONS: -Xmx512m
