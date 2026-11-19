@@ -3,9 +3,7 @@ import { config } from '../helper/config';
 import { logger } from '../helper/logger';
 import { scheduleBackups } from './backup';
 import { openDatabase } from './connection';
-import { createAiUsageStore } from './ai-usage-store';
 import { createBinCacheStore } from './bin-cache-store';
-import type { AiUsageStore } from './types/ai-usage-store.types';
 import type { BinCacheStore } from './types/bin-cache-store.types';
 import type { FeedsStore } from './types/feeds-store.types';
 import type { GuildConfigStore } from './types/guild-config.types';
@@ -18,7 +16,6 @@ let database: DatabaseSync | undefined;
 let guildConfig: GuildConfigStore | undefined;
 let musicStore: MusicStore | undefined;
 let feedsStore: FeedsStore | undefined;
-let aiUsageStore: AiUsageStore | undefined;
 let binCacheStore: BinCacheStore | undefined;
 let stopBackups: (() => void) | undefined;
 
@@ -39,7 +36,6 @@ export function initDatabase(): void {
   guildConfig = createGuildConfigStore(database);
   musicStore = createMusicStore(database);
   feedsStore = createFeedsStore(database);
-  aiUsageStore = createAiUsageStore(database);
   binCacheStore = createBinCacheStore(database);
   stopBackups = scheduleBackups(database, {
     dir: config.BACKUP_DIR,
@@ -82,17 +78,6 @@ export function getFeedsStore(): FeedsStore {
 }
 
 /**
- * @returns The daily use of the AI command.
- * @throws When {@link initDatabase} has not run.
- */
-export function getAiUsageStore(): AiUsageStore {
-  if (!aiUsageStore) {
-    throw new Error('The database was not initialized');
-  }
-  return aiUsageStore;
-}
-
-/**
  * @returns The BINs already asked to binlist.net.
  * @throws When {@link initDatabase} has not run.
  */
@@ -112,6 +97,5 @@ export function closeDatabase(): void {
   guildConfig = undefined;
   musicStore = undefined;
   feedsStore = undefined;
-  aiUsageStore = undefined;
   binCacheStore = undefined;
 }

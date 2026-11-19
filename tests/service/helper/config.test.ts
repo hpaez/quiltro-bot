@@ -20,7 +20,6 @@ describe('parseConfig', () => {
     ['BACKUP_KEEP', '0'],
     ['BACKUP_KEEP', 'many'],
     ['BACKUP_KEEP', '2.5'],
-    ['AI_DAILY_LIMIT', '0'],
   ])('[ERROR] rejects %s=%s', (name, value) => {
     expect(() => parseConfig({ ...required, [name]: value })).toThrow(name);
   });
@@ -52,9 +51,6 @@ describe('parseConfig', () => {
       LAVALINK_HOST: 'localhost',
       LAVALINK_PORT: 2333,
       MUSIC_IDLE_MINUTES: 5,
-      GEMINI_API_KEY: undefined,
-      GEMINI_MODEL: 'gemini-flash-latest',
-      AI_DAILY_LIMIT: 20,
       LOG_LEVEL: 'info',
     });
   });
@@ -92,12 +88,12 @@ describe('parseConfig', () => {
       ...required,
       GIPHY_API_KEY: '<GIPHY_API_KEY>',
       LAVALINK_PASSWORD: '<LAVALINK_PASSWORD>',
-      AI_DAILY_LIMIT: '<AI_DAILY_LIMIT>',
+      BACKUP_KEEP: '<BACKUP_KEEP>',
     });
 
     expect(config.GIPHY_API_KEY).toBeUndefined();
     expect(config.LAVALINK_PASSWORD).toBeUndefined();
-    expect(config.AI_DAILY_LIMIT).toBe(20);
+    expect(config.BACKUP_KEEP).toBe(7);
   });
 
   it('[SUCCESS] keeps a value that only looks like a placeholder', () => {

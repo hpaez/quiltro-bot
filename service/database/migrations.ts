@@ -140,6 +140,8 @@ export const migrations: readonly string[] = [
   DROP TABLE tickets;
   DROP TABLE mod_cases;
   DELETE FROM guild_config WHERE key NOT LIKE 'music.%'`,
+
+  'DROP TABLE ai_usage',
 ];
 
 /**
