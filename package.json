@@ -1,17 +1,17 @@
 {
-  "name": "jarvis-bot",
+  "name": "quiltro-bot",
   "version": "1.0.0",
-  "description": "Private multipurpose Discord bot (Jarvis) built with discord.js: music with Lavalink, games, community, moderation and utility slash commands.",
+  "description": "Private multipurpose Discord bot (Quiltro) built with discord.js: music with Lavalink, games, community, moderation and utility slash commands.",
   "author": {
     "email": "hugopaezjimenez@gmail.com",
     "name": "Hugo Páez"
   },
   "license": "MIT",
   "private": true,
-  "homepage": "https://github.com/hpaez/jarvis-bot",
+  "homepage": "https://github.com/hpaez/quiltro-bot",
   "repository": {
     "type": "git",
-    "url": "https://github.com/hpaez/jarvis-bot.git"
+    "url": "https://github.com/hpaez/quiltro-bot.git"
   },
   "main": "dist/index.cjs",
   "dependencies": {

@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { logger } from '../helper/logger';
 import type { BackupSchedule } from './types/backup.types';
 
-const DAILY_NAME = /^jarvis-\d{4}-\d{2}-\d{2}\.db$/;
+const DAILY_NAME = /^quiltro-\d{4}-\d{2}-\d{2}\.db$/;
 const MS_PER_HOUR = 60 * 60 * 1000;
 const DAILY_INTERVAL_MS = 24 * MS_PER_HOUR;
 const CHECK_INTERVAL_MS = MS_PER_HOUR;
@@ -35,10 +35,10 @@ export function backupInto(db: DatabaseSync, target: string): void {
 
 /**
  * @param now - The moment of the copy.
- * @returns The name of the daily copy, in UTC (`jarvis-2026-11-08.db`).
+ * @returns The name of the daily copy, in UTC (`quiltro-2026-11-08.db`).
  */
 export const dailyBackupName = (now: Date): string =>
-  `jarvis-${now.toISOString().slice(0, 10)}.db`;
+  `quiltro-${now.toISOString().slice(0, 10)}.db`;
 
 /**
  * Takes the copy of the day. A second one on the same day replaces the first. The file is
@@ -75,7 +75,7 @@ export function createPreMigrationBackup(
   from: number,
   to: number,
 ): string {
-  const target = join(dir, `jarvis-before-v${from}-to-v${to}.db`);
+  const target = join(dir, `quiltro-before-v${from}-to-v${to}.db`);
   backupInto(db, target);
   return target;
 }

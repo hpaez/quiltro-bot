@@ -44,7 +44,7 @@ describe('parseConfig', () => {
       BATTLENET_CLIENT_SECRET: undefined,
       FACEIT_API_KEY: undefined,
       LEETIFY_API_KEY: undefined,
-      DATABASE_PATH: 'data/jarvis.db',
+      DATABASE_PATH: 'data/quiltro.db',
       BACKUP_DIR: 'data/backups',
       BACKUP_KEEP: 7,
       LAVALINK_PASSWORD: undefined,

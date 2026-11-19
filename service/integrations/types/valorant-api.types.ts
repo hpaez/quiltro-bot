@@ -6,7 +6,7 @@ export interface ValorantApiResponse<T> {
   data: T;
 }
 
-/** A map of `GET https://valorant-api.com/v1/maps` (only what Jarvis reads). */
+/** A map of `GET https://valorant-api.com/v1/maps` (only what Quiltro reads). */
 export interface ValorantApiMap {
   /** Wide screenshot of the map (1920x1080). */
   splash: string | null;

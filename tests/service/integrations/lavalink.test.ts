@@ -135,7 +135,7 @@ describe('setupLavalink', () => {
       ],
       autoSkip: true,
       autoSkipOnResolveError: true,
-      client: { id: 'client-id', username: 'Jarvis' },
+      client: { id: 'client-id', username: 'Quiltro' },
       playerOptions: {
         defaultSearchPlatform: 'ytsearch',
         useUnresolvedData: true,
@@ -196,7 +196,7 @@ describe('setupLavalink', () => {
 });
 
 describe('initLavalink', () => {
-  const user = { id: 'bot-id', username: 'Jarvis' } as ClientUser;
+  const user = { id: 'bot-id', username: 'Quiltro' } as ClientUser;
 
   it('[ERROR] does nothing when music is off', async () => {
     hoisted.config.LAVALINK_PASSWORD = undefined;
@@ -230,7 +230,7 @@ describe('initLavalink', () => {
 
     expect(created.init).toHaveBeenCalledWith({
       id: 'bot-id',
-      username: 'Jarvis',
+      username: 'Quiltro',
     });
   });
 });

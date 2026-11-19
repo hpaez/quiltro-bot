@@ -1,7 +1,7 @@
 services:
   bot:
-    container_name: jarvis-bot
-    image: ghcr.io/hpaez/jarvis-bot:${JARVIS_BOT_TAG:-latest}
+    container_name: quiltro-bot
+    image: ghcr.io/hpaez/quiltro-bot:${QUILTRO_BOT_TAG:-latest}
     restart: unless-stopped
     init: true
     env_file:
@@ -11,7 +11,7 @@ services:
     depends_on:
       - lavalink
     volumes:
-      - jarvis-data:/app/data
+      - quiltro-data:/app/data
     mem_limit: 384m
     logging:
       driver: json-file
@@ -20,7 +20,7 @@ services:
         max-file: '3'
 
   lavalink:
-    container_name: jarvis-bot-lavalink
+    container_name: quiltro-bot-lavalink
     image: ghcr.io/lavalink-devs/lavalink:4.2.2
     restart: unless-stopped
     environment:
@@ -40,7 +40,7 @@ services:
         max-file: '3'
 
 volumes:
-  jarvis-data:
+  quiltro-data:
     external: true
-    name: jarvis-bot_jarvis-data
+    name: quiltro-bot_quiltro-data
   lavalink-plugins:

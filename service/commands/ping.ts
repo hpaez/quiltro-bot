@@ -5,7 +5,7 @@ import { getPingReply } from '../business-logic/ping';
 export const data = new SlashCommandBuilder()
   .setName('ping')
   .setDescription(
-    'Checks that Jarvis is alive: replies with a random joke, the latency and sometimes a gif',
+    'Checks that Quiltro is alive: replies with a random joke, the latency and sometimes a gif',
   );
 
 /**

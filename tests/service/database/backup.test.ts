@@ -38,7 +38,7 @@ const DAY = 24 * HOUR;
 let dir: string;
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'jarvis-bot-backup-test-'));
+  dir = mkdtempSync(join(tmpdir(), 'quiltro-bot-backup-test-'));
 });
 
 afterEach(() => {
@@ -62,10 +62,10 @@ const databaseWithData = (path = ':memory:'): DatabaseSync => {
 describe('dailyBackupName', () => {
   it('[SUCCESS] uses the UTC day', () => {
     expect(dailyBackupName(new Date('2026-11-08T23:59:59Z'))).toBe(
-      'jarvis-2026-11-08.db',
+      'quiltro-2026-11-08.db',
     );
     expect(dailyBackupName(new Date('2026-11-09T00:00:00Z'))).toBe(
-      'jarvis-2026-11-09.db',
+      'quiltro-2026-11-09.db',
     );
   });
 });
@@ -119,7 +119,7 @@ describe('createDailyBackup', () => {
 
     const file = createDailyBackup(db, dir, new Date('2026-11-08T10:00:00Z'));
 
-    expect(file).toBe(join(dir, 'jarvis-2026-11-08.db'));
+    expect(file).toBe(join(dir, 'quiltro-2026-11-08.db'));
     expect(existsSync(file)).toBe(true);
     db.close();
   });
@@ -146,7 +146,7 @@ describe('createPreMigrationBackup', () => {
 
     const file = createPreMigrationBackup(db, dir, 1, 2);
 
-    expect(file).toBe(join(dir, 'jarvis-before-v1-to-v2.db'));
+    expect(file).toBe(join(dir, 'quiltro-before-v1-to-v2.db'));
     expect(existsSync(file)).toBe(true);
     db.close();
   });
@@ -159,49 +159,49 @@ describe('pruneBackups', () => {
 
   it('[SUCCESS] deletes the oldest daily copies and keeps the newest ones', () => {
     for (const day of ['05', '06', '07', '08']) {
-      fakeCopy(`jarvis-2026-11-${day}.db`, Date.now());
+      fakeCopy(`quiltro-2026-11-${day}.db`, Date.now());
     }
 
     const removed = pruneBackups(dir, 2);
 
     expect(removed.sort()).toEqual([
-      'jarvis-2026-11-05.db',
-      'jarvis-2026-11-06.db',
+      'quiltro-2026-11-05.db',
+      'quiltro-2026-11-06.db',
     ]);
     expect(readdirSync(dir).sort()).toEqual([
-      'jarvis-2026-11-07.db',
-      'jarvis-2026-11-08.db',
+      'quiltro-2026-11-07.db',
+      'quiltro-2026-11-08.db',
     ]);
   });
 
   it('[SUCCESS] judges by the date in the name, not by the modification time', () => {
-    fakeCopy('jarvis-2026-11-08.db', Date.now() - 10 * DAY);
-    fakeCopy('jarvis-2026-11-01.db', Date.now());
+    fakeCopy('quiltro-2026-11-08.db', Date.now() - 10 * DAY);
+    fakeCopy('quiltro-2026-11-01.db', Date.now());
 
     pruneBackups(dir, 1);
 
-    expect(readdirSync(dir)).toEqual(['jarvis-2026-11-08.db']);
+    expect(readdirSync(dir)).toEqual(['quiltro-2026-11-08.db']);
   });
 
   it('[SUCCESS] never touches pre-migration copies or files that are not copies', () => {
-    fakeCopy('jarvis-2026-11-05.db', Date.now());
-    fakeCopy('jarvis-2026-11-06.db', Date.now());
-    fakeCopy('jarvis-before-v0-to-v1.db', Date.now());
+    fakeCopy('quiltro-2026-11-05.db', Date.now());
+    fakeCopy('quiltro-2026-11-06.db', Date.now());
+    fakeCopy('quiltro-before-v0-to-v1.db', Date.now());
     fakeCopy('notes.txt', Date.now());
-    fakeCopy('jarvis-2026-11-04.db.tmp', Date.now());
+    fakeCopy('quiltro-2026-11-04.db.tmp', Date.now());
 
     pruneBackups(dir, 1);
 
     expect(readdirSync(dir).sort()).toEqual([
-      'jarvis-2026-11-04.db.tmp',
-      'jarvis-2026-11-06.db',
-      'jarvis-before-v0-to-v1.db',
       'notes.txt',
+      'quiltro-2026-11-04.db.tmp',
+      'quiltro-2026-11-06.db',
+      'quiltro-before-v0-to-v1.db',
     ]);
   });
 
   it('[SUCCESS] deletes nothing when there are fewer copies than the limit', () => {
-    fakeCopy('jarvis-2026-11-08.db', Date.now());
+    fakeCopy('quiltro-2026-11-08.db', Date.now());
 
     expect(pruneBackups(dir, 7)).toEqual([]);
     expect(readdirSync(dir)).toHaveLength(1);
@@ -217,26 +217,26 @@ describe('isBackupDue', () => {
   });
 
   it('[SUCCESS] is not due while the newest copy is less than a day old', () => {
-    fakeCopy('jarvis-2026-11-08.db', now - 23 * HOUR);
+    fakeCopy('quiltro-2026-11-08.db', now - 23 * HOUR);
 
     expect(isBackupDue(dir, now)).toBe(false);
   });
 
   it('[SUCCESS] is due once the newest copy is a day old', () => {
-    fakeCopy('jarvis-2026-11-07.db', now - DAY);
+    fakeCopy('quiltro-2026-11-07.db', now - DAY);
 
     expect(isBackupDue(dir, now)).toBe(true);
   });
 
   it('[SUCCESS] looks at the newest copy only', () => {
-    fakeCopy('jarvis-2026-11-01.db', now - 7 * DAY);
-    fakeCopy('jarvis-2026-11-08.db', now - HOUR);
+    fakeCopy('quiltro-2026-11-01.db', now - 7 * DAY);
+    fakeCopy('quiltro-2026-11-08.db', now - HOUR);
 
     expect(isBackupDue(dir, now)).toBe(false);
   });
 
   it('[SUCCESS] ignores pre-migration copies, which are not the daily ones', () => {
-    fakeCopy('jarvis-before-v0-to-v1.db', now - HOUR);
+    fakeCopy('quiltro-before-v0-to-v1.db', now - HOUR);
 
     expect(isBackupDue(dir, now)).toBe(true);
   });
@@ -270,7 +270,7 @@ describe('scheduleBackups', () => {
 
     const stop = scheduleBackups(db, { dir, keep: 7 });
 
-    expect(readdirSync(dir)).toEqual(['jarvis-2026-11-08.db']);
+    expect(readdirSync(dir)).toEqual(['quiltro-2026-11-08.db']);
     expect(logger.info).toHaveBeenCalledWith(
       expect.stringContaining('backup saved') as unknown,
     );
@@ -281,7 +281,7 @@ describe('scheduleBackups', () => {
   it('[SUCCESS] does not take another one when the last is recent, even after a restart', () => {
     const db = databaseWithData();
     vi.mocked(logger.info).mockClear();
-    fakeCopy('jarvis-2026-11-08.db', Date.now() - HOUR);
+    fakeCopy('quiltro-2026-11-08.db', Date.now() - HOUR);
 
     const stop = scheduleBackups(db, { dir, keep: 7 });
 
@@ -293,16 +293,16 @@ describe('scheduleBackups', () => {
   it('[SUCCESS] checks every hour and takes the next copy when a day has passed', () => {
     const db = databaseWithData();
     const stop = scheduleBackups(db, { dir, keep: 7 });
-    const first = join(dir, 'jarvis-2026-11-08.db');
+    const first = join(dir, 'quiltro-2026-11-08.db');
     utimesSync(first, Date.now() / 1000, Date.now() / 1000);
 
     vi.advanceTimersByTime(23 * HOUR);
-    expect(readdirSync(dir)).toEqual(['jarvis-2026-11-08.db']);
+    expect(readdirSync(dir)).toEqual(['quiltro-2026-11-08.db']);
 
     vi.advanceTimersByTime(HOUR);
     expect(readdirSync(dir).sort()).toEqual([
-      'jarvis-2026-11-08.db',
-      'jarvis-2026-11-09.db',
+      'quiltro-2026-11-08.db',
+      'quiltro-2026-11-09.db',
     ]);
     stop();
     db.close();
@@ -329,7 +329,7 @@ describe('scheduleBackups', () => {
 
     vi.advanceTimersByTime(3 * DAY);
 
-    expect(readdirSync(dir)).toEqual(['jarvis-2026-11-08.db']);
+    expect(readdirSync(dir)).toEqual(['quiltro-2026-11-08.db']);
     db.close();
   });
 });
@@ -339,7 +339,7 @@ describe('openDatabase with a backup folder', () => {
     existsSync(join(dir, 'backups')) ? readdirSync(join(dir, 'backups')) : [];
 
   it('[SUCCESS] takes no copy of a brand-new database: there is nothing to protect', () => {
-    openDatabase(join(dir, 'jarvis.db'), {
+    openDatabase(join(dir, 'quiltro.db'), {
       backupDir: join(dir, 'backups'),
     }).close();
 
@@ -347,7 +347,7 @@ describe('openDatabase with a backup folder', () => {
   });
 
   it('[SUCCESS] copies a database with data before migrating it', () => {
-    const file = join(dir, 'jarvis.db');
+    const file = join(dir, 'quiltro.db');
     const old = new DatabaseSync(file);
     old.exec('CREATE TABLE legacy (id INTEGER)');
     old.exec('INSERT INTO legacy VALUES (42)');
@@ -355,7 +355,9 @@ describe('openDatabase with a backup folder', () => {
 
     openDatabase(file, { backupDir: join(dir, 'backups') }).close();
 
-    expect(backups()).toEqual([`jarvis-before-v0-to-v${migrations.length}.db`]);
+    expect(backups()).toEqual([
+      `quiltro-before-v0-to-v${migrations.length}.db`,
+    ]);
     const copy = new DatabaseSync(join(dir, 'backups', backups()[0] ?? ''));
     expect(copy.prepare('SELECT id FROM legacy').get()).toEqual({ id: 42 });
     expect(schemaVersion(copy)).toBe(0);
@@ -363,7 +365,7 @@ describe('openDatabase with a backup folder', () => {
   });
 
   it('[SUCCESS] takes no copy when the database is already up to date', () => {
-    const file = join(dir, 'jarvis.db');
+    const file = join(dir, 'quiltro.db');
     databaseWithData(file).close();
     mkdirSync(join(dir, 'backups'));
 

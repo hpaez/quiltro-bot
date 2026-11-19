@@ -32,7 +32,7 @@ describe('interactionCreate', () => {
 describe('ready', () => {
   const clientWith = (guildIds: string[]): Client =>
     ({
-      user: { tag: 'Jarvis#0001' },
+      user: { tag: 'Quiltro#0001' },
       guilds: { cache: new Map(guildIds.map(id => [id, {}])) },
     }) as unknown as Client<true>;
 

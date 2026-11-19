@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { Client } from 'discord.js';
 import { logger } from './logger';
 
-export const HEARTBEAT_FILE = join(tmpdir(), 'jarvis-bot-healthy');
+export const HEARTBEAT_FILE = join(tmpdir(), 'quiltro-bot-healthy');
 
 const HEARTBEAT_INTERVAL_MS = 30_000;
 

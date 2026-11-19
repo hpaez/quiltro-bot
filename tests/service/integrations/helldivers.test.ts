@@ -122,7 +122,7 @@ describe('getGalacticWar', () => {
 
     const options = vi.mocked(http.get).mock.calls[0]?.[1];
     expect(options?.headers).toMatchObject({
-      'x-super-client': 'jarvis-bot',
+      'x-super-client': 'quiltro-bot',
       'accept-language': 'es-ES',
     });
   });

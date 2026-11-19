@@ -1,13 +1,13 @@
 <div align="center">
 
-# 🤖 Jarvis
+# 🤖 Quiltro
 
 **A private, multipurpose Discord bot for a friends' server**
 
 Music, game stats, Chilean utilities and IT tools, all from slash commands.
 
-[![Deploy](https://github.com/hpaez/jarvis-bot/actions/workflows/deploy.yml/badge.svg)](https://github.com/hpaez/jarvis-bot/actions/workflows/deploy.yml)
-[![Quality Checks](https://github.com/hpaez/jarvis-bot/actions/workflows/quality-checks.yml/badge.svg)](https://github.com/hpaez/jarvis-bot/actions/workflows/quality-checks.yml)
+[![Deploy](https://github.com/hpaez/quiltro-bot/actions/workflows/deploy.yml/badge.svg)](https://github.com/hpaez/quiltro-bot/actions/workflows/deploy.yml)
+[![Quality Checks](https://github.com/hpaez/quiltro-bot/actions/workflows/quality-checks.yml/badge.svg)](https://github.com/hpaez/quiltro-bot/actions/workflows/quality-checks.yml)
 ![Node.js](https://img.shields.io/badge/node-%3E%3D26.13-339933?logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![discord.js](https://img.shields.io/badge/discord.js-v14-5865F2?logo=discord&logoColor=white)
@@ -33,7 +33,7 @@ Music, game stats, Chilean utilities and IT tools, all from slash commands.
 - 🇨🇱 **Chile** — UF, UTM and dollar with a currency converter, fuel prices by commune, earthquakes (CSN or USGS), shipment tracking, bip! card balance and the Teletón counter.
 - 🛠️ **IT tools** — domain lookup (RDAP, DNS, TLS), status of popular services, stocks, crypto and card BIN lookups.
 - 💬 **Spanish replies** — command names are in English, every answer is in Spanish, and every error comes with a gif.
-- 🧹 **Leaves no trace** — when a server removes Jarvis, its settings, song history and subscriptions are deleted, also if it happened while the bot was offline.
+- 🧹 **Leaves no trace** — when a server removes Quiltro, its settings, song history and subscriptions are deleted, also if it happened while the bot was offline.
 
 ## 📜 Commands
 
@@ -102,7 +102,7 @@ Music, game stats, Chilean utilities and IT tools, all from slash commands.
 | `/crypto <symbol>` | Price and changes of a cryptocurrency, in dollars and pesos |
 | `/card bin\|bank\|test` | BIN lookup, BINs of a Chilean bank and official test cards (Transbank, Stripe) |
 | `/poll <question> <answers…>` | Create a poll, with optional duration and multiple answers |
-| `/ping` | Check that Jarvis is alive: a joke, the latency and sometimes a gif |
+| `/ping` | Check that Quiltro is alive: a joke, the latency and sometimes a gif |
 
 ## 🧱 Tech stack
 
@@ -130,8 +130,8 @@ Music, game stats, Chilean utilities and IT tools, all from slash commands.
 ### Installation
 
 ```bash
-git clone https://github.com/hpaez/jarvis-bot.git
-cd jarvis-bot
+git clone https://github.com/hpaez/quiltro-bot.git
+cd quiltro-bot
 npm ci
 cp .env.example .env
 ```
@@ -161,7 +161,7 @@ All the configuration lives in `.env`. Only the Discord variables are required: 
 | `DISCORD_TOKEN` | ✅ | Bot token |
 | `DISCORD_CLIENT_ID` | ✅ | Application ID |
 | `LOG_LEVEL` | | pino log level (`info` by default) |
-| `DATABASE_PATH` | | SQLite file (`data/jarvis.db`) |
+| `DATABASE_PATH` | | SQLite file (`data/quiltro.db`) |
 | `BACKUP_DIR` · `BACKUP_KEEP` | | Backup folder and how many backups to keep (`data/backups`, `7`) |
 | `LAVALINK_PASSWORD` | 🎵 | Lavalink password (required with Docker) |
 | `LAVALINK_HOST` · `LAVALINK_PORT` | 🎵 | Lavalink address (`localhost:2333`) |
@@ -178,12 +178,14 @@ All the configuration lives in `.env`. Only the Discord variables are required: 
 Every push to `main` (a merged PR) runs the **Deploy to VPS** workflow:
 
 1. **Quality checks** — lint, Prettier, typecheck, tests with coverage and build.
-2. **Build** — the Docker image is pushed to `ghcr.io/hpaez/jarvis-bot`, tagged with the commit SHA and `latest`.
-3. **Deploy** — over SSH as the `deploy` user, it uploads `docker-compose.prod.yml` and the Lavalink config to `/opt/apps/jarvis-bot`, writes the `.env` from the repository secrets and restarts the containers, waiting for them to be healthy.
+2. **Build** — the Docker image is pushed to `ghcr.io/hpaez/quiltro-bot`, tagged with the commit SHA and `latest`.
+3. **Deploy** — over SSH as the `deploy` user, it uploads `docker-compose.prod.yml` and the Lavalink config to `/opt/apps/quiltro-bot`, writes the `.env` from the repository secrets and restarts the containers, waiting for them to be healthy.
 
 The bot has no HTTP server: it writes a heartbeat file every 30 seconds and the Docker health check fails when it is older than 90 seconds.
 
 The workflow needs the `VPS_HOST`, `VPS_SSH_KEY` and `VPS_KNOWN_HOSTS` secrets plus one secret per variable in the table above. It can also be run by hand from the **Actions** tab.
+
+The bot used to be called Jarvis. On the first deploy after the rename, the deploy stops the old `jarvis-bot` containers, copies the `jarvis-bot_jarvis-data` volume into `quiltro-bot_quiltro-data` and renames the database and its backups from `jarvis*` to `quiltro*`. It only runs when the old volume exists and the new one does not, and it leaves the old volume and `/opt/apps/jarvis-bot` untouched, so they can be deleted by hand once the bot works.
 
 ## 🧑‍💻 Development
 
@@ -203,7 +205,7 @@ The workflow needs the `VPS_HOST`, `VPS_SSH_KEY` and `VPS_KNOWN_HOSTS` secrets p
 ### Project structure
 
 ```
-jarvis-bot/
+quiltro-bot/
 ├── .github/workflows/     # Quality checks and deploy to the VPS
 ├── assets/                # Images that become emojis of the bot
 ├── lavalink/              # Lavalink configuration
@@ -233,7 +235,7 @@ jarvis-bot/
 
 ## 🙏 Credits
 
-Jarvis is built on these free APIs and services: [HenrikDev](https://docs.henrikdev.xyz), [valorant-api.com](https://valorant-api.com), [Leetify](https://leetify.com), [FACEIT](https://developers.faceit.com), [Battle.net](https://develop.battle.net), [Raider.IO](https://raider.io), [gametools.network](https://gametools.network), [Helldivers 2 API](https://github.com/helldivers-2/api), [CheapShark](https://www.cheapshark.com), [Steam](https://store.steampowered.com), [Epic Games](https://store.epicgames.com), [JustWatch](https://www.justwatch.com), [SoloTodo](https://www.solotodo.cl), [mindicador.cl](https://mindicador.cl), [Bencina en Línea](https://www.bencinaenlinea.cl), [USGS](https://earthquake.usgs.gov), [CSN](https://www.sismologia.cl), [Open-Meteo](https://open-meteo.com), [OpenStreetMap](https://www.openstreetmap.org), [CoinMarketCap](https://coinmarketcap.com), [Yahoo Finance](https://finance.yahoo.com), [LRCLIB](https://lrclib.net) and [Giphy](https://giphy.com).
+Quiltro is built on these free APIs and services: [HenrikDev](https://docs.henrikdev.xyz), [valorant-api.com](https://valorant-api.com), [Leetify](https://leetify.com), [FACEIT](https://developers.faceit.com), [Battle.net](https://develop.battle.net), [Raider.IO](https://raider.io), [gametools.network](https://gametools.network), [Helldivers 2 API](https://github.com/helldivers-2/api), [CheapShark](https://www.cheapshark.com), [Steam](https://store.steampowered.com), [Epic Games](https://store.epicgames.com), [JustWatch](https://www.justwatch.com), [SoloTodo](https://www.solotodo.cl), [mindicador.cl](https://mindicador.cl), [Bencina en Línea](https://www.bencinaenlinea.cl), [USGS](https://earthquake.usgs.gov), [CSN](https://www.sismologia.cl), [Open-Meteo](https://open-meteo.com), [OpenStreetMap](https://www.openstreetmap.org), [CoinMarketCap](https://coinmarketcap.com), [Yahoo Finance](https://finance.yahoo.com), [LRCLIB](https://lrclib.net) and [Giphy](https://giphy.com).
 
 ## 📄 License
 

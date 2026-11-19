@@ -32,7 +32,7 @@ jobs:
       packages: write
     env:
       VPS_HOST: ${{ secrets.VPS_HOST }}
-      APP_DIR: /opt/apps/jarvis-bot
+      APP_DIR: /opt/apps/quiltro-bot
       SSH_OPTS: -o BatchMode=yes -o StrictHostKeyChecking=yes
     steps:
       - name: Checkout Repository
@@ -109,17 +109,27 @@ jobs:
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
-          JARVIS_BOT_TAG: ${{ github.sha }}
+          QUILTRO_BOT_TAG: ${{ github.sha }}
         run: |
           printf '%s' "$GHCR_TOKEN" | ssh $SSH_OPTS "deploy@${VPS_HOST}" \
             "docker login ghcr.io -u '${GHCR_USER}' --password-stdin"
           ssh $SSH_OPTS "deploy@${VPS_HOST}" "bash -s" <<REMOTE
           set -euo pipefail
           cd ${APP_DIR}
-          export JARVIS_BOT_TAG=${JARVIS_BOT_TAG}
+          export QUILTRO_BOT_TAG=${QUILTRO_BOT_TAG}
           docker compose pull
           docker logout ghcr.io
-          docker volume create jarvis-bot_jarvis-data >/dev/null
+          if docker volume inspect jarvis-bot_jarvis-data >/dev/null 2>&1 && ! docker volume inspect quiltro-bot_quiltro-data >/dev/null 2>&1; then
+            echo "Moving the data of jarvis-bot to quiltro-bot"
+            docker stop -t 30 jarvis-bot jarvis-bot-lavalink >/dev/null 2>&1 || true
+            docker rm jarvis-bot jarvis-bot-lavalink >/dev/null 2>&1 || true
+            docker volume create quiltro-bot_quiltro-data >/dev/null
+            docker run --rm --user root --entrypoint sh \
+              -v jarvis-bot_jarvis-data:/from:ro -v quiltro-bot_quiltro-data:/to \
+              ghcr.io/hpaez/quiltro-bot:${QUILTRO_BOT_TAG} \
+              -c 'cp -a /from/. /to/ && cd /to && for f in jarvis.db jarvis.db-wal jarvis.db-shm; do if [ -e "\$f" ]; then mv "\$f" "quiltro\${f#jarvis}"; fi; done && if [ -d backups ]; then cd backups && for f in jarvis-*.db; do if [ -e "\$f" ]; then mv "\$f" "quiltro-\${f#jarvis-}"; fi; done; fi'
+          fi
+          docker volume create quiltro-bot_quiltro-data >/dev/null
           docker compose run -T --rm --no-deps --user root --entrypoint chown lavalink -R lavalink:lavalink /opt/Lavalink/plugins </dev/null
           docker compose run -T --rm --no-deps --user root --entrypoint chown bot -R node:node /app/data </dev/null
           if ! docker compose up -d --remove-orphans --wait --wait-timeout 120; then

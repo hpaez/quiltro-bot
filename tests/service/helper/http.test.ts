@@ -113,7 +113,7 @@ describe('http.get', () => {
     await http.get('https://x.test', { headers: { 'x-key': '1' } });
 
     const headers = callOf().init.headers as Headers;
-    expect(headers.get('user-agent')).toBe('jarvis-bot');
+    expect(headers.get('user-agent')).toBe('quiltro-bot');
     expect(headers.get('x-key')).toBe('1');
   });
 });

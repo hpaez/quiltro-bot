@@ -18,8 +18,8 @@ import { FrontKind, StationActionState } from './types/helldivers.types';
 const BASE_URL = 'https://api.helldivers2.dev/api';
 const CACHE_TTL_MS = 60_000;
 const HEADERS = {
-  'x-super-client': 'jarvis-bot',
-  'x-super-contact': 'github.com/hpaez/jarvis-bot',
+  'x-super-client': 'quiltro-bot',
+  'x-super-contact': 'github.com/hpaez/quiltro-bot',
   'accept-language': 'es-ES',
 };
 
