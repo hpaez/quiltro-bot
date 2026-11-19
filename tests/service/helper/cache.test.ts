@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cached } from '../../../service/helper/cache';
+import {
+  MAX_ENTRIES,
+  STALE_FALLBACK_MS,
+  cacheSize,
+  cached,
+  clearCache,
+} from '../../../service/helper/cache';
 
 let counter = 0;
 const newKey = (): string => `test-key-${(counter += 1)}`;
@@ -9,6 +15,7 @@ const TTL_MS = 1000;
 describe('cached', () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    clearCache();
   });
 
   afterEach(() => {
@@ -32,6 +39,19 @@ describe('cached', () => {
     await expect(
       cached(newKey(), TTL_MS, () => Promise.reject(new Error('down'))),
     ).rejects.toThrow('down');
+  });
+
+  it('[ERROR] throws when the previous result is too old to stand in for a failure', async () => {
+    const key = newKey();
+    const load = vi
+      .fn<() => Promise<string>>()
+      .mockResolvedValueOnce('very old')
+      .mockRejectedValueOnce(new Error('the API is down'));
+
+    await cached(key, TTL_MS, load);
+    vi.advanceTimersByTime(TTL_MS + STALE_FALLBACK_MS);
+
+    await expect(cached(key, TTL_MS, load)).rejects.toThrow('the API is down');
   });
 
   it('[ERROR] does not remember a failure', async () => {
@@ -80,6 +100,39 @@ describe('cached', () => {
 
     expect(results).toEqual(['shared', 'shared', 'shared']);
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('[SUCCESS] never keeps more than the limit of results, forgetting the oldest first', async () => {
+    const first = newKey();
+    await cached(first, TTL_MS, () => Promise.resolve('first'));
+    await Promise.all(
+      Array.from({ length: MAX_ENTRIES }, (_, index) =>
+        cached(newKey(), TTL_MS, () => Promise.resolve(index)),
+      ),
+    );
+
+    expect(cacheSize()).toBe(MAX_ENTRIES);
+    const load = vi.fn().mockResolvedValue('loaded again');
+    expect(await cached(first, TTL_MS, load)).toBe('loaded again');
+    expect(load).toHaveBeenCalledOnce();
+  });
+
+  it('[SUCCESS] forgets the results that are too old before the newest ones when it is full', async () => {
+    const old = newKey();
+    await cached(old, TTL_MS, () => Promise.resolve('old'));
+    vi.advanceTimersByTime(TTL_MS + STALE_FALLBACK_MS);
+    const kept = newKey();
+    await cached(kept, TTL_MS, () => Promise.resolve('kept'));
+    await Promise.all(
+      Array.from({ length: MAX_ENTRIES - 1 }, (_, index) =>
+        cached(newKey(), TTL_MS, () => Promise.resolve(index)),
+      ),
+    );
+
+    expect(cacheSize()).toBe(MAX_ENTRIES);
+    const load = vi.fn().mockResolvedValue('new');
+    expect(await cached(kept, TTL_MS, load)).toBe('kept');
+    expect(load).not.toHaveBeenCalled();
   });
 
   it('[SUCCESS] keeps different keys apart', async () => {
