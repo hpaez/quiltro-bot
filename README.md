@@ -33,6 +33,7 @@ Music, game stats, Chilean utilities and IT tools, all from slash commands.
 - 🇨🇱 **Chile** — UF, UTM and dollar with a currency converter, fuel prices by commune, earthquakes (CSN or USGS), shipment tracking, bip! card balance and the Teletón counter.
 - 🛠️ **IT tools** — domain lookup (RDAP, DNS, TLS), status of popular services, stocks, crypto and card BIN lookups.
 - 💬 **Spanish replies** — command names are in English, every answer is in Spanish, and every error comes with a gif.
+- 🧹 **Leaves no trace** — when a server removes Jarvis, its settings, song history and subscriptions are deleted, also if it happened while the bot was offline.
 
 ## 📜 Commands
 

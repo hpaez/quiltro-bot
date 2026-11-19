@@ -7,6 +7,7 @@ import {
   getBinCacheStore,
   getFeedsStore,
   getGuildConfig,
+  getGuildDataStore,
   getMusicStore,
   initDatabase,
 } from '../../../service/database';
@@ -97,6 +98,7 @@ describe('the other stores', () => {
     expect(() => getMusicStore()).toThrow('not initialized');
     expect(() => getFeedsStore()).toThrow('not initialized');
     expect(() => getBinCacheStore()).toThrow('not initialized');
+    expect(() => getGuildDataStore()).toThrow('not initialized');
   });
 
   it('[SUCCESS] are available once it is, and gone when it closes', () => {
@@ -105,6 +107,7 @@ describe('the other stores', () => {
     expect(getMusicStore().listPlaylists('u')).toEqual([]);
     expect(getFeedsStore().listFeeds('g')).toEqual([]);
     expect(getBinCacheStore().getBin('415283')).toBeUndefined();
+    expect(getGuildDataStore().storedGuildIds()).toEqual([]);
 
     closeDatabase();
 

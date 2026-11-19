@@ -1,6 +1,7 @@
 import { Events } from 'discord.js';
 import type { Client } from 'discord.js';
 import { describe, expect, it, vi } from 'vitest';
+import { forgetLeftGuilds } from '../../../service/business-logic/guild-data';
 import { deployCommands } from '../../../service/deploy-commands';
 import { event as interactionCreate } from '../../../service/events/interaction-create';
 import { event as ready } from '../../../service/events/ready';
@@ -12,6 +13,7 @@ vi.mock('../../../service/deploy-commands', () => ({
   deployCommands: vi.fn(() => Promise.resolve()),
 }));
 vi.mock('../../../service/jobs', () => ({ startJobs: vi.fn() }));
+vi.mock('../../../service/business-logic/guild-data');
 vi.mock('../../../service/helper/health', () => ({
   startHealthHeartbeat: vi.fn(),
 }));
@@ -59,5 +61,11 @@ describe('ready', () => {
     ready.execute(clientWith(['1', '2']) as Client<true>);
 
     expect(deployCommands).toHaveBeenCalledWith(['1', '2']);
+  });
+
+  it('[SUCCESS] forgets the servers that removed the bot while it was offline', () => {
+    ready.execute(clientWith(['1', '2']) as Client<true>);
+
+    expect(forgetLeftGuilds).toHaveBeenCalledWith(['1', '2']);
   });
 });
