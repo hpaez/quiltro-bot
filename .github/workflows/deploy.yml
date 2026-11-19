@@ -8,7 +8,10 @@ on:
       - '.github/dependabot.yml'
       - '.vscode/**'
       - 'tests/**'
-      - '.github/workflows/quality-checks.yml'
+      - '.github/workflows/security.yml'
+      - '.github/zizmor.yml'
+      - '.github/requirements-ci.txt'
+      - '.gitleaks.toml'
       - '.prettierrc'
       - '.prettierignore'
       - '.editorconfig'
@@ -23,8 +26,15 @@ env:
   IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
+  checks:
+    name: Quality checks
+    uses: ./.github/workflows/quality-checks.yml
+    permissions:
+      contents: read
+
   deploy:
     name: Build and deploy
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -37,6 +47,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
@@ -130,8 +142,8 @@ jobs:
               -c 'cp -a /from/. /to/ && cd /to && for f in jarvis.db jarvis.db-wal jarvis.db-shm; do if [ -e "\$f" ]; then mv "\$f" "quiltro\${f#jarvis}"; fi; done && if [ -d backups ]; then cd backups && for f in jarvis-*.db; do if [ -e "\$f" ]; then mv "\$f" "quiltro-\${f#jarvis-}"; fi; done; fi'
           fi
           docker volume create quiltro-bot_quiltro-data >/dev/null
-          docker compose run -T --rm --no-deps --user root --entrypoint chown lavalink -R lavalink:lavalink /opt/Lavalink/plugins </dev/null
-          docker compose run -T --rm --no-deps --user root --entrypoint chown bot -R node:node /app/data </dev/null
+          docker compose run -T --rm --no-deps --user root --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --entrypoint chown lavalink -R lavalink:lavalink /opt/Lavalink/plugins </dev/null
+          docker compose run -T --rm --no-deps --user root --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --entrypoint chown bot -R node:node /app/data </dev/null
           if ! docker compose up -d --remove-orphans --wait --wait-timeout 120; then
             docker compose ps
             docker compose logs --tail 50
