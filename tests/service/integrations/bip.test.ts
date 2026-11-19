@@ -123,6 +123,15 @@ describe('getBipBalance', () => {
     });
   });
 
+  it('[SUCCESS] asks the portal every time, so the number of the card is not kept', async () => {
+    const { post } = servePortal(ACTIVE);
+
+    await getBipBalance('12345678');
+    await getBipBalance('12345678');
+
+    expect(post).toHaveBeenCalledTimes(2);
+  });
+
   it('[SUCCESS] opens a session and asks for the balance with its cookie, in latin1', async () => {
     const { get, post } = servePortal(ACTIVE);
 

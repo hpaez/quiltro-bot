@@ -1,13 +1,12 @@
 import * as cheerio from 'cheerio';
 import { chileDateTimeToIso } from '../helper/date';
 import { http } from '../helper/http';
-import { cachedUpstream } from '../helper/upstream';
+import { callUpstream } from '../helper/upstream';
 import type { BipBalance } from './types/bip.types';
 
 const PORTAL_URL = 'http://pocae.tstgo.cl/PortalCAE-WAR-MODULE/';
 const BALANCE_URL = `${PORTAL_URL}SesionPortalServlet`;
 const CHARSET = 'latin1';
-const CACHE_TTL_MS = 60_000;
 const VALUE_CELL = 'td[bgcolor="#B9D2EC"]';
 const ACTIVE = 'contrato activo';
 const EMPTY = '---';
@@ -120,16 +119,15 @@ async function openSession(): Promise<string> {
 
 /**
  * Gets the balance of a bip! card from the portal "bip! en línea", the same one
- * the old Huemul script used. It needs no key.
+ * the old Huemul script used. It needs no key. The result is not cached: the
+ * number of the card is not kept in memory after the answer.
  *
  * @param number - Number of the card (only digits).
  * @returns What the portal says about the card.
  * @throws {UpstreamError} When the portal fails or blocks the request.
  */
 export const getBipBalance = (number: string): Promise<BipBalance> =>
-  cachedUpstream(
-    `bip:${number}`,
-    CACHE_TTL_MS,
+  callUpstream(
     'bip! balance',
     '🛠️ El portal bip! en línea no me respondió. Prueba de nuevo en unos minutos.',
     async () => {
