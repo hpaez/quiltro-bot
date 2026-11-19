@@ -4,6 +4,7 @@ import { createBinCacheStore } from '../../service/database/bin-cache-store';
 import { IN_MEMORY, openDatabase } from '../../service/database/connection';
 import { createFeedsStore } from '../../service/database/feeds-store';
 import { createGuildConfigStore } from '../../service/database/guild-config';
+import { createGuildDataStore } from '../../service/database/guild-data';
 import { createMusicStore } from '../../service/database/music-store';
 
 /** Every store of the bot, over a database that lives in memory. */
@@ -13,6 +14,7 @@ interface Stores {
   feeds: ReturnType<typeof createFeedsStore>;
   aiUsage: ReturnType<typeof createAiUsageStore>;
   binCache: ReturnType<typeof createBinCacheStore>;
+  guildData: ReturnType<typeof createGuildDataStore>;
   music: ReturnType<typeof createMusicStore>;
 }
 
@@ -32,6 +34,7 @@ export function useMemoryStores(): Stores {
     feeds: createFeedsStore(db),
     aiUsage: createAiUsageStore(db),
     binCache: createBinCacheStore(db),
+    guildData: createGuildDataStore(db),
     music: createMusicStore(db),
   };
 
@@ -62,5 +65,6 @@ export const databaseMock = () => ({
   getFeedsStore: () => stores().feeds,
   getAiUsageStore: () => stores().aiUsage,
   getBinCacheStore: () => stores().binCache,
+  getGuildDataStore: () => stores().guildData,
   getMusicStore: () => stores().music,
 });

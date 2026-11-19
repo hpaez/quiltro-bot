@@ -1,4 +1,5 @@
 import { Events } from 'discord.js';
+import { forgetLeftGuilds } from '../business-logic/guild-data';
 import { watchPlayers } from '../commands/shared/music-panel';
 import { deployCommands } from '../deploy-commands';
 import { startJobs } from '../jobs';
@@ -21,6 +22,8 @@ export const event = defineEvent({
 
     startJobs(readyClient);
 
-    void deployCommands([...readyClient.guilds.cache.keys()]);
+    const guildIds = [...readyClient.guilds.cache.keys()];
+    forgetLeftGuilds(guildIds);
+    void deployCommands(guildIds);
   },
 });

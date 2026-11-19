@@ -34,6 +34,7 @@ Music, game stats, Chilean utilities and IT tools, all from slash commands.
 - 🛠️ **IT tools** — domain lookup (RDAP, DNS, TLS), status of popular services, stocks, crypto and card BIN lookups.
 - 🤖 **AI** — ask Gemini anything, with a daily usage limit.
 - 💬 **Spanish replies** — command names are in English, every answer is in Spanish, and every error comes with a gif.
+- 🧹 **Leaves no trace** — when a server removes Jarvis, its settings, song history and subscriptions are deleted, also if it happened while the bot was offline.
 
 ## 📜 Commands
 
