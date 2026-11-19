@@ -5,7 +5,7 @@ import type {
 } from './types/http.types';
 import type { ErrorWithCode } from './types/http.types';
 const TIMEOUT_MS = 10_000;
-const USER_AGENT = 'jarvis-bot';
+const USER_AGENT = 'quiltro-bot';
 const MAX_ERROR_BODY = 300;
 
 /** Non-2xx response from an upstream API. */

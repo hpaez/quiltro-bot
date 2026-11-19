@@ -35,7 +35,7 @@ export const configSchema = z.object({
     emptyToUndefined,
     z.coerce.number().int().min(1).default(5),
   ),
-  DATABASE_PATH: z.string().min(1).default('data/jarvis.db'),
+  DATABASE_PATH: z.string().min(1).default('data/quiltro.db'),
   BACKUP_DIR: z.string().min(1).default('data/backups'),
   BACKUP_KEEP: z.preprocess(
     emptyToUndefined,

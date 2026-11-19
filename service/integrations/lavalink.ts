@@ -48,7 +48,7 @@ export function setupLavalink(client: Client): LavalinkManager | undefined {
     },
     autoSkip: true,
     autoSkipOnResolveError: true,
-    client: { id: config.DISCORD_CLIENT_ID, username: 'Jarvis' },
+    client: { id: config.DISCORD_CLIENT_ID, username: 'Quiltro' },
     playerOptions: {
       defaultSearchPlatform: DEFAULT_SEARCH_PLATFORM,
       useUnresolvedData: true,
@@ -114,7 +114,7 @@ export const peekLavalink = (): LavalinkManager | undefined => manager;
  */
 export function getLavalink(): LavalinkManager {
   if (!manager) {
-    throw new UserError('🎵 La música no está configurada en este Jarvis.');
+    throw new UserError('🎵 La música no está configurada en este Quiltro.');
   }
   if (!manager.useable) {
     throw new UpstreamError(

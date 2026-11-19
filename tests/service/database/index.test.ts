@@ -26,8 +26,8 @@ vi.mock('../../../service/helper/logger', () => ({
 let dir: string;
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'jarvis-init-test-'));
-  settings.DATABASE_PATH = join(dir, 'data', 'jarvis.db');
+  dir = mkdtempSync(join(tmpdir(), 'quiltro-init-test-'));
+  settings.DATABASE_PATH = join(dir, 'data', 'quiltro.db');
   settings.BACKUP_DIR = join(dir, 'data', 'backups');
 });
 
@@ -47,7 +47,7 @@ describe('initDatabase', () => {
     initDatabase();
 
     expect(readdirSync(settings.BACKUP_DIR)).toEqual([
-      expect.stringMatching(/^jarvis-\d{4}-\d{2}-\d{2}\.db$/) as unknown,
+      expect.stringMatching(/^quiltro-\d{4}-\d{2}-\d{2}\.db$/) as unknown,
     ]);
   });
 

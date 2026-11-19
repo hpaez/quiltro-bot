@@ -28,7 +28,7 @@ plugins:
     allowDirectPlaylistIds: true
     remoteCipher:
       url: 'https://cipher.kikkia.dev/'
-      userAgent: 'jarvis-bot'
+      userAgent: 'quiltro-bot'
     oauth:
       enabled: true
       refreshToken: '${YOUTUBE_REFRESH_TOKEN:}'

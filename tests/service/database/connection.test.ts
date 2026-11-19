@@ -15,7 +15,7 @@ describe('openDatabase', () => {
   let dir: string;
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), 'jarvis-bot-db-test-'));
+    dir = mkdtempSync(join(tmpdir(), 'quiltro-bot-db-test-'));
   });
 
   afterEach(() => {
@@ -23,7 +23,7 @@ describe('openDatabase', () => {
   });
 
   it('[ERROR] refuses a database that comes from a newer version of the bot', () => {
-    const file = join(dir, 'jarvis.db');
+    const file = join(dir, 'quiltro.db');
     const db = openDatabase(file);
     db.exec(`PRAGMA user_version = ${migrations.length + 1}`);
     db.close();
@@ -32,7 +32,7 @@ describe('openDatabase', () => {
   });
 
   it('[ERROR] closes the file when it refuses the database, so it can be deleted', () => {
-    const file = join(dir, 'jarvis.db');
+    const file = join(dir, 'quiltro.db');
     const db = openDatabase(file);
     db.exec(`PRAGMA user_version = ${migrations.length + 1}`);
     db.close();
@@ -44,7 +44,7 @@ describe('openDatabase', () => {
   });
 
   it('[SUCCESS] creates the file and its folder, and brings the schema up to date', () => {
-    const file = join(dir, 'nested', 'folder', 'jarvis.db');
+    const file = join(dir, 'nested', 'folder', 'quiltro.db');
     const db = openDatabase(file);
 
     expect(existsSync(file)).toBe(true);
@@ -52,8 +52,8 @@ describe('openDatabase', () => {
     db.close();
   });
 
-  it('[SUCCESS] drops the logins of the web dashboard, which moved to jarvis-api', () => {
-    const file = join(dir, 'jarvis.db');
+  it('[SUCCESS] drops the logins of the web dashboard, which moved to quiltro-api', () => {
+    const file = join(dir, 'quiltro.db');
     const old = new DatabaseSync(file);
     for (const sql of migrations.slice(0, 6)) {
       old.exec(sql);
@@ -74,7 +74,7 @@ describe('openDatabase', () => {
   });
 
   it('[SUCCESS] drops the tables of the removed commands and the settings nobody reads', () => {
-    const file = join(dir, 'jarvis.db');
+    const file = join(dir, 'quiltro.db');
     const old = new DatabaseSync(file);
     for (const sql of migrations.slice(0, 8)) {
       old.exec(sql);
@@ -103,7 +103,7 @@ describe('openDatabase', () => {
   });
 
   it('[SUCCESS] uses WAL and enforces foreign keys', () => {
-    const db = openDatabase(join(dir, 'jarvis.db'));
+    const db = openDatabase(join(dir, 'quiltro.db'));
     const journal = db.prepare('PRAGMA journal_mode').get() as {
       journal_mode: string;
     };
@@ -117,7 +117,7 @@ describe('openDatabase', () => {
   });
 
   it('[SUCCESS] keeps the data when it is opened again, without migrating twice', () => {
-    const file = join(dir, 'jarvis.db');
+    const file = join(dir, 'quiltro.db');
 
     const first = openDatabase(file);
     createGuildConfigStore(first).set('guild-1', 'language', 'es');

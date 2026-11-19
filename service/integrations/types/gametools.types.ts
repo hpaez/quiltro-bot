@@ -1,4 +1,4 @@
-/** Battlefield games Jarvis reads from gametools.network: stats, servers and players online. */
+/** Battlefield games Quiltro reads from gametools.network: stats, servers and players online. */
 export enum BattlefieldGame {
   Bf3 = 'bf3',
   Bf4 = 'bf4',
@@ -15,7 +15,7 @@ export interface BattlefieldLookup {
   game: BattlefieldGame;
 }
 
-/** A weapon of the player stats (only what Jarvis reads). */
+/** A weapon of the player stats (only what Quiltro reads). */
 export interface GametoolsWeapon {
   /** Name of the weapon (`SMG 08/18 Factory`). */
   weaponName?: string;
@@ -35,7 +35,7 @@ export interface GametoolsWeapon {
   headshots?: number;
 }
 
-/** A vehicle of the player stats (only what Jarvis reads). */
+/** A vehicle of the player stats (only what Quiltro reads). */
 export interface GametoolsVehicle {
   /** Name of the vehicle (`A7v heavy tank`). */
   vehicleName?: string;
@@ -53,7 +53,7 @@ export interface GametoolsVehicle {
   destroyed?: number;
 }
 
-/** A class of the player stats (only what Jarvis reads). */
+/** A class of the player stats (only what Quiltro reads). */
 export interface GametoolsClass {
   /** Name of the class (`Assault`, `Medic`...; `All` adds up every class in BF6). */
   className: string;
@@ -87,7 +87,7 @@ export interface GametoolsPlatoonTag {
   name: string | null;
 }
 
-/** `GET /{game}/all/` or `GET /{game}/stats/` (only what Jarvis reads). */
+/** `GET /{game}/all/` or `GET /{game}/stats/` (only what Quiltro reads). */
 export interface GametoolsStats {
   /** EA account name, with the casing the player uses. */
   userName: string;
@@ -143,7 +143,7 @@ export interface GametoolsStats {
   activePlatoon?: GametoolsPlatoonTag | null;
 }
 
-/** A server of `GET /{game}/servers/` (only what Jarvis reads). */
+/** A server of `GET /{game}/servers/` (only what Quiltro reads). */
 export interface GametoolsServer {
   /** Name of the server. */
   prefix?: string;
@@ -229,7 +229,7 @@ export interface GametoolsPlatoonMember {
   role: string;
 }
 
-/** `GET /bfglobal/detailedplatoon/` (only what Jarvis reads). */
+/** `GET /bfglobal/detailedplatoon/` (only what Quiltro reads). */
 export interface GametoolsPlatoonDetail {
   /** Short tag (`SG`). */
   tag: string;

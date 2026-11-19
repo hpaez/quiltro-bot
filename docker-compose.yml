@@ -1,6 +1,6 @@
 services:
   bot:
-    container_name: jarvis-bot
+    container_name: quiltro-bot
     restart: always
     build:
       context: .
@@ -12,10 +12,10 @@ services:
     depends_on:
       - lavalink
     volumes:
-      - jarvis-data:/app/data
+      - quiltro-data:/app/data
 
   lavalink:
-    container_name: jarvis-bot-lavalink
+    container_name: quiltro-bot-lavalink
     image: ghcr.io/lavalink-devs/lavalink:4.2.2
     restart: always
     environment:
@@ -31,5 +31,5 @@ services:
       - '127.0.0.1:2333:2333'
 
 volumes:
-  jarvis-data:
+  quiltro-data:
   lavalink-plugins:

@@ -8,7 +8,7 @@ export enum BattlefieldView {
   Classes = 'classes',
 }
 
-/** What Jarvis knows about a Battlefield game to present it. */
+/** What Quiltro knows about a Battlefield game to present it. */
 export interface BattlefieldGameInfo {
   /** Full name of the game (`Battlefield 1`). */
   name: string;
