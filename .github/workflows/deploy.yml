@@ -40,10 +40,6 @@ jobs:
     permissions:
       contents: read
       packages: write
-    env:
-      VPS_HOST: ${{ secrets.VPS_HOST }}
-      APP_DIR: /opt/apps/quiltro-bot
-      SSH_OPTS: -o BatchMode=yes -o StrictHostKeyChecking=yes
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -74,20 +70,27 @@ jobs:
 
       - name: Configure SSH
         env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
+          if [[ ! "$VPS_HOST" =~ ^[A-Za-z0-9.:-]+$ ]]; then
+            echo "The secret VPS_HOST must be only a host name or an IP address."
+            exit 1
+          fi
           install -m 700 -d ~/.ssh
           printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host vps\n  HostName %s\n  User deploy\n  IdentityFile ~/.ssh/id_ed25519\n  IdentitiesOnly yes\n  BatchMode yes\n  StrictHostKeyChecking yes\n' \
+            "$VPS_HOST" > ~/.ssh/config
+          chmod 600 ~/.ssh/config
 
       - name: Upload compose file
         run: |
-          ssh $SSH_OPTS "deploy@${VPS_HOST}" "mkdir -p ${APP_DIR}"
-          scp $SSH_OPTS docker-compose.prod.yml "deploy@${VPS_HOST}:${APP_DIR}/docker-compose.yml"
-          ssh $SSH_OPTS "deploy@${VPS_HOST}" "mkdir -p ${APP_DIR}/lavalink"
-          scp $SSH_OPTS lavalink/application.yml "deploy@${VPS_HOST}:${APP_DIR}/lavalink/application.yml"
+          ssh vps 'mkdir -p /opt/apps/quiltro-bot/lavalink'
+          scp docker-compose.prod.yml vps:/opt/apps/quiltro-bot/docker-compose.yml
+          scp lavalink/application.yml vps:/opt/apps/quiltro-bot/lavalink/application.yml
 
       - name: Write .env on VPS
         env:
@@ -115,7 +118,7 @@ jobs:
             "$LAVALINK_PASSWORD" "$SPOTIFY_CLIENT_ID" "$SPOTIFY_CLIENT_SECRET" "$YOUTUBE_REFRESH_TOKEN" \
             "$BATTLENET_CLIENT_ID" "$BATTLENET_CLIENT_SECRET" \
             "$FACEIT_API_KEY" "$LEETIFY_API_KEY" \
-            | ssh $SSH_OPTS "deploy@${VPS_HOST}" "umask 077 && cat > ${APP_DIR}/.env"
+            | ssh vps 'umask 077 && cat > /opt/apps/quiltro-bot/.env'
 
       - name: Pull and restart
         env:
@@ -123,12 +126,15 @@ jobs:
           GHCR_USER: ${{ github.actor }}
           QUILTRO_BOT_TAG: ${{ github.sha }}
         run: |
-          printf '%s' "$GHCR_TOKEN" | ssh $SSH_OPTS "deploy@${VPS_HOST}" \
-            "docker login ghcr.io -u '${GHCR_USER}' --password-stdin"
-          ssh $SSH_OPTS "deploy@${VPS_HOST}" "bash -s" <<REMOTE
+          if [[ ! "$GHCR_USER" =~ ^[A-Za-z0-9-]+$ || ! "$QUILTRO_BOT_TAG" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Unexpected GitHub user or commit SHA."
+            exit 1
+          fi
+          printf '%s' "$GHCR_TOKEN" | ssh vps docker login ghcr.io -u "$GHCR_USER" --password-stdin
+          ssh vps bash -s -- "$QUILTRO_BOT_TAG" <<'REMOTE'
           set -euo pipefail
-          cd ${APP_DIR}
-          export QUILTRO_BOT_TAG=${QUILTRO_BOT_TAG}
+          cd /opt/apps/quiltro-bot
+          export QUILTRO_BOT_TAG="$1"
           docker compose pull
           docker logout ghcr.io
           if docker volume inspect jarvis-bot_jarvis-data >/dev/null 2>&1 && ! docker volume inspect quiltro-bot_quiltro-data >/dev/null 2>&1; then
@@ -138,8 +144,8 @@ jobs:
             docker volume create quiltro-bot_quiltro-data >/dev/null
             docker run --rm --user root --entrypoint sh \
               -v jarvis-bot_jarvis-data:/from:ro -v quiltro-bot_quiltro-data:/to \
-              ghcr.io/hpaez/quiltro-bot:${QUILTRO_BOT_TAG} \
-              -c 'cp -a /from/. /to/ && cd /to && for f in jarvis.db jarvis.db-wal jarvis.db-shm; do if [ -e "\$f" ]; then mv "\$f" "quiltro\${f#jarvis}"; fi; done && if [ -d backups ]; then cd backups && for f in jarvis-*.db; do if [ -e "\$f" ]; then mv "\$f" "quiltro-\${f#jarvis-}"; fi; done; fi'
+              "ghcr.io/hpaez/quiltro-bot:${QUILTRO_BOT_TAG}" \
+              -c 'cp -a /from/. /to/ && cd /to && for f in jarvis.db jarvis.db-wal jarvis.db-shm; do if [ -e "$f" ]; then mv "$f" "quiltro${f#jarvis}"; fi; done && if [ -d backups ]; then cd backups && for f in jarvis-*.db; do if [ -e "$f" ]; then mv "$f" "quiltro-${f#jarvis-}"; fi; done; fi'
           fi
           docker volume create quiltro-bot_quiltro-data >/dev/null
           docker compose run -T --rm --no-deps --user root --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --entrypoint chown lavalink -R lavalink:lavalink /opt/Lavalink/plugins </dev/null
