@@ -32,7 +32,6 @@ Music, game stats, Chilean utilities and IT tools, all from slash commands.
 - 🛒 **Deals** — Steam discounts, Steam store lookups, Epic Games free games (with automatic announcements) and the cheapest prices in Chilean stores.
 - 🇨🇱 **Chile** — UF, UTM and dollar with a currency converter, fuel prices by commune, earthquakes (CSN or USGS), shipment tracking, bip! card balance and the Teletón counter.
 - 🛠️ **IT tools** — domain lookup (RDAP, DNS, TLS), status of popular services, stocks, crypto and card BIN lookups.
-- 🤖 **AI** — ask Gemini anything, with a daily usage limit.
 - 💬 **Spanish replies** — command names are in English, every answer is in Spanish, and every error comes with a gif.
 
 ## 📜 Commands
@@ -101,7 +100,6 @@ Music, game stats, Chilean utilities and IT tools, all from slash commands.
 | `/stock <ticker>` | Price of a stock, fund or index, Chilean or international |
 | `/crypto <symbol>` | Price and changes of a cryptocurrency, in dollars and pesos |
 | `/card bin\|bank\|test` | BIN lookup, BINs of a Chilean bank and official test cards (Transbank, Stripe) |
-| `/ask <question>` | Ask the AI (Gemini) something |
 | `/poll <question> <answers…>` | Create a poll, with optional duration and multiple answers |
 | `/ping` | Check that Jarvis is alive: a joke, the latency and sometimes a gif |
 
@@ -112,7 +110,7 @@ Music, game stats, Chilean utilities and IT tools, all from slash commands.
 | **Runtime** | Node.js 26 · TypeScript · ESM sources bundled with [tsdown](https://tsdown.dev) |
 | **Discord** | [discord.js](https://discord.js.org) v14 |
 | **Music** | [Lavalink](https://lavalink.dev) v4 + [lavalink-client](https://github.com/Tomato6966/lavalink-client), YouTube plugin |
-| **Data** | SQLite (guild config, playlists, feeds, AI usage) with daily backups |
+| **Data** | SQLite (guild config, playlists, feeds) with daily backups |
 | **Validation** | [Zod](https://zod.dev) for every external API response |
 | **Logging** | [pino](https://getpino.io) |
 | **Images** | [sharp](https://sharp.pixelplumbing.com) and [resvg](https://github.com/yisibl/resvg-js) for emojis and embeds |
@@ -173,8 +171,6 @@ All the configuration lives in `.env`. Only the Discord variables are required: 
 | `BATTLENET_CLIENT_ID` · `BATTLENET_CLIENT_SECRET` | 🎮 | `/wow` |
 | `FACEIT_API_KEY` · `LEETIFY_API_KEY` | 🎮 | `/cs2` |
 | `GIPHY_API_KEY` | | Gifs in error messages and `/ping` |
-| `GEMINI_API_KEY` | 🤖 | `/ask` |
-| `GEMINI_MODEL` · `AI_DAILY_LIMIT` | 🤖 | Gemini model (`gemini-flash-latest`) and daily questions per user (`20`) |
 
 ## 📦 Deployment
 
@@ -236,7 +232,7 @@ jarvis-bot/
 
 ## 🙏 Credits
 
-Jarvis is built on these free APIs and services: [HenrikDev](https://docs.henrikdev.xyz), [valorant-api.com](https://valorant-api.com), [Leetify](https://leetify.com), [FACEIT](https://developers.faceit.com), [Battle.net](https://develop.battle.net), [Raider.IO](https://raider.io), [gametools.network](https://gametools.network), [Helldivers 2 API](https://github.com/helldivers-2/api), [CheapShark](https://www.cheapshark.com), [Steam](https://store.steampowered.com), [Epic Games](https://store.epicgames.com), [JustWatch](https://www.justwatch.com), [SoloTodo](https://www.solotodo.cl), [mindicador.cl](https://mindicador.cl), [Bencina en Línea](https://www.bencinaenlinea.cl), [USGS](https://earthquake.usgs.gov), [CSN](https://www.sismologia.cl), [Open-Meteo](https://open-meteo.com), [OpenStreetMap](https://www.openstreetmap.org), [CoinMarketCap](https://coinmarketcap.com), [Yahoo Finance](https://finance.yahoo.com), [LRCLIB](https://lrclib.net), [Giphy](https://giphy.com) and [Google Gemini](https://ai.google.dev).
+Jarvis is built on these free APIs and services: [HenrikDev](https://docs.henrikdev.xyz), [valorant-api.com](https://valorant-api.com), [Leetify](https://leetify.com), [FACEIT](https://developers.faceit.com), [Battle.net](https://develop.battle.net), [Raider.IO](https://raider.io), [gametools.network](https://gametools.network), [Helldivers 2 API](https://github.com/helldivers-2/api), [CheapShark](https://www.cheapshark.com), [Steam](https://store.steampowered.com), [Epic Games](https://store.epicgames.com), [JustWatch](https://www.justwatch.com), [SoloTodo](https://www.solotodo.cl), [mindicador.cl](https://mindicador.cl), [Bencina en Línea](https://www.bencinaenlinea.cl), [USGS](https://earthquake.usgs.gov), [CSN](https://www.sismologia.cl), [Open-Meteo](https://open-meteo.com), [OpenStreetMap](https://www.openstreetmap.org), [CoinMarketCap](https://coinmarketcap.com), [Yahoo Finance](https://finance.yahoo.com), [LRCLIB](https://lrclib.net) and [Giphy](https://giphy.com).
 
 ## 📄 License
 

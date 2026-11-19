@@ -35,15 +35,6 @@ export const configSchema = z.object({
     emptyToUndefined,
     z.coerce.number().int().min(1).default(5),
   ),
-  GEMINI_API_KEY: optionalText,
-  GEMINI_MODEL: z.preprocess(
-    emptyToUndefined,
-    z.string().min(1).default('gemini-flash-latest'),
-  ),
-  AI_DAILY_LIMIT: z.preprocess(
-    emptyToUndefined,
-    z.coerce.number().int().min(1).default(20),
-  ),
   DATABASE_PATH: z.string().min(1).default('data/jarvis.db'),
   BACKUP_DIR: z.string().min(1).default('data/backups'),
   BACKUP_KEEP: z.preprocess(
