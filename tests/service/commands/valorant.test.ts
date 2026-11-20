@@ -62,11 +62,12 @@ describe('/valorant command', () => {
     const embed = (await run()).embeds[0]?.toJSON();
 
     expect(getValorantPlayer).toHaveBeenCalledWith('Jugador#CL1');
-    expect(getApplicationEmoji).toHaveBeenCalledWith(
-      { id: 'client' },
-      'valorant_rank_20',
-      'https://media/rank.png',
-    );
+    expect(getApplicationEmoji).toHaveBeenCalledWith({
+      client: { id: 'client' },
+      name: 'valorant_rank_20',
+      imageUrl: 'https://media/rank.png',
+      hosts: ['valorant-api.com'],
+    });
     expect(embed).toMatchObject({
       title: 'Jugador#CL1',
       url: 'https://tracker.gg/x',

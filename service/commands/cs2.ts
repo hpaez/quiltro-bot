@@ -13,6 +13,7 @@ import { buildLinkRow } from './shared/link-row';
 const SOURCE_OPTION = 'source';
 const PLAYER_OPTION = 'player';
 const SITE_EMOJI_TIMEOUT_MS = 5_000;
+const SITE_ICON_HOSTS = ['google.com', 'gstatic.com'];
 
 const SITE_ICONS: Record<Cs2Site, SiteIcon> = {
   [Cs2Site.Faceit]: {
@@ -39,7 +40,12 @@ async function withSiteIcon(
 ): Promise<LinkButton> {
   const icon = SITE_ICONS[site];
   const siteEmoji = await orNothing(
-    getApplicationEmoji(client, icon.name, icon.url),
+    getApplicationEmoji({
+      client,
+      name: icon.name,
+      imageUrl: icon.url,
+      hosts: SITE_ICON_HOSTS,
+    }),
     SITE_EMOJI_TIMEOUT_MS,
   );
   return { label, url, emoji: siteEmoji ?? emoji };

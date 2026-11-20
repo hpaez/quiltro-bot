@@ -36,6 +36,7 @@ const MAX_NAME_LENGTH = 64;
 const MAX_SERVER_NAME = 70;
 const MAX_DESCRIPTION = 300;
 const MAX_MEMBERS = 15;
+const MAX_RANK_ID_LENGTH = 16;
 const NONE = '_Sin datos todavía._';
 const SVG = /\.svg(?:\?|$)/i;
 const DEFAULT_COLOR = 0x2b2d31;
@@ -378,7 +379,7 @@ function formatProgress(item: GametoolsProgress): string {
  *
  * @param game - Code of the game.
  * @param iconUrl - Icon of the rank.
- * @returns The emoji name.
+ * @returns The emoji name; the id is cut so it always fits the 32 characters of Discord.
  */
 function toRankEmojiName(game: BattlefieldGame, iconUrl: string): string {
   const file = iconUrl.split('?')[0]?.split('/').pop() ?? '';
@@ -387,7 +388,8 @@ function toRankEmojiName(game: BattlefieldGame, iconUrl: string): string {
     .replace(/-[0-9a-f]{6,}$/i, '')
     .toLowerCase()
     .replace(/^rank/, '')
-    .replace(/[^a-z0-9]/g, '');
+    .replace(/[^a-z0-9]/g, '')
+    .slice(0, MAX_RANK_ID_LENGTH);
 
   return `${game}_rank_${id || 'icon'}`;
 }

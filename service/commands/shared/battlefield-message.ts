@@ -9,6 +9,7 @@ import type { BattlefieldViewButton } from '../types/battlefield.types';
 import { BattlefieldView } from '../../business-logic/types/battlefield.types';
 
 const RANK_EMOJI_TIMEOUT_MS = 5000;
+const RANK_ICON_HOSTS = ['cdn.gametools.network', 'eaassets-a.akamaihd.net'];
 
 const VIEW_BUTTONS: readonly BattlefieldViewButton[] = [
   { view: BattlefieldView.Summary, label: '📊 Resumen' },
@@ -79,7 +80,12 @@ function getRankEmoji(
   }
 
   return orNothing(
-    getApplicationEmoji(client, player.rankEmojiName, player.rankIcon),
+    getApplicationEmoji({
+      client,
+      name: player.rankEmojiName,
+      imageUrl: player.rankIcon,
+      hosts: RANK_ICON_HOSTS,
+    }),
     RANK_EMOJI_TIMEOUT_MS,
   );
 }

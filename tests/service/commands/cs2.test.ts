@@ -99,11 +99,12 @@ describe('/cs2 command', () => {
 
     await command.execute(interaction);
 
-    expect(getApplicationEmoji).toHaveBeenCalledWith(
-      interaction.client,
-      'site_faceit',
-      expect.stringContaining('faceit.com'),
-    );
+    expect(getApplicationEmoji).toHaveBeenCalledWith({
+      client: interaction.client,
+      name: 'site_faceit',
+      imageUrl: expect.stringContaining('faceit.com') as unknown,
+      hosts: ['google.com', 'gstatic.com'],
+    });
     const reply = (editReply.mock.calls as unknown as [Reply][])[0]?.[0];
     expect(reply?.components[0]?.toJSON().components[0]).toMatchObject({
       label: 'Ver en FACEIT',

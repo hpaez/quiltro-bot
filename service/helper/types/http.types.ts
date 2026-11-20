@@ -19,6 +19,24 @@ export interface RequestOptions {
   charset?: string;
 }
 
+import type { UrlRules } from './url.types';
+
+/** Options of a download with `http.getBuffer`; the hosts apply to the address and to each redirect. */
+export interface DownloadOptions extends UrlRules {
+  /** Most bytes accepted; 16 MB when not given. */
+  maxBytes?: number;
+}
+
+/** One step of a download that follows its redirects by hand. */
+export interface AllowedFetchRequest extends UrlRules {
+  /** Address to open. */
+  url: string;
+  /** Cancels the whole chain of redirects. */
+  signal: AbortSignal;
+  /** Redirects that may still be followed. */
+  redirectsLeft: number;
+}
+
 /** A successful response from an external API. */
 export interface HttpResponse<T> {
   /** Parsed JSON body, or the raw text when it is not JSON (HTML). */

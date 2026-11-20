@@ -5,7 +5,7 @@ vi.mock('../../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 vi.mock('../../../../service/helper/http', () => ({
-  http: { get: vi.fn() },
+  http: { getBuffer: vi.fn() },
   describeHttpError: (error: unknown) => `http error: ${String(error)}`,
 }));
 
@@ -19,11 +19,7 @@ async function load() {
     await import('../../../../service/commands/shared/blackdesert-class-emoji.js');
   const { http } = await import('../../../../service/helper/http.js');
   const { logger } = await import('../../../../service/helper/logger.js');
-  vi.mocked(http.get).mockResolvedValue({
-    data: SVG,
-    status: 200,
-    headers: new Headers(),
-  });
+  vi.mocked(http.getBuffer).mockResolvedValue(Buffer.from(SVG));
   return { getClassEmoji, http, logger };
 }
 
@@ -39,7 +35,7 @@ describe('getClassEmoji', () => {
     await expect(
       getClassEmoji(client, 'https://www.sa.playblackdesert.com/other.svg'),
     ).resolves.toBeUndefined();
-    expect(http.get).not.toHaveBeenCalled();
+    expect(http.getBuffer).not.toHaveBeenCalled();
   });
 
   it('[ERROR] never downloads an icon from outside the official site and its CDN', async () => {
@@ -61,13 +57,13 @@ describe('getClassEmoji', () => {
     await expect(
       getClassEmoji(client, 'not a url class_5'),
     ).resolves.toBeUndefined();
-    expect(http.get).not.toHaveBeenCalled();
+    expect(http.getBuffer).not.toHaveBeenCalled();
   });
 
   it('[ERROR] gives nothing, and logs, when the icon cannot be downloaded', async () => {
     const { getClassEmoji, http, logger } = await load();
     const { client } = fakeEmojiClient();
-    vi.mocked(http.get).mockRejectedValueOnce('offline');
+    vi.mocked(http.getBuffer).mockRejectedValueOnce('offline');
 
     await expect(
       getClassEmoji(client, 'https://www.sa.playblackdesert.com/class_5.svg'),
@@ -132,8 +128,9 @@ describe('getClassEmoji', () => {
 
     await getClassEmoji(client, 'https://s1.pearlcdn.com/img/class_4.svg');
 
-    expect(http.get).toHaveBeenCalledWith(
+    expect(http.getBuffer).toHaveBeenCalledWith(
       'https://s1.pearlcdn.com/img/class_4.svg',
+      { hosts: ['playblackdesert.com', 'pearlcdn.com'], maxBytes: 1024 * 1024 },
     );
   });
 
@@ -147,7 +144,7 @@ describe('getClassEmoji', () => {
       getClassEmoji(client, 'https://www.sa.playblackdesert.com/class_8.svg'),
     ).resolves.toBe('<:bdo_class_8:8>');
     expect(create).not.toHaveBeenCalled();
-    expect(http.get).not.toHaveBeenCalled();
+    expect(http.getBuffer).not.toHaveBeenCalled();
   });
 
   it('[SUCCESS] remembers the emoji of a class', async () => {
@@ -163,6 +160,6 @@ describe('getClassEmoji', () => {
       'https://www.sa.playblackdesert.com/class_9.svg',
     );
 
-    expect(http.get).toHaveBeenCalledTimes(1);
+    expect(http.getBuffer).toHaveBeenCalledTimes(1);
   });
 });

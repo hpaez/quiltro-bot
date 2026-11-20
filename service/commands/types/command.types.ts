@@ -23,6 +23,8 @@ export interface Command {
   execute: (interaction: ChatInputCommandInteraction) => Promise<unknown>;
   /** Whether only the person who used the command sees the answer (personal data, like a card balance). */
   ephemeral?: boolean;
+  /** Whether it stays out of the limit of commands per user of any kind (a music session uses many in a row); its own limit per command still applies. */
+  skipsUserLimit?: boolean;
   /** Suggests values while the user types an option marked with `setAutocomplete(true)`. */
   autocomplete?: (interaction: AutocompleteInteraction) => Promise<unknown>;
 }

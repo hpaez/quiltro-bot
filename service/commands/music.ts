@@ -405,6 +405,8 @@ const setup: MusicSubcommand = {
   },
 };
 
+export const skipsUserLimit = true;
+
 export const { data, execute } = defineMusicCommand([
   play,
   pause,

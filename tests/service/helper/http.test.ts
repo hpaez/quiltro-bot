@@ -262,6 +262,77 @@ describe('http.getBuffer', () => {
     );
   });
 
+  it('[ERROR] refuses an address that is not https without opening it', async () => {
+    await expect(http.getBuffer('http://x.test/a.png')).rejects.toThrow(
+      /not allowed/,
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('[ERROR] refuses a host that is not one of the allowed ones', async () => {
+    await expect(
+      http.getBuffer('https://other.test/a.png', { hosts: ['x.test'] }),
+    ).rejects.toThrow(/not allowed/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('[ERROR] refuses a redirect to an address that is not allowed', async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(null, {
+        status: 302,
+        headers: { location: 'http://169.254.169.254/latest' },
+      }),
+    );
+
+    await expect(http.getBuffer('https://x.test/a.png')).rejects.toThrow(
+      /not allowed/,
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('[ERROR] gives up after three redirects', async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        new Response(null, {
+          status: 301,
+          headers: { location: '/again.png' },
+        }),
+      ),
+    );
+
+    await expect(http.getBuffer('https://x.test/a.png')).rejects.toThrow(
+      /Too many redirects/,
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it('[ERROR] refuses a file bigger than the limit the caller gives', async () => {
+    fetchMock.mockResolvedValue(new Response(new Uint8Array(11)));
+
+    await expect(
+      http.getBuffer('https://x.test/a.png', { maxBytes: 10 }),
+    ).rejects.toThrow(/too big/);
+  });
+
+  it('[SUCCESS] follows a redirect to an allowed address, without letting fetch follow it', async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(null, {
+          status: 302,
+          headers: { location: 'https://cdn.x.test/b.png' },
+        }),
+      )
+      .mockResolvedValueOnce(new Response(new Uint8Array([7])));
+
+    const file = await http.getBuffer('https://x.test/a.png', {
+      hosts: ['x.test'],
+    });
+
+    expect([...file]).toEqual([7]);
+    expect(callOf(0).init.redirect).toBe('manual');
+    expect(callOf(1).url).toBe('https://cdn.x.test/b.png');
+  });
+
   it('[SUCCESS] gives an empty file when the answer has no body', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 200 }));
 

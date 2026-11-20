@@ -23,6 +23,7 @@ export const data = new SlashCommandBuilder()
   );
 
 const RANK_EMOJI_TIMEOUT_MS = 5_000;
+const RANK_ICON_HOSTS = ['valorant-api.com'];
 const BANNER_FILE = 'valorant-map.jpg';
 const GAME_ICON_URL =
   'https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/cbf4460132cdfeb2a97fad5f9dd25ba0bc058f76-128x128.png?accountingTag=VAL';
@@ -88,11 +89,12 @@ function buildPlayerEmbed(
 export async function execute(interaction: ChatInputCommandInteraction) {
   const player = await getValorantPlayer(getSearchTerm(interaction));
   const rankEmoji = await orNothing(
-    getApplicationEmoji(
-      interaction.client,
-      `valorant_rank_${player.rankTier}`,
-      player.rankIcon,
-    ),
+    getApplicationEmoji({
+      client: interaction.client,
+      name: `valorant_rank_${player.rankTier}`,
+      imageUrl: player.rankIcon,
+      hosts: RANK_ICON_HOSTS,
+    }),
     RANK_EMOJI_TIMEOUT_MS,
   );
 

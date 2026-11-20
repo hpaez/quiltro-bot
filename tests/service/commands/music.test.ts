@@ -167,6 +167,10 @@ describe('/music', () => {
     ]);
   });
 
+  it('[SUCCESS] stays out of the limit of commands per user, since a music session uses many', () => {
+    expect(music.skipsUserLimit).toBe(true);
+  });
+
   it('[SUCCESS] can only be used in servers where the bot was added', () => {
     const json = musicJson();
 
