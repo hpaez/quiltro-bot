@@ -1,14 +1,18 @@
 import type {
+  AllowedFetchRequest,
+  DownloadOptions,
   HttpResponse,
   ProbeResult,
   RequestOptions,
 } from './types/http.types';
+import { isAllowedUrl } from './url';
 import type { ErrorWithCode } from './types/http.types';
 const TIMEOUT_MS = 10_000;
 const USER_AGENT = 'quiltro-bot';
 const MAX_ERROR_BODY = 300;
 const DOWNLOAD_TIMEOUT_MS = 20_000;
 const MAX_BODY_BYTES = 16 * 1024 * 1024;
+const MAX_REDIRECTS = 3;
 
 /** Non-2xx response from an upstream API. */
 export class HttpError extends Error {
@@ -69,6 +73,7 @@ const parseBody = (text: string): unknown => {
  * @param reader - Reader of the body.
  * @param chunks - What was read so far.
  * @param size - Bytes read so far.
+ * @param maxBytes - Most bytes accepted.
  * @returns Every chunk of the body.
  * @throws {Error} When the body is bigger than the limit.
  */
@@ -76,6 +81,7 @@ async function readChunks(
   reader: ReadableStreamDefaultReader<Uint8Array>,
   chunks: Uint8Array[],
   size: number,
+  maxBytes: number,
 ): Promise<Uint8Array[]> {
   const { done, value } = await reader.read();
   if (done) {
@@ -83,12 +89,14 @@ async function readChunks(
   }
 
   const total = size + value.byteLength;
-  if (total > MAX_BODY_BYTES) {
+  if (total > maxBytes) {
     await reader.cancel();
-    throw new Error(`Body too big (more than ${MAX_BODY_BYTES} bytes)`);
+    throw new Error(`Body too big (more than ${maxBytes} bytes)`);
   }
+
   chunks.push(value);
-  return readChunks(reader, chunks, total);
+
+  return readChunks(reader, chunks, total, maxBytes);
 }
 
 /**
@@ -96,21 +104,27 @@ async function readChunks(
  * answer (a file, an API or a scraped page) never ends up whole in memory.
  *
  * @param response - The response to read.
+ * @param maxBytes - Most bytes accepted.
  * @returns The body.
  * @throws {Error} When the body is bigger than the limit.
  */
-async function readLimited(response: Response): Promise<Buffer> {
+async function readLimited(
+  response: Response,
+  maxBytes = MAX_BODY_BYTES,
+): Promise<Buffer> {
   const declared = Number(response.headers.get('content-length'));
-  if (declared > MAX_BODY_BYTES) {
-    await response.body?.cancel();
+  if (declared > maxBytes) {
+    await response.body?.cancel().catch(() => undefined);
     throw new Error(`Body too big (${declared} bytes)`);
   }
+
   if (!response.body) {
     return Buffer.alloc(0);
   }
 
   const reader = (response.body as ReadableStream<Uint8Array>).getReader();
-  return Buffer.concat(await readChunks(reader, [], 0));
+
+  return Buffer.concat(await readChunks(reader, [], 0, maxBytes));
 }
 
 /**
@@ -162,24 +176,68 @@ async function request<T>(
 }
 
 /**
- * Downloads a file as it is (an image, for instance).
+ * Opens an address that came from outside, following its redirects by hand so
+ * every hop is checked with {@link isAllowedUrl}, not only the first one.
  *
- * @param url - Address of the file.
- * @returns The file contents.
- * @throws {HttpError} When the response is not 2xx.
- * @throws {Error} When the file is bigger than the limit.
+ * @param request - Address, signal, redirects left and hosts allowed.
+ * @returns The final response (not a redirect).
+ * @throws {Error} When an address is not allowed or there are too many redirects.
  */
-async function getBuffer(url: string): Promise<Buffer> {
+async function fetchAllowed(request: AllowedFetchRequest): Promise<Response> {
+  const { url, signal, redirectsLeft, hosts } = request;
+  if (!isAllowedUrl({ url, hosts })) {
+    throw new Error('Download address not allowed');
+  }
+
   const response = await fetch(url, {
     headers: { 'user-agent': USER_AGENT },
+    redirect: 'manual',
+    signal,
+  });
+  const location = response.headers.get('location');
+  if (response.status < 300 || response.status >= 400 || !location) {
+    return response;
+  }
+
+  await response.body?.cancel();
+  if (redirectsLeft === 0) {
+    throw new Error('Too many redirects');
+  }
+
+  return fetchAllowed({
+    ...request,
+    url: new URL(location, url).toString(),
+    redirectsLeft: redirectsLeft - 1,
+  });
+}
+
+/**
+ * Downloads a file as it is (an image, for instance). The address and each
+ * redirect must be `https` on a public host (and on `hosts`, when given).
+ *
+ * @param url - Address of the file.
+ * @param options - Hosts allowed and most bytes accepted.
+ * @returns The file contents.
+ * @throws {HttpError} When the response is not 2xx.
+ * @throws {Error} When an address is not allowed or the file is bigger than the limit.
+ */
+async function getBuffer(
+  url: string,
+  { hosts, maxBytes = MAX_BODY_BYTES }: DownloadOptions = {},
+): Promise<Buffer> {
+  const response = await fetchAllowed({
+    url,
+    hosts,
     signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
+    redirectsLeft: MAX_REDIRECTS,
   });
 
   if (!response.ok) {
+    await response.body?.cancel();
     throw new HttpError(response.status);
   }
 
-  return readLimited(response);
+  return readLimited(response, maxBytes);
 }
 
 /**

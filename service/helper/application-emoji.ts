@@ -1,49 +1,59 @@
 import { Resvg } from '@resvg/resvg-js';
-import type { Client } from 'discord.js';
 import { http } from './http';
 import { logger } from './logger';
+import type {
+  ApplicationEmojiRequest,
+  EmojiCache,
+} from './types/application-emoji.types';
+import { isAllowedUrl } from './url';
 
 const SVG = /\.svg(?:\?|$)/i;
 const SVG_EMOJI_SIZE_PX = 128;
+const MAX_IMAGE_BYTES = 1024 * 1024;
+export const MAX_APPLICATION_EMOJIS = 1900;
 
 /**
- * Prepares the image of a new emoji. Discord downloads PNG, JPG and GIF by
- * itself, but does not take SVGs: those are downloaded here and drawn as PNG.
+ * Downloads the image of a new emoji. It is always handed to Discord as a
+ * file, never as a URL: discord.js would download a URL with no size limit
+ * and would read a text that is not a URL as a file of the container. SVGs,
+ * which Discord does not take, are drawn as PNG.
  *
- * @param imageUrl - Image the emoji is made from.
- * @returns The same URL, or the PNG drawn from the SVG.
+ * @param request - Image the emoji is made from and hosts it may come from.
+ * @returns The image, or the PNG drawn from the SVG.
+ * @throws {Error} When the image cannot be downloaded.
  */
-async function toAttachment(imageUrl: string): Promise<string | Buffer> {
+async function toAttachment({
+  imageUrl,
+  hosts,
+}: ApplicationEmojiRequest): Promise<Buffer> {
+  const image = await http.getBuffer(imageUrl, {
+    hosts,
+    maxBytes: MAX_IMAGE_BYTES,
+  });
   if (!SVG.test(imageUrl)) {
-    return imageUrl;
+    return image;
   }
 
-  const { data: svg } = await http.get<string>(imageUrl);
-  return new Resvg(svg, {
+  return new Resvg(image.toString('utf8'), {
     fitTo: { mode: 'width', value: SVG_EMOJI_SIZE_PX },
   })
     .render()
     .asPng();
 }
 
-const emojiByName = new Map<string, Promise<string | undefined>>();
-let ownedEmojis: Promise<unknown> | undefined;
+const cache: EmojiCache = { byName: new Map() };
 
 /**
  * Finds an emoji among the bot's emojis, creating it the first time.
  *
- * @param client - The logged-in Discord client.
- * @param name - Emoji name (2-32 letters, numbers or underscores).
- * @param imageUrl - Image the emoji is made from, when it does not exist yet.
+ * @param request - Client, emoji name, image and hosts it may come from.
  * @returns The emoji ready to use in a message (`<:name:123>`).
+ * @throws {Error} When the bot is close to the emoji limit of Discord, or the emoji cannot be made.
  */
-async function findOrCreate(
-  client: Client<true>,
-  name: string,
-  imageUrl: string,
-): Promise<string> {
-  ownedEmojis ??= client.application.emojis.fetch();
-  await ownedEmojis;
+async function findOrCreate(request: ApplicationEmojiRequest): Promise<string> {
+  const { client, name } = request;
+  cache.owned ??= client.application.emojis.fetch();
+  await cache.owned;
 
   const existing = client.application.emojis.cache.find(
     emoji => emoji.name === name,
@@ -52,11 +62,38 @@ async function findOrCreate(
     return existing.toString();
   }
 
+  if (client.application.emojis.cache.size >= MAX_APPLICATION_EMOJIS) {
+    throw new Error(`The bot already has ${MAX_APPLICATION_EMOJIS} emojis`);
+  }
+
   const created = await client.application.emojis.create({
-    attachment: await toAttachment(imageUrl),
+    attachment: await toAttachment(request),
     name,
   });
   return created.toString();
+}
+
+/**
+ * Starts making an emoji and remembers it, so other calls for the same name
+ * wait for it instead of making it again. If it fails it is forgotten (and so
+ * is the load of the bot's emojis), so the next call tries again.
+ *
+ * @param request - Client, emoji name, image and hosts it may come from.
+ * @returns The emoji being made.
+ */
+function remember(request: ApplicationEmojiRequest): Promise<string> {
+  const { name } = request;
+  const pending = findOrCreate(request);
+  cache.byName.set(name, pending);
+  pending.catch((error: unknown) => {
+    cache.byName.delete(name);
+    delete cache.owned;
+    logger.warn(
+      `Emoji ${name} failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  });
+
+  return pending;
 }
 
 /**
@@ -64,31 +101,18 @@ async function findOrCreate(
  * the first time it is asked for, and reused afterwards. If anything fails it
  * resolves to `undefined` and the caller goes without the icon.
  *
- * @param client - The logged-in Discord client.
- * @param name - Emoji name, unique per image (`valorant_rank_27`).
- * @param imageUrl - Image the emoji is made from (PNG, JPG or GIF under 256 KB, or an SVG).
+ * @param request - Client, emoji name, image and hosts it may come from.
  * @returns The emoji text, or `undefined` when it is not available.
  */
 export function getApplicationEmoji(
-  client: Client<true>,
-  name: string,
-  imageUrl: string,
+  request: ApplicationEmojiRequest,
 ): Promise<string | undefined> {
-  const cached = emojiByName.get(name);
-  if (cached) {
-    return cached;
+  const { name, imageUrl, hosts } = request;
+  const cached = cache.byName.get(name);
+  if (!cached && !isAllowedUrl({ url: imageUrl, hosts })) {
+    logger.warn(`Emoji ${name} skipped: its image address is not allowed`);
+    return Promise.resolve(undefined);
   }
 
-  const pending = findOrCreate(client, name, imageUrl).catch(
-    (error: unknown) => {
-      emojiByName.delete(name);
-      ownedEmojis = undefined;
-      logger.warn(
-        `Emoji ${name} failed: ${error instanceof Error ? error.message : String(error)}`,
-      );
-      return undefined;
-    },
-  );
-  emojiByName.set(name, pending);
-  return pending;
+  return (cached ?? remember(request)).catch(() => undefined);
 }

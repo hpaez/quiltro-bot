@@ -246,6 +246,10 @@ describe('getBattlefieldPlayer', () => {
     ['https://ea/Tunguska/10/2/Rank12-0a023cf0.png', 'bf1_rank_12'],
     ['https://ea/Casablanca/34/12/Rank_06-def4f241.svg?v=2', 'bfv_rank_06'],
     ['https://cdn.gametools.network/bf3/S100.png', 'bf1_rank_s100'],
+    [
+      `https://cdn.test/Rank${'x'.repeat(40)}.png`,
+      `bf1_rank_${'x'.repeat(16)}`,
+    ],
   ])('[SUCCESS] names the rank emoji after its icon %s', async (icon, name) => {
     vi.mocked(getBattlefieldStats).mockResolvedValue(
       player({ rankIcon: icon }),

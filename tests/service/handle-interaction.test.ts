@@ -12,8 +12,10 @@ import { commands } from '../../service/commands';
 import { NotFoundError } from '../../service/helper/errors';
 import { logger } from '../../service/helper/logger';
 import {
+  AUTOCOMPLETE_USES_PER_WINDOW,
   COMMAND_USES_PER_WINDOW,
   handleInteraction,
+  USER_COMMAND_USES_PER_WINDOW,
 } from '../../service/handle-interaction';
 import { fakeCommandInteraction } from '../support/discord';
 
@@ -30,10 +32,15 @@ vi.mock('../../service/helper/logger', () => ({
 
 const GENERIC = 'algo se rompió';
 
-/** Builds the autocomplete request of a command. */
-const fakeAutocomplete = (commandName: string): Interaction =>
+/** Builds the autocomplete request of a command, by default of a user of its own. */
+const fakeAutocomplete = (
+  commandName: string,
+  userId = `typist-${commandName}`,
+): Interaction =>
   ({
     commandName,
+    user: { id: userId },
+    respond: vi.fn(() => Promise.resolve()),
     isAutocomplete: () => true,
     isButton: () => false,
     isChatInputCommand: () => false,
@@ -159,6 +166,95 @@ describe('handleInteraction', () => {
     });
   });
 
+  it('[ERROR] asks a user who uses too many different commands to wait, and only they see it', async () => {
+    const execute = vi.fn(() => Promise.resolve());
+    await Promise.all(
+      Array.from({ length: USER_COMMAND_USES_PER_WINDOW }, (_, index) => {
+        registerCommand(`varied-${index}`, execute);
+        return handleInteraction(
+          fakeCommandInteraction({
+            commandName: `varied-${index}`,
+            userId: 'many-commands',
+          }).interaction,
+        );
+      }),
+    );
+    registerCommand('varied-last', execute);
+    const { interaction, reply, deferReply } = fakeCommandInteraction({
+      commandName: 'varied-last',
+      userId: 'many-commands',
+    });
+
+    await handleInteraction(interaction);
+
+    expect(execute).toHaveBeenCalledTimes(USER_COMMAND_USES_PER_WINDOW);
+    expect(deferReply).not.toHaveBeenCalled();
+    expect(reply).toHaveBeenCalledWith({
+      content: expect.stringMatching(
+        /muchos comandos seguidos\. Espera 5 min/,
+      ) as unknown,
+      flags: MessageFlags.Ephemeral,
+    });
+  });
+
+  it('[ERROR] tells the wait in seconds when less than a minute is left', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-11-20T12:00:00Z'));
+      const execute = vi.fn(() => Promise.resolve());
+      await Promise.all(
+        Array.from({ length: USER_COMMAND_USES_PER_WINDOW }, (_, index) => {
+          registerCommand(`timed-${index}`, execute);
+          return handleInteraction(
+            fakeCommandInteraction({
+              commandName: `timed-${index}`,
+              userId: 'patient',
+            }).interaction,
+          );
+        }),
+      );
+      vi.setSystemTime(new Date('2026-11-20T12:04:30Z'));
+      registerCommand('timed-last', execute);
+      const { interaction, reply } = fakeCommandInteraction({
+        commandName: 'timed-last',
+        userId: 'patient',
+      });
+
+      await handleInteraction(interaction);
+
+      expect(reply).toHaveBeenCalledWith({
+        content: expect.stringContaining('Espera 30 s') as unknown,
+        flags: MessageFlags.Ephemeral,
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('[ERROR] gives an empty list to a user who asks for suggestions too fast', async () => {
+    const autocomplete = vi.fn(() => Promise.resolve());
+    commands.set('suggests-a-lot', {
+      data: { name: 'suggests-a-lot' },
+      execute: vi.fn(),
+      autocomplete,
+    } as unknown as Command);
+    await Promise.all(
+      Array.from({ length: AUTOCOMPLETE_USES_PER_WINDOW }, () =>
+        handleInteraction(fakeAutocomplete('suggests-a-lot', 'typist')),
+      ),
+    );
+    const respond = vi.fn(() => Promise.resolve());
+    const request = {
+      ...fakeAutocomplete('suggests-a-lot', 'typist'),
+      respond,
+    } as unknown as Interaction;
+
+    await handleInteraction(request);
+
+    expect(autocomplete).toHaveBeenCalledTimes(AUTOCOMPLETE_USES_PER_WINDOW);
+    expect(respond).toHaveBeenCalledWith([]);
+  });
+
   describe('when the command fails', () => {
     it('[ERROR] shows the message of a UserError and does not log it as a bug', async () => {
       vi.mocked(getErrorGif).mockResolvedValue('https://gif.test/a.gif');
@@ -240,6 +336,34 @@ describe('handleInteraction', () => {
         expect.any(Error) as unknown,
       );
     });
+  });
+
+  it('[SUCCESS] leaves the commands marked skipsUserLimit out of the limit per user', async () => {
+    const execute = vi.fn(() => Promise.resolve());
+    await Promise.all(
+      Array.from({ length: USER_COMMAND_USES_PER_WINDOW }, (_, index) => {
+        registerCommand(`before-music-${index}`, execute);
+        return handleInteraction(
+          fakeCommandInteraction({
+            commandName: `before-music-${index}`,
+            userId: 'listener',
+          }).interaction,
+        );
+      }),
+    );
+    const music = vi.fn(() => Promise.resolve());
+    commands.set('music-like', {
+      data: { name: 'music-like' },
+      execute: music,
+      skipsUserLimit: true,
+    } as unknown as Command);
+
+    await handleInteraction(
+      fakeCommandInteraction({ commandName: 'music-like', userId: 'listener' })
+        .interaction,
+    );
+
+    expect(music).toHaveBeenCalledTimes(1);
   });
 
   it('[SUCCESS] defers the reply and runs the command', async () => {

@@ -2,36 +2,17 @@ import { Resvg } from '@resvg/resvg-js';
 import type { Client } from 'discord.js';
 import { describeHttpError, http } from '../../helper/http';
 import { logger } from '../../helper/logger';
+import type { EmojiCache } from '../../helper/types/application-emoji.types';
+import { isAllowedUrl } from '../../helper/url';
+import type { ClassEmojiRequest } from '../types/blackdesert.types';
 
 const ICON_COLOR = '#e67e22';
 const ICON_SIZE_PX = 128;
 const CLASS_ID = /class_(\d+)/;
 const ICON_HOSTS = ['playblackdesert.com', 'pearlcdn.com'];
+const MAX_ICON_BYTES = 1024 * 1024;
 
-/**
- * Tells whether an icon is served by Pearl Abyss (the site or its CDN), so a
- * changed page can never make the bot download from anywhere else.
- *
- * @param url - Address of the icon.
- * @returns `true` for `https` addresses on the site or its CDN.
- */
-function isOfficialIcon(url: string): boolean {
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
-    return false;
-  }
-
-  const host = parsed.hostname.toLowerCase();
-  return (
-    parsed.protocol === 'https:' &&
-    ICON_HOSTS.some(allowed => host === allowed || host.endsWith(`.${allowed}`))
-  );
-}
-
-const emojiByName = new Map<string, Promise<string | undefined>>();
-let ownedEmojis: Promise<unknown> | undefined;
+const cache: EmojiCache = { byName: new Map() };
 
 /**
  * Turns the site's SVG class icon into a PNG, since Discord cannot show SVGs.
@@ -49,18 +30,16 @@ const renderIcon = (svg: string): Buffer =>
 /**
  * Finds the emoji of a class among the bot's emojis, creating it the first time.
  *
- * @param client - The logged-in Discord client.
- * @param name - Emoji name (`bdo_class_5`).
- * @param svgUrl - Where the site serves the class icon.
+ * @param request - Client, emoji name and where the site serves the icon.
  * @returns The emoji ready to use in a message (`<:bdo_class_5:123>`).
  */
-async function findOrCreate(
-  client: Client<true>,
-  name: string,
-  svgUrl: string,
-): Promise<string> {
-  ownedEmojis ??= client.application.emojis.fetch();
-  await ownedEmojis;
+async function findOrCreate({
+  client,
+  name,
+  svgUrl,
+}: ClassEmojiRequest): Promise<string> {
+  cache.owned ??= client.application.emojis.fetch();
+  await cache.owned;
 
   const existing = client.application.emojis.cache.find(
     emoji => emoji.name === name,
@@ -69,12 +48,36 @@ async function findOrCreate(
     return existing.toString();
   }
 
-  const { data: svg } = await http.get<string>(svgUrl);
+  const svg = await http.getBuffer(svgUrl, {
+    hosts: ICON_HOSTS,
+    maxBytes: MAX_ICON_BYTES,
+  });
   const created = await client.application.emojis.create({
-    attachment: renderIcon(svg),
+    attachment: renderIcon(svg.toString('utf8')),
     name,
   });
   return created.toString();
+}
+
+/**
+ * Starts making the emoji of a class and remembers it, so other calls wait
+ * for it. If it fails it is forgotten, so the next call tries again.
+ *
+ * @param request - Client, emoji name and where the site serves the icon.
+ * @returns The emoji being made.
+ */
+function remember(request: ClassEmojiRequest): Promise<string> {
+  const pending = findOrCreate(request);
+  cache.byName.set(request.name, pending);
+  pending.catch((error: unknown) => {
+    cache.byName.delete(request.name);
+    delete cache.owned;
+    logger.warn(
+      `Black Desert class emoji failed: ${error instanceof Error ? error.message : describeHttpError(error)}`,
+    );
+  });
+
+  return pending;
 }
 
 /**
@@ -90,7 +93,7 @@ export function getClassEmoji(
   client: Client<true>,
   svgUrl: string,
 ): Promise<string | undefined> {
-  const classId = isOfficialIcon(svgUrl)
+  const classId = isAllowedUrl({ url: svgUrl, hosts: ICON_HOSTS })
     ? CLASS_ID.exec(svgUrl)?.[1]
     : undefined;
   if (!classId) {
@@ -98,19 +101,7 @@ export function getClassEmoji(
   }
 
   const name = `bdo_class_${classId}`;
-  const cached = emojiByName.get(name);
-  if (cached) {
-    return cached;
-  }
-
-  const pending = findOrCreate(client, name, svgUrl).catch((error: unknown) => {
-    emojiByName.delete(name);
-    ownedEmojis = undefined;
-    logger.warn(
-      `Black Desert class emoji failed: ${error instanceof Error ? error.message : describeHttpError(error)}`,
-    );
-    return undefined;
-  });
-  emojiByName.set(name, pending);
-  return pending;
+  return (cache.byName.get(name) ?? remember({ client, name, svgUrl })).catch(
+    () => undefined,
+  );
 }

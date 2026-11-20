@@ -97,11 +97,12 @@ describe('buildBattlefieldMessage', () => {
       BattlefieldView.Summary,
     );
 
-    expect(getApplicationEmoji).toHaveBeenCalledWith(
+    expect(getApplicationEmoji).toHaveBeenCalledWith({
       client,
-      'bf1_rank_94',
-      'https://rank.png',
-    );
+      name: 'bf1_rank_94',
+      imageUrl: 'https://rank.png',
+      hosts: ['cdn.gametools.network', 'eaassets-a.akamaihd.net'],
+    });
     expect(description(message)).toBe('### <:bf1_rank_94:1> Rango 94');
     expect(message).toMatchObject({ content: '', files: [], attachments: [] });
     expect(buttons(message)).toEqual([
