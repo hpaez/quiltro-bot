@@ -1,6 +1,9 @@
 import type { ButtonInteraction } from 'discord.js';
 import { describe, expect, it, vi } from 'vitest';
-import { handleButton } from '../../../../service/commands/shared/buttons';
+import {
+  BUTTON_USES_PER_WINDOW,
+  handleButton,
+} from '../../../../service/commands/shared/buttons';
 import { handleMusicButton } from '../../../../service/commands/shared/music-buttons';
 import { getErrorGif } from '../../../../service/business-logic/gif';
 import { replyToButtonError } from '../../../../service/commands/shared/button-error';
@@ -50,6 +53,26 @@ describe('handleButton', () => {
 
     expect(handleMusicButton).not.toHaveBeenCalled();
     expect(reply).not.toHaveBeenCalled();
+  });
+
+  it('[ERROR] asks to wait to whoever presses one kind of button too many times', async () => {
+    const presses = Array.from({ length: BUTTON_USES_PER_WINDOW + 1 }, () =>
+      press('music:skip'),
+    );
+    for (const { interaction } of presses) {
+      // eslint-disable-next-line no-await-in-loop
+      await handleButton({
+        ...interaction,
+        user: { id: 'user-fast' },
+      } as unknown as ButtonInteraction);
+    }
+
+    const last = presses.at(-1);
+    expect(handleMusicButton).toHaveBeenCalledTimes(BUTTON_USES_PER_WINDOW);
+    expect(last?.reply).toHaveBeenCalledWith({
+      content: expect.stringContaining('Vas muy rápido') as unknown,
+      flags: FLAGS,
+    });
   });
 
   it('[SUCCESS] sends each button to the one who made it', async () => {

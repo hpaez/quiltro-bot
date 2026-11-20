@@ -54,6 +54,40 @@ describe('http.get', () => {
     });
   });
 
+  it('[ERROR] refuses an answer bigger than 16 MB', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(new Uint8Array(16 * 1024 * 1024 + 1)),
+    );
+
+    await expect(http.get('https://x.test')).rejects.toThrow(/too big/);
+  });
+
+  it('[ERROR] refuses an answer that says it is bigger than 16 MB without reading it', async () => {
+    const body = new ReadableStream<Uint8Array>({
+      pull: () => {
+        throw new Error('the body should not be read');
+      },
+    });
+    fetchMock.mockResolvedValue(
+      new Response(body, {
+        headers: { 'content-length': String(16 * 1024 * 1024 + 1) },
+      }),
+    );
+
+    await expect(http.get('https://x.test')).rejects.toThrow(/too big/);
+  });
+
+  it('[ERROR] keeps an empty body in the HttpError when the error page is bigger than 16 MB', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(new Uint8Array(16 * 1024 * 1024 + 1), { status: 500 }),
+    );
+
+    await expect(http.get('https://x.test')).rejects.toMatchObject({
+      status: 500,
+      body: '',
+    });
+  });
+
   it('[SUCCESS] parses a JSON answer', async () => {
     fetchMock.mockResolvedValue(Response.json({ ok: true }));
 
@@ -119,6 +153,14 @@ describe('http.get', () => {
 });
 
 describe('http.post', () => {
+  it('[ERROR] refuses an answer bigger than 16 MB', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(new Uint8Array(16 * 1024 * 1024 + 1)),
+    );
+
+    await expect(http.post('https://x.test', {})).rejects.toThrow(/too big/);
+  });
+
   it('[SUCCESS] sends the body as JSON', async () => {
     fetchMock.mockResolvedValue(Response.json({}));
 

@@ -1,4 +1,8 @@
 .git
+.github
+.vscode
+.env
+.env.*
 Dockerfile
 node_modules
 .DS_Store
@@ -6,5 +10,7 @@ node_modules
 README.md
 LICENSE.md
 data
+logs
+*.log
 tests
 coverage

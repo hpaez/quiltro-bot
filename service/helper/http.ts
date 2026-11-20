@@ -7,6 +7,8 @@ import type { ErrorWithCode } from './types/http.types';
 const TIMEOUT_MS = 10_000;
 const USER_AGENT = 'quiltro-bot';
 const MAX_ERROR_BODY = 300;
+const DOWNLOAD_TIMEOUT_MS = 20_000;
+const MAX_BODY_BYTES = 16 * 1024 * 1024;
 
 /** Non-2xx response from an upstream API. */
 export class HttpError extends Error {
@@ -62,6 +64,56 @@ const parseBody = (text: string): unknown => {
 };
 
 /**
+ * Reads the rest of a body, giving up as soon as it goes over the limit.
+ *
+ * @param reader - Reader of the body.
+ * @param chunks - What was read so far.
+ * @param size - Bytes read so far.
+ * @returns Every chunk of the body.
+ * @throws {Error} When the body is bigger than the limit.
+ */
+async function readChunks(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  chunks: Uint8Array[],
+  size: number,
+): Promise<Uint8Array[]> {
+  const { done, value } = await reader.read();
+  if (done) {
+    return chunks;
+  }
+
+  const total = size + value.byteLength;
+  if (total > MAX_BODY_BYTES) {
+    await reader.cancel();
+    throw new Error(`Body too big (more than ${MAX_BODY_BYTES} bytes)`);
+  }
+  chunks.push(value);
+  return readChunks(reader, chunks, total);
+}
+
+/**
+ * Reads a response body, giving up as soon as it goes over the limit, so a huge
+ * answer (a file, an API or a scraped page) never ends up whole in memory.
+ *
+ * @param response - The response to read.
+ * @returns The body.
+ * @throws {Error} When the body is bigger than the limit.
+ */
+async function readLimited(response: Response): Promise<Buffer> {
+  const declared = Number(response.headers.get('content-length'));
+  if (declared > MAX_BODY_BYTES) {
+    await response.body?.cancel();
+    throw new Error(`Body too big (${declared} bytes)`);
+  }
+  if (!response.body) {
+    return Buffer.alloc(0);
+  }
+
+  const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+  return Buffer.concat(await readChunks(reader, [], 0));
+}
+
+/**
  * Sends a request with the shared defaults (user agent, timeout, JSON body).
  *
  * @param method - HTTP method.
@@ -70,6 +122,7 @@ const parseBody = (text: string): unknown => {
  * @param body - Body of a `POST`: sent as JSON, or as a form when it is `URLSearchParams`.
  * @returns The response status and its body, typed as `T` by the caller.
  * @throws {HttpError} When the response is not 2xx.
+ * @throws {Error} When the body is bigger than the limit.
  */
 async function request<T>(
   method: 'GET' | 'POST',
@@ -93,72 +146,19 @@ async function request<T>(
   });
 
   if (!response.ok) {
-    const body = await response.text().catch(() => '');
+    const body = await readLimited(response)
+      .then(buffer => new TextDecoder().decode(buffer))
+      .catch(() => '');
     throw new HttpError(response.status, body.slice(0, MAX_ERROR_BODY));
   }
 
-  const text = charset
-    ? new TextDecoder(charset).decode(await response.arrayBuffer())
-    : await response.text();
+  const text = new TextDecoder(charset).decode(await readLimited(response));
 
   return {
     data: parseBody(text) as T,
     status: response.status,
     headers: response.headers,
   };
-}
-
-const DOWNLOAD_TIMEOUT_MS = 20_000;
-const MAX_DOWNLOAD_BYTES = 16 * 1024 * 1024;
-
-/**
- * Reads the rest of a body, giving up as soon as it goes over the limit.
- *
- * @param reader - Reader of the body.
- * @param chunks - What was read so far.
- * @param size - Bytes read so far.
- * @returns Every chunk of the body.
- * @throws {Error} When the body is bigger than the limit.
- */
-async function readChunks(
-  reader: ReadableStreamDefaultReader<Uint8Array>,
-  chunks: Uint8Array[],
-  size: number,
-): Promise<Uint8Array[]> {
-  const { done, value } = await reader.read();
-  if (done) {
-    return chunks;
-  }
-
-  const total = size + value.byteLength;
-  if (total > MAX_DOWNLOAD_BYTES) {
-    await reader.cancel();
-    throw new Error(`File too big (more than ${MAX_DOWNLOAD_BYTES} bytes)`);
-  }
-  chunks.push(value);
-  return readChunks(reader, chunks, total);
-}
-
-/**
- * Reads a response body, giving up as soon as it goes over the limit, so a huge
- * file never ends up whole in memory.
- *
- * @param response - The response to read.
- * @returns The body.
- * @throws {Error} When the body is bigger than the limit.
- */
-async function readLimited(response: Response): Promise<Buffer> {
-  const declared = Number(response.headers.get('content-length'));
-  if (declared > MAX_DOWNLOAD_BYTES) {
-    await response.body?.cancel();
-    throw new Error(`File too big (${declared} bytes)`);
-  }
-  if (!response.body) {
-    return Buffer.alloc(0);
-  }
-
-  const reader = (response.body as ReadableStream<Uint8Array>).getReader();
-  return Buffer.concat(await readChunks(reader, [], 0));
 }
 
 /**

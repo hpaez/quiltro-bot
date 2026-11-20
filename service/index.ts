@@ -6,11 +6,7 @@ import { logger } from './helper/logger';
 import { setupLavalink } from './integrations/lavalink';
 
 const client = new Client({
-  intents: [
-    GatewayIntentBits.Guilds,
-    GatewayIntentBits.DirectMessages,
-    GatewayIntentBits.GuildVoiceStates,
-  ],
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates],
   allowedMentions: { parse: [] },
 });
 

@@ -6,6 +6,29 @@ import { logger } from '../../helper/logger';
 const ICON_COLOR = '#e67e22';
 const ICON_SIZE_PX = 128;
 const CLASS_ID = /class_(\d+)/;
+const ICON_HOSTS = ['playblackdesert.com', 'pearlcdn.com'];
+
+/**
+ * Tells whether an icon is served by Pearl Abyss (the site or its CDN), so a
+ * changed page can never make the bot download from anywhere else.
+ *
+ * @param url - Address of the icon.
+ * @returns `true` for `https` addresses on the site or its CDN.
+ */
+function isOfficialIcon(url: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+
+  const host = parsed.hostname.toLowerCase();
+  return (
+    parsed.protocol === 'https:' &&
+    ICON_HOSTS.some(allowed => host === allowed || host.endsWith(`.${allowed}`))
+  );
+}
 
 const emojiByName = new Map<string, Promise<string | undefined>>();
 let ownedEmojis: Promise<unknown> | undefined;
@@ -67,7 +90,9 @@ export function getClassEmoji(
   client: Client<true>,
   svgUrl: string,
 ): Promise<string | undefined> {
-  const classId = CLASS_ID.exec(svgUrl)?.[1];
+  const classId = isOfficialIcon(svgUrl)
+    ? CLASS_ID.exec(svgUrl)?.[1]
+    : undefined;
   if (!classId) {
     return Promise.resolve(undefined);
   }

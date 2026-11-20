@@ -46,6 +46,7 @@ function press(
   const followUpMock = vi.fn(followUp);
   const interaction = {
     customId,
+    user: { id: 'user-1' },
     client: {},
     deferUpdate,
     editReply,
