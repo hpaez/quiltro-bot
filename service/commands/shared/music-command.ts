@@ -8,6 +8,7 @@ import { UserError } from '../../helper/errors';
 import type { MusicSubcommand } from '../types/music.types';
 import { buildMusicContext } from './music-context';
 import { refreshPanel } from './music-panel';
+import { t } from '../../i18n/i18n';
 
 /**
  * Builds `/music` from its actions, so every music command shows up together in Discord.
@@ -46,7 +47,10 @@ export function defineMusicCommand(
       const subcommand = subcommands.find(action => action.name === name);
       if (!subcommand) {
         throw new UserError(
-          `🤔 No conozco la acción «${name}» de /${commandName}.`,
+          t({
+            id: 'music.unknownAction',
+            params: { action: name, command: commandName },
+          }),
         );
       }
 

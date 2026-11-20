@@ -7,6 +7,7 @@ import type {
   JustWatchOffer,
 } from '../../../service/integrations/types/justwatch.types';
 import { TitleKind } from '../../../service/integrations/types/justwatch.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/justwatch');
 
@@ -51,6 +52,8 @@ const field = (
 beforeEach(() => {
   vi.mocked(searchTitles).mockResolvedValue([movie()]);
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getMovieStreaming', () => {
   it('[ERROR] says nothing was found, with a gif tag, when there is no title', async () => {

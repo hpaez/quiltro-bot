@@ -11,6 +11,7 @@ import {
   searchPlayer,
 } from '../../../service/integrations/blackdesert';
 import { SearchMethod } from '../../../service/integrations/types/blackdesert.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/blackdesert', () => ({
   searchPlayer: vi.fn(),
@@ -68,6 +69,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getBlackDesertPlayer', () => {
   it('[ERROR] lets the not found error go through', async () => {

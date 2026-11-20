@@ -7,10 +7,10 @@ import type {
   SteamGame,
   SteamStoreSearchResponse,
 } from './types/steam.types';
+import { currentApiLanguage, t } from '../i18n/i18n';
 
 const BASE_URL = 'https://store.steampowered.com';
 const COUNTRY = 'CL';
-const LANGUAGE = 'spanish';
 
 /**
  * Searches a game or software on the Steam store and returns its details.
@@ -22,7 +22,7 @@ const LANGUAGE = 'spanish';
 export async function searchGame(name: string): Promise<SteamGame> {
   const search = await callUpstream(
     'Steam search',
-    `🛠️ Steam no me respondió al buscar **${name}**. Prueba de nuevo en unos minutos.`,
+    { id: 'errors.steam.searchUnavailable', params: { name } },
     async () => {
       const { data } = await http.get<SteamStoreSearchResponse>(
         `${BASE_URL}/api/storesearch/`,
@@ -36,7 +36,7 @@ export async function searchGame(name: string): Promise<SteamGame> {
 
   if (appId === undefined) {
     throw new NotFoundError(
-      `🔍 No encontré **${name}** en Steam. Prueba con el nombre completo del juego.`,
+      t({ id: 'errors.steam.notFound', params: { name } }),
       'confused gamer',
     );
   }
@@ -54,12 +54,12 @@ export async function searchGame(name: string): Promise<SteamGame> {
 export async function getGame(appId: string): Promise<SteamGame> {
   const app = await callUpstream(
     'Steam appdetails',
-    '🛠️ Encontré el juego, pero Steam no me pasó sus detalles. Prueba de nuevo en unos minutos.',
+    'errors.steam.detailsUnavailable',
     async () => {
       const { data } = await http.get<SteamAppDetailsResponse>(
         `${BASE_URL}/api/appdetails/`,
         {
-          params: { appids: appId, cc: COUNTRY, l: LANGUAGE },
+          params: { appids: appId, cc: COUNTRY, l: currentApiLanguage().steam },
           headers: {
             cookie: `steamCountry=${COUNTRY}%7Cb8a8a3da46a6c324d177af2855ca3d9b;timezoneOffset=-10800,0;`,
           },
@@ -72,7 +72,7 @@ export async function getGame(appId: string): Promise<SteamGame> {
 
   if (!app) {
     throw new NotFoundError(
-      '🔍 Steam no tiene detalles públicos de ese juego (puede estar oculto o no disponible en tu región).',
+      t({ id: 'errors.steam.noDetails' }),
       'confused gamer',
     );
   }

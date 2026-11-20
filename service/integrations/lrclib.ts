@@ -23,7 +23,7 @@ export async function searchLyrics(
 
   const data = await callUpstream(
     'LRCLIB search',
-    '🛠️ El servicio de letras no me respondió.',
+    'errors.lrclib.unavailable',
     async () => (await http.get<unknown>(SEARCH_URL, { params })).data,
   );
 

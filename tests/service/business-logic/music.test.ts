@@ -40,6 +40,7 @@ import {
   makeTrack,
 } from '../../support/music';
 import { LoopMode } from '../../../service/business-logic/types/music.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 const lavalink = vi.hoisted(() => ({
   getLavalink: vi.fn(),
@@ -115,6 +116,8 @@ afterEach(() => {
   cancelIdleLeave(GUILD);
   vi.useRealTimers();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('playMusic', () => {
   it('[ERROR] asks the user to join a voice channel first', async () => {

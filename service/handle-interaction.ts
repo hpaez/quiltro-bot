@@ -8,14 +8,12 @@ import { getOptionalGif } from './business-logic/gif';
 import { commands } from './commands';
 import { handleButton } from './commands/shared/buttons';
 import { buildErrorReply } from './commands/shared/error-reply';
+import { languageOf } from './business-logic/language';
 import { UserError } from './helper/errors';
+import { t, withLanguage } from './i18n/i18n';
 import { logger } from './helper/logger';
 import { createRateLimiter } from './helper/rate-limit';
 
-const GENERIC_ERROR_MESSAGE =
-  '💥 Uy, algo se rompió por mi lado. Ya quedó anotado, intenta de nuevo en un ratito.';
-const UNKNOWN_COMMAND_MESSAGE =
-  '🤔 No conozco ese comando. Si me están actualizando, prueba otra vez en un minuto.';
 const UNKNOWN_COMMAND_GIF_TAG = 'confused who';
 /** Uses of one command a user gets in {@link COMMAND_WINDOW_MS}. */
 export const COMMAND_USES_PER_WINDOW = 5;
@@ -54,7 +52,10 @@ const autocompleteLimiter = createRateLimiter({
  * @returns The message.
  */
 const slowDownMessage = (commandName: string, waitMs: number): string =>
-  `⏳ Vas muy rápido. Puedes usar \`/${commandName}\` de nuevo en ${Math.ceil(waitMs / 1000)} s.`;
+  t({
+    id: 'common.slowDown',
+    params: { command: commandName, seconds: Math.ceil(waitMs / 1000) },
+  });
 
 /**
  * Message for a user who uses too many commands, of any kind, too fast.
@@ -66,9 +67,15 @@ const slowDownMessage = (commandName: string, waitMs: number): string =>
 const tooManyCommandsMessage = (waitMs: number): string => {
   const wait =
     waitMs > 60_000
-      ? `${Math.ceil(waitMs / 60_000)} min`
-      : `${Math.ceil(waitMs / 1000)} s`;
-  return `⏳ Estás usando muchos comandos seguidos. Espera ${wait} y vuelve a intentarlo.`;
+      ? t({
+          id: 'common.waitMinutes',
+          params: { minutes: Math.ceil(waitMs / 60_000) },
+        })
+      : t({
+          id: 'common.waitSeconds',
+          params: { seconds: Math.ceil(waitMs / 1000) },
+        });
+  return t({ id: 'common.tooManyCommands', params: { wait } });
 };
 
 /**
@@ -91,7 +98,7 @@ async function replyWithError(
   const reply = await buildErrorReply(
     error,
     interaction.commandName,
-    GENERIC_ERROR_MESSAGE,
+    t({ id: 'common.genericError' }),
   );
 
   try {
@@ -133,6 +140,21 @@ async function handleAutocomplete(
 }
 
 /**
+ * Answers any interaction in the language of its server (or of the user's Discord in a private
+ * chat): every text built while it is handled, even after an `await`, uses that language.
+ *
+ * @param interaction - Any interaction received from Discord.
+ */
+export async function handleInteraction(
+  interaction: Interaction,
+): Promise<void> {
+  await withLanguage({
+    language: languageOf(interaction),
+    run: () => dispatchInteraction(interaction),
+  });
+}
+
+/**
  * Finds the command behind a slash-command interaction, defers the reply and
  * runs it. Any failure is turned into a friendly message for the user. A user
  * who repeats a command more than {@link COMMAND_USES_PER_WINDOW} times in 30
@@ -143,9 +165,7 @@ async function handleAutocomplete(
  *
  * @param interaction - Any interaction received from Discord.
  */
-export async function handleInteraction(
-  interaction: Interaction,
-): Promise<void> {
+async function dispatchInteraction(interaction: Interaction): Promise<void> {
   if (interaction.isAutocomplete()) {
     await handleAutocomplete(interaction);
     return;
@@ -166,7 +186,7 @@ export async function handleInteraction(
     logger.warn(`Unknown command: ${interaction.commandName}`);
     const gif = await getOptionalGif(UNKNOWN_COMMAND_GIF_TAG);
     await interaction.reply({
-      content: UNKNOWN_COMMAND_MESSAGE,
+      content: t({ id: 'common.unknownCommand' }),
       embeds: gif ? [new EmbedBuilder().setImage(gif)] : [],
       flags: MessageFlags.Ephemeral,
     });

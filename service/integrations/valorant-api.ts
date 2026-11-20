@@ -5,11 +5,11 @@ import type {
   ValorantApiMap,
   ValorantApiResponse,
 } from './types/valorant-api.types';
+import type { MessageKey } from '../i18n/types/i18n.types';
 
 const BASE_URL = 'https://valorant-api.com/v1';
 const IMAGE_HOSTS = ['valorant-api.com'];
-const UNAVAILABLE =
-  '🛠️ valorant-api.com no me está respondiendo. Prueba de nuevo en unos minutos.';
+const UNAVAILABLE: MessageKey = 'errors.valorantApi.unavailable';
 
 /**
  * Lists the screenshots of the maps played in competitive.

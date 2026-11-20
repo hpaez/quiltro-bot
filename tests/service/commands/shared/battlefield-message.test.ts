@@ -6,6 +6,7 @@ import {
 } from '../../../../service/commands/shared/battlefield-message';
 import { getApplicationEmoji } from '../../../../service/helper/application-emoji';
 import { BattlefieldView } from '../../../../service/business-logic/types/battlefield.types';
+import { Language, useLanguage } from '../../../support/i18n';
 
 vi.mock('../../../../service/helper/application-emoji');
 
@@ -58,6 +59,8 @@ const description = (
 beforeEach(() => {
   vi.mocked(getApplicationEmoji).mockResolvedValue('<:bf1_rank_94:1>');
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('toButtonId', () => {
   it('[SUCCESS] carries the view, game and name', () => {

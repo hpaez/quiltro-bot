@@ -9,46 +9,23 @@ import type {
 } from './types/earthquake.types';
 import { discordTimestamp } from '../helper/date';
 import type { Reference } from './types/earthquake.types';
+import { formatNumber } from '../helper/money';
+import { getCatalog, t } from '../i18n/i18n';
+import type { MessageKey } from '../i18n/types/i18n.types';
+import { formatNumber as formatFixed } from '../helper/price';
 
 const COUNT = 5;
 const DEFAULT_MIN_MAGNITUDE: Record<EarthquakeSource, number> = {
   [EarthquakeSource.Usgs]: 4.5,
   [EarthquakeSource.Csn]: 3,
 };
-const SOURCE_NAMES: Record<EarthquakeSource, string> = {
-  [EarthquakeSource.Usgs]: 'Servicio Geológico de EE. UU.',
-  [EarthquakeSource.Csn]: 'Centro Sismológico Nacional Chile',
+const SOURCE_NAMES: Record<EarthquakeSource, MessageKey> = {
+  [EarthquakeSource.Usgs]: 'earthquake.sources.usgs',
+  [EarthquakeSource.Csn]: 'earthquake.sources.csn',
 };
-const SCOPES: Record<EarthquakeSource, string> = {
-  [EarthquakeSource.Usgs]: 'todo el mundo',
-  [EarthquakeSource.Csn]: 'Chile y alrededores',
-};
-const OPEN_SEA = 'Mar abierto (sin región cercana)';
-
-const DIRECTIONS: Record<string, string> = {
-  N: 'norte',
-  NNE: 'nor-noreste',
-  NE: 'noreste',
-  ENE: 'este-noreste',
-  E: 'este',
-  ESE: 'este-sureste',
-  SE: 'sureste',
-  SSE: 'sur-sureste',
-  S: 'sur',
-  SSW: 'sur-suroeste',
-  SSO: 'sur-suroeste',
-  SW: 'suroeste',
-  SO: 'suroeste',
-  WSW: 'oeste-suroeste',
-  OSO: 'oeste-suroeste',
-  W: 'oeste',
-  O: 'oeste',
-  WNW: 'oeste-noroeste',
-  ONO: 'oeste-noroeste',
-  NW: 'noroeste',
-  NO: 'noroeste',
-  NNW: 'nor-noroeste',
-  NNO: 'nor-noroeste',
+const SCOPES: Record<EarthquakeSource, MessageKey> = {
+  [EarthquakeSource.Usgs]: 'earthquake.scopes.usgs',
+  [EarthquakeSource.Csn]: 'earthquake.scopes.csn',
 };
 
 const REFERENCE =
@@ -63,7 +40,9 @@ const REFERENCE =
 function translateReference(reference: string): Reference {
   const match = REFERENCE.exec(reference.trim());
   const distance = match?.[1];
-  const direction = match?.[2] ? DIRECTIONS[match[2].toUpperCase()] : undefined;
+  const directions: Readonly<Record<string, string>> =
+    getCatalog().earthquake.directions;
+  const direction = match?.[2] ? directions[match[2].toUpperCase()] : undefined;
   const place = match?.[3];
 
   if (!distance || !direction || !place) {
@@ -73,7 +52,14 @@ function translateReference(reference: string): Reference {
   const [city, ...rest] = place.split(',');
   const tail = rest.join(',').trim();
   return {
-    text: `${distance.replace('.', ',')} km al ${direction} de ${city?.trim() ?? place}`,
+    text: t({
+      id: 'earthquake.reference',
+      params: {
+        distance: formatNumber(Number(distance.replace(',', '.')), 1),
+        direction,
+        place: city?.trim() ?? place,
+      },
+    }),
     tail: tail || undefined,
   };
 }
@@ -102,8 +88,8 @@ function iconOf(magnitude: number): string {
  */
 const formatDepth = (depthKm: number): string =>
   depthKm >= 1 || depthKm <= -1
-    ? `${Math.round(depthKm)} km`
-    : `${depthKm.toFixed(1).replace('.', ',')} km`;
+    ? `${formatNumber(Math.round(depthKm), 0)} km`
+    : `${formatFixed(depthKm, 1)} km`;
 
 /**
  * Finds the region and country of an earthquake.
@@ -123,7 +109,7 @@ async function describeLocation(
   if (place?.kind === 'land') {
     return [place.region, place.country].filter(Boolean).join(', ');
   }
-  return place?.kind === 'sea' ? OPEN_SEA : fallback;
+  return place?.kind === 'sea' ? t({ id: 'earthquake.openSea' }) : fallback;
 }
 
 /**
@@ -144,17 +130,22 @@ async function describeEarthquake(
     lines.push(`🗺️ ${location}`);
   }
   if (quake.depthKm !== undefined) {
-    lines.push(`⬇️ Profundidad: ${formatDepth(quake.depthKm)}`);
+    lines.push(
+      t({
+        id: 'earthquake.depth',
+        params: { depth: formatDepth(quake.depthKm) },
+      }),
+    );
   }
   lines.push(
     `🕒 ${discordTimestamp(quake.time)} · ${discordTimestamp(quake.time, 'f')}`,
   );
   if (quake.url) {
-    lines.push(`[Ver detalle](${quake.url})`);
+    lines.push(t({ id: 'earthquake.viewDetail', params: { url: quake.url } }));
   }
 
   return {
-    title: `${iconOf(quake.magnitude)} M ${quake.magnitude.toFixed(1).replace('.', ',')}${type}`,
+    title: `${iconOf(quake.magnitude)} M ${formatFixed(quake.magnitude, 1)}${type}`,
     lines,
   };
 }
@@ -177,16 +168,32 @@ export async function getLatestEarthquakes(
 
   if (quakes.length === 0) {
     throw new NotFoundError(
-      `🌎 No hay sismos de magnitud ${String(min).replace('.', ',')} o más en los datos recientes de ${SOURCE_NAMES[source]}.`,
+      t({
+        id: 'earthquake.none',
+        params: {
+          magnitude: formatNumber(min, 1),
+          source: t({ id: SOURCE_NAMES[source] }),
+        },
+      }),
     );
   }
 
   const items = await Promise.all(quakes.map(describeEarthquake));
 
   return {
-    title: `${quakes.length === 1 ? 'Último sismo' : `Últimos ${quakes.length} sismos`} de M ${String(min).replace('.', ',')} o más · ${SCOPES[source]}`,
+    title: t({
+      id: 'earthquake.title',
+      params: {
+        count: quakes.length,
+        magnitude: formatNumber(min, 1),
+        scope: t({ id: SCOPES[source] }),
+      },
+    }),
     maxMagnitude: Math.max(...quakes.map(quake => quake.magnitude)),
     items,
-    source: `Datos de ${SOURCE_NAMES[source]}`,
+    source: t({
+      id: 'common.dataFrom',
+      params: { source: t({ id: SOURCE_NAMES[source] }) },
+    }),
   };
 }

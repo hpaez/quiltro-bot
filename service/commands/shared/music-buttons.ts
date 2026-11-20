@@ -15,9 +15,7 @@ import { MUSIC_BUTTON_PREFIX, MusicButtonAction } from '../types/music.types';
 import { buildErrorReply } from './error-reply';
 import { buildMusicContext } from './music-context';
 import { clearPanel } from './music-panel';
-
-const BUTTON_ERROR_MESSAGE =
-  '💥 Algo se rompió con ese botón. Ya quedó anotado, prueba otra vez.';
+import { t } from '../../i18n/i18n';
 
 /**
  * Does what a button of the player says.
@@ -82,7 +80,11 @@ export async function handleMusicButton(
     }
 
     try {
-      const reply = await buildErrorReply(error, 'music', BUTTON_ERROR_MESSAGE);
+      const reply = await buildErrorReply(
+        error,
+        'music',
+        t({ id: 'common.buttonError' }),
+      );
       await interaction.reply({ ...reply, flags: MessageFlags.Ephemeral });
     } catch (replyError) {
       logger.error('Could not answer a music button', replyError);

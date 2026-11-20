@@ -45,8 +45,8 @@ export const data = new SlashCommandBuilder()
       .setName(REGION_OPTION)
       .setDescription('Region (US by default)')
       .addChoices(
-        { name: 'US (Américas)', value: WowRegion.Us },
-        { name: 'EU (Europa)', value: WowRegion.Eu },
+        { name: 'US (Americas)', value: WowRegion.Us },
+        { name: 'EU (Europe)', value: WowRegion.Eu },
       ),
   );
 

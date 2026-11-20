@@ -9,6 +9,7 @@ import { getErrorGif } from '../../../../service/business-logic/gif';
 import { replyToButtonError } from '../../../../service/commands/shared/button-error';
 import { UserError } from '../../../../service/helper/errors';
 import { logger } from '../../../../service/helper/logger';
+import { Language, useLanguage } from '../../../support/i18n';
 
 vi.mock('../../../../service/commands/shared/music-buttons', () => ({
   handleMusicButton: vi.fn(() => Promise.resolve()),
@@ -44,6 +45,8 @@ function press(customId: string) {
 }
 
 const FLAGS = expect.any(Number) as unknown;
+
+useLanguage(Language.SpanishLatam);
 
 describe('handleButton', () => {
   it('[ERROR] ignores a button that nobody knows', async () => {

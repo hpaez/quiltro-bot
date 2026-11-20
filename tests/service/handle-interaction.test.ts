@@ -4,11 +4,12 @@ import type {
   Interaction,
 } from 'discord.js';
 import { MessageFlags } from 'discord.js';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getErrorGif, getOptionalGif } from '../../service/business-logic/gif';
 import { handleButton } from '../../service/commands/shared/buttons';
 import type { Command } from '../../service/commands/types/command.types';
 import { commands } from '../../service/commands';
+import { setGuildLanguage } from '../../service/business-logic/language';
 import { NotFoundError } from '../../service/helper/errors';
 import { logger } from '../../service/helper/logger';
 import {
@@ -18,6 +19,8 @@ import {
   USER_COMMAND_USES_PER_WINDOW,
 } from '../../service/handle-interaction';
 import { fakeCommandInteraction } from '../support/discord';
+import { closeMemoryStores, useMemoryStores } from '../support/database';
+import { Language, t } from '../support/i18n';
 
 vi.mock('../../service/business-logic/gif', () => ({
   getOptionalGif: vi.fn(),
@@ -29,8 +32,23 @@ vi.mock('../../service/commands/shared/buttons', () => ({
 vi.mock('../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
+vi.mock('../../service/database', () =>
+  import('../support/database.js').then(module => module.databaseMock()),
+);
 
-const GENERIC = 'algo se rompió';
+/**
+ * A text of the catalog in English, the language of an interaction with no server and no locale.
+ *
+ * @param key - The key of the text.
+ * @param params - Values of its placeholders.
+ * @returns The text.
+ */
+const english = (
+  key: Parameters<typeof t>[0]['id'],
+  params?: Parameters<typeof t>[0]['params'],
+): string => t({ id: key, params, language: Language.English });
+
+const GENERIC = english('common.genericError');
 
 /** Builds the autocomplete request of a command, by default of a user of its own. */
 const fakeAutocomplete = (
@@ -116,7 +134,7 @@ describe('handleInteraction', () => {
     expect(getOptionalGif).toHaveBeenCalledWith('confused who');
     expect(reply).toHaveBeenCalledWith(
       expect.objectContaining({
-        content: expect.stringContaining('No conozco') as unknown,
+        content: english('common.unknownCommand'),
         flags: expect.anything() as unknown,
       }),
     );
@@ -161,7 +179,7 @@ describe('handleInteraction', () => {
     expect(execute).toHaveBeenCalledTimes(COMMAND_USES_PER_WINDOW);
     expect(deferReply).not.toHaveBeenCalled();
     expect(reply).toHaveBeenCalledWith({
-      content: expect.stringContaining('Vas muy rápido') as unknown,
+      content: english('common.slowDown', { command: 'spammed', seconds: 30 }),
       flags: MessageFlags.Ephemeral,
     });
   });
@@ -190,9 +208,9 @@ describe('handleInteraction', () => {
     expect(execute).toHaveBeenCalledTimes(USER_COMMAND_USES_PER_WINDOW);
     expect(deferReply).not.toHaveBeenCalled();
     expect(reply).toHaveBeenCalledWith({
-      content: expect.stringMatching(
-        /muchos comandos seguidos\. Espera 5 min/,
-      ) as unknown,
+      content: english('common.tooManyCommands', {
+        wait: english('common.waitMinutes', { minutes: 5 }),
+      }),
       flags: MessageFlags.Ephemeral,
     });
   });
@@ -223,7 +241,9 @@ describe('handleInteraction', () => {
       await handleInteraction(interaction);
 
       expect(reply).toHaveBeenCalledWith({
-        content: expect.stringContaining('Espera 30 s') as unknown,
+        content: english('common.tooManyCommands', {
+          wait: english('common.waitSeconds', { seconds: 30 }),
+        }),
         flags: MessageFlags.Ephemeral,
       });
     } finally {
@@ -297,7 +317,7 @@ describe('handleInteraction', () => {
       const [options] = editReply.mock.calls[0] as unknown as [
         { content: string; embeds: unknown[] },
       ];
-      expect(options.content).toContain(GENERIC);
+      expect(options.content).toBe(GENERIC);
       expect(options.content).not.toContain('password');
       expect(options.embeds).toEqual([]);
     });
@@ -315,7 +335,7 @@ describe('handleInteraction', () => {
       expect(editReply).not.toHaveBeenCalled();
       expect(reply).toHaveBeenCalledWith(
         expect.objectContaining({
-          content: expect.stringContaining(GENERIC) as unknown,
+          content: GENERIC,
           embeds: [expect.anything() as unknown],
         }),
       );
@@ -434,5 +454,93 @@ describe('handleInteraction', () => {
     await handleInteraction(click);
 
     expect(handleButton).toHaveBeenCalledWith(click);
+  });
+});
+
+describe('handleInteraction languages', () => {
+  beforeEach(() => {
+    useMemoryStores();
+  });
+
+  afterEach(() => {
+    closeMemoryStores();
+  });
+
+  it('[ERROR] answers in English in a server that never chose a language, whatever the Discord of the user', async () => {
+    const { interaction, reply } = fakeCommandInteraction({
+      commandName: 'missing-in-server',
+      guildId: 'guild-without-language',
+      locale: 'es-419',
+    });
+
+    await handleInteraction(interaction);
+
+    expect(reply).toHaveBeenCalledWith(
+      expect.objectContaining({ content: english('common.unknownCommand') }),
+    );
+  });
+
+  it('[SUCCESS] answers in the language the server chose, even if the Discord of the user is in another one', async () => {
+    setGuildLanguage({
+      guildId: 'spanish-guild',
+      language: Language.SpanishSpain,
+    });
+    const { interaction, reply } = fakeCommandInteraction({
+      commandName: 'missing-in-spain',
+      guildId: 'spanish-guild',
+      locale: 'en-US',
+    });
+
+    await handleInteraction(interaction);
+
+    expect(reply).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: t({
+          id: 'common.unknownCommand',
+          language: Language.SpanishSpain,
+        }),
+      }),
+    );
+  });
+
+  it('[SUCCESS] answers in the language of the Discord of the user in a private chat', async () => {
+    const { interaction, reply } = fakeCommandInteraction({
+      commandName: 'missing-in-dm',
+      locale: 'es-419',
+    });
+
+    await handleInteraction(interaction);
+
+    expect(reply).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: t({
+          id: 'common.unknownCommand',
+          language: Language.SpanishLatam,
+        }),
+      }),
+    );
+  });
+
+  it('[SUCCESS] runs the command in the language of the server, so its errors use it too', async () => {
+    setGuildLanguage({
+      guildId: 'latam-guild',
+      language: Language.SpanishLatam,
+    });
+    registerCommand('fails-in-latam', () => Promise.reject(new Error('boom')));
+    const { interaction, editReply } = fakeCommandInteraction({
+      commandName: 'fails-in-latam',
+      guildId: 'latam-guild',
+    });
+
+    await handleInteraction(interaction);
+
+    expect(editReply).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: t({
+          id: 'common.genericError',
+          language: Language.SpanishLatam,
+        }),
+      }),
+    );
   });
 });

@@ -4,16 +4,7 @@ import type { Quote } from '../integrations/types/yahoo.types';
 import type { MarketEmbedData, MarketEmbedField } from './types/market.types';
 import { trendOf } from './market';
 import { discordTimestamp } from '../helper/date';
-
-const SOURCE = 'Datos de Yahoo Finance';
-
-const KIND_LABELS: Record<string, string> = {
-  EQUITY: 'Acción',
-  ETF: 'ETF',
-  INDEX: 'Índice',
-  MUTUALFUND: 'Fondo mutuo',
-  CRYPTOCURRENCY: 'Criptomoneda',
-};
+import { getCatalog, t } from '../i18n/i18n';
 
 /**
  * Writes the range between a low and a high, when Yahoo gives both.
@@ -41,21 +32,21 @@ const describeRange = (
 function buildFields(quote: Quote): MarketEmbedField[] {
   const candidates: [string, string | undefined][] = [
     [
-      'Rango del día',
+      t({ id: 'stock.dayRange' }),
       describeRange(quote.dayLow, quote.dayHigh, quote.currency),
     ],
     [
-      'Rango 52 semanas',
+      t({ id: 'stock.weekRange52' }),
       describeRange(quote.weekLow52, quote.weekHigh52, quote.currency),
     ],
     [
-      'Cierre anterior',
+      t({ id: 'stock.previousClose' }),
       quote.previousClose === undefined
         ? undefined
         : formatMoney(quote.previousClose, quote.currency),
     ],
     [
-      'Volumen',
+      t({ id: 'stock.volume' }),
       quote.volume === undefined || quote.volume === 0
         ? undefined
         : formatCompact(quote.volume),
@@ -91,12 +82,25 @@ export async function getStock(query: string): Promise<MarketEmbedData> {
   const lines = [`## ${formatMoney(quote.price, quote.currency)}`];
   if (change !== undefined && percent !== undefined) {
     lines.push(
-      `${trend.icon} ${formatMoney(change, quote.currency)} (${formatPercent(percent)}) respecto al cierre anterior`,
+      t({
+        id: 'stock.change',
+        params: {
+          icon: trend.icon,
+          change: formatMoney(change, quote.currency),
+          percent: formatPercent(percent),
+        },
+      }),
     );
   }
-  lines.push(`🕒 Último precio ${discordTimestamp(quote.priceTime)}`);
+  lines.push(
+    t({
+      id: 'stock.lastPrice',
+      params: { time: discordTimestamp(quote.priceTime) },
+    }),
+  );
 
-  const kind = KIND_LABELS[quote.kind] ?? quote.kind;
+  const kinds: Readonly<Record<string, string>> = getCatalog().stock.kinds;
+  const kind = kinds[quote.kind] ?? quote.kind;
   const exchange = quote.exchange ? ` · ${quote.exchange}` : '';
 
   return {
@@ -105,6 +109,6 @@ export async function getStock(query: string): Promise<MarketEmbedData> {
     description: `-# ${kind}${exchange}\n${lines.join('\n')}`,
     color: trend.color,
     fields: buildFields(quote),
-    source: SOURCE,
+    source: t({ id: 'common.dataFrom', params: { source: 'Yahoo Finance' } }),
   };
 }

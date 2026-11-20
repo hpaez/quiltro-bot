@@ -5,11 +5,11 @@ import { containsAllWords, shorten } from '../helper/string';
 import { getStoreNames, searchOffers } from '../integrations/solotodo';
 import type { Offer } from '../integrations/types/solotodo.types';
 import type { ShoppingEmbedData } from './types/shopping.types';
+import { t } from '../i18n/i18n';
 
 const COLOR = 0xff6b00;
 const MAX_OFFERS = 5;
 const MAX_NAME_LENGTH = 90;
-const SOURCE = 'Datos de SoloTodo';
 
 /**
  * Writes the name of a store, falling back to a generic one.
@@ -19,7 +19,7 @@ const SOURCE = 'Datos de SoloTodo';
  * @returns The name of the store.
  */
 const storeName = (names: ReadonlyMap<number, string>, id: number): string =>
-  names.get(id) ?? `Tienda ${id}`;
+  names.get(id) ?? t({ id: 'soloTodo.store', params: { id } });
 
 /**
  * Describes one offer as a field of the embed.
@@ -36,7 +36,7 @@ function toField(
 ) {
   const normal =
     offer.normalPrice > offer.offerPrice
-      ? `\nPrecio normal ${formatPrice(offer.normalPrice)}`
+      ? `\n${t({ id: 'soloTodo.normalPrice', params: { price: formatPrice(offer.normalPrice) } })}`
       : '';
 
   return {
@@ -61,7 +61,7 @@ export async function getSolotodo(query: string): Promise<ShoppingEmbedData> {
 
   if (matches.length === 0) {
     throw new NotFoundError(
-      `🔍 No encontré **${query}** disponible en las tiendas que sigue SoloTodo. Prueba con otras palabras (por ejemplo, el modelo).`,
+      t({ id: 'soloTodo.notFound', params: { name: query } }),
     );
   }
 
@@ -73,9 +73,12 @@ export async function getSolotodo(query: string): Promise<ShoppingEmbedData> {
 
   return {
     title: `🛒 SoloTodo: ${shorten(query, 200)}`,
-    description: `Las ${cheapest.length === 1 ? 'oferta más barata' : `${cheapest.length} ofertas más baratas`} de ${matches.length} encontradas (productos nuevos en stock, en pesos). El precio oferta es el del medio de pago más conveniente.`,
+    description: t({
+      id: 'soloTodo.description',
+      params: { count: cheapest.length, total: matches.length },
+    }),
     color: COLOR,
     fields: cheapest.map((offer, index) => toField(offer, index + 1, names)),
-    source: SOURCE,
+    source: t({ id: 'common.dataFrom', params: { source: 'SoloTodo' } }),
   };
 }

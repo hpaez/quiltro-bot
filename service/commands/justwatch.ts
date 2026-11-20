@@ -2,6 +2,7 @@ import { getMovieStreaming } from '../business-logic/justwatch';
 import { buildMovieEmbed } from './embeds/justwatch';
 import { buildLinkRow } from './shared/link-row';
 import { defineSearchCommand } from './shared/search-command';
+import { t } from '../i18n/i18n';
 
 export const { data, execute } = defineSearchCommand({
   name: 'justwatch',
@@ -16,7 +17,7 @@ export const { data, execute } = defineSearchCommand({
       components: [
         buildLinkRow({
           emoji: '🍿',
-          label: 'Ver en JustWatch',
+          label: t({ id: 'common.viewOn', params: { site: 'JustWatch' } }),
           url: movie.url,
         }),
       ],

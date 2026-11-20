@@ -8,6 +8,7 @@ import type { BattlefieldGame } from '../../integrations/types/gametools.types';
 import { BATTLEFIELD_BUTTON_PREFIX } from '../types/battlefield.types';
 import { buildBattlefieldMessage } from './battlefield-message';
 import { buildErrorReply } from './error-reply';
+import { t } from '../../i18n/i18n';
 
 const VIEWS: ReadonlySet<string> = new Set([
   'summary',
@@ -17,9 +18,6 @@ const VIEWS: ReadonlySet<string> = new Set([
 ]);
 
 const GAMES: ReadonlySet<string> = new Set(['bf3', 'bf4', 'bf1', 'bfv', 'bf6']);
-
-const BUTTON_ERROR_MESSAGE =
-  '💥 Algo se rompió con ese botón. Ya quedó anotado, prueba otra vez.';
 
 /**
  * Tells only who pressed the button that it failed. The press was already
@@ -40,7 +38,7 @@ async function reportError(
     const reply = await buildErrorReply(
       error,
       'battlefield',
-      BUTTON_ERROR_MESSAGE,
+      t({ id: 'common.buttonError' }),
     );
     await interaction.followUp({ ...reply, flags: MessageFlags.Ephemeral });
   } catch (replyError) {

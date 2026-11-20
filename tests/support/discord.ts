@@ -8,19 +8,25 @@ interface FakeInteractionOptions {
   search?: string;
   /** Discord id of the user who used the command. */
   userId?: string;
+  /** The server where it was used; leave it out for a private chat. */
+  guildId?: string;
+  /** Language of the user's Discord (`es-419`); leave it out for English. */
+  locale?: string;
 }
 
 /**
  * Builds a slash-command interaction that only remembers how it was answered,
  * so the tests do not need Discord. `deferred` and `replied` change like the real ones.
  *
- * @param options - Command name, search text and user.
+ * @param options - Command name, search text, user and where it was used.
  * @returns The interaction and the functions that record its answers.
  */
 export function fakeCommandInteraction({
   commandName = 'ping',
   search = 'something',
   userId = 'user-1',
+  guildId,
+  locale,
 }: FakeInteractionOptions = {}) {
   const state = { deferred: false, replied: false };
 
@@ -39,6 +45,8 @@ export function fakeCommandInteraction({
 
   const interaction = {
     commandName,
+    guildId,
+    locale,
     user: { id: userId },
     isChatInputCommand: () => true,
     isAutocomplete: () => false,

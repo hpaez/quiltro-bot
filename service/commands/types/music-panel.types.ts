@@ -9,3 +9,13 @@ export interface Panel {
   /** Redraws the message while the song plays, so the bar moves. */
   timer: NodeJS.Timeout;
 }
+
+/** Work the music panel does in the background, for one server. */
+export interface BackgroundTask {
+  /** What is being done, for the log (`show the player`). */
+  what: string;
+  /** The server, whose language the messages use. */
+  guildId: string;
+  /** The work. */
+  run: () => Promise<unknown>;
+}

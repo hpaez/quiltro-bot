@@ -94,7 +94,7 @@ export const getSteamProfile = (
     `steamcommunity:${input.kind}:${input.value.toLowerCase()}`,
     CACHE_TTL_MS,
     'Steam profile',
-    '🛠️ Steam no me respondió al buscar el perfil. Prueba de nuevo en unos minutos.',
+    'errors.steamCommunity.unavailable',
     async () => {
       const path =
         input.kind === SteamInputKind.Id

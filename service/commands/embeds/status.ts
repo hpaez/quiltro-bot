@@ -5,6 +5,7 @@ import type {
 } from '../../business-logic/types/status.types';
 import { ServiceHealth } from '../../integrations/types/status.types';
 import { buildLinkRow } from '../shared/link-row';
+import { t } from '../../i18n/i18n';
 
 const HEALTH_COLORS: Record<ServiceHealth, number> = {
   [ServiceHealth.Operational]: 0x2ecc71,
@@ -40,9 +41,9 @@ export function buildStatusOverviewEmbed(
 ): EmbedBuilder {
   return new EmbedBuilder()
     .setColor(HEALTH_COLORS[data.health])
-    .setTitle('🛰️ Estado de los servicios')
+    .setTitle(t({ id: 'status.overviewTitle' }))
     .setDescription(data.lines.join('\n'))
-    .setFooter({ text: 'Usa /status service:<servicio> para ver el detalle.' })
+    .setFooter({ text: t({ id: 'status.overviewFooter' }) })
     .setTimestamp();
 }
 
@@ -53,4 +54,4 @@ export function buildStatusOverviewEmbed(
  * @returns The row with the button.
  */
 export const buildStatusRow = (data: StatusEmbedData) =>
-  buildLinkRow({ label: 'Página de estado', url: data.pageUrl });
+  buildLinkRow({ label: t({ id: 'status.statusPage' }), url: data.pageUrl });

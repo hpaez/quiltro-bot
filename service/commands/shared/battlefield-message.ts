@@ -7,15 +7,16 @@ import { buildPlayerEmbed } from '../embeds/battlefield';
 import { BATTLEFIELD_BUTTON_PREFIX } from '../types/battlefield.types';
 import type { BattlefieldViewButton } from '../types/battlefield.types';
 import { BattlefieldView } from '../../business-logic/types/battlefield.types';
+import { t } from '../../i18n/i18n';
 
 const RANK_EMOJI_TIMEOUT_MS = 5000;
 const RANK_ICON_HOSTS = ['cdn.gametools.network', 'eaassets-a.akamaihd.net'];
 
 const VIEW_BUTTONS: readonly BattlefieldViewButton[] = [
-  { view: BattlefieldView.Summary, label: '📊 Resumen' },
-  { view: BattlefieldView.Weapons, label: '🔫 Armas' },
-  { view: BattlefieldView.Vehicles, label: '🚜 Vehículos' },
-  { view: BattlefieldView.Classes, label: '🪖 Clases' },
+  { view: BattlefieldView.Summary, label: 'battlefield.views.summary' },
+  { view: BattlefieldView.Weapons, label: 'battlefield.views.weapons' },
+  { view: BattlefieldView.Vehicles, label: 'battlefield.views.vehicles' },
+  { view: BattlefieldView.Classes, label: 'battlefield.views.classes' },
 ];
 
 /**
@@ -48,7 +49,7 @@ function buildViewButtons(
     VIEW_BUTTONS.map(({ view, label }) =>
       new ButtonBuilder()
         .setCustomId(toButtonId(view, player.gameCode, player.title))
-        .setLabel(label)
+        .setLabel(t({ id: label }))
         .setStyle(
           view === current ? ButtonStyle.Primary : ButtonStyle.Secondary,
         )

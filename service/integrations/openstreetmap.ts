@@ -3,6 +3,7 @@ import { isRecord } from '../helper/guards';
 import { describeHttpError, http, HttpError } from '../helper/http';
 import { logger } from '../helper/logger';
 import type { Place } from './types/openstreetmap.types';
+import { currentApiLanguage } from '../i18n/i18n';
 
 const URL = 'https://nominatim.openstreetmap.org/reverse';
 const CACHE_TTL_MS = 24 * 60 * 60_000;
@@ -35,7 +36,11 @@ function inLine<T>(task: () => Promise<T>): Promise<T> {
  * @returns The place.
  * @throws {Error} When the request fails or the answer is not understood.
  */
-async function load(latitude: number, longitude: number): Promise<Place> {
+async function load(
+  latitude: number,
+  longitude: number,
+  language: string,
+): Promise<Place> {
   const { data } = await inLine(() =>
     http.get<unknown>(URL, {
       params: {
@@ -43,7 +48,7 @@ async function load(latitude: number, longitude: number): Promise<Place> {
         'lat': latitude,
         'lon': longitude,
         'zoom': ZOOM,
-        'accept-language': 'es',
+        'accept-language': language,
       },
     }),
   );
@@ -80,10 +85,13 @@ export async function reverseGeocode(
   latitude: number,
   longitude: number,
 ): Promise<Place | undefined> {
-  const key = `openstreetmap:${latitude.toFixed(KEY_DECIMALS)},${longitude.toFixed(KEY_DECIMALS)}`;
+  const language = currentApiLanguage().short;
+  const key = `openstreetmap:${language}:${latitude.toFixed(KEY_DECIMALS)},${longitude.toFixed(KEY_DECIMALS)}`;
 
   try {
-    return await cached(key, CACHE_TTL_MS, () => load(latitude, longitude));
+    return await cached(key, CACHE_TTL_MS, () =>
+      load(latitude, longitude, language),
+    );
   } catch (error) {
     logger.error(
       'Reverse geocoding failed:',

@@ -6,6 +6,7 @@ import type {
   LrclibSongWithLyrics,
 } from '../integrations/types/lrclib.types';
 import type { LyricsResult, LyricsSearch } from './types/lyrics.types';
+import { t } from '../i18n/i18n';
 
 const NOISE_BRACKET =
   /\s*[([][^)\]]*(official|oficial|video|lyric|letra|audio|visuali[sz]er|clip|hd|4k|remaster)[^)\]]*[)\]]/gi;
@@ -57,8 +58,8 @@ export async function findLyrics(search: LyricsSearch): Promise<LyricsResult> {
   const found = songs.find(hasLyrics);
   if (found) {
     return {
-      title: found.trackName ?? 'Sin título',
-      artist: found.artistName ?? 'Desconocido',
+      title: found.trackName ?? t({ id: 'music.untitled' }),
+      artist: found.artistName ?? t({ id: 'music.unknownArtist' }),
       lyrics: found.plainLyrics.trim(),
       instrumental: false,
     };
@@ -67,12 +68,12 @@ export async function findLyrics(search: LyricsSearch): Promise<LyricsResult> {
   const instrumental = songs.find(song => song.instrumental);
   if (instrumental) {
     return {
-      title: instrumental.trackName ?? 'Sin título',
-      artist: instrumental.artistName ?? 'Desconocido',
+      title: instrumental.trackName ?? t({ id: 'music.untitled' }),
+      artist: instrumental.artistName ?? t({ id: 'music.unknownArtist' }),
       lyrics: '',
       instrumental: true,
     };
   }
 
-  throw new NotFoundError('📝 No encontré la letra de esa canción.');
+  throw new NotFoundError(t({ id: 'music.lyricsNotFound' }));
 }

@@ -11,6 +11,7 @@ import type {
   DomainReport,
 } from '../../../service/integrations/types/domain.types';
 import { CertificateIssue } from '../../../service/integrations/types/domain.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/domain', () => ({
   lookupDomain: vi.fn(),
@@ -44,6 +45,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('normalizeDomain', () => {
   it.each([
@@ -178,7 +181,7 @@ describe('describeDomain', () => {
     );
 
     expect(section(data, 'Registro')?.lines).toContain(
-      '**Vence** 03/11/2026 (venció hace 6 días)',
+      '**Vence** 03-11-2026 (venció hace 6 días)',
     );
     expect(data.alert).toBe('critical');
   });
@@ -198,7 +201,7 @@ describe('describeDomain', () => {
     );
 
     expect(section(data, 'Registro')?.lines).toContain(
-      '**Vence** 20/11/2026 (en 12 días)',
+      '**Vence** 20-11-2026 (en 12 días)',
     );
     expect(data.alert).toBe('warning');
   });
@@ -273,15 +276,15 @@ describe('describeDomain', () => {
 
     expect(section(data, 'Registro')?.lines).toEqual([
       '**Registrador** NIC Chile',
-      '**Creado** 01/05/2010',
-      expect.stringMatching(/^\*\*Vence\*\* 14\/08\/2030 \(en [\d.]+ días\)$/),
-      '**Actualizado** 02/01/2026',
+      '**Creado** 01-05-2010',
+      expect.stringMatching(/^\*\*Vence\*\* 14-08-2030 \(en [\d.]+ días\)$/),
+      '**Actualizado** 02-01-2026',
       '-# a · b · c',
     ]);
     expect(section(data, 'Certificado')?.lines).toEqual([
       '**Estado** ✅ Válido',
       "**Emisor** Let's Encrypt",
-      expect.stringMatching(/^\*\*Vence\*\* 01\/02\/2027 \(en \d+ días\)$/),
+      expect.stringMatching(/^\*\*Vence\*\* 01-02-2027 \(en \d+ días\)$/),
     ]);
     expect(section(data, 'Nameservers')?.lines).toEqual([
       '`ns1.ejemplo.cl`',

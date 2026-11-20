@@ -11,6 +11,7 @@ import type {
   ShipmentStage,
 } from './types/tracking.types';
 import { Carrier } from './types/tracking.types';
+import { t } from '../i18n/i18n';
 
 const API_URL = 'https://www.blue.cl/api';
 const PAGE_URL = 'https://www.blue.cl/enviar/seguimiento';
@@ -201,7 +202,7 @@ export async function fetchBlueExpressShipment(
 ): Promise<Shipment> {
   const shipment = await callUpstream(
     'Blue Express tracking',
-    '🛠️ No pude consultar Blue Express: su página de seguimiento no responde bien. Prueba de nuevo en unos minutos.',
+    'errors.blueExpress.unavailable',
     async () => {
       const [summary, history] = await Promise.all([
         post('tracking', code),
@@ -215,7 +216,7 @@ export async function fetchBlueExpressShipment(
 
   if (!shipment) {
     throw new NotFoundError(
-      `📦 Blue Express no conoce el código **${code}**. Revisa que esté bien escrito (es el número de seguimiento, OS). Si es de otro courier, por ahora no lo puedo seguir.`,
+      t({ id: 'errors.blueExpress.notFound', params: { code } }),
     );
   }
   return shipment;

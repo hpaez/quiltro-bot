@@ -14,6 +14,7 @@ import { UserError } from '../../../../service/helper/errors';
 import { logger } from '../../../../service/helper/logger';
 import { fakeMusicInteraction, makeMusicTrack } from '../../../support/music';
 import { LoopMode } from '../../../../service/business-logic/types/music.types';
+import { Language, useLanguage } from '../../../support/i18n';
 
 vi.mock('../../../../service/business-logic/music');
 vi.mock('../../../../service/business-logic/gif', () => ({
@@ -64,6 +65,8 @@ function press(customId: string, options?: { guildId?: string | null }) {
 
   return { interaction, update, deferUpdate, reply };
 }
+
+useLanguage(Language.SpanishLatam);
 
 describe('handleMusicButton', () => {
   it.each(['other:pause', 'music:dance', 'pause'])(

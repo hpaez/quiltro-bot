@@ -7,6 +7,7 @@ import {
   buildStatusEmbed,
 } from '../../../../service/commands/embeds/battlefield';
 import { BattlefieldView } from '../../../../service/business-logic/types/battlefield.types';
+import { Language, useLanguage } from '../../../support/i18n';
 
 const base = { game: 'Battlefield 1', title: 'DerKows', color: 0xc8a24a };
 
@@ -27,6 +28,8 @@ const player = {
   classes: 'c',
   classImage: 'https://class.png',
 };
+
+useLanguage(Language.SpanishLatam);
 
 describe('buildPlayerEmbed', () => {
   it('[ERROR] goes without banner, progress and platoon when there are none', () => {

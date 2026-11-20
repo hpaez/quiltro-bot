@@ -15,6 +15,7 @@ import {
 } from './embeds/music';
 import type { MusicSubcommand } from './types/music.types';
 import { defineMusicCommand } from './shared/music-command';
+import { t } from '../i18n/i18n';
 
 const NAME_OPTION = 'name';
 
@@ -100,7 +101,15 @@ const remove: MusicSubcommand = {
   options: nameOption('Name of the playlist', true),
   run: (context, interaction) =>
     Promise.resolve(
-      `🗑️ Borré la playlist **${removePlaylist(context.userId, interaction.options.getString(NAME_OPTION, true))}**.`,
+      t({
+        id: 'playlist.deleted',
+        params: {
+          name: removePlaylist(
+            context.userId,
+            interaction.options.getString(NAME_OPTION, true),
+          ),
+        },
+      }),
     ),
 };
 

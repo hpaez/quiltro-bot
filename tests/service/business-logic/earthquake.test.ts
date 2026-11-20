@@ -5,6 +5,7 @@ import { getEarthquakes } from '../../../service/integrations/earthquake';
 import type { Earthquake } from '../../../service/integrations/types/earthquake.types';
 import { EarthquakeSource } from '../../../service/integrations/types/earthquake.types';
 import { reverseGeocode } from '../../../service/integrations/openstreetmap';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/earthquake', () => ({
   getEarthquakes: vi.fn(),
@@ -36,6 +37,8 @@ const answerWith = (...quakes: Earthquake[]): void => {
     country: 'Chile',
   });
 };
+
+useLanguage(Language.SpanishLatam);
 
 describe('getLatestEarthquakes', () => {
   it('[ERROR] says there are none when the source has no earthquake that big', async () => {

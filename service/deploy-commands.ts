@@ -10,10 +10,11 @@ import {
 } from 'discord.js';
 import { commandList } from './commands';
 import { config } from './helper/config';
+import { localizeCommand } from './i18n/command-localizations';
 import { logger } from './helper/logger';
 
 const commandsData = commandList.map(command => {
-  const data = command.data.toJSON();
+  const data = localizeCommand(command.data.toJSON());
 
   return {
     ...data,

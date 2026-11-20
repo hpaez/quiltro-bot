@@ -12,6 +12,7 @@ import {
 } from '../../../service/commands/embeds/status';
 import { ServiceHealth } from '../../../service/integrations/types/status.types';
 import { fakeOptionsInteraction } from '../../support/discord';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/business-logic/status', async importOriginal => ({
   ...(await importOriginal<typeof Status>()),
@@ -35,6 +36,8 @@ beforeEach(() => {
     lines: ['🟢 GitHub'],
   });
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('/status command', () => {
   it('[ERROR] lets the error of the check go through', async () => {

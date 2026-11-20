@@ -28,6 +28,7 @@ import type { FaceitPlayer } from '../../../service/integrations/types/faceit.ty
 import type { LeetifyProfile } from '../../../service/integrations/types/leetify.types';
 import { LeetifyOutcome } from '../../../service/integrations/types/leetify.types';
 import { SteamInputKind } from '../../../service/integrations/types/steamcommunity.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/faceit');
 vi.mock('../../../service/integrations/leetify');
@@ -101,6 +102,8 @@ beforeEach(() => {
     ],
   });
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getCs2Profile with Premier', () => {
   it('[ERROR] asks for a Steam profile when the text is not one', async () => {

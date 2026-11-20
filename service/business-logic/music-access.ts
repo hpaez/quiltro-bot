@@ -6,6 +6,7 @@ import type {
   SkipDecision,
 } from './types/music.types';
 import type { MusicSettingsChanges, SkipVote } from './types/music.types';
+import { t } from '../i18n/i18n';
 
 const DJ_ROLE_KEY = 'music.dj_role';
 const VOTE_SKIP_KEY = 'music.vote_skip';
@@ -86,7 +87,7 @@ function isPrivileged(context: MusicContext, settings: MusicSettings): boolean {
 
 /** @returns What is told to someone who is not a DJ. */
 const djOnlyMessage = (roleId: string): string =>
-  `🎚️ Solo quienes tienen el rol <@&${roleId}> pueden controlar la música. Tú puedes pedir canciones.`;
+  t({ id: 'music.djOnly', params: { role: `<@&${roleId}>` } });
 
 /**
  * Checks that the user may control the music (pause, volume, loop...). Everyone may, unless

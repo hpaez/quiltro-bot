@@ -12,6 +12,7 @@ import type { EpicGame } from '../../../../service/integrations/types/epicgames.
 import type { SteamDeal } from '../../../../service/integrations/types/cheapshark.types';
 import type { SteamGame } from '../../../../service/integrations/types/steam.types';
 import { FeedKind } from '../../../../service/database/types/feeds-store.types';
+import { Language, useLanguage } from '../../../support/i18n';
 
 const game = (overrides: Partial<EpicGame> = {}): EpicGame => ({
   id: 'g1',
@@ -76,6 +77,8 @@ const field = (
   embed: { fields?: { name: string; value: string }[] },
   name: string,
 ): string | undefined => embed.fields?.find(item => item.name === name)?.value;
+
+useLanguage(Language.SpanishLatam);
 
 describe('buildFreeGamePageEmbed', () => {
   it('[ERROR] says what Epic does not tell, and goes without synopsis, link and picture', () => {

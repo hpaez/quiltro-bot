@@ -38,6 +38,7 @@ import type {
   SpotifyLink,
 } from './types/music.types';
 import { SpotifyCollectionKind } from '../integrations/types/spotify.types';
+import { t } from '../i18n/i18n';
 
 const DEFAULT_VOLUME = 100;
 const MAX_QUEUE_SIZE = 500;
@@ -57,15 +58,11 @@ const ALLOWED_LINK_HOSTS: readonly string[] = [
   'soundcloud.com',
   'bandcamp.com',
 ];
-const UNSUPPORTED_LINK =
-  '🔗 Solo puedo reproducir links de YouTube, Spotify, SoundCloud o Bandcamp. Para otra cosa escribe el nombre de la canción.';
 const SOURCE_BLOCKED_PATTERN = /sign in|not a bot|login/i;
 const LIST_PAGE_SIZE = 100;
 const SPOTIFY_ID = /^[A-Za-z0-9]{22}$/;
 const YOUTUBE_VIDEO_ID = /^[\w-]{11}$/;
 const YOUTUBE_LIST_ID = /^[\w-]{10,}$/;
-
-const NOTHING_PLAYING = '🔇 No estoy reproduciendo nada en este servidor.';
 
 const NEXT_LOOP_MODE: Record<LoopMode, LoopMode> = {
   off: LoopMode.Track,
@@ -117,12 +114,10 @@ export function controlledPlayer(
   const player = getLavalink().getPlayer(context.guildId);
 
   if (!player) {
-    throw new UserError(NOTHING_PLAYING);
+    throw new UserError(t({ id: 'music.nothingPlaying' }));
   }
   if (context.voiceChannelId !== player.voiceChannelId) {
-    throw new UserError(
-      '🎧 Tienes que estar en mi canal de voz para controlar la música.',
-    );
+    throw new UserError(t({ id: 'music.notInMyChannel' }));
   }
   if (checkDj) {
     assertMayControl(context);
@@ -142,7 +137,7 @@ export function controlledPlayer(
 export function playingPlayer(context: MusicContext): Player {
   const player = controlledPlayer(context);
   if (!player.queue.current) {
-    throw new UserError(NOTHING_PLAYING);
+    throw new UserError(t({ id: 'music.nothingPlaying' }));
   }
 
   return player;
@@ -156,7 +151,7 @@ export function playingPlayer(context: MusicContext): Player {
 function nowPlayingOf(player: Player): NowPlayingData {
   const current = player.queue.current;
   if (!current) {
-    throw new UserError(NOTHING_PLAYING);
+    throw new UserError(t({ id: 'music.nothingPlaying' }));
   }
 
   return {
@@ -177,9 +172,7 @@ function nowPlayingOf(player: Player): NowPlayingData {
 function pickNode(manager: ReturnType<typeof getLavalink>): LavalinkNode {
   const [node] = manager.nodeManager.leastUsedNodes();
   if (!node) {
-    throw new UpstreamError(
-      '🎵 El servidor de música no responde ahora mismo. Prueba de nuevo en un momento.',
-    );
+    throw new UpstreamError(t({ id: 'errors.lavalink.unavailable' }));
   }
 
   return node;
@@ -270,8 +263,8 @@ function loadFailure(query: string, reason: string): UpstreamError {
   logger.warn(`Lavalink could not load "${query}"`, reason);
   return new UpstreamError(
     SOURCE_BLOCKED_PATTERN.test(reason)
-      ? '🚧 YouTube me bloqueó esta vez. Prueba con otra canción o más tarde.'
-      : '⚠️ No pude cargar eso: la fuente respondió con un error. Prueba con otro enlace o búsqueda.',
+      ? t({ id: 'music.youtubeBlocked' })
+      : t({ id: 'music.loadFailed' }),
   );
 }
 
@@ -294,9 +287,7 @@ function listOf(
   const tracks = songs.map(song => utils.buildUnresolvedTrack(song, userId));
   const [first] = tracks;
   if (!first) {
-    throw new NotFoundError(
-      '🔍 Esa lista no tiene canciones que pueda reproducir.',
-    );
+    throw new NotFoundError(t({ id: 'music.emptyList' }));
   }
 
   return {
@@ -327,8 +318,8 @@ async function spotifyList(
   return listOf(
     collection.name ??
       (link.collection === SpotifyCollectionKind.Album
-        ? 'Álbum de Spotify'
-        : 'Playlist de Spotify'),
+        ? t({ id: 'music.spotifyAlbum' })
+        : t({ id: 'music.spotifyPlaylist' })),
     collection.tracks.map(track => ({
       title: track.title,
       author: track.artist,
@@ -356,7 +347,7 @@ async function youtubePlaylist(
   const playlist = await getYoutubePlaylist(id);
 
   return listOf(
-    playlist.name ?? 'Playlist de YouTube',
+    playlist.name ?? t({ id: 'music.youtubePlaylist' }),
     playlist.videos.map(video => ({
       title: video.title,
       author: video.channel,
@@ -397,7 +388,10 @@ async function youtubeVideo(
     result.tracks[0];
   if (!match) {
     throw new NotFoundError(
-      `🔍 No encontré «${shorten(video.title, 80)}» en YouTube.`,
+      t({
+        id: 'music.notFoundOnYoutube',
+        params: { title: shorten(video.title, 80) },
+      }),
     );
   }
 
@@ -420,7 +414,7 @@ async function youtubeVideo(
  */
 function readAllowedLink(query: string): ReadableLink | undefined {
   if (!isAllowedLink(query)) {
-    throw new UserError(UNSUPPORTED_LINK);
+    throw new UserError(t({ id: 'music.unsupportedLink' }));
   }
   return readLink(new URL(query.trim()));
 }
@@ -459,7 +453,7 @@ async function findTracks(query: string, userId: string): Promise<FoundTracks> {
   const [first] = result.tracks;
   if (result.loadType === 'empty' || !first) {
     throw new NotFoundError(
-      `🔍 No encontré nada para «${shorten(query, 80)}».`,
+      t({ id: 'music.nothingFound', params: { query: shorten(query, 80) } }),
     );
   }
 
@@ -531,9 +525,7 @@ async function playFrom(
 ): Promise<PlayResult> {
   const { voiceChannelId } = context;
   if (!voiceChannelId) {
-    throw new UserError(
-      '🎧 Entra primero a un canal de voz y vuelve a probar.',
-    );
+    throw new UserError(t({ id: 'music.joinVoiceFirst' }));
   }
 
   const manager = getLavalink();
@@ -541,9 +533,7 @@ async function playFrom(
 
   if (player && player.voiceChannelId !== voiceChannelId) {
     if (isBusy(player)) {
-      throw new UserError(
-        '🎧 Ya estoy reproduciendo en otro canal de voz. Únete a ese canal o espera a que termine.',
-      );
+      throw new UserError(t({ id: 'music.busyElsewhere' }));
     }
     await player.destroy('Moved to another voice channel');
     player = undefined;
@@ -556,7 +546,7 @@ async function playFrom(
   const room = MAX_QUEUE_SIZE - waiting;
   if (room <= 0) {
     throw new UserError(
-      `📚 La cola está llena (${MAX_QUEUE_SIZE} canciones). Espera a que avance.`,
+      t({ id: 'music.queueFull', params: { max: MAX_QUEUE_SIZE } }),
     );
   }
   const tracks = found.tracks.slice(0, room);
@@ -602,7 +592,7 @@ async function playFrom(
 export function getNowPlaying(guildId: string): NowPlayingData {
   const player = getLavalink().getPlayer(guildId);
   if (!player) {
-    throw new UserError(NOTHING_PLAYING);
+    throw new UserError(t({ id: 'music.nothingPlaying' }));
   }
 
   return nowPlayingOf(player);
@@ -618,7 +608,7 @@ export function getQueue(guildId: string, page = 1): QueuePage {
   const player = getLavalink().getPlayer(guildId);
   const current = player?.queue.current;
   if (!player || !current) {
-    throw new UserError(NOTHING_PLAYING);
+    throw new UserError(t({ id: 'music.nothingPlaying' }));
   }
 
   const waiting = player.queue.tracks;
@@ -651,7 +641,7 @@ export function getQueue(guildId: string, page = 1): QueuePage {
 export async function pauseMusic(context: MusicContext): Promise<void> {
   const player = playingPlayer(context);
   if (player.paused) {
-    throw new UserError('⏸️ Ya está en pausa.');
+    throw new UserError(t({ id: 'music.alreadyPaused' }));
   }
 
   await player.pause();
@@ -666,7 +656,7 @@ export async function pauseMusic(context: MusicContext): Promise<void> {
 export async function resumeMusic(context: MusicContext): Promise<void> {
   const player = playingPlayer(context);
   if (!player.paused) {
-    throw new UserError('▶️ Ya está sonando.');
+    throw new UserError(t({ id: 'music.alreadyPlaying' }));
   }
 
   await player.resume();
@@ -695,7 +685,7 @@ export async function skipMusic(context: MusicContext): Promise<SkipResult> {
   const player = controlledPlayer(context, false);
   const current = player.queue.current;
   if (!current) {
-    throw new UserError(NOTHING_PLAYING);
+    throw new UserError(t({ id: 'music.nothingPlaying' }));
   }
 
   const decision = decideSkip(
@@ -791,9 +781,7 @@ export async function cycleLoopMode(context: MusicContext): Promise<LoopMode> {
 export async function shuffleQueue(context: MusicContext): Promise<number> {
   const player = controlledPlayer(context);
   if (player.queue.tracks.length < 2) {
-    throw new UserError(
-      '🔀 Necesito al menos dos canciones en la cola para mezclarla.',
-    );
+    throw new UserError(t({ id: 'music.shuffleNeedsTwo' }));
   }
 
   return player.queue.shuffle();
@@ -815,7 +803,7 @@ export async function removeFromQueue(
   const track = player.queue.tracks[position - 1];
   if (!track) {
     throw new UserError(
-      `🔢 No hay ninguna canción en la posición ${position}. Mira /music queue para ver los números.`,
+      t({ id: 'music.noSongAtPosition', params: { position } }),
     );
   }
 

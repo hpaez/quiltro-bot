@@ -3,6 +3,7 @@ import { clearCache } from '../../../service/helper/cache';
 import { UpstreamError } from '../../../service/helper/errors';
 import { HttpError, http } from '../../../service/helper/http';
 import { getEpicFreeGames } from '../../../service/integrations/epicgames';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -49,6 +50,8 @@ beforeEach(() => {
   vi.restoreAllMocks();
   clearCache();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getEpicFreeGames', () => {
   it('[ERROR] turns a failure into an UpstreamError', async () => {
@@ -102,7 +105,7 @@ describe('getEpicFreeGames', () => {
         id: 'g1',
         title: 'Game',
         seller: 'Studio',
-        url: 'https://store.epicgames.com/es-ES/p/game-slug',
+        url: 'https://store.epicgames.com/es-MX/p/game-slug',
         imageUrl: 'https://img.test/wide.png',
         startsAt: Date.parse('2026-11-05T15:00:00.000Z'),
         endsAt: Date.parse('2026-11-12T15:00:00.000Z'),
@@ -111,7 +114,7 @@ describe('getEpicFreeGames', () => {
     ]);
     expect(http.get).toHaveBeenCalledWith(
       expect.stringContaining('freeGamesPromotions'),
-      { params: { locale: 'es-ES', country: 'CL', allowCountries: 'CL' } },
+      { params: { locale: 'es-MX', country: 'CL', allowCountries: 'CL' } },
     );
   });
 
@@ -175,9 +178,9 @@ describe('getEpicFreeGames', () => {
     const { now } = await getEpicFreeGames();
     const url = (id: string) => now.find(game => game.id === id)?.url;
 
-    expect(url('a')).toBe('https://store.epicgames.com/es-ES/p/from-ns');
-    expect(url('b')).toBe('https://store.epicgames.com/es-ES/p/from-product');
-    expect(url('c')).toBe('https://store.epicgames.com/es-ES/p/from-url');
+    expect(url('a')).toBe('https://store.epicgames.com/es-MX/p/from-ns');
+    expect(url('b')).toBe('https://store.epicgames.com/es-MX/p/from-product');
+    expect(url('c')).toBe('https://store.epicgames.com/es-MX/p/from-url');
     expect(url('d')).toBeUndefined();
   });
 

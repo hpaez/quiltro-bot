@@ -16,6 +16,9 @@ import type {
 } from './types/domain.types';
 import type { DomainSection } from './types/domain.types';
 import { DomainAlert } from './types/domain.types';
+import { formatNumber } from '../helper/money';
+import { t } from '../i18n/i18n';
+import type { MessageKey } from '../i18n/types/i18n.types';
 
 const MAX_DOMAIN_LENGTH = 253;
 const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
@@ -29,11 +32,10 @@ const MAX_LINE_LENGTH = 90;
 const ICANN_LOOKUP = 'https://lookup.icann.org/en/lookup';
 const NIC_CHILE = 'https://www.nic.cl/';
 
-const CERTIFICATE_ISSUES: Record<CertificateIssue, string> = {
-  'no-address': 'El dominio no apunta a ninguna IP, así que no hay sitio web.',
-  'private-address':
-    'Apunta a una dirección privada o reservada: no me conecto a esas.',
-  'no-answer': 'Nada respondió con un certificado en el puerto 443.',
+const CERTIFICATE_ISSUES: Record<CertificateIssue, MessageKey> = {
+  'no-address': 'domain.certificateIssues.noAddress',
+  'private-address': 'domain.certificateIssues.privateAddress',
+  'no-answer': 'domain.certificateIssues.noAnswer',
 };
 
 /**
@@ -67,9 +69,7 @@ export function normalizeDomain(input: string): string {
     TLD.test(tld);
 
   if (!valid) {
-    throw new UserError(
-      '🌐 Eso no parece un dominio. Escríbelo así: `ejemplo.com` (puedes pegar el link completo).',
-    );
+    throw new UserError(t({ id: 'domain.invalid' }));
   }
   return ascii;
 }
@@ -89,7 +89,7 @@ const hasDnsRecords = (dns: DnsRecords): boolean =>
  * Says how far away a date is.
  *
  * @param iso - ISO timestamp.
- * @returns `14/08/2030 (en 1.376 días)` or `03/11/2026 (venció hace 4 días)`.
+ * @returns `14/08/2030 (en 1.376 días)` or `03/11/2026 (venció hace 4 días)` in Spanish.
  */
 function describeExpiry(iso: string): string {
   const days = daysUntil(iso);
@@ -98,14 +98,19 @@ function describeExpiry(iso: string): string {
     return date;
   }
 
-  const plural = (count: number) => (count === 1 ? 'día' : 'días');
   if (days < 0) {
-    return `${date} (venció hace ${(-days).toLocaleString('es-CL')} ${plural(-days)})`;
+    return t({
+      id: 'domain.expiredAgo',
+      params: { date, count: -days, days: formatNumber(-days, 0) },
+    });
   }
   if (days === 0) {
-    return `${date} (vence hoy)`;
+    return t({ id: 'domain.expiresToday', params: { date } });
   }
-  return `${date} (en ${days.toLocaleString('es-CL')} ${plural(days)})`;
+  return t({
+    id: 'domain.expiresIn',
+    params: { date, count: days, days: formatNumber(days, 0) },
+  });
 }
 
 /**
@@ -167,7 +172,12 @@ function listRecords(label: string, records: string[]): string[] {
     .slice(0, MAX_RECORDS)
     .map(record => `**${label}** \`${clip(record)}\``);
   if (records.length > MAX_RECORDS) {
-    lines.push(`-# …y ${records.length - MAX_RECORDS} ${label} más`);
+    lines.push(
+      t({
+        id: 'domain.moreRecords',
+        params: { count: records.length - MAX_RECORDS, label },
+      }),
+    );
   }
   return lines;
 }
@@ -180,15 +190,13 @@ function listRecords(label: string, records: string[]): string[] {
  * @returns The block and how worrying the expiration is.
  */
 function buildRegistration(rdap: RdapResult, hasDns: boolean): DomainSection {
-  const name = '📋 Registro';
+  const name = t({ id: 'domain.registration' });
 
   if (rdap.kind === 'unavailable') {
     return {
       section: {
         name,
-        lines: [
-          'No pude consultar el registro (algunas extensiones no tienen RDAP). Mira el botón para verlo en otra fuente.',
-        ],
+        lines: [t({ id: 'domain.registrationUnavailable' })],
       },
       alert: DomainAlert.Unknown,
     };
@@ -198,9 +206,11 @@ function buildRegistration(rdap: RdapResult, hasDns: boolean): DomainSection {
       section: {
         name,
         lines: [
-          hasDns
-            ? 'El registro no tiene este nombre. Si es un subdominio, prueba con el dominio principal (`ejemplo.com`).'
-            : 'El registro no tiene este nombre.',
+          t({
+            id: hasDns
+              ? 'domain.notRegisteredSubdomain'
+              : 'domain.notRegistered',
+          }),
         ],
       },
       alert: DomainAlert.Unknown,
@@ -210,16 +220,33 @@ function buildRegistration(rdap: RdapResult, hasDns: boolean): DomainSection {
   const { info } = rdap;
   const lines: string[] = [];
   if (info.registrar) {
-    lines.push(`**Registrador** ${info.registrar}`);
+    lines.push(
+      t({ id: 'domain.registrar', params: { registrar: info.registrar } }),
+    );
   }
   if (info.createdAt) {
-    lines.push(`**Creado** ${formatDate(info.createdAt)}`);
+    lines.push(
+      t({
+        id: 'domain.created',
+        params: { date: formatDate(info.createdAt) },
+      }),
+    );
   }
   if (info.expiresAt) {
-    lines.push(`**Vence** ${describeExpiry(info.expiresAt)}`);
+    lines.push(
+      t({
+        id: 'domain.expires',
+        params: { date: describeExpiry(info.expiresAt) },
+      }),
+    );
   }
   if (info.updatedAt) {
-    lines.push(`**Actualizado** ${formatDate(info.updatedAt)}`);
+    lines.push(
+      t({
+        id: 'domain.updated',
+        params: { date: formatDate(info.updatedAt) },
+      }),
+    );
   }
   if (info.status.length > 0) {
     lines.push(`-# ${info.status.slice(0, MAX_STATUS).join(' · ')}`);
@@ -228,7 +255,8 @@ function buildRegistration(rdap: RdapResult, hasDns: boolean): DomainSection {
   return {
     section: {
       name,
-      lines: lines.length > 0 ? lines : ['El registro no entrega más datos.'],
+      lines:
+        lines.length > 0 ? lines : [t({ id: 'domain.noMoreRegistration' })],
     },
     alert: alertOf(info.expiresAt),
   };
@@ -248,12 +276,14 @@ function buildDns(dns: DnsRecords): DomainSectionEmbedData {
     ...listRecords('MX', dns.mx),
   ];
   if (dns.txt.length > 0) {
-    lines.push(`**TXT** ${dns.txt.length} registros`);
+    lines.push(
+      t({ id: 'domain.txtRecords', params: { count: dns.txt.length } }),
+    );
   }
 
   return {
     name: '🧭 DNS',
-    lines: lines.length > 0 ? lines : ['Sin registros.'],
+    lines: lines.length > 0 ? lines : [t({ id: 'domain.noRecords' })],
   };
 }
 
@@ -264,11 +294,11 @@ function buildDns(dns: DnsRecords): DomainSectionEmbedData {
  * @returns The block and how worrying the certificate is.
  */
 function buildCertificate(result: CertificateResult): DomainSection {
-  const name = '🔒 Certificado TLS';
+  const name = t({ id: 'domain.certificate' });
 
   if (result.kind === 'missing') {
     return {
-      section: { name, lines: [CERTIFICATE_ISSUES[result.issue]] },
+      section: { name, lines: [t({ id: CERTIFICATE_ISSUES[result.issue] })] },
       alert: DomainAlert.Unknown,
     };
   }
@@ -277,13 +307,23 @@ function buildCertificate(result: CertificateResult): DomainSection {
 
   const lines = [
     certificate.trusted
-      ? '**Estado** ✅ Válido'
-      : `**Estado** ❌ No es de confianza (${certificate.problem ?? 'error'})`,
+      ? t({ id: 'domain.certificateValid' })
+      : t({
+          id: 'domain.certificateUntrusted',
+          params: { problem: certificate.problem ?? 'error' },
+        }),
   ];
   if (certificate.issuer) {
-    lines.push(`**Emisor** ${certificate.issuer}`);
+    lines.push(
+      t({ id: 'domain.issuer', params: { issuer: certificate.issuer } }),
+    );
   }
-  lines.push(`**Vence** ${describeExpiry(certificate.validTo)}`);
+  lines.push(
+    t({
+      id: 'domain.expires',
+      params: { date: describeExpiry(certificate.validTo) },
+    }),
+  );
 
   return {
     section: { name, lines },
@@ -361,7 +401,10 @@ export async function getDomainInfo(input: string): Promise<DomainEmbedData> {
   const hasDns = hasDnsRecords(report.dns);
   if (report.rdap.kind === 'not-found' && !hasDns) {
     throw new NotFoundError(
-      `🔎 No encontré \`${domainToUnicode(domain) || domain}\`: puede no estar registrado o estar mal escrito.`,
+      t({
+        id: 'domain.notFound',
+        params: { domain: domainToUnicode(domain) || domain },
+      }),
     );
   }
   return describeDomain(report);

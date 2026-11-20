@@ -9,8 +9,8 @@ import type {
   ValorantRecord,
 } from '../integrations/types/henrikdev.types';
 import type { ValorantPlayerEmbedData } from './types/valorant.types';
+import { getCatalog, t } from '../i18n/i18n';
 
-const NOT_AVAILABLE = 'N/D';
 const CARD_URL = 'https://media.valorant-api.com/playercards';
 const RANK_ICON_URL =
   'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04';
@@ -31,15 +31,6 @@ const RANK_COLORS: readonly (readonly [lastTier: number, color: number])[] = [
   [27, 0xffffaa],
 ];
 
-const REGIONS: Readonly<Record<string, string>> = {
-  na: '🇺🇸 Norteamérica',
-  latam: '🌎 Latinoamérica',
-  br: '🇧🇷 Brasil',
-  eu: '🇪🇺 Europa',
-  ap: '🌏 Asia-Pacífico',
-  kr: '🇰🇷 Corea',
-};
-
 const SEASON_CODE = /^e(\d+)a(\d+)$/i;
 
 /**
@@ -56,14 +47,23 @@ export function parseRiotId(query: string): RiotId {
   const tag = query.slice(separator + 1).trim();
 
   if (separator === -1 || !name || !tag) {
-    throw new UserError(
-      '✍️ Escribe el Riot ID completo, con su tag: **Nombre#TAG** (por ejemplo, Jett#LAS).',
-      'typing keyboard',
-    );
+    throw new UserError(t({ id: 'valorant.invalidRiotId' }), 'typing keyboard');
   }
 
   return { name, tag };
 }
+
+/**
+ * Finds a name in a table of the catalog.
+ *
+ * @param table - The table, by key.
+ * @param key - The key.
+ * @returns The name, or `undefined` when the table does not have it.
+ */
+const fromTable = (
+  table: Readonly<Record<string, string>>,
+  key: string,
+): string | undefined => table[key];
 
 /**
  * Names the region of an account, with its flag.
@@ -72,7 +72,8 @@ export function parseRiotId(query: string): RiotId {
  * @returns The region name, or the code in capitals when it is not known.
  */
 const formatRegion = (region: string): string =>
-  REGIONS[region.toLowerCase()] ?? `🌐 ${region.toUpperCase()}`;
+  fromTable(getCatalog().valorant.regions, region.toLowerCase()) ??
+  `🌐 ${region.toUpperCase()}`;
 
 /**
  * Writes the wins and losses with the win rate (`56% win rate (230 V · 182 D)`).
@@ -81,7 +82,14 @@ const formatRegion = (region: string): string =>
  * @returns The record as text.
  */
 const formatRecord = ({ wins, losses }: ValorantRecord): string =>
-  `${Math.round((wins / (wins + losses)) * 100)}% win rate (${wins} V · ${losses} D)`;
+  t({
+    id: 'valorant.record',
+    params: {
+      percent: Math.round((wins / (wins + losses)) * 100),
+      wins,
+      losses,
+    },
+  });
 
 /**
  * Spells out a season code (`e4a2` becomes `Ep. 4, Acto 2`).
@@ -91,7 +99,12 @@ const formatRecord = ({ wins, losses }: ValorantRecord): string =>
  */
 function formatSeason(code: string): string {
   const match = SEASON_CODE.exec(code);
-  return match ? `Ep. ${match[1]}, Acto ${match[2]}` : code.toUpperCase();
+  return match
+    ? t({
+        id: 'valorant.season',
+        params: { episode: match[1] ?? '', act: match[2] ?? '' },
+      })
+    : code.toUpperCase();
 }
 
 /**
@@ -158,14 +171,17 @@ export async function getValorantPlayer(
     rank: player.isRanked
       ? `${player.rank} · ${player.rr} RR`
       : player.gamesNeeded > 0
-        ? `Sin rango (faltan ${player.gamesNeeded} partidas)`
-        : 'Sin rango',
+        ? t({
+            id: 'valorant.unrankedMissing',
+            params: { count: player.gamesNeeded },
+          })
+        : t({ id: 'valorant.unranked' }),
     rankTier: player.tierId,
     rankIcon: `${RANK_ICON_URL}/${player.tierId}/largeicon.png`,
     color: getRankColor(player.tierId),
     peak: player.peakRank
       ? `${player.peakRank}${player.peakSeason ? ` (${formatSeason(player.peakSeason)})` : ''}`
-      : NOT_AVAILABLE,
+      : t({ id: 'common.notAvailable' }),
     leaderboard: player.leaderboardRank
       ? `#${player.leaderboardRank}`
       : undefined,

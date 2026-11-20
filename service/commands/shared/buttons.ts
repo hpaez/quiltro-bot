@@ -1,6 +1,7 @@
 import type { ButtonInteraction } from 'discord.js';
 import { MessageFlags } from 'discord.js';
 import { createRateLimiter } from '../../helper/rate-limit';
+import { t } from '../../i18n/i18n';
 import { BATTLEFIELD_BUTTON_PREFIX } from '../types/battlefield.types';
 import { DEALS_BUTTON_PREFIX } from '../types/deals.types';
 import { FREEGAMES_BUTTON_PREFIX } from '../types/freegames.types';
@@ -28,7 +29,10 @@ const buttonLimiter = createRateLimiter({
  * @returns The message.
  */
 const slowDownMessage = (waitMs: number): string =>
-  `⏳ Vas muy rápido con los botones. Prueba de nuevo en ${Math.ceil(waitMs / 1000)} s.`;
+  t({
+    id: 'common.buttonsSlowDown',
+    params: { seconds: Math.ceil(waitMs / 1000) },
+  });
 
 const HANDLERS: [string, (interaction: ButtonInteraction) => Promise<void>][] =
   [

@@ -1,4 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
+import { t } from '../../i18n/i18n';
 import type { AirQualityEmbedData } from '../../business-logic/types/air-quality.types';
 
 /**
@@ -10,8 +11,10 @@ import type { AirQualityEmbedData } from '../../business-logic/types/air-quality
 export const buildAirQualityEmbed = (data: AirQualityEmbedData): EmbedBuilder =>
   new EmbedBuilder()
     .setColor(data.color)
-    .setTitle(`🌬️ Calidad del aire · ${data.place}`)
-    .setDescription(`${data.description}\n🕒 Estimación de ${data.measuredAt}`)
+    .setTitle(t({ id: 'airQuality.title', params: { place: data.place } }))
+    .setDescription(
+      `${data.description}\n${t({ id: 'airQuality.estimatedAt', params: { time: data.measuredAt } })}`,
+    )
     .addFields(
       data.pollutants.map(pollutant => ({
         name: pollutant.title,

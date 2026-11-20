@@ -6,6 +6,7 @@ import { handleButton } from '../../../../service/commands/shared/buttons';
 import { handleFreeGamesButton } from '../../../../service/commands/shared/freegames-buttons';
 import { buildFreeGamesMessage } from '../../../../service/commands/shared/freegames-message';
 import { UserError } from '../../../../service/helper/errors';
+import { Language, useLanguage } from '../../../support/i18n';
 
 vi.mock('../../../../service/business-logic/offers');
 vi.mock('../../../../service/helper/logger', () => ({
@@ -77,6 +78,8 @@ function press(customId: string) {
 
   return { interaction, update, reply };
 }
+
+useLanguage(Language.SpanishLatam);
 
 describe('buildFreeGamesMessage', () => {
   it('[ERROR] says there is nothing free, without buttons', () => {

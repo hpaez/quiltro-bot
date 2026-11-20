@@ -61,25 +61,21 @@ export const fetchUsgsEarthquakes = (
   limit: number,
   minMagnitude: number,
 ): Promise<Earthquake[]> =>
-  callUpstream(
-    'USGS earthquakes',
-    '🛠️ No pude traer los sismos: el USGS no responde. Prueba de nuevo en unos minutos.',
-    async () => {
-      const { data } = await http.get<unknown>(URL, {
-        params: {
-          format: 'geojson',
-          orderby: 'time',
-          eventtype: 'earthquake',
-          limit,
-          minmagnitude: minMagnitude,
-        },
-      });
-      if (!isRecord(data) || !Array.isArray(data.features)) {
-        throw new Error('unexpected answer');
-      }
-      return data.features
-        .map(parseFeature)
-        .filter((quake): quake is Earthquake => quake !== undefined)
-        .slice(0, limit);
-    },
-  );
+  callUpstream('USGS earthquakes', 'errors.usgs.unavailable', async () => {
+    const { data } = await http.get<unknown>(URL, {
+      params: {
+        format: 'geojson',
+        orderby: 'time',
+        eventtype: 'earthquake',
+        limit,
+        minmagnitude: minMagnitude,
+      },
+    });
+    if (!isRecord(data) || !Array.isArray(data.features)) {
+      throw new Error('unexpected answer');
+    }
+    return data.features
+      .map(parseFeature)
+      .filter((quake): quake is Earthquake => quake !== undefined)
+      .slice(0, limit);
+  });

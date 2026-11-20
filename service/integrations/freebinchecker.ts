@@ -138,7 +138,7 @@ export const getBankBins = (bank: ChileanBank): Promise<BankBin[]> =>
     `freebinchecker:${bank}`,
     CACHE_TTL_MS,
     'freebinchecker',
-    '🛠️ No pude leer la lista de BINs (freebinchecker.com no responde o cambió). Prueba de nuevo más tarde.',
+    'errors.freeBinChecker.unavailable',
     async () => {
       const [main, ...extra] = await Promise.allSettled(
         PAGES[bank].map(readPage),

@@ -9,6 +9,7 @@ import {
   parsePlayer,
   parseStats,
 } from '../../../service/integrations/faceit';
+import { Language, useLanguage } from '../../support/i18n';
 
 const settings = vi.hoisted(() => ({ FACEIT_API_KEY: 'faceit-key' }));
 
@@ -67,6 +68,8 @@ beforeEach(() => {
   clearCache();
   settings.FACEIT_API_KEY = 'faceit-key';
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('findFaceitPlayerByNickname', () => {
   it('[ERROR] says FACEIT is not configured without asking it', () => {

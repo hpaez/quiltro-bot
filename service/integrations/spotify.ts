@@ -86,7 +86,7 @@ export function getSpotifyCollection(
     `spotify:${kind}:${id}`,
     CACHE_TTL_MS,
     'Spotify embed',
-    '🛠️ No pude leer esa lista de Spotify. Revisa que sea pública o prueba de nuevo en unos minutos.',
+    'errors.spotify.unavailable',
     async () => {
       const { data } = await http.get<unknown>(`${EMBED_URL}/${kind}/${id}`);
       return readCollection(data);

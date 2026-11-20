@@ -8,6 +8,7 @@ import type {
 } from '../../../service/integrations/types/tracking.types';
 import { getShipmentInfo } from '../../../service/business-logic/tracking';
 import { Carrier } from '../../../service/integrations/types/tracking.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/tracking', async importOriginal => ({
   ...(await importOriginal<typeof Tracking>()),
@@ -47,6 +48,8 @@ beforeEach(() => {
   vi.mocked(getBlueExpressShipment).mockResolvedValue(shipment);
 });
 
+useLanguage(Language.SpanishLatam);
+
 describe('getShipmentInfo', () => {
   it.each(['abc', '123', '12345678901', ''])(
     '[ERROR] rejects "%s" without calling Blue Express',
@@ -74,7 +77,7 @@ describe('getShipmentInfo', () => {
       status: 'En tránsito',
       message: 'Va en camino',
       health: 'moving',
-      promised: '10/11/2026',
+      promised: '10-11-2026',
       service: 'Priority',
       url: shipment.url,
     });

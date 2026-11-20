@@ -7,6 +7,7 @@ import {
   getGalacticWar,
   getSpaceStation,
 } from '../../../service/integrations/helldivers';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -43,6 +44,8 @@ const serve = (routes: Record<string, unknown>): void => {
 beforeEach(() => {
   clearCache();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getGalacticWar', () => {
   const war = {
@@ -115,7 +118,7 @@ describe('getGalacticWar', () => {
     expect(playerCount).toBe(999);
   });
 
-  it('[SUCCESS] says who sends the request, and asks for Spanish', async () => {
+  it('[SUCCESS] says who sends the request, and asks for Latin American Spanish', async () => {
     serve(war);
 
     await getGalacticWar();
@@ -123,7 +126,7 @@ describe('getGalacticWar', () => {
     const options = vi.mocked(http.get).mock.calls[0]?.[1];
     expect(options?.headers).toMatchObject({
       'x-super-client': 'quiltro-bot',
-      'accept-language': 'es-ES',
+      'accept-language': 'es-MX',
     });
   });
 

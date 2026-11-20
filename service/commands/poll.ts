@@ -1,6 +1,7 @@
 import type { ChatInputCommandInteraction } from 'discord.js';
 import { SlashCommandBuilder } from 'discord.js';
 import { UserError } from '../helper/errors';
+import { t } from '../i18n/i18n';
 
 const QUESTION_OPTION = 'question';
 const DURATION_OPTION = 'hours';
@@ -48,7 +49,12 @@ builder
       .setDescription('How long it stays open (24 hours by default)')
       .addChoices(
         ...HOUR_CHOICES.map(hours => ({
-          name: hours === 168 ? '1 week' : `${hours} hours`,
+          name:
+            hours === 168
+              ? '1 week'
+              : hours === 1
+                ? '1 hour'
+                : `${hours} hours`,
           value: hours,
         })),
       ),
@@ -75,12 +81,10 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     .map(text => text.trim())
     .filter(text => text.length > 0);
   if (new Set(answers.map(text => text.toLowerCase())).size < 2) {
-    throw new UserError(
-      '📊 Una encuesta necesita al menos dos respuestas distintas.',
-    );
+    throw new UserError(t({ id: 'poll.needsTwoAnswers' }));
   }
 
-  await interaction.editReply('📊 Encuesta creada ⬇️');
+  await interaction.editReply(t({ id: 'poll.created' }));
   return interaction.followUp({
     poll: {
       question: { text: interaction.options.getString(QUESTION_OPTION, true) },

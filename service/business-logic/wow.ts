@@ -28,13 +28,13 @@ import type {
   WowLink,
   WowSearch,
 } from './types/wow.types';
+import { t } from '../i18n/i18n';
 
 const OPTIONAL_TIMEOUT_MS = 5_000;
 const BEST_RUNS = 3;
 const RAIDS = 3;
 const SUGGESTIONS = 25;
 const DEFAULT_COLOR = 0x148eff;
-const NOT_AVAILABLE = 'N/D';
 
 const CLASS_COLORS: Readonly<Record<number, number>> = {
   1: 0xc69b6d,
@@ -111,17 +111,13 @@ async function buildRef({
 
   if (version === WowVersion.Forever) {
     if (words.length < 2) {
-      throw new UserError(
-        '🪪 En WoW Forever los personajes tienen nombre y apellido. Escríbelos los dos (por ejemplo, `Erlyn Farthing`).',
-      );
+      throw new UserError(t({ id: 'wow.foreverNeedsSurname' }));
     }
     return { version, region, name: words.join('-').toLowerCase() };
   }
 
   if (!realm?.trim()) {
-    throw new UserError(
-      '🗺️ Para un personaje de retail indica también el reino (opción `realm`).',
-    );
+    throw new UserError(t({ id: 'wow.retailNeedsRealm' }));
   }
   return {
     version,
@@ -139,12 +135,16 @@ async function buildRef({
  */
 function describeClass(character: WowCharacter): string {
   const parts = [
-    character.level === undefined ? undefined : `Nivel ${character.level}`,
+    character.level === undefined
+      ? undefined
+      : t({ id: 'wow.level', params: { level: character.level } }),
     [character.race, character.className].filter(Boolean).join(' ') ||
       undefined,
   ].filter(Boolean);
   const spec = character.spec ? ` (${character.spec})` : '';
-  return parts.length > 0 ? `${parts.join(' · ')}${spec}` : NOT_AVAILABLE;
+  return parts.length > 0
+    ? `${parts.join(' · ')}${spec}`
+    : t({ id: 'common.notAvailable' });
 }
 
 /**
@@ -232,9 +232,12 @@ async function describeRaiderIo(
   const fields: WowField[] = [];
   if (profile.score !== undefined && profile.score > 0) {
     fields.push({
-      name: '🗝️ Míticas+ (temporada actual)',
+      name: t({ id: 'wow.mythicPlus' }),
       value: [
-        `Puntaje **${formatNumber(profile.score, 1)}**`,
+        t({
+          id: 'wow.score',
+          params: { score: formatNumber(profile.score, 1) },
+        }),
         ...profile.bestRuns.slice(0, BEST_RUNS).map(describeRun),
       ].join('\n'),
       inline: false,
@@ -258,21 +261,21 @@ function describeStats(character: WowCharacter): WowField[] {
   const fields: WowField[] = [];
   if (character.itemLevel !== undefined) {
     fields.push({
-      name: '🛡️ Nivel de objeto',
+      name: t({ id: 'wow.itemLevel' }),
       value: String(character.itemLevel),
       inline: true,
     });
   }
   if (character.achievementPoints !== undefined) {
     fields.push({
-      name: '🏆 Logros',
+      name: t({ id: 'wow.achievements' }),
       value: formatNumber(character.achievementPoints, 0),
       inline: true,
     });
   }
   if (character.lastLogin !== undefined) {
     fields.push({
-      name: '🕒 Última conexión',
+      name: t({ id: 'wow.lastLogin' }),
       value: discordTimestamp(character.lastLogin),
       inline: true,
     });
@@ -295,8 +298,8 @@ function buildLinks(ref: WowCharacterRef, profileUrl?: string): WowLink[] {
   return [
     {
       emoji: '🛡️',
-      label: 'Armería',
-      url: `https://worldofwarcraft.blizzard.com/es-mx/character/${path}`,
+      label: t({ id: 'wow.armory' }),
+      url: `https://worldofwarcraft.blizzard.com/${t({ id: 'wow.armoryLocale' })}/character/${path}`,
     },
     {
       emoji: '🗝️',
@@ -319,8 +322,11 @@ function buildLinks(ref: WowCharacterRef, profileUrl?: string): WowLink[] {
  */
 function notFoundMessage({ version, character, realm }: WowSearch): string {
   return version === WowVersion.Forever
-    ? `🔍 No encontré a **${character}** en WoW Forever. Blizzard solo muestra personajes desde nivel 10 y después de que se desconectan una vez.`
-    : `🔍 No encontré a **${character}** en **${realm ?? ''}**. Revisa el nombre y el reino; si no se ha conectado desde el último parche grande, Blizzard tampoco lo muestra.`;
+    ? t({ id: 'wow.foreverNotFound', params: { name: character } })
+    : t({
+        id: 'wow.retailNotFound',
+        params: { name: character, realm: realm ?? '' },
+      });
 }
 
 /**
@@ -373,7 +379,12 @@ export async function getWowProfile(search: WowSearch): Promise<WowEmbedData> {
       ...describeStats(character),
       ...(await describeRaiderIo(raiderIo)),
     ],
-    source: raiderIo ? 'Datos de Blizzard y Raider.IO' : 'Datos de Blizzard',
+    source: t({
+      id: 'common.dataFrom',
+      params: {
+        source: raiderIo ? t({ id: 'wow.blizzardAndRaiderIo' }) : 'Blizzard',
+      },
+    }),
     links: buildLinks(ref, raiderIo?.profileUrl),
   };
 }

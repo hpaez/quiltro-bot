@@ -3,6 +3,7 @@ import { dig, stringOf } from '../helper/guards';
 import { describeHttpError, HttpError, http } from '../helper/http';
 import { logger } from '../helper/logger';
 import type { BinInfo } from './types/binlist.types';
+import { t } from '../i18n/i18n';
 
 const LOOKUP_URL = 'https://lookup.binlist.net';
 const TOO_MANY_REQUESTS = 429;
@@ -55,12 +56,10 @@ export async function lookupBin(bin: string): Promise<BinInfo | undefined> {
     logger.error('binlist failed:', describeHttpError(error));
     if (error instanceof HttpError && error.status === TOO_MANY_REQUESTS) {
       throw new UpstreamError(
-        '⏳ Llegué al límite de consultas gratis de binlist.net. Prueba de nuevo en un rato.',
+        t({ id: 'errors.binlist.limit' }),
         'wait patience',
       );
     }
-    throw new UpstreamError(
-      '🛠️ binlist.net no está respondiendo. Prueba de nuevo en unos minutos.',
-    );
+    throw new UpstreamError(t({ id: 'errors.binlist.unavailable' }));
   }
 }

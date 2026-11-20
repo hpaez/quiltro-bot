@@ -129,17 +129,13 @@ export function completeFromReport(
  * @throws {UpstreamError} When the page fails or its list changed.
  */
 export const fetchCsnEarthquakes = (): Promise<Earthquake[]> =>
-  callUpstream(
-    'CSN earthquakes',
-    '🛠️ No pude traer los sismos del Centro Sismológico: su página no responde o cambió. Prueba con `source: USGS`.',
-    async () => {
-      const { data } = await http.get<unknown>(`${SITE}/`);
-      if (typeof data !== 'string') {
-        throw new Error('unexpected answer');
-      }
-      return parseCsnList(data);
-    },
-  );
+  callUpstream('CSN earthquakes', 'errors.csn.unavailable', async () => {
+    const { data } = await http.get<unknown>(`${SITE}/`);
+    if (typeof data !== 'string') {
+      throw new Error('unexpected answer');
+    }
+    return parseCsnList(data);
+  });
 
 /**
  * Reads the report of an earthquake to get its coordinates and its kind of magnitude.
@@ -151,7 +147,7 @@ export const fetchCsnEarthquakes = (): Promise<Earthquake[]> =>
 export const completeCsnEarthquake = (quake: Earthquake): Promise<Earthquake> =>
   callUpstream(
     'CSN earthquake report',
-    '🛠️ No pude leer el informe del sismo en el Centro Sismológico.',
+    'errors.csn.reportUnavailable',
     async () => {
       if (!quake.url) {
         throw new Error('earthquake without report');

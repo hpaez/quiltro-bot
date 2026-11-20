@@ -20,14 +20,18 @@ export interface BattlefieldGameInfo {
   steamIcon: string;
 }
 
-/** A rank inside a platoon, and how it is shown. */
-export interface BattlefieldPlatoonRank {
+/** A known rank inside a platoon: its role and its emoji (its name comes from the catalog). */
+export interface BattlefieldPlatoonRole {
   /** Role as the API sends it, in lowercase (`colonel`). */
   role: string;
-  /** Name of the rank in Spanish (`Coronel`). */
-  title: string;
   /** Emoji shown before the name. */
   emoji: string;
+}
+
+/** A rank inside a platoon, and how it is shown. */
+export interface BattlefieldPlatoonRank extends BattlefieldPlatoonRole {
+  /** Name of the rank in the current language (`Coronel`). */
+  title: string;
 }
 
 /** A small field of an embed. */

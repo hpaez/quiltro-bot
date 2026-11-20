@@ -14,14 +14,22 @@ import type {
   WarPlanet,
 } from './types/helldivers.types';
 import { FrontKind, StationActionState } from './types/helldivers.types';
+import { currentApiLanguage, t } from '../i18n/i18n';
 
 const BASE_URL = 'https://api.helldivers2.dev/api';
 const CACHE_TTL_MS = 60_000;
 const HEADERS = {
   'x-super-client': 'quiltro-bot',
   'x-super-contact': 'github.com/hpaez/quiltro-bot',
-  'accept-language': 'es-ES',
 };
+
+/**
+ * @returns The headers of every request: who asks, and the language of the texts wanted back.
+ */
+const headers = (): Record<string, string> => ({
+  ...HEADERS,
+  'accept-language': currentApiLanguage().regional,
+});
 
 /**
  * Reads one endpoint of the community API.
@@ -33,9 +41,9 @@ const HEADERS = {
 const get = <T>(path: string): Promise<T> =>
   callUpstream(
     `Helldivers ${path}`,
-    '🛠️ La guerra galáctica no responde: la API de la comunidad está caída. Prueba de nuevo en unos minutos.',
+    'errors.helldivers.unavailable',
     async () =>
-      (await http.get<T>(`${BASE_URL}/${path}`, { headers: HEADERS })).data,
+      (await http.get<T>(`${BASE_URL}/${path}`, { headers: headers() })).data,
     'space explosion',
   );
 
@@ -50,11 +58,12 @@ const get = <T>(path: string): Promise<T> =>
 const getIfExists = <T>(path: string): Promise<T | undefined> =>
   callUpstream(
     `Helldivers ${path}`,
-    '🛠️ La guerra galáctica no responde: la API de la comunidad está caída. Prueba de nuevo en unos minutos.',
+    'errors.helldivers.unavailable',
     async () => {
       try {
-        return (await http.get<T>(`${BASE_URL}/${path}`, { headers: HEADERS }))
-          .data;
+        return (
+          await http.get<T>(`${BASE_URL}/${path}`, { headers: headers() })
+        ).data;
       } catch (error) {
         if (error instanceof HttpError && error.status === 404) {
           return undefined;
@@ -73,7 +82,11 @@ const getIfExists = <T>(path: string): Promise<T | undefined> =>
  * @throws {UpstreamError} When the API fails and nothing was kept from before.
  */
 export const getGalacticWar = (): Promise<GalacticWar> =>
-  cached('helldivers', CACHE_TTL_MS, loadGalacticWar);
+  cached(
+    `helldivers:${currentApiLanguage().regional}`,
+    CACHE_TTL_MS,
+    loadGalacticWar,
+  );
 
 /**
  * Asks the API for everything the command shows.
@@ -105,7 +118,7 @@ async function loadGalacticWar(): Promise<GalacticWar> {
  */
 function toMajorOrder(assignment: HelldiversAssignment): MajorOrder {
   return {
-    title: assignment.title ?? 'Orden Mayor',
+    title: assignment.title ?? t({ id: 'helldivers.majorOrder' }),
     briefing: assignment.briefing ?? '',
     tasks: assignment.tasks.map((task, index) => ({
       ...task,
@@ -141,8 +154,10 @@ function toWarPlanet(planet: HelldiversPlanet): WarPlanet {
  * @throws {UpstreamError} When the API fails and nothing was kept from before.
  */
 export const getFronts = (): Promise<Front[]> =>
-  cached('helldivers:fronts', CACHE_TTL_MS, async () =>
-    (await get<HelldiversCampaign[]>('v1/campaigns')).map(toFront),
+  cached(
+    `helldivers:fronts:${currentApiLanguage().regional}`,
+    CACHE_TTL_MS,
+    async () => (await get<HelldiversCampaign[]>('v1/campaigns')).map(toFront),
   );
 
 /**
@@ -152,12 +167,16 @@ export const getFronts = (): Promise<Front[]> =>
  * @throws {UpstreamError} When the API fails and nothing was kept from before.
  */
 export const getSpaceStation = (): Promise<SpaceStation | undefined> =>
-  cached('helldivers:station', CACHE_TTL_MS, async () => {
-    const stations =
-      await getIfExists<HelldiversSpaceStation[]>('v2/space-stations');
-    const [station] = Array.isArray(stations) ? stations : [];
-    return station ? toSpaceStation(station) : undefined;
-  });
+  cached(
+    `helldivers:station:${currentApiLanguage().regional}`,
+    CACHE_TTL_MS,
+    async () => {
+      const stations =
+        await getIfExists<HelldiversSpaceStation[]>('v2/space-stations');
+      const [station] = Array.isArray(stations) ? stations : [];
+      return station ? toSpaceStation(station) : undefined;
+    },
+  );
 
 /**
  * Turns the planet of a campaign into a front.
@@ -219,7 +238,7 @@ function toSpaceStation(station: HelldiversSpaceStation): SpaceStation {
       : undefined,
     electionEndsAt: toTime(station.electionEnd),
     actions: (station.tacticalActions ?? []).map(action => ({
-      name: action.name ?? 'Acción táctica',
+      name: action.name ?? t({ id: 'helldivers.tacticalAction' }),
       description: stripMarkup(
         action.strategicDescription ?? action.description ?? '',
       ),

@@ -10,10 +10,9 @@ import type {
 } from '../integrations/types/tracking.types';
 import type { TrackingEmbedData } from './types/tracking.types';
 import { ShipmentHealth } from './types/tracking.types';
+import { t } from '../i18n/i18n';
 
 const CARRIER_NAME = '📦 Blue Express';
-const SOURCE =
-  'Datos de la página de seguimiento de Blue Express. Los datos pueden cambiar.';
 const MAX_EVENTS = 5;
 const MAX_EVENTS_LENGTH = 950;
 const DONE = '✅';
@@ -32,9 +31,7 @@ function parseCode(input: string): string {
   const code = input.replace(/[\s-]/g, '');
 
   if (!isBlueExpressCode(code)) {
-    throw new UserError(
-      '📦 Ese código no parece de Blue Express (son de 8 a 10 dígitos). Por ahora solo puedo seguir envíos de Blue Express.',
-    );
+    throw new UserError(t({ id: 'tracking.invalidCode' }));
   }
   return code;
 }
@@ -151,6 +148,6 @@ export async function getShipmentInfo(
     service,
     events: describeEvents(shipment),
     url: shipment.url,
-    source: SOURCE,
+    source: t({ id: 'tracking.source' }),
   };
 }

@@ -5,6 +5,7 @@ import {
 } from '../../../service/business-logic/lyrics';
 import { NotFoundError } from '../../../service/helper/errors';
 import { searchLyrics } from '../../../service/integrations/lrclib';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/lrclib');
 
@@ -17,6 +18,8 @@ const withLyrics = {
 beforeEach(() => {
   vi.resetAllMocks();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('cleanSongName', () => {
   it('[SUCCESS] drops the noise of a video title and the Topic suffix', () => {

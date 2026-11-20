@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotFoundError } from '../../../service/helper/errors';
 import { getSteamGame } from '../../../service/business-logic/steam';
 import { searchGame } from '../../../service/integrations/steam';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/steam');
 
@@ -23,6 +24,8 @@ const game = (overrides: Record<string, unknown> = {}) => ({
 beforeEach(() => {
   vi.mocked(searchGame).mockResolvedValue(game());
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getSteamGame', () => {
   it('[ERROR] lets the not found error go through', async () => {

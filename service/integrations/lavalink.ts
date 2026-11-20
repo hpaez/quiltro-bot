@@ -5,6 +5,7 @@ import { LavalinkManager } from 'lavalink-client';
 import { config } from '../helper/config';
 import { UpstreamError, UserError } from '../helper/errors';
 import { logger } from '../helper/logger';
+import { t } from '../i18n/i18n';
 
 export const DEFAULT_SEARCH_PLATFORM = 'ytsearch';
 
@@ -114,12 +115,10 @@ export const peekLavalink = (): LavalinkManager | undefined => manager;
  */
 export function getLavalink(): LavalinkManager {
   if (!manager) {
-    throw new UserError('🎵 La música no está configurada en este Quiltro.');
+    throw new UserError(t({ id: 'errors.lavalink.notConfigured' }));
   }
   if (!manager.useable) {
-    throw new UpstreamError(
-      '🎵 El servidor de música no responde ahora mismo. Prueba de nuevo en un momento.',
-    );
+    throw new UpstreamError(t({ id: 'errors.lavalink.unavailable' }));
   }
 
   return manager;

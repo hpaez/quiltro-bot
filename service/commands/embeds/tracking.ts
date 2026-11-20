@@ -4,6 +4,7 @@ import type {
   TrackingEmbedData,
 } from '../../business-logic/types/tracking.types';
 import { buildLinkRow } from '../shared/link-row';
+import { t } from '../../i18n/i18n';
 
 const COLORS: Record<ShipmentHealth, number> = {
   moving: 0x3498db,
@@ -24,28 +25,32 @@ export function buildTrackingEmbed(data: TrackingEmbedData): EmbedBuilder {
     .setDescription(
       data.message ? `**${data.status}**\n${data.message}` : data.status,
     )
-    .addFields({ name: 'Etapas', value: data.stages });
+    .addFields({ name: t({ id: 'tracking.stages' }), value: data.stages });
 
   if (data.promised) {
     embed.addFields({
-      name: 'Entrega estimada',
+      name: t({ id: 'tracking.promised' }),
       value: data.promised,
       inline: true,
     });
   }
   if (data.lastMovement) {
     embed.addFields({
-      name: 'Último movimiento',
+      name: t({ id: 'tracking.lastMovement' }),
       value: data.lastMovement,
       inline: true,
     });
   }
   if (data.service) {
-    embed.addFields({ name: 'Servicio', value: data.service, inline: true });
+    embed.addFields({
+      name: t({ id: 'tracking.service' }),
+      value: data.service,
+      inline: true,
+    });
   }
   if (data.events.length > 0) {
     embed.addFields({
-      name: 'Movimientos',
+      name: t({ id: 'tracking.events' }),
       value: data.events.join('\n'),
     });
   }
@@ -60,4 +65,7 @@ export function buildTrackingEmbed(data: TrackingEmbedData): EmbedBuilder {
  * @returns The row with the link button.
  */
 export const buildTrackingRow = (data: TrackingEmbedData) =>
-  buildLinkRow({ label: 'Ver en Blue Express', url: data.url });
+  buildLinkRow({
+    label: t({ id: 'common.viewOn', params: { site: 'Blue Express' } }),
+    url: data.url,
+  });

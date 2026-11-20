@@ -5,6 +5,7 @@ import {
   getStoreNames,
   searchOffers,
 } from '../../../service/integrations/solotodo';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/solotodo');
 vi.mock('../../../service/helper/logger', () => ({
@@ -24,6 +25,8 @@ beforeEach(() => {
   vi.mocked(searchOffers).mockResolvedValue([offer()]);
   vi.mocked(getStoreNames).mockResolvedValue(new Map([[9, 'PC Factory']]));
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getSolotodo', () => {
   it('[ERROR] says nothing was found when there are no offers', async () => {

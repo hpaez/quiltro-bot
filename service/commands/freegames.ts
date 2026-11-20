@@ -18,6 +18,7 @@ import {
 import { buildFreeGamesMessage } from './shared/freegames-message';
 import { requireGuild, requirePermission } from './shared/guild';
 import { FeedKind } from '../database/types/feeds-store.types';
+import { t } from '../i18n/i18n';
 
 const ACTION_OPTION = 'action';
 const CHANNEL_OPTION = 'channel';
@@ -91,7 +92,7 @@ async function replyWithUnsubscribe(interaction: ChatInputCommandInteraction) {
     ({ kind }) => kind === FeedKind.FreeGames,
   );
   if (!feed) {
-    throw new NotFoundError('🔍 Este servidor no sigue los juegos gratis.');
+    throw new NotFoundError(t({ id: 'feeds.notFollowingFreeGames' }));
   }
   unfollow(guild.id, feed.id);
 
@@ -115,9 +116,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       return replyWithUnsubscribe(interaction);
     default:
       if (interaction.options.getChannel(CHANNEL_OPTION)) {
-        throw new UserError(
-          '📢 El canal solo sirve para anunciar: elige esa opción en `action`.',
-        );
+        throw new UserError(t({ id: 'feeds.channelNeedsSubscribe' }));
       }
       return interaction.editReply(
         buildFreeGamesMessage(await getFreeGamePages(), 0),

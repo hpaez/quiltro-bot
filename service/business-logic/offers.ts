@@ -5,6 +5,7 @@ import { getEpicFreeGames } from '../integrations/epicgames';
 import { getGame } from '../integrations/steam';
 import type { SteamGame } from '../integrations/types/steam.types';
 import type { DealPage, FreeGamePage } from './types/feeds.types';
+import { currentApiLanguage, t } from '../i18n/i18n';
 
 export const DEALS_SHOWN = 10;
 export const MAX_DEAL_PRICE = 60;
@@ -42,8 +43,10 @@ async function getDealDetails(
   }
 
   try {
-    return await cached(`steam-deal:${appId}`, DETAILS_TTL_MS, () =>
-      getGame(appId),
+    return await cached(
+      `steam-deal:${currentApiLanguage().steam}:${appId}`,
+      DETAILS_TTL_MS,
+      () => getGame(appId),
     );
   } catch {
     return undefined;
@@ -67,7 +70,7 @@ export async function getDealPage(
   const limit = maxPrice ?? DEFAULT_DEAL_PRICE;
   if (!Number.isFinite(limit) || limit < 1 || limit > MAX_DEAL_PRICE) {
     throw new UserError(
-      `💲 Elige un precio máximo entre 1 y ${MAX_DEAL_PRICE} dólares.`,
+      t({ id: 'deals.invalidPrice', params: { max: MAX_DEAL_PRICE } }),
     );
   }
 

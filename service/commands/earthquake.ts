@@ -17,7 +17,7 @@ export const data = new SlashCommandBuilder()
       .setDescription('Where to read them from (USGS by default)')
       .addChoices(
         {
-          name: 'USGS (Servicio Geológico de EE. UU.)',
+          name: 'USGS (U.S. Geological Survey)',
           value: EarthquakeSource.Usgs,
         },
         {

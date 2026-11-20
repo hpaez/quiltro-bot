@@ -24,6 +24,7 @@ import type { PlaylistSummary } from '../database/types/music-store.types';
 import type { Playlist } from '../database/types/music-store.types';
 import type { SeekResult } from './types/music.types';
 import { MusicFilter } from './types/music.types';
+import { t } from '../i18n/i18n';
 
 export const MAX_PLAYLISTS = 25;
 const MAX_PLAYLIST_SONGS = 200;
@@ -47,13 +48,14 @@ export async function seekMusic(
   const current = player.queue.current!;
 
   if (current.info.isStream || !current.info.isSeekable) {
-    throw new UserError(
-      '⏩ A esta canción no se le puede cambiar la posición.',
-    );
+    throw new UserError(t({ id: 'music.notSeekable' }));
   }
   if (positionMs >= current.info.duration) {
     throw new UserError(
-      `⏩ Esa posición pasa del final de la canción (dura ${formatDuration(current.info.duration)}).`,
+      t({
+        id: 'music.seekPastEnd',
+        params: { duration: formatDuration(current.info.duration) },
+      }),
     );
   }
 
@@ -74,7 +76,7 @@ export async function previousMusic(
   const player = controlledPlayer(context);
   const previous = await player.queue.shiftPrevious();
   if (!previous) {
-    throw new UserError('⏮️ No hay ninguna canción anterior.');
+    throw new UserError(t({ id: 'music.noPrevious' }));
   }
 
   const current = player.queue.current;
@@ -162,9 +164,7 @@ export function lyricsOf(
 
   const current = getLavalink().getPlayer(context.guildId)?.queue.current;
   if (!current) {
-    throw new UserError(
-      '📝 No hay nada sonando. Escribe el nombre de la canción para buscar su letra.',
-    );
+    throw new UserError(t({ id: 'music.lyricsNothingPlaying' }));
   }
 
   return findLyrics({ title: current.info.title, author: current.info.author });
@@ -222,7 +222,7 @@ function cleanPlaylistName(name: string): string {
   const clean = name.trim().replace(/\s+/g, ' ');
   if (!clean || clean.length > MAX_NAME_LENGTH) {
     throw new UserError(
-      `🏷️ El nombre de la playlist debe tener entre 1 y ${MAX_NAME_LENGTH} caracteres.`,
+      t({ id: 'playlist.invalidName', params: { max: MAX_NAME_LENGTH } }),
     );
   }
 
@@ -244,7 +244,7 @@ export function saveQueueAsPlaylist(
   const clean = cleanPlaylistName(name);
   const queue = getLavalink().getPlayer(context.guildId)?.queue;
   if (!queue?.current) {
-    throw new UserError('💾 No hay nada sonando que pueda guardar.');
+    throw new UserError(t({ id: 'playlist.nothingToSave' }));
   }
 
   const store = getMusicStore();
@@ -253,7 +253,7 @@ export function saveQueueAsPlaylist(
     store.listPlaylists(context.userId).length >= MAX_PLAYLISTS
   ) {
     throw new UserError(
-      `💾 Ya tienes ${MAX_PLAYLISTS} playlists. Borra alguna con /playlist delete.`,
+      t({ id: 'playlist.tooMany', params: { max: MAX_PLAYLISTS } }),
     );
   }
 
@@ -281,7 +281,7 @@ function ownedPlaylist(userId: string, name: string): Playlist {
   const playlist = getMusicStore().getPlaylist(userId, name.trim());
   if (!playlist) {
     throw new NotFoundError(
-      `🔍 No tienes ninguna playlist llamada «${name.trim()}». Mira /playlist list.`,
+      t({ id: 'playlist.notFound', params: { name: name.trim() } }),
     );
   }
 

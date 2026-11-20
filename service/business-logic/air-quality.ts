@@ -2,6 +2,8 @@ import { cached } from '../helper/cache';
 import { CHILE_COUNTRY_CODE, findCommune } from '../helper/communes';
 import { discordTimestamp } from '../helper/date';
 import { UpstreamError } from '../helper/errors';
+import { formatNumber } from '../helper/money';
+import { t } from '../i18n/i18n';
 import { getModelAirQuality, searchCity } from '../integrations/open-meteo';
 import type {
   AirPollutant,
@@ -10,36 +12,26 @@ import type {
 } from './types/air-quality.types';
 
 const POLLUTANTS: readonly AirPollutant[] = [
-  { key: 'pm25', label: 'MP 2,5' },
-  { key: 'pm10', label: 'MP 10' },
-  { key: 'ozone', label: 'Ozono (O₃)' },
-  { key: 'nitrogenDioxide', label: 'Dióxido de nitrógeno (NO₂)' },
-  { key: 'sulphurDioxide', label: 'Dióxido de azufre (SO₂)' },
-  { key: 'carbonMonoxide', label: 'Monóxido de carbono (CO)' },
+  { key: 'pm25', label: 'airQuality.pollutants.pm25' },
+  { key: 'pm10', label: 'airQuality.pollutants.pm10' },
+  { key: 'ozone', label: 'airQuality.pollutants.ozone' },
+  { key: 'nitrogenDioxide', label: 'airQuality.pollutants.nitrogenDioxide' },
+  { key: 'sulphurDioxide', label: 'airQuality.pollutants.sulphurDioxide' },
+  { key: 'carbonMonoxide', label: 'airQuality.pollutants.carbonMonoxide' },
 ];
 const ICONS = ['🟢', '🟡', '🟠', '🔴', '🟣'] as const;
 const UNKNOWN_ICON = '⚪';
 const UNKNOWN_COLOR = 0x95a5a6;
-const SOURCE = 'Datos de Open-Meteo';
 const CACHE_TTL_MS = 10 * 60_000;
 const UNIT = 'µg/m³';
 
 const US_AQI_LEVELS = [
-  { from: 0, label: 'Buena', color: 0x2ecc71 },
-  { from: 51, label: 'Moderada', color: 0xf1c40f },
-  { from: 101, label: 'Dañina para grupos sensibles', color: 0xe67e22 },
-  { from: 151, label: 'Dañina', color: 0xe74c3c },
-  { from: 201, label: 'Muy dañina', color: 0x9b59b6 },
+  { from: 0, label: 'airQuality.levels.good', color: 0x2ecc71 },
+  { from: 51, label: 'airQuality.levels.moderate', color: 0xf1c40f },
+  { from: 101, label: 'airQuality.levels.sensitive', color: 0xe67e22 },
+  { from: 151, label: 'airQuality.levels.unhealthy', color: 0xe74c3c },
+  { from: 201, label: 'airQuality.levels.veryUnhealthy', color: 0x9b59b6 },
 ] as const;
-
-/**
- * Writes a concentration the Chilean way (comma for decimals, at most two).
- *
- * @param value - The concentration.
- * @returns `0,87`, `10,6` or `73`.
- */
-const formatValue = (value: number): string =>
-  String(Number(value.toFixed(2))).replace('.', ',');
 
 /**
  * Rates an index of the US Air Quality Index.
@@ -55,7 +47,7 @@ function usAqiLevel(usAqi: number): AirQualityLevel {
   const level = US_AQI_LEVELS[index];
   return {
     icon: ICONS[index] ?? UNKNOWN_ICON,
-    label: level?.label ?? 'Sin dato',
+    label: t({ id: level?.label ?? 'airQuality.levels.unknown' }),
     color: level?.color ?? UNKNOWN_COLOR,
   };
 }
@@ -87,12 +79,15 @@ export async function getAirQuality(
     const value = model[key];
     return value === undefined
       ? []
-      : [{ title: label, value: `**${formatValue(value)} ${UNIT}**` }];
+      : [
+          {
+            title: t({ id: label }),
+            value: `**${formatNumber(value)} ${UNIT}**`,
+          },
+        ];
   });
   if (pollutants.length === 0) {
-    throw new UpstreamError(
-      '🌬️ Open-Meteo no tiene datos de calidad del aire para ese lugar.',
-    );
+    throw new UpstreamError(t({ id: 'airQuality.noData' }));
   }
 
   const level = model.usAqi === undefined ? undefined : usAqiLevel(model.usAqi);
@@ -101,11 +96,18 @@ export async function getAirQuality(
     place: city.country ? `${city.name}, ${city.country}` : city.name,
     description:
       level && model.usAqi !== undefined
-        ? `${level.icon} Calidad del aire **${level.label}** (índice US AQI ${Math.round(model.usAqi)}).`
-        : `${UNKNOWN_ICON} El modelo no entrega un índice general para este lugar.`,
+        ? t({
+            id: 'airQuality.summary',
+            params: {
+              icon: level.icon,
+              level: level.label,
+              index: Math.round(model.usAqi),
+            },
+          })
+        : t({ id: 'airQuality.noIndex', params: { icon: UNKNOWN_ICON } }),
     color: level?.color ?? UNKNOWN_COLOR,
     pollutants,
     measuredAt: discordTimestamp(model.measuredAt),
-    source: SOURCE,
+    source: t({ id: 'airQuality.source' }),
   };
 }

@@ -3,6 +3,7 @@ import { NotFoundError, UserError } from '../../../service/helper/errors';
 import { UpstreamError } from '../../../service/helper/errors';
 import { HttpError, http } from '../../../service/helper/http';
 import { getPlayer } from '../../../service/integrations/henrikdev';
+import { Language, useLanguage } from '../../support/i18n';
 
 const settings = vi.hoisted(() => ({ HENRIKDEV_API_KEY: 'henrik-key' }));
 
@@ -56,6 +57,8 @@ const serve = (answers: { account?: unknown; mmr?: unknown }): void => {
 beforeEach(() => {
   settings.HENRIKDEV_API_KEY = 'henrik-key';
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getPlayer', () => {
   it('[ERROR] asks to configure the key when there is none', async () => {

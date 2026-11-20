@@ -9,14 +9,14 @@ import type {
   JustWatchSearchOptions,
 } from './types/justwatch.types';
 import { TitleKind } from './types/justwatch.types';
+import type { MessageKey } from '../i18n/types/i18n.types';
+import { currentApiLanguage } from '../i18n/i18n';
 
 const GRAPHQL_URL = 'https://apis.justwatch.com/graphql';
 const IMAGES_URL = 'https://images.justwatch.com';
 const COUNTRY = 'CL';
-const LANGUAGE = 'es';
 const MAX_CAST = 5;
-const UPSTREAM_MESSAGE =
-  '🛠️ JustWatch no me está respondiendo. Prueba de nuevo en unos minutos.';
+const UPSTREAM_MESSAGE: MessageKey = 'errors.justWatch.unavailable';
 
 /**
  * Runs a query on the JustWatch GraphQL API.
@@ -137,7 +137,7 @@ export async function searchTitles({
     runQuery('SearchTitles', SEARCH_TITLES_QUERY, {
       filter: { searchQuery: query },
       country: COUNTRY,
-      language: LANGUAGE,
+      language: currentApiLanguage().short,
       first: count,
     }),
   );

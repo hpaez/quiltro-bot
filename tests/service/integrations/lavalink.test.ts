@@ -2,6 +2,7 @@ import { Events } from 'discord.js';
 import type { Client, ClientUser } from 'discord.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as LavalinkModule from '../../../service/integrations/lavalink';
+import { Language, t } from '../../support/i18n';
 
 const hoisted = vi.hoisted(() => {
   const config: {
@@ -242,7 +243,10 @@ describe('getLavalink', () => {
     expect(() => getLavalink()).toThrow(
       expect.objectContaining({
         name: 'UserError',
-        message: expect.stringContaining('no está configurada') as string,
+        message: t({
+          id: 'errors.lavalink.notConfigured',
+          language: Language.English,
+        }),
       }),
     );
   });

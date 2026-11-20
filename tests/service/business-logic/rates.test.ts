@@ -7,6 +7,7 @@ import {
   getRates,
 } from '../../../service/business-logic/rates';
 import { Currency } from '../../../service/business-logic/types/rates.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/mindicador', () => ({
   getIndicators: vi.fn(),
@@ -23,6 +24,8 @@ beforeEach(() => {
   vi.mocked(getIndicators).mockResolvedValue(indicators);
 });
 
+useLanguage(Language.SpanishLatam);
+
 describe('getRates', () => {
   it('[ERROR] lets the error of the API reach the user', async () => {
     vi.mocked(getIndicators).mockRejectedValue(new UpstreamError('down'));
@@ -34,10 +37,10 @@ describe('getRates', () => {
     const { rates } = await getRates();
 
     expect(rates).toEqual([
-      { name: '📐 UF', value: '$39.500,12', date: '06/11/2026' },
-      { name: '💵 Dólar observado', value: '$927,34', date: '06/11/2026' },
-      { name: '💶 Euro', value: '$1.080,50', date: '06/11/2026' },
-      { name: '🧾 UTM', value: '$69.000', date: '01/11/2026' },
+      { name: '📐 UF', value: '$39.500,12', date: '06-11-2026' },
+      { name: '💵 Dólar observado', value: '$927,34', date: '06-11-2026' },
+      { name: '💶 Euro', value: '$1.080,50', date: '06-11-2026' },
+      { name: '🧾 UTM', value: '$69.000', date: '01-11-2026' },
     ]);
   });
 });
@@ -48,7 +51,7 @@ describe('convertCurrency', () => {
       from: 'US$100',
       to: '$92.734',
       rate: '1 USD = $927,34',
-      date: '06/11/2026',
+      date: '06-11-2026',
     });
   });
 
@@ -81,7 +84,7 @@ describe('convertCurrency', () => {
   it('[SUCCESS] gives both dates when the two values are from different days', async () => {
     const result = await convertCurrency(1, Currency.Usd, Currency.Utm);
 
-    expect(result.date).toBe('06/11/2026 y 01/11/2026');
+    expect(result.date).toBe('06-11-2026 y 01-11-2026');
   });
 
   it('[SUCCESS] shows a tiny amount written with an exponent', async () => {

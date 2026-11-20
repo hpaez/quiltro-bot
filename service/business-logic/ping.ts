@@ -1,90 +1,8 @@
+import { getCatalog, t } from '../i18n/i18n';
 import { getGif } from '../integrations/giphy';
-import type { PingEmbedData } from './types/ping.types';
-import type { PingReply } from './types/ping.types';
+import type { PingEmbedData, PingReply } from './types/ping.types';
 
 const GIF_CHANCE = 0.8;
-
-const FALLBACK_REPLY: PingReply = { text: 'Pong!', gifTag: 'ping pong' };
-
-const PING_REPLIES: readonly PingReply[] = [
-  { text: 'Pong! chupenla hijos del pico mio', gifTag: 'middle finger' },
-  {
-    text: 'Pong! Aquí, vivo, a diferencia de tus ahorros en la AFP.',
-    gifTag: 'empty wallet moths',
-  },
-  {
-    text: 'Pong! Tengo más disponibilidad que tu papá, y eso que dijo que iba a comprar cigarros.',
-    gifTag: 'waiting for dad',
-  },
-  {
-    text: 'Pong! Más estable que Chile en un terremoto: todos corriendo y nadie sabe qué hacer.',
-    gifTag: 'earthquake panic',
-  },
-  {
-    text: 'Pong! Respondí antes de que se te acabara el sueldo mínimo. O sea, el día 3.',
-    gifTag: 'broke no money',
-  },
-  {
-    text: 'Pong! Más rápido que la urgencia de un hospital público: ahí te mueres esperando.',
-    gifTag: 'skeleton waiting room',
-  },
-  {
-    text: 'Pong! Funciono mejor que tu plan de ir al gimnasio en marzo.',
-    gifTag: 'gym fail',
-  },
-  {
-    text: 'Pong! Aquí estoy, como las deudas del CAE: siempre presente y nunca te sueltan.',
-    gifTag: 'debt collector',
-  },
-  {
-    text: 'Pong! Más apretado que el metro en hora punta: sin aire y con ganas de morir.',
-    gifTag: 'crowded subway',
-  },
-  {
-    text: 'Pong! Más rápido que tú arrancando del carrete cuando llega la cuenta.',
-    gifTag: 'running away',
-  },
-  {
-    text: 'Pong! Soy más confiable que tu ex, pero bajo eso es el mínimo, weón.',
-    gifTag: 'toxic ex',
-  },
-  {
-    text: 'Pong! Tu aguinaldo de Fiestas Patrias duró menos que mi ping.',
-    gifTag: 'money gone',
-  },
-  {
-    text: 'Pong! Ya po, qué querís ahora, si tu mamá me dijo que andabas ocupado.',
-    gifTag: 'your mom',
-  },
-  {
-    text: 'Pong! Más muerto por dentro que un lunes a las 8 de la mañana, pero igual respondo.',
-    gifTag: 'zombie monday morning',
-  },
-  {
-    text: 'Pong! Aquí sigo, como los hoyos de Santiago: nadie me arregla y todos me esquivan.',
-    gifTag: 'pothole',
-  },
-  {
-    text: 'Pong! Ni el SII te cobra con tanta ganas como yo te respondo.',
-    gifTag: 'taxes',
-  },
-  {
-    text: 'Pong! ¿Te sientes solo? Normal, ni tu familia te llama. Yo al menos te respondo.',
-    gifTag: 'lonely',
-  },
-  {
-    text: 'Pong! Más despierto que el vecino que a las 3 de la mañana decide taladrar.',
-    gifTag: 'drilling neighbor',
-  },
-  {
-    text: 'Pong! Más rápido que el pololo de tu polola saliendo por la ventana.',
-    gifTag: 'jumping out window',
-  },
-  {
-    text: 'Pong! Estoy vivo, tranquilo, no como el abuelo cuando le dijeron que no tenía pensión.',
-    gifTag: 'grandpa dead',
-  },
-];
 
 /**
  * Picks the answer to a ping: a random joke with the latency and, most of the
@@ -95,10 +13,13 @@ const PING_REPLIES: readonly PingReply[] = [
  * @returns The text and the optional gif for the embed.
  */
 export async function getPingReply(latencyMs: number): Promise<PingEmbedData> {
-  const reply =
-    PING_REPLIES[Math.floor(Math.random() * PING_REPLIES.length)] ??
-    FALLBACK_REPLY;
-  const text = `${reply.text} (${latencyMs} ms)`;
+  const { replies, fallback } = getCatalog().ping;
+  const reply: PingReply =
+    replies[Math.floor(Math.random() * replies.length)] ?? fallback;
+  const text = t({
+    id: 'ping.latency',
+    params: { text: reply.text, latency: latencyMs },
+  });
 
   if (Math.random() >= GIF_CHANCE) {
     return { text };

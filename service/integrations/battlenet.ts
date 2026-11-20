@@ -12,16 +12,15 @@ import type {
   WowRegion,
 } from './types/battlenet.types';
 import { WowFaction, WowVersion } from './types/battlenet.types';
+import type { MessageKey } from '../i18n/types/i18n.types';
+import { currentApiLanguage, t } from '../i18n/i18n';
 
 const TOKEN_URL = 'https://oauth.battle.net/token';
-const LOCALE = 'es_MX';
 const TOKEN_TTL_MS = 60 * 60_000;
 const CHARACTER_TTL_MS = 10 * 60_000;
 const REALMS_TTL_MS = 24 * 60 * 60_000;
-const NOT_CONFIGURED =
-  '⚙️ El comando de World of Warcraft no está configurado.';
-const UNAVAILABLE =
-  '🛠️ La API de Blizzard no está respondiendo. Prueba de nuevo en unos minutos.';
+const NOT_CONFIGURED: MessageKey = 'errors.battlenet.notConfigured';
+const UNAVAILABLE: MessageKey = 'errors.battlenet.unavailable';
 const FACTIONS: readonly string[] = Object.values(WowFaction);
 
 /**
@@ -34,7 +33,7 @@ function requireCredentials(): BattlenetCredentials {
   const id = config.BATTLENET_CLIENT_ID;
   const secret = config.BATTLENET_CLIENT_SECRET;
   if (!id || !secret) {
-    throw new UserError(NOT_CONFIGURED);
+    throw new UserError(t({ id: NOT_CONFIGURED }));
   }
   return { id, secret };
 }
@@ -99,7 +98,7 @@ async function apiGet(
     const { data } = await http.get<unknown>(
       `https://${region}.api.blizzard.com${path}`,
       {
-        params: { namespace, locale: LOCALE },
+        params: { namespace, locale: currentApiLanguage().underscore },
         headers: { authorization: `Bearer ${token}` },
       },
     );
@@ -196,7 +195,7 @@ export function getWowCharacter(
 ): Promise<WowCharacter | undefined> {
   requireCredentials();
   return cachedUpstream(
-    `battlenet:character:${ref.version}:${ref.region}:${ref.realm ?? ''}:${ref.name.toLowerCase()}`,
+    `battlenet:character:${currentApiLanguage().underscore}:${ref.version}:${ref.region}:${ref.realm ?? ''}:${ref.name.toLowerCase()}`,
     CHARACTER_TTL_MS,
     'Battle.net character',
     UNAVAILABLE,
@@ -260,7 +259,7 @@ export function getWowCharacterMedia(
 export function getWowRealms(region: WowRegion): Promise<WowRealm[]> {
   requireCredentials();
   return cachedUpstream(
-    `battlenet:realms:${region}`,
+    `battlenet:realms:${currentApiLanguage().underscore}:${region}`,
     REALMS_TTL_MS,
     'Battle.net realms',
     UNAVAILABLE,

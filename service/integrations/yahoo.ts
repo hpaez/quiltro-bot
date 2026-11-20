@@ -7,6 +7,7 @@ import type {
   SearchResponse,
   Ticker,
 } from './types/yahoo.types';
+import { t } from '../i18n/i18n';
 
 const SEARCH_URL = 'https://query1.finance.yahoo.com/v1/finance/search';
 const CHART_URL = 'https://query1.finance.yahoo.com/v8/finance/chart';
@@ -40,7 +41,7 @@ export async function findTicker(query: string): Promise<Ticker> {
     `yahoo:search:${text.toLowerCase()}`,
     SEARCH_TTL_MS,
     'Yahoo search',
-    '🛠️ No pude consultar Yahoo Finance. Prueba de nuevo en unos minutos.',
+    'errors.yahoo.unavailable',
     async () => {
       const { data } = await http.get<SearchResponse>(SEARCH_URL, {
         params: { q: text, quotesCount: 8, newsCount: 0, lang: 'es-CL' },
@@ -55,7 +56,7 @@ export async function findTicker(query: string): Promise<Ticker> {
 
   if (!match?.symbol || !match.quoteType) {
     throw new NotFoundError(
-      `🔍 No encontré ninguna acción, fondo o índice llamado **${text}**. Prueba con el ticker (por ejemplo \`COPEC\`, \`SQM-B\` o \`AAPL\`).`,
+      t({ id: 'errors.yahoo.notFound', params: { name: text } }),
     );
   }
 
@@ -79,7 +80,7 @@ export const getQuote = (ticker: Ticker): Promise<Quote> =>
     `yahoo:quote:${ticker.symbol}`,
     QUOTE_TTL_MS,
     'Yahoo chart',
-    '🛠️ Encontré el instrumento, pero Yahoo Finance no me dio su precio. Prueba de nuevo en unos minutos.',
+    'errors.yahoo.quoteUnavailable',
     async () => {
       const { data } = await http.get<ChartResponse>(
         `${CHART_URL}/${encodeURIComponent(ticker.symbol)}`,

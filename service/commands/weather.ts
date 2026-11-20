@@ -4,6 +4,7 @@ import type { WeatherEmbedData } from '../business-logic/types/weather.types';
 import { respondWithCommunes } from './shared/commune-autocomplete';
 import { buildLinkRow } from './shared/link-row';
 import { defineSearchCommand } from './shared/search-command';
+import { t } from '../i18n/i18n';
 
 const ICON_URL =
   'https://cdn.brandfetch.io/idwKuBsLbs/w/180/h/180/theme/dark/logo.png?c=1bxid64Mup7aczewSAYMX&t=1740803125139';
@@ -24,23 +25,38 @@ function buildWeatherEmbed(weather: WeatherEmbedData): EmbedBuilder {
       url: 'https://open-meteo.com/',
     })
     .setDescription(
-      `${weather.emoji} El tiempo hoy en **${weather.cityName}** está ${weather.phrase}`,
+      t({
+        id: 'weather.summary',
+        params: {
+          emoji: weather.emoji,
+          city: weather.cityName,
+          phrase: weather.phrase,
+        },
+      }),
     )
     .addFields(
-      { name: '🌡️ Temperatura (máx / mín)', value: weather.temperature },
-      { name: '🍃 Viento', value: weather.windSpeed, inline: true },
-      { name: '💨 Ráfagas', value: weather.windGustSpeed, inline: true },
+      { name: t({ id: 'weather.temperature' }), value: weather.temperature },
       {
-        name: '☔ Prob. de lluvia',
+        name: t({ id: 'weather.wind' }),
+        value: weather.windSpeed,
+        inline: true,
+      },
+      {
+        name: t({ id: 'weather.gusts' }),
+        value: weather.windGustSpeed,
+        inline: true,
+      },
+      {
+        name: t({ id: 'weather.rainChance' }),
         value: weather.precipitation,
         inline: true,
       },
       {
-        name: '⛈️ Tormenta eléctrica',
+        name: t({ id: 'weather.thunderstorm' }),
         value: weather.thunderstorm,
         inline: true,
       },
-      { name: '😎 Índice UV', value: weather.uvIndex },
+      { name: t({ id: 'weather.uvIndex' }), value: weather.uvIndex },
     );
 
   if (weather.image) {
@@ -64,7 +80,7 @@ export const { data, execute, autocomplete } = defineSearchCommand({
       components: [
         buildLinkRow({
           emoji: '🌦️',
-          label: 'Ver en AccuWeather',
+          label: t({ id: 'common.viewOn', params: { site: 'AccuWeather' } }),
           url: weather.weatherUrl,
         }),
       ],

@@ -5,6 +5,7 @@ import {
   getTeletonGoal,
   getTeletonTotal,
 } from '../../../service/integrations/teleton';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/teleton');
 vi.mock('../../../service/helper/logger', () => ({
@@ -18,6 +19,8 @@ beforeEach(() => {
   });
   vi.mocked(getTeletonGoal).mockResolvedValue(44253268546);
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getTeleton', () => {
   it('[ERROR] lets a failure of the total go through', async () => {

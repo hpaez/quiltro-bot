@@ -19,6 +19,8 @@ import type {
   GametoolsStatus,
 } from './types/gametools.types';
 import { BattlefieldGame } from './types/gametools.types';
+import type { MessageKey } from '../i18n/types/i18n.types';
+import { t } from '../i18n/i18n';
 
 const BASE_URL = 'https://api.gametools.network';
 const STATS_TTL_MS = 10 * 60 * 1000;
@@ -30,8 +32,7 @@ const TOP_MAPS = 5;
 const MAX_OTHER_PLATOONS = 5;
 const TOTAL_REGION = 'ALL';
 const EVERY_CLASS = 'all';
-const UNAVAILABLE =
-  '🛠️ gametools.network no me está respondiendo. Prueba de nuevo en unos minutos.';
+const UNAVAILABLE: MessageKey = 'errors.gametools.unavailable';
 
 const PLATFORM = 'pc';
 
@@ -209,13 +210,16 @@ export async function getBattlefieldStats(
 
   if (!player) {
     throw new NotFoundError(
-      `🔍 No encontré a **${lookup.name}** en ese juego (PC). Revisa que sea el nombre de la cuenta EA, tal como sale en el juego.`,
+      t({
+        id: 'errors.gametools.playerNotFound',
+        params: { name: lookup.name },
+      }),
       'where did he go',
     );
   }
   if (player.secondsPlayed === 0) {
     throw new NotFoundError(
-      `🎮 **${player.name}** tiene ese juego, pero no registra partidas en PC.`,
+      t({ id: 'errors.gametools.noMatches', params: { name: player.name } }),
       'nothing to see here',
     );
   }
@@ -373,7 +377,7 @@ export async function getBattlefieldPlatoon(
 
   if (!platoon) {
     throw new NotFoundError(
-      `🔍 No encontré ningún pelotón que se llame **${query}**.`,
+      t({ id: 'errors.gametools.platoonNotFound', params: { name: query } }),
       'where did he go',
     );
   }

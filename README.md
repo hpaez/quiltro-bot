@@ -103,6 +103,7 @@ Music, game stats, Chilean utilities and IT tools, all from slash commands.
 | `/crypto <symbol>` | Price and changes of a cryptocurrency, in dollars and pesos |
 | `/card bin\|bank\|test` | BIN lookup, BINs of a Chilean bank and official test cards (Transbank, Stripe) |
 | `/poll <question> <answers…>` | Create a poll, with optional duration and multiple answers |
+| `/config language [language]` | Language Quiltro answers in on the server: English (default), Español (España) or Español (Latinoamérica) |
 | `/ping` | Check that Quiltro is alive: a joke, the latency and sometimes a gif |
 
 ## 🧱 Tech stack
@@ -223,6 +224,7 @@ quiltro-bot/
 │   ├── database/          # SQLite connection, migrations, stores and backups
 │   ├── events/            # Discord event handlers
 │   ├── helper/            # Config, logger, HTTP, cache, scheduler…
+│   ├── i18n/              # Languages: catalogs of texts and command translations
 │   ├── integrations/      # One file per external API
 │   ├── deploy.ts          # Slash command registration
 │   ├── jobs.ts            # Scheduled jobs (free games announcements)
@@ -237,6 +239,16 @@ quiltro-bot/
 1. Create `service/commands/<name>.ts` with the slash command builder and its handler.
 2. Put the API calls in `service/integrations/<api>.ts` and the logic in `service/business-logic/<name>.ts`, with their types in the `types/` folders.
 3. Run `npm run generate` to add it to the registry, add its tests under `tests/service/`, and run `npm run deploy` to register it with Discord.
+4. Write every text the user reads in the catalogs (see below) and translate its description in `service/i18n/commands/`.
+
+### Languages
+
+Each server picks the language Quiltro answers in with `/config language` (English until it does; in a private chat, the language of the user's Discord). Command and option names stay in English everywhere; their descriptions and choices show in the language of each user's Discord.
+
+- `service/i18n/locales/en.ts` is the source catalog and decides the keys; `es-419.ts` must have every key (the compiler checks it) and `es-es.ts` only has the texts that change for Spain, the rest comes from `es-419`.
+- In code, use `t({ id: 'fuel.title', params: { commune } })`. Placeholders are `{name}`; a text with `one`/`other` forms picks one from `params.count`. Numbers, money and dates already follow the language (`helper/money.ts`, `helper/price.ts`, `helper/date.ts`).
+- Slash command descriptions are written in English in the builder; their translations live in `service/i18n/commands/<language>.ts` by path (`fuel.commune`, `music.play.query`, `wow.region.choice.us`).
+- In tests, `useLanguage(Language.SpanishLatam)` from `tests/support/i18n.ts` runs a file in a language, and `t({ id, language })` gives the expected text. `tests/service/i18n/` checks that every catalog has the same keys and placeholders and that every command is translated.
 
 ## 🙏 Credits
 

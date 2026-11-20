@@ -20,6 +20,7 @@ import { SEARCH_OPTION } from './shared/options';
 import type { BattlefieldGameChoice } from './types/battlefield.types';
 import { BattlefieldGame } from '../integrations/types/gametools.types';
 import { BattlefieldView } from '../business-logic/types/battlefield.types';
+import { t } from '../i18n/i18n';
 
 const GAME_OPTION = 'game';
 const TYPE_OPTION = 'type';
@@ -86,7 +87,7 @@ function requireSearch(interaction: ChatInputCommandInteraction): string {
   const search = interaction.options.getString(SEARCH_OPTION);
   if (!search) {
     throw new UserError(
-      '✍️ Escribe en `search` el nombre que quieres buscar (un jugador, un servidor o un pelotón).',
+      t({ id: 'battlefield.missingSearch' }),
       'typing keyboard',
     );
   }

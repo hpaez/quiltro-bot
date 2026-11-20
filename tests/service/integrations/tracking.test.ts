@@ -7,6 +7,7 @@ import {
   isBlueExpressCode,
 } from '../../../service/integrations/tracking';
 import { getBlueExpressShipment } from '../../../service/integrations/tracking';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -95,6 +96,8 @@ const serve = (answers: { summary?: unknown; history?: unknown }): void => {
 beforeEach(() => {
   clearCache();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('isBlueExpressCode', () => {
   it.each(['', '1234567', '12345678901', '12345abc90', '3676 291091'])(

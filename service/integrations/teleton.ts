@@ -43,7 +43,7 @@ export const getTeletonTotal = (): Promise<TeletonTotal> =>
     'teleton:total',
     TOTAL_TTL_MS,
     'Teletón',
-    '🛠️ No pude consultar el cómputo de la Teletón. Prueba de nuevo en unos minutos.',
+    'errors.teleton.unavailable',
     async () => {
       const { data, headers } = await http.get<unknown>(TOTAL_URL);
       const amount = parseAmount(dig(data, 'cifra'));
@@ -71,7 +71,7 @@ export const getTeletonGoal = (): Promise<number | undefined> =>
     'teleton:goal',
     GOAL_TTL_MS,
     'Teletón goal',
-    '🛠️ No pude consultar la meta de la Teletón.',
+    'errors.teleton.goalUnavailable',
     async () => {
       const { data } = await http.get<unknown>(GOAL_URL);
       const block =

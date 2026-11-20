@@ -6,6 +6,7 @@ import {
   getYoutubePlaylist,
   getYoutubeVideoInfo,
 } from '../../../service/integrations/youtube';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -86,6 +87,8 @@ beforeEach(() => {
   clearCache();
   vi.restoreAllMocks();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getYoutubePlaylist', () => {
   it('[ERROR] turns a failure into an UpstreamError', async () => {

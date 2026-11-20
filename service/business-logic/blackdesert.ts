@@ -11,12 +11,11 @@ import type {
   BlackDesertPlayerEmbedData,
 } from './types/blackdesert.types';
 import { getSteamBanner } from './steam-banner';
+import { t } from '../i18n/i18n';
 
-const PRIVATE_LABEL = '🔒 Privado';
 const BLACK_DESERT_STEAM_APP_ID = '582660';
 const LEVEL_PREFIX = /^lv\.?\s*/i;
 const PROFILE_TIMEOUT_MS = 12_000;
-const UNKNOWN_LABEL = 'Sin datos';
 
 /**
  * Builds the Gear Score line: half of Attack + Defense, then the full value.
@@ -26,8 +25,11 @@ const UNKNOWN_LABEL = 'Sin datos';
  */
 const formatGearScore = (attackDefense: number | undefined): string =>
   attackDefense === undefined
-    ? PRIVATE_LABEL
-    : `${Math.round(attackDefense / 2)} (${attackDefense} ATQ+DEF)`;
+    ? t({ id: 'blackDesert.private' })
+    : t({
+        id: 'blackDesert.gearScore',
+        params: { score: Math.round(attackDefense / 2), total: attackDefense },
+      });
 
 /**
  * Tells whether the site hides a value because the player made it private.
@@ -71,15 +73,19 @@ export async function getBlackDesertPlayer(
     characterName: main?.characterName ?? player.characterName,
     className: main?.className ?? player.className,
     characterLevel: levelHidden
-      ? PRIVATE_LABEL
+      ? t({ id: 'blackDesert.private' })
       : levelText.replace(LEVEL_PREFIX, ''),
-    guildName: guildHidden ? PRIVATE_LABEL : player.guildName || 'Sin guild',
+    guildName: guildHidden
+      ? t({ id: 'blackDesert.private' })
+      : player.guildName || t({ id: 'blackDesert.noGuild' }),
     guildUrl: hasGuild ? getGuildUrl(player.guildName) : undefined,
     classImage: main?.classImage ?? player.classImage,
     classIcon: main?.classIcon ?? player.classIcon,
     isMainCharacter: main !== undefined,
-    createdAt: details?.createdAt ?? UNKNOWN_LABEL,
-    gearScore: details ? formatGearScore(details.attackDefense) : UNKNOWN_LABEL,
+    createdAt: details?.createdAt ?? t({ id: 'blackDesert.noData' }),
+    gearScore: details
+      ? formatGearScore(details.attackDefense)
+      : t({ id: 'blackDesert.noData' }),
     isPrivate:
       levelHidden || guildHidden || details?.attackDefense === undefined,
     image,
@@ -106,14 +112,18 @@ export async function getBlackDesertGuild(
 
   return {
     name: guild.name,
-    leaderName: leaderHidden ? PRIVATE_LABEL : guild.leaderName,
+    leaderName: leaderHidden
+      ? t({ id: 'blackDesert.private' })
+      : guild.leaderName,
     leaderUrl: leaderHidden ? undefined : guild.leaderUrl,
-    createdAt: guild.createdAt || UNKNOWN_LABEL,
-    memberCount: membersHidden ? PRIVATE_LABEL : String(guild.memberCount),
+    createdAt: guild.createdAt || t({ id: 'blackDesert.noData' }),
+    memberCount: membersHidden
+      ? t({ id: 'blackDesert.private' })
+      : String(guild.memberCount),
     occupation:
       guild.occupation === undefined
-        ? UNKNOWN_LABEL
-        : guild.occupation || 'Sin territorio',
+        ? t({ id: 'blackDesert.noData' })
+        : guild.occupation || t({ id: 'blackDesert.noTerritory' }),
     hasTerritory: Boolean(guild.occupation),
     isPrivate: leaderHidden || membersHidden,
     image,

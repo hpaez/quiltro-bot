@@ -20,6 +20,9 @@ import { getSteamBanner } from './steam-banner';
 import { discordTimestamp } from '../helper/date';
 import type { TaskLine } from './types/helldivers.types';
 import { FrontKind } from '../integrations/types/helldivers.types';
+import { formatNumber } from '../helper/price';
+import { getCatalog, t } from '../i18n/i18n';
+import type { MessageKey } from '../i18n/types/i18n.types';
 
 const ValueType = { Faction: 1, Goal: 3, Planet: 12 } as const;
 
@@ -30,24 +33,10 @@ const TaskType = {
   Control: 13,
 } as const;
 
-const FACTIONS: Record<number, string> = {
-  1: 'humanos',
-  2: 'terminidos',
-  3: 'autómatas',
-  4: 'iluminados',
-};
-
-const PLANET_VERBS: Record<number, string> = {
-  [TaskType.Liberate]: 'Liberar',
-  [TaskType.Defend]: 'Defender',
-  [TaskType.Control]: 'Controlar',
-};
-
-const ENEMY_LABELS: Record<string, string> = {
-  Terminids: '🐛 Terminidos',
-  Automaton: '🤖 Autómatas',
-  Illuminate: '👁️ Iluminados',
-  Humans: '🌍 Super Tierra',
+const PLANET_VERBS: Record<number, MessageKey> = {
+  [TaskType.Liberate]: 'helldivers.verbs.liberate',
+  [TaskType.Defend]: 'helldivers.verbs.defend',
+  [TaskType.Control]: 'helldivers.verbs.control',
 };
 
 const MEDALS_REWARD = 1;
@@ -57,7 +46,6 @@ const BAR_LENGTH = 10;
 const HELLDIVERS_STEAM_APP_ID = '553850';
 const MAX_FIELD_LENGTH = 1024;
 const MAX_BRIEFING_LENGTH = 400;
-const numberFormat = new Intl.NumberFormat('es-CL');
 
 /**
  * Finds the value of an objective by what it means.
@@ -85,12 +73,18 @@ function describeTask(
   const goal = valueOf(task, ValueType.Goal) ?? 0;
   const isDone = goal > 0 && task.progress >= goal;
   const mark = isDone ? '✅' : '⬜';
-  const progress = `${numberFormat.format(task.progress)} / ${numberFormat.format(goal)}`;
+  const progress = `${formatNumber(task.progress, 0)} / ${formatNumber(goal, 0)}`;
 
   if (task.type === TaskType.Eradicate) {
+    const factions: Readonly<Record<string, string>> =
+      getCatalog().helldivers.factions;
     const faction =
-      FACTIONS[valueOf(task, ValueType.Faction) ?? 0] ?? 'enemigos';
-    const text = `Eliminar ${numberFormat.format(goal)} ${faction}`;
+      factions[String(valueOf(task, ValueType.Faction) ?? 0)] ??
+      t({ id: 'helldivers.enemies' });
+    const text = t({
+      id: 'helldivers.eradicate',
+      params: { goal: formatNumber(goal, 0), faction },
+    });
     return {
       line: isDone ? `${mark} ${text}` : `${mark} ${text} (${progress})`,
       isDone,
@@ -103,15 +97,18 @@ function describeTask(
   if (verb && planet) {
     const status =
       !isDone && planet.owner !== 'Humans'
-        ? ` (${planet.liberated}% liberado)`
+        ? ` ${t({ id: 'helldivers.liberated', params: { percent: planet.liberated } })}`
         : '';
     return {
-      line: `${mark} ${verb} ${planet.name} (${planet.sector})${status}`,
+      line: `${mark} ${t({ id: verb })} ${planet.name} (${planet.sector})${status}`,
       isDone,
     };
   }
 
-  return { line: `${mark} Objetivo especial (${progress})`, isDone };
+  return {
+    line: `${mark} ${t({ id: 'helldivers.specialObjective', params: { progress } })}`,
+    isDone,
+  };
 }
 
 /**
@@ -125,10 +122,14 @@ function formatReward(order: MajorOrder): string | undefined {
     return undefined;
   }
 
-  const amount = numberFormat.format(order.rewardAmount);
-  return order.rewardType === MEDALS_REWARD
-    ? `${amount} medallas`
-    : `${amount} (recompensa especial)`;
+  const amount = formatNumber(order.rewardAmount, 0);
+  return t({
+    id:
+      order.rewardType === MEDALS_REWARD
+        ? 'helldivers.medals'
+        : 'helldivers.specialReward',
+    params: { amount },
+  });
 }
 
 /**
@@ -162,7 +163,7 @@ function toOrderEmbedData(
       tasks
         .map(task => task.line)
         .join('\n')
-        .slice(0, MAX_FIELD_LENGTH) || 'Sin objetivos',
+        .slice(0, MAX_FIELD_LENGTH) || t({ id: 'helldivers.noObjectives' }),
     reward: formatReward(order),
     expires: discordTimestamp(order.expiresAt),
     isComplete: tasks.length > 0 && tasks.every(task => task.isDone),
@@ -183,7 +184,7 @@ export async function getHelldiversStatus(): Promise<HelldiversEmbedData> {
 
   return {
     orders: war.orders.map(order => toOrderEmbedData(order, war.planets)),
-    players: numberFormat.format(war.playerCount),
+    players: formatNumber(war.playerCount, 0),
     image,
   };
 }
@@ -209,15 +210,21 @@ function toBar(percent: number): string {
 function toFrontEmbedData(front: Front): FrontEmbedData {
   const progress =
     front.kind === FrontKind.Defense && front.defenseEndsAt
-      ? `🛡️ Defensa · termina ${discordTimestamp(front.defenseEndsAt)}`
+      ? t({
+          id: 'helldivers.defense',
+          params: { time: discordTimestamp(front.defenseEndsAt) },
+        })
       : `${toBar(front.liberated)} **${front.liberated}%**`;
+
+  const enemies: Readonly<Record<string, string>> =
+    getCatalog().helldivers.enemyLabels;
 
   return {
     name: front.name,
     sector: front.sector,
-    enemy: ENEMY_LABELS[front.enemy] ?? front.enemy,
+    enemy: enemies[front.enemy] ?? front.enemy,
     progress,
-    players: numberFormat.format(front.players),
+    players: formatNumber(front.players, 0),
   };
 }
 
@@ -237,7 +244,7 @@ export async function getHelldiversFronts(): Promise<HelldiversFrontsEmbedData> 
 
   return {
     fronts: busiest.slice(0, MAX_FRONTS).map(toFrontEmbedData),
-    players: numberFormat.format(war.playerCount),
+    players: formatNumber(war.playerCount, 0),
     image,
   };
 }

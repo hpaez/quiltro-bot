@@ -5,11 +5,11 @@ import type {
   HelldiversStationEmbedData,
   MajorOrderEmbedData,
 } from '../../business-logic/types/helldivers.types';
+import { t } from '../../i18n/i18n';
 
 const COLOR = 0xffe710;
 const MAX_DESCRIPTION_LENGTH = 4096;
 const MAX_FIELD_LENGTH = 1024;
-const WAR_SOURCE = 'Datos de helldivers2.dev';
 
 /**
  * Starts an embed with what every Helldivers embed shares: color, author, banner and
@@ -21,7 +21,11 @@ const WAR_SOURCE = 'Datos de helldivers2.dev';
  * @returns The embed, ready to be filled.
  */
 function baseEmbed(title: string, image?: string, note?: string): EmbedBuilder {
-  const sources = note ? `${note} · ${WAR_SOURCE}` : WAR_SOURCE;
+  const source = t({
+    id: 'common.dataFrom',
+    params: { source: 'helldivers2.dev' },
+  });
+  const sources = note ? `${note} · ${source}` : source;
   const embed = new EmbedBuilder()
     .setColor(COLOR)
     .setAuthor({ name: 'Helldivers 2' })
@@ -40,7 +44,7 @@ function baseEmbed(title: string, image?: string, note?: string): EmbedBuilder {
  * @returns The line of the footer with the players.
  */
 const playersLine = (players: string): string =>
-  `👥 ${players} Helldivers en combate`;
+  t({ id: 'helldivers.playersInCombat', params: { players } });
 
 /**
  * Writes one Major Order as a section of the description: a heading, the
@@ -63,7 +67,9 @@ function buildOrderSection(order: MajorOrderEmbedData): string {
 
   lines.push(order.objectives);
 
-  const details = [`⏳ Termina ${order.expires}`];
+  const details = [
+    t({ id: 'helldivers.ends', params: { time: order.expires } }),
+  ];
   if (order.reward) {
     details.unshift(`🎖️ ${order.reward}`);
   }
@@ -81,7 +87,7 @@ function buildOrderSection(order: MajorOrderEmbedData): string {
  */
 export function buildOrdersEmbed(status: HelldiversEmbedData): EmbedBuilder {
   return baseEmbed(
-    'Órdenes Mayores',
+    t({ id: 'helldivers.ordersTitle' }),
     status.image,
     playersLine(status.players),
   ).setDescription(
@@ -90,7 +96,7 @@ export function buildOrdersEmbed(status: HelldiversEmbedData): EmbedBuilder {
           .map(buildOrderSection)
           .join('\n\n')
           .slice(0, MAX_DESCRIPTION_LENGTH)
-      : 'Super Tierra no ha emitido ninguna Orden Mayor por ahora.',
+      : t({ id: 'helldivers.noOrders' }),
   );
 }
 
@@ -108,13 +114,13 @@ export function buildFrontsEmbed(
   status: HelldiversFrontsEmbedData,
 ): EmbedBuilder {
   const embed = baseEmbed(
-    'Frentes de la guerra',
+    t({ id: 'helldivers.frontsTitle' }),
     status.image,
     status.fronts.length ? playersLine(status.players) : undefined,
   );
 
   if (!status.fronts.length) {
-    return embed.setDescription('No hay ningún frente activo por ahora.');
+    return embed.setDescription(t({ id: 'helldivers.noFronts' }));
   }
 
   const sections = status.fronts.map(
@@ -128,9 +134,9 @@ export function buildFrontsEmbed(
 }
 
 const ACTION_STATES = {
-  active: { icon: '🟢', when: '⏳ Termina' },
-  cooldown: { icon: '🔴', when: '🔄 Disponible' },
-  preparing: { icon: '🟡', when: '⏳ Listo' },
+  active: { icon: '🟢', when: 'helldivers.actionStates.active' },
+  cooldown: { icon: '🔴', when: 'helldivers.actionStates.cooldown' },
+  preparing: { icon: '🟡', when: 'helldivers.actionStates.preparing' },
 } as const;
 
 /**
@@ -143,33 +149,41 @@ const ACTION_STATES = {
 export function buildStationEmbed(
   status: HelldiversStationEmbedData,
 ): EmbedBuilder {
-  const embed = baseEmbed('Estación Espacial de la Democracia', status.image);
+  const embed = baseEmbed(t({ id: 'helldivers.stationTitle' }), status.image);
 
   if (!status.planet && !status.actions.length) {
-    return embed.setDescription(
-      'La Estación Espacial no está disponible por ahora.',
-    );
+    return embed.setDescription(t({ id: 'helldivers.noStation' }));
   }
 
   const lines = [];
   if (status.planet) {
-    lines.push(`📍 Sobre **${status.planet}**`);
+    lines.push(
+      t({ id: 'helldivers.stationOver', params: { planet: status.planet } }),
+    );
   }
   if (status.electionEnds) {
-    lines.push(`🗳️ La votación termina ${status.electionEnds}`);
+    lines.push(
+      t({
+        id: 'helldivers.electionEnds',
+        params: { time: status.electionEnds },
+      }),
+    );
   }
 
   return embed.setDescription(lines.join('\n') || null).addFields(
     status.actions.slice(0, 25).map(action => {
       const state = ACTION_STATES[action.state];
-      const when = action.endsAt ? `\n${state.when} ${action.endsAt}` : '';
+      const when = action.endsAt
+        ? `\n${t({ id: state.when })} ${action.endsAt}`
+        : '';
 
       return {
         name: `${state.icon} ${action.name}`,
-        value: `${action.description || 'Sin descripción'}${when}`.slice(
-          0,
-          MAX_FIELD_LENGTH,
-        ),
+        value:
+          `${action.description || t({ id: 'steam.noDescription' })}${when}`.slice(
+            0,
+            MAX_FIELD_LENGTH,
+          ),
       };
     }),
   );

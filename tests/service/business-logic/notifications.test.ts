@@ -15,6 +15,7 @@ import { getEpicFreeGames } from '../../../service/integrations/epicgames';
 import type { EpicGame } from '../../../service/integrations/types/epicgames.types';
 import { closeMemoryStores, useMemoryStores } from '../../support/database';
 import { FeedKind } from '../../../service/database/types/feeds-store.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/database', () =>
   import('../../support/database.js').then(module => module.databaseMock()),
@@ -66,6 +67,8 @@ const stateOf = (id: number): string | null | undefined =>
   Object.values(FeedKind)
     .flatMap(kind => stores.feeds.feedsOfKind(kind))
     .find(feed => feed.id === id)?.state;
+
+useLanguage(Language.SpanishLatam);
 
 describe('subscribeFreeGames', () => {
   const request = { guildId: GUILD, channelId: 'chan-1' };

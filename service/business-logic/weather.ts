@@ -4,11 +4,9 @@ import { getOptionalGif } from './gif';
 import type { WeatherEmbedData } from './types/weather.types';
 import type { WeatherStyle } from './types/weather.types';
 import type { WeatherCondition } from './types/weather.types';
+import { currentApiLanguage, t } from '../i18n/i18n';
 
-const NOT_AVAILABLE = 'N/D';
 const SITE_URL = 'https://open-meteo.com/';
-const ACCUWEATHER_SEARCH_URL =
-  'https://www.accuweather.com/es/search-locations';
 const THUNDERSTORM_CODES: readonly number[] = [95, 96, 99];
 const UV_PROTECTION_FROM = 3;
 
@@ -25,49 +23,49 @@ const STYLES = {
 } as const satisfies Record<string, WeatherStyle>;
 
 const CONDITIONS: Readonly<Record<number, WeatherCondition>> = {
-  0: { phrase: 'despejado', style: STYLES.clear },
-  1: { phrase: 'mayormente despejado', style: STYLES.fewClouds },
-  2: { phrase: 'parcialmente nublado', style: STYLES.partly },
-  3: { phrase: 'nublado', style: STYLES.cloudy },
-  45: { phrase: 'con niebla', style: STYLES.fog },
-  48: { phrase: 'con niebla helada', style: STYLES.fog },
-  51: { phrase: 'con llovizna ligera', style: STYLES.drizzle },
-  53: { phrase: 'con llovizna', style: STYLES.drizzle },
-  55: { phrase: 'con llovizna intensa', style: STYLES.drizzle },
-  56: { phrase: 'con llovizna helada', style: STYLES.drizzle },
-  57: { phrase: 'con llovizna helada intensa', style: STYLES.drizzle },
-  61: { phrase: 'con lluvia ligera', style: STYLES.rain },
-  63: { phrase: 'con lluvia', style: STYLES.rain },
-  65: { phrase: 'con lluvia intensa', style: STYLES.rain },
-  66: { phrase: 'con lluvia helada', style: STYLES.rain },
-  67: { phrase: 'con lluvia helada intensa', style: STYLES.rain },
-  71: { phrase: 'con nevadas ligeras', style: STYLES.snow },
-  73: { phrase: 'con nevadas', style: STYLES.snow },
-  75: { phrase: 'con nevadas intensas', style: STYLES.snow },
-  77: { phrase: 'con granizo fino', style: STYLES.snow },
-  80: { phrase: 'con chubascos ligeros', style: STYLES.drizzle },
-  81: { phrase: 'con chubascos', style: STYLES.rain },
-  82: { phrase: 'con chubascos violentos', style: STYLES.rain },
-  85: { phrase: 'con chubascos de nieve', style: STYLES.snow },
-  86: { phrase: 'con chubascos de nieve intensos', style: STYLES.snow },
-  95: { phrase: 'con tormenta eléctrica', style: STYLES.thunder },
-  96: { phrase: 'con tormenta y granizo', style: STYLES.thunder },
-  99: { phrase: 'con tormenta y granizo fuerte', style: STYLES.thunder },
+  0: { phrase: 'weather.conditions.code0', style: STYLES.clear },
+  1: { phrase: 'weather.conditions.code1', style: STYLES.fewClouds },
+  2: { phrase: 'weather.conditions.code2', style: STYLES.partly },
+  3: { phrase: 'weather.conditions.code3', style: STYLES.cloudy },
+  45: { phrase: 'weather.conditions.code45', style: STYLES.fog },
+  48: { phrase: 'weather.conditions.code48', style: STYLES.fog },
+  51: { phrase: 'weather.conditions.code51', style: STYLES.drizzle },
+  53: { phrase: 'weather.conditions.code53', style: STYLES.drizzle },
+  55: { phrase: 'weather.conditions.code55', style: STYLES.drizzle },
+  56: { phrase: 'weather.conditions.code56', style: STYLES.drizzle },
+  57: { phrase: 'weather.conditions.code57', style: STYLES.drizzle },
+  61: { phrase: 'weather.conditions.code61', style: STYLES.rain },
+  63: { phrase: 'weather.conditions.code63', style: STYLES.rain },
+  65: { phrase: 'weather.conditions.code65', style: STYLES.rain },
+  66: { phrase: 'weather.conditions.code66', style: STYLES.rain },
+  67: { phrase: 'weather.conditions.code67', style: STYLES.rain },
+  71: { phrase: 'weather.conditions.code71', style: STYLES.snow },
+  73: { phrase: 'weather.conditions.code73', style: STYLES.snow },
+  75: { phrase: 'weather.conditions.code75', style: STYLES.snow },
+  77: { phrase: 'weather.conditions.code77', style: STYLES.snow },
+  80: { phrase: 'weather.conditions.code80', style: STYLES.drizzle },
+  81: { phrase: 'weather.conditions.code81', style: STYLES.rain },
+  82: { phrase: 'weather.conditions.code82', style: STYLES.rain },
+  85: { phrase: 'weather.conditions.code85', style: STYLES.snow },
+  86: { phrase: 'weather.conditions.code86', style: STYLES.snow },
+  95: { phrase: 'weather.conditions.code95', style: STYLES.thunder },
+  96: { phrase: 'weather.conditions.code96', style: STYLES.thunder },
+  99: { phrase: 'weather.conditions.code99', style: STYLES.thunder },
 };
 
-const FALLBACK_CONDITION = {
-  phrase: 'con clima variable',
+const FALLBACK_CONDITION: WeatherCondition = {
+  phrase: 'weather.conditions.variable',
   style: STYLES.cloudy,
 };
 
 const WIND_ARROWS = ['⬇️', '↙️', '⬅️', '↖️', '⬆️', '↗️', '➡️', '↘️'] as const;
 
 const UV_LEVELS = [
-  { below: 3, name: 'Bajo', icon: '🟢' },
-  { below: 6, name: 'Moderado', icon: '🟡' },
-  { below: 8, name: 'Alto', icon: '🟠' },
-  { below: 11, name: 'Muy alto', icon: '🔴' },
-  { below: Infinity, name: 'Extremo', icon: '🟣' },
+  { below: 3, name: 'weather.uv.low', icon: '🟢' },
+  { below: 6, name: 'weather.uv.moderate', icon: '🟡' },
+  { below: 8, name: 'weather.uv.high', icon: '🟠' },
+  { below: 11, name: 'weather.uv.veryHigh', icon: '🔴' },
+  { below: Infinity, name: 'weather.uv.extreme', icon: '🟣' },
 ] as const;
 
 /**
@@ -89,18 +87,19 @@ function formatWind(degrees: number, speed: number): string {
  * Describes the UV index with a risk icon, its category and, when it matters, a tip.
  *
  * @param index - UV index, when known.
- * @returns Text such as `🟠 7 (Alto) · 🧴 Usa protector solar`, or `N/D` when there is no index.
+ * @returns Text such as `🟠 7 (Alto) · 🧴 Usa protector solar` in Spanish, or `N/D` when there is no index.
  */
 function formatUvIndex(index?: number): string {
   if (index === undefined) {
-    return NOT_AVAILABLE;
+    return t({ id: 'common.notAvailable' });
   }
 
   const rounded = Math.round(index);
   const level = UV_LEVELS.find(({ below }) => rounded < below) ?? UV_LEVELS[0];
-  const tip = rounded >= UV_PROTECTION_FROM ? ' · 🧴 Usa protector solar' : '';
+  const tip =
+    rounded >= UV_PROTECTION_FROM ? ` · ${t({ id: 'weather.uv.tip' })}` : '';
 
-  return `${level.icon} ${rounded} (${level.name})${tip}`;
+  return `${level.icon} ${rounded} (${t({ id: level.name })})${tip}`;
 }
 
 /**
@@ -135,7 +134,7 @@ export async function getWeather(query: string): Promise<WeatherEmbedData> {
 
   return {
     cityName: formatPlace(city.name, city.country),
-    phrase,
+    phrase: t({ id: phrase }),
     emoji: style.emoji,
     color: style.color,
     image: await getOptionalGif(style.gifTag),
@@ -144,13 +143,13 @@ export async function getWeather(query: string): Promise<WeatherEmbedData> {
     windGustSpeed: formatWind(forecast.windDirection, forecast.windGust),
     precipitation:
       forecast.precipitationProbability === undefined
-        ? NOT_AVAILABLE
+        ? t({ id: 'common.notAvailable' })
         : `${forecast.precipitationProbability}%`,
     thunderstorm: THUNDERSTORM_CODES.includes(forecast.weatherCode)
-      ? '🌩️ Sí'
-      : 'No',
+      ? `🌩️ ${t({ id: 'common.yes' })}`
+      : t({ id: 'common.no' }),
     uvIndex: formatUvIndex(forecast.uvIndex),
     website: SITE_URL,
-    weatherUrl: `${ACCUWEATHER_SEARCH_URL}?query=${encodeURIComponent(city.name)}`,
+    weatherUrl: `https://www.accuweather.com/${currentApiLanguage().short}/search-locations?query=${encodeURIComponent(city.name)}`,
   };
 }
