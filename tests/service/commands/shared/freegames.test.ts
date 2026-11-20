@@ -70,6 +70,7 @@ function press(customId: string) {
   const reply = vi.fn(() => Promise.resolve());
   const interaction = {
     customId,
+    user: { id: 'user-1' },
     update,
     reply,
   } as unknown as ButtonInteraction;

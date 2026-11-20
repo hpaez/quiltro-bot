@@ -178,7 +178,7 @@ All the configuration lives in `.env`. Only the Discord variables are required: 
 
 Every push to `main` (a merged PR) runs the **Deploy to VPS** workflow:
 
-1. **Quality checks** — the same **Quality Checks** workflow a PR runs (generated lists, lint, Prettier, typecheck, tests with coverage, build and dependency audit). Nothing is built or deployed when it fails.
+1. **Checks** — the same **Quality Checks** (generated lists, lint, Prettier, typecheck, tests with coverage, build and dependency audit) and **Security** (gitleaks, actionlint, zizmor) workflows a PR runs. Nothing is built or deployed when either fails.
 2. **Build** — the Docker image is pushed to `ghcr.io/hpaez/quiltro-bot`, tagged with the commit SHA and `latest`.
 3. **Deploy** — over SSH as the `deploy` user, it uploads `docker-compose.prod.yml` and the Lavalink config to `/opt/apps/quiltro-bot`, writes the `.env` from the repository secrets and restarts the containers, waiting for them to be healthy. Then it deletes the images of older deploys, keeping the current one and the one before it for a rollback.
 

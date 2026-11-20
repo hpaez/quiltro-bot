@@ -37,7 +37,29 @@ describe('getClassEmoji', () => {
     const { client } = fakeEmojiClient();
 
     await expect(
-      getClassEmoji(client, 'https://site/other.svg'),
+      getClassEmoji(client, 'https://www.sa.playblackdesert.com/other.svg'),
+    ).resolves.toBeUndefined();
+    expect(http.get).not.toHaveBeenCalled();
+  });
+
+  it('[ERROR] never downloads an icon from outside the official site and its CDN', async () => {
+    const { getClassEmoji, http } = await load();
+    const { client } = fakeEmojiClient();
+
+    await expect(
+      getClassEmoji(client, 'https://attacker.test/class_5.svg'),
+    ).resolves.toBeUndefined();
+    await expect(
+      getClassEmoji(
+        client,
+        'https://playblackdesert.com.attacker.test/class_5.svg',
+      ),
+    ).resolves.toBeUndefined();
+    await expect(
+      getClassEmoji(client, 'http://www.sa.playblackdesert.com/class_5.svg'),
+    ).resolves.toBeUndefined();
+    await expect(
+      getClassEmoji(client, 'not a url class_5'),
     ).resolves.toBeUndefined();
     expect(http.get).not.toHaveBeenCalled();
   });
@@ -48,7 +70,7 @@ describe('getClassEmoji', () => {
     vi.mocked(http.get).mockRejectedValueOnce('offline');
 
     await expect(
-      getClassEmoji(client, 'https://site/class_5.svg'),
+      getClassEmoji(client, 'https://www.sa.playblackdesert.com/class_5.svg'),
     ).resolves.toBeUndefined();
     expect(logger.warn).toHaveBeenCalledWith(
       expect.stringContaining('offline'),
@@ -60,7 +82,10 @@ describe('getClassEmoji', () => {
     const { client, create } = fakeEmojiClient();
     create.mockRejectedValueOnce(new Error('emoji limit'));
 
-    await getClassEmoji(client, 'https://site/class_6.svg');
+    await getClassEmoji(
+      client,
+      'https://www.sa.playblackdesert.com/class_6.svg',
+    );
 
     expect(logger.warn).toHaveBeenCalledWith(
       expect.stringContaining('emoji limit'),
@@ -72,10 +97,13 @@ describe('getClassEmoji', () => {
     const { client, create } = fakeEmojiClient();
     create.mockRejectedValueOnce(new Error('down'));
 
-    await getClassEmoji(client, 'https://site/class_7.svg');
+    await getClassEmoji(
+      client,
+      'https://www.sa.playblackdesert.com/class_7.svg',
+    );
 
     await expect(
-      getClassEmoji(client, 'https://site/class_7.svg'),
+      getClassEmoji(client, 'https://www.sa.playblackdesert.com/class_7.svg'),
     ).resolves.toBe('<:bdo_class_7:99>');
   });
 
@@ -84,7 +112,10 @@ describe('getClassEmoji', () => {
     const { client, create } = fakeEmojiClient();
 
     await expect(
-      getClassEmoji(client, 'https://site/img/class_5.svg'),
+      getClassEmoji(
+        client,
+        'https://www.sa.playblackdesert.com/img/class_5.svg',
+      ),
     ).resolves.toBe('<:bdo_class_5:99>');
 
     const { attachment, name } = create.mock.calls[0]?.[0] as {
@@ -95,6 +126,17 @@ describe('getClassEmoji', () => {
     expect(attachment.subarray(1, 4).toString()).toBe('PNG');
   });
 
+  it('[SUCCESS] accepts an icon served by the CDN of Pearl Abyss', async () => {
+    const { getClassEmoji, http } = await load();
+    const { client } = fakeEmojiClient();
+
+    await getClassEmoji(client, 'https://s1.pearlcdn.com/img/class_4.svg');
+
+    expect(http.get).toHaveBeenCalledWith(
+      'https://s1.pearlcdn.com/img/class_4.svg',
+    );
+  });
+
   it('[SUCCESS] reuses the emoji the bot already has', async () => {
     const { getClassEmoji, http } = await load();
     const { client, create } = fakeEmojiClient([
@@ -102,7 +144,7 @@ describe('getClassEmoji', () => {
     ]);
 
     await expect(
-      getClassEmoji(client, 'https://site/class_8.svg'),
+      getClassEmoji(client, 'https://www.sa.playblackdesert.com/class_8.svg'),
     ).resolves.toBe('<:bdo_class_8:8>');
     expect(create).not.toHaveBeenCalled();
     expect(http.get).not.toHaveBeenCalled();
@@ -112,8 +154,14 @@ describe('getClassEmoji', () => {
     const { getClassEmoji, http } = await load();
     const { client } = fakeEmojiClient();
 
-    await getClassEmoji(client, 'https://site/class_9.svg');
-    await getClassEmoji(client, 'https://site/class_9.svg');
+    await getClassEmoji(
+      client,
+      'https://www.sa.playblackdesert.com/class_9.svg',
+    );
+    await getClassEmoji(
+      client,
+      'https://www.sa.playblackdesert.com/class_9.svg',
+    );
 
     expect(http.get).toHaveBeenCalledTimes(1);
   });
