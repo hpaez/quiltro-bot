@@ -18,6 +18,7 @@ import {
   makeMusicTrack,
   repliedWith,
 } from '../../support/music';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/business-logic/music');
 vi.mock('../../../service/business-logic/music-access');
@@ -57,6 +58,8 @@ const run = (
     done: () => music.execute(fake.interaction),
   };
 };
+
+useLanguage(Language.SpanishLatam);
 
 describe('/music skip with votes', () => {
   it('[SUCCESS] says how many votes there are while the song keeps playing', async () => {

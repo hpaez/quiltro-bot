@@ -3,6 +3,7 @@ import { getAirQuality } from '../../../service/business-logic/air-quality';
 import * as command from '../../../service/commands/airquality';
 import { buildAirQualityEmbed } from '../../../service/commands/embeds/airquality';
 import { fakeCommandInteraction } from '../../support/discord';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/business-logic/air-quality');
 
@@ -14,6 +15,8 @@ const data = {
   measuredAt: '<t:1:R>',
   source: 'Datos de Open-Meteo',
 };
+
+useLanguage(Language.SpanishLatam);
 
 describe('/airquality command', () => {
   it('[ERROR] lets the error go through', async () => {

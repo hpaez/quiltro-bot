@@ -30,6 +30,7 @@ import type {
   Cs2Link,
 } from './types/cs2.types';
 import { Cs2Site, Cs2Source } from './types/cs2.types';
+import { t } from '../i18n/i18n';
 
 const OPTIONAL_TIMEOUT_MS = 5_000;
 const RECENT_MATCHES = 5;
@@ -77,7 +78,7 @@ const OUTCOME_EMOJI: Record<LeetifyOutcome, string> = {
 /**
  * @param value - A number.
  * @param decimals - Decimals to show.
- * @returns The number written the Chilean way, or `N/D` when it is missing.
+ * @returns The number in the format of the current language, or `N/D` when it is missing.
  */
 const show = (value: number | undefined, decimals = 0): string =>
   value === undefined ? NOT_AVAILABLE : formatNumber(value, decimals);
@@ -122,14 +123,12 @@ export function premierColor(rating: number | undefined): number {
 async function requireSteamProfile(text: string): Promise<SteamProfile> {
   const input = parseSteamInput(text);
   if (!input) {
-    throw new UserError(
-      '🎮 Necesito un perfil de Steam: el link (`steamcommunity.com/id/...` o `/profiles/...`), tu nombre personalizado o tu SteamID64.',
-    );
+    throw new UserError(t({ id: 'cs2.needSteamProfile' }));
   }
   const profile = await getSteamProfile(input);
   if (!profile) {
     throw new NotFoundError(
-      `🔍 No encontré el perfil de Steam **${text.trim()}**. Revisa el link o el nombre personalizado.`,
+      t({ id: 'cs2.steamNotFound', params: { name: text.trim() } }),
       'lost confused',
     );
   }
@@ -162,33 +161,48 @@ function describeMatch(match: LeetifyMatch): string {
  */
 function leetifyFields(profile: LeetifyProfile): Cs2Field[] {
   const fields: Cs2Field[] = [
-    { name: '🎮 Partidas', value: show(profile.matches), inline: true },
     {
-      name: '🏆 Winrate',
+      name: t({ id: 'cs2.matches' }),
+      value: show(profile.matches),
+      inline: true,
+    },
+    {
+      name: t({ id: 'cs2.winRate' }),
       value: percent(
         profile.winRate === undefined ? undefined : profile.winRate * PERCENT,
       ),
       inline: true,
     },
     {
-      name: '🎯 Precisión a la cabeza',
+      name: t({ id: 'cs2.headAccuracy' }),
       value: percent(profile.headAccuracy),
       inline: true,
     },
     {
-      name: '📊 Ratings de Leetify',
-      value: `Aim **${show(profile.aim)}** · Posicionamiento **${show(profile.positioning)}** · Utilidad **${show(profile.utility)}**`,
+      name: t({ id: 'cs2.leetifyRatings' }),
+      value: t({
+        id: 'cs2.leetifyRatingsValue',
+        params: {
+          aim: show(profile.aim),
+          positioning: show(profile.positioning),
+          utility: show(profile.utility),
+        },
+      }),
       inline: false,
     },
   ];
 
   const others = [
-    profile.faceitLevel ? `FACEIT nivel **${profile.faceitLevel}**` : undefined,
-    profile.wingman ? `Wingman rango **${profile.wingman}**` : undefined,
+    profile.faceitLevel
+      ? t({ id: 'cs2.faceitLevel', params: { level: profile.faceitLevel } })
+      : undefined,
+    profile.wingman
+      ? t({ id: 'cs2.wingmanRank', params: { rank: profile.wingman } })
+      : undefined,
   ].filter(Boolean);
   if (others.length > 0) {
     fields.push({
-      name: '🏅 Otros rangos',
+      name: t({ id: 'cs2.otherRanks' }),
       value: others.join(' · '),
       inline: false,
     });
@@ -197,7 +211,7 @@ function leetifyFields(profile: LeetifyProfile): Cs2Field[] {
   const matches = profile.recentMatches.slice(0, RECENT_MATCHES);
   if (matches.length > 0) {
     fields.push({
-      name: '🕒 Últimas partidas',
+      name: t({ id: 'cs2.recentMatches' }),
       value: matches.map(describeMatch).join('\n'),
       inline: false,
     });
@@ -220,7 +234,7 @@ async function getPremierProfile(text: string): Promise<Cs2EmbedData> {
   const name = steam.name ?? profile?.name ?? steam.id;
   if (!profile) {
     throw new NotFoundError(
-      `🔍 **${name}** no tiene perfil en Leetify. Su API solo muestra a quienes entraron alguna vez a leetify.com con Steam; prueba con \`source: FACEIT\`.`,
+      t({ id: 'cs2.noLeetify', params: { name } }),
       'counter strike',
     );
   }
@@ -228,7 +242,7 @@ async function getPremierProfile(text: string): Promise<Cs2EmbedData> {
   const leetifyUrl = `https://leetify.com/app/profile/${steam.id}`;
   const bans =
     profile.bans.length > 0
-      ? `\n⚠️ Baneado en: ${profile.bans.join(', ')}`
+      ? `\n${t({ id: 'cs2.bannedIn', params: { bans: profile.bans.join(', ') } })}`
       : '';
 
   return {
@@ -239,16 +253,16 @@ async function getPremierProfile(text: string): Promise<Cs2EmbedData> {
     description: `${
       profile.premier
         ? `### 🏅 CS Rating ${formatNumber(profile.premier, 0)}`
-        : 'Sin CS Rating de Premier esta temporada.'
+        : t({ id: 'cs2.noPremierRating' })
     }${bans}`,
     thumbnail: steam.avatar,
     fields: leetifyFields(profile),
-    source: 'Datos de Leetify',
+    source: t({ id: 'common.dataFrom', params: { source: 'Leetify' } }),
     links: [
       {
         site: Cs2Site.Leetify,
         emoji: '📈',
-        label: 'Ver en Leetify',
+        label: t({ id: 'common.viewOn', params: { site: 'Leetify' } }),
         url: leetifyUrl,
       },
     ],
@@ -269,7 +283,10 @@ async function requireFaceitPlayer(text: string): Promise<Cs2FaceitLookup> {
     const player = await findFaceitPlayerBySteamId(steam.id);
     if (!player) {
       throw new NotFoundError(
-        `🔍 **${steam.name ?? steam.id}** no tiene una cuenta de FACEIT con CS2 vinculada a ese Steam.`,
+        t({
+          id: 'cs2.noFaceitForSteam',
+          params: { name: steam.name ?? steam.id },
+        }),
         'counter strike',
       );
     }
@@ -280,7 +297,7 @@ async function requireFaceitPlayer(text: string): Promise<Cs2FaceitLookup> {
   const player = await findFaceitPlayerByNickname(nickname);
   if (!player) {
     throw new NotFoundError(
-      `🔍 No encontré a **${nickname}** en FACEIT. El nickname distingue mayúsculas; también puedes usar el link de Steam.`,
+      t({ id: 'cs2.faceitNotFound', params: { name: nickname } }),
       'counter strike',
     );
   }
@@ -295,19 +312,25 @@ async function requireFaceitPlayer(text: string): Promise<Cs2FaceitLookup> {
  */
 function describeLevel(player: FaceitPlayer): string {
   if (player.level === undefined) {
-    return 'No ha jugado CS2 en FACEIT.';
+    return t({ id: 'cs2.noFaceitMatches' });
   }
   const elo =
     player.elo === undefined ? '' : ` · ${formatNumber(player.elo, 0)} Elo`;
   const nextStart = FACEIT_LEVEL_STARTS[player.level + 1];
   const missing =
     player.elo !== undefined && nextStart !== undefined
-      ? `\nFaltan ${formatNumber(Math.max(nextStart - player.elo, 0), 0)} Elo para el nivel ${player.level + 1}`
+      ? `\n${t({
+          id: 'cs2.eloMissing',
+          params: {
+            elo: formatNumber(Math.max(nextStart - player.elo, 0), 0),
+            level: player.level + 1,
+          },
+        })}`
       : '';
   const country = player.country
     ? `\n:flag_${player.country}: ${player.region ?? ''}`.trimEnd()
     : '';
-  return `### Nivel ${player.level}${elo}${missing}${country}`;
+  return `### ${t({ id: 'cs2.level', params: { level: player.level } })}${elo}${missing}${country}`;
 }
 
 /**
@@ -321,16 +344,28 @@ function faceitFields(stats: FaceitStats | undefined): Cs2Field[] {
     return [];
   }
   const fields: Cs2Field[] = [
-    { name: '🎮 Partidas', value: show(stats.matches), inline: true },
-    { name: '🏆 Winrate', value: percent(stats.winRate), inline: true },
+    {
+      name: t({ id: 'cs2.matches' }),
+      value: show(stats.matches),
+      inline: true,
+    },
+    {
+      name: t({ id: 'cs2.winRate' }),
+      value: percent(stats.winRate),
+      inline: true,
+    },
     { name: '🔫 K/D', value: show(stats.kd, 2), inline: true },
     { name: '🎯 Headshots', value: percent(stats.headshots), inline: true },
-    { name: '🔥 Mejor racha', value: show(stats.longestStreak), inline: true },
+    {
+      name: t({ id: 'cs2.bestStreak' }),
+      value: show(stats.longestStreak),
+      inline: true,
+    },
   ];
 
   if (stats.recentResults.length > 0) {
     fields.push({
-      name: '🕒 Últimos resultados',
+      name: t({ id: 'cs2.recentResults' }),
       value: stats.recentResults.map(win => (win ? '✅' : '❌')).join(' '),
       inline: true,
     });
@@ -341,11 +376,18 @@ function faceitFields(stats: FaceitStats | undefined): Cs2Field[] {
     .slice(0, TOP_MAPS);
   if (maps.length > 0) {
     fields.push({
-      name: '🗺️ Mapas más jugados',
+      name: t({ id: 'cs2.topMaps' }),
       value: maps
-        .map(
-          map =>
-            `**${mapName(map.map)}**: ${formatNumber(map.matches, 0)} partidas · ${percent(map.winRate)} · K/D ${show(map.kd, 2)}`,
+        .map(map =>
+          t({
+            id: 'cs2.mapLine',
+            params: {
+              map: mapName(map.map),
+              matches: formatNumber(map.matches, 0),
+              winRate: percent(map.winRate),
+              kd: show(map.kd, 2),
+            },
+          }),
         )
         .join('\n'),
       inline: false,
@@ -370,7 +412,7 @@ async function getFaceitProfile(text: string): Promise<Cs2EmbedData> {
     {
       site: Cs2Site.Faceit,
       emoji: '🟧',
-      label: 'Ver en FACEIT',
+      label: t({ id: 'common.viewOn', params: { site: 'FACEIT' } }),
       url: player.url,
     },
   ];
@@ -386,7 +428,7 @@ async function getFaceitProfile(text: string): Promise<Cs2EmbedData> {
     description: describeLevel(player),
     thumbnail: player.avatar ?? steam?.avatar,
     fields: faceitFields(stats),
-    source: 'Datos de FACEIT',
+    source: t({ id: 'common.dataFrom', params: { source: 'FACEIT' } }),
     links,
   };
 }

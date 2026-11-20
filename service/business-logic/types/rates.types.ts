@@ -1,3 +1,4 @@
+import type { MessageKey } from '../../i18n/types/i18n.types';
 /** Currencies and units the converter understands. */
 export enum Currency {
   Clp = 'CLP',
@@ -42,8 +43,8 @@ export type IndicatorCurrency = Exclude<Currency, typeof Currency.Clp>;
 export interface RateLine {
   /** The indicator. */
   currency: IndicatorCurrency;
-  /** Its name, with its emoji. */
-  label: string;
+  /** Key of the name of the indicator, with its emoji (`💵 Dólar observado`). */
+  label: MessageKey;
   /** Decimals its value is shown with. */
   decimals: number;
 }

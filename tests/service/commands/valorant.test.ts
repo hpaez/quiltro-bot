@@ -3,6 +3,7 @@ import { getValorantPlayer } from '../../../service/business-logic/valorant';
 import * as command from '../../../service/commands/valorant';
 import { getApplicationEmoji } from '../../../service/helper/application-emoji';
 import { fakeCommandInteraction } from '../../support/discord';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/business-logic/valorant');
 vi.mock('../../../service/helper/application-emoji');
@@ -40,6 +41,8 @@ beforeEach(() => {
   vi.mocked(getValorantPlayer).mockResolvedValue(player);
   vi.mocked(getApplicationEmoji).mockResolvedValue('<:valorant_rank_20:1>');
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('/valorant command', () => {
   it('[ERROR] lets the error go through', async () => {

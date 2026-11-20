@@ -8,6 +8,7 @@ import {
 import type { FreeGamePage } from '../../business-logic/types/feeds.types';
 import { buildFreeGamePageEmbed } from '../embeds/feeds';
 import { FREEGAMES_BUTTON_PREFIX } from '../types/freegames.types';
+import { t } from '../../i18n/i18n';
 
 const EMPTY_COLOR = 0x2a2a2a;
 
@@ -26,12 +27,12 @@ function buildPageButtons(
   const buttons = [
     new ButtonBuilder()
       .setCustomId(`${FREEGAMES_BUTTON_PREFIX}${index - 1}`)
-      .setLabel('◀ Anterior')
+      .setLabel(t({ id: 'common.previous' }))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(index === 0),
     new ButtonBuilder()
       .setCustomId(`${FREEGAMES_BUTTON_PREFIX}${index + 1}`)
-      .setLabel('Siguiente ▶')
+      .setLabel(t({ id: 'common.next' }))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(index >= pages.length - 1),
   ];
@@ -41,7 +42,7 @@ function buildPageButtons(
     buttons.push(
       new ButtonBuilder()
         .setStyle(ButtonStyle.Link)
-        .setLabel('Ver en Epic Games')
+        .setLabel(t({ id: 'common.viewOn', params: { site: 'Epic Games' } }))
         .setEmoji('🎁')
         .setURL(url),
     );
@@ -69,8 +70,8 @@ export function buildFreeGamesMessage(
       embeds: [
         new EmbedBuilder()
           .setColor(EMPTY_COLOR)
-          .setTitle('🎁 Juegos gratis en Epic Games')
-          .setDescription('Ahora no hay juegos gratis.'),
+          .setTitle(t({ id: 'feeds.freeGamesTitle' }))
+          .setDescription(t({ id: 'feeds.noFreeGames' })),
       ],
       components: [],
     };

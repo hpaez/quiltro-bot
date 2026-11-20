@@ -22,6 +22,7 @@ import {
   StationActionState,
   FrontKind,
 } from '../../../service/integrations/types/helldivers.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/helldivers', () => ({
   getGalacticWar: vi.fn(),
@@ -57,6 +58,8 @@ const war = (orders: MajorOrder[], planets: [number, WarPlanet][] = []) =>
     planets: new Map(planets),
     playerCount: 123456,
   } satisfies GalacticWar);
+
+useLanguage(Language.SpanishLatam);
 
 describe('getHelldiversStatus', () => {
   it('[ERROR] lets a failure of the API reach the user', async () => {

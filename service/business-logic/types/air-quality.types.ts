@@ -1,3 +1,4 @@
+import type { MessageKey } from '../../i18n/types/i18n.types';
 import type { ModelAirQuality } from '../../integrations/types/open-meteo.types';
 
 /** Data of the air quality embeds, ready to show. */
@@ -40,6 +41,6 @@ export interface AirQualityLevel {
 export interface AirPollutant {
   /** Field of the model with its concentration. */
   key: Exclude<keyof ModelAirQuality, 'measuredAt' | 'usAqi'>;
-  /** Name shown to the user. */
-  label: string;
+  /** Key of the name shown to the user. */
+  label: MessageKey;
 }

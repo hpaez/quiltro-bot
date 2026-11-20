@@ -2,11 +2,11 @@ import { dig, isRecord, numberOf, stringOf } from '../helper/guards';
 import { http } from '../helper/http';
 import { cachedUpstream } from '../helper/upstream';
 import type { EpicFreeGames, EpicGame } from './types/epicgames.types';
+import { currentApiLanguage } from '../i18n/i18n';
 
 const PROMOTIONS_URL =
   'https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions';
-const STORE_URL = 'https://store.epicgames.com/es-ES/p';
-const LOCALE = 'es-ES';
+const STORE_URL = 'https://store.epicgames.com';
 const COUNTRY = 'CL';
 const TTL_MS = 30 * 60_000;
 const IMAGE_TYPES = ['OfferImageWide', 'Thumbnail', 'DieselStoreFrontWide'];
@@ -45,7 +45,9 @@ function pageOf(element: Record<string, unknown>): string | undefined {
     stringOf(element.urlSlug);
   const clean = slug?.split('/')[0];
 
-  return clean ? `${STORE_URL}/${clean}` : undefined;
+  return clean
+    ? `${STORE_URL}/${currentApiLanguage().regional}/p/${clean}`
+    : undefined;
 }
 
 /**
@@ -131,13 +133,17 @@ function freeWindows(
  */
 export function getEpicFreeGames(): Promise<EpicFreeGames> {
   return cachedUpstream(
-    'epic-free-games',
+    `epic-free-games:${currentApiLanguage().regional}`,
     TTL_MS,
     'Epic free games',
-    '🛠️ Epic Games no me respondió. Prueba de nuevo en unos minutos.',
+    'errors.epicGames.unavailable',
     async () => {
       const { data } = await http.get<unknown>(PROMOTIONS_URL, {
-        params: { locale: LOCALE, country: COUNTRY, allowCountries: COUNTRY },
+        params: {
+          locale: currentApiLanguage().regional,
+          country: COUNTRY,
+          allowCountries: COUNTRY,
+        },
       });
       const elements = dig(data, 'data', 'Catalog', 'searchStore', 'elements');
       const list = Array.isArray(elements) ? elements.filter(isRecord) : [];

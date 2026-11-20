@@ -1,3 +1,4 @@
+import type { MessageKey } from '../../i18n/types/i18n.types';
 /** Data of the weather embeds, ready to show. */
 
 /** What the `/weather` embed shows, every value already formatted as text. */
@@ -42,8 +43,8 @@ export interface WeatherStyle {
 
 /** How a weather code of Open-Meteo is described. */
 export interface WeatherCondition {
-  /** The weather in words (`despejado`). */
-  phrase: string;
+  /** Key of how the day is, finishing the sentence of the embed (`despejado`, `con lluvia`). */
+  phrase: MessageKey;
   /** Emoji, gif and color that go with it. */
   style: WeatherStyle;
 }

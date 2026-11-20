@@ -3,9 +3,9 @@ import { NotFoundError, UserError } from '../helper/errors';
 import { formatPrice } from '../helper/price';
 import { getBipBalance } from '../integrations/bip';
 import type { BipEmbedData, BipField } from './types/bip.types';
+import { t } from '../i18n/i18n';
 
 const CARD_NUMBER = /^\d{8,10}$/;
-const NOT_AVAILABLE = 'N/D';
 
 /**
  * Gets the balance of a bip! card.
@@ -19,38 +19,39 @@ const NOT_AVAILABLE = 'N/D';
 export async function getBipCard(text: string): Promise<BipEmbedData> {
   const number = text.replace(/[\s-]/g, '');
   if (!CARD_NUMBER.test(number)) {
-    throw new UserError(
-      '🚌 Escribe el número de la tarjeta bip! (8 a 10 dígitos, está al reverso).',
-    );
+    throw new UserError(t({ id: 'bip.invalidNumber' }));
   }
 
   const card = await getBipBalance(number);
   if (card.balance === undefined) {
     throw new NotFoundError(
-      `🔍 No encontré la tarjeta bip! **${number}**${card.status ? ` (${card.status})` : ''}. Revisa el número que está al reverso.`,
+      t({
+        id: 'bip.notFound',
+        params: { number, status: card.status ? ` (${card.status})` : '' },
+      }),
       'bus',
     );
   }
 
   const fields: BipField[] = [
     {
-      name: '📅 Saldo al',
+      name: t({ id: 'bip.balanceAt' }),
       value: card.date
         ? `${discordTimestamp(card.date, 'f')} (${discordTimestamp(card.date)})`
-        : NOT_AVAILABLE,
+        : t({ id: 'common.notAvailable' }),
       inline: true,
     },
     {
-      name: card.valid ? '✅ Estado' : '⚠️ Estado',
-      value: card.status ?? NOT_AVAILABLE,
+      name: t({ id: card.valid ? 'bip.statusValid' : 'bip.statusInvalid' }),
+      value: card.status ?? t({ id: 'common.notAvailable' }),
       inline: true,
     },
   ];
 
   return {
-    title: `🚌 Tarjeta bip! ${card.number ?? number}`,
+    title: t({ id: 'bip.title', params: { number: card.number ?? number } }),
     description: `### 💰 ${formatPrice(card.balance)}`,
     fields,
-    source: 'Datos de bip!',
+    source: t({ id: 'bip.source' }),
   };
 }

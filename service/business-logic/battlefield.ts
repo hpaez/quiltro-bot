@@ -1,4 +1,5 @@
 import { UserError } from '../helper/errors';
+import { getCatalog, t } from '../i18n/i18n';
 import { formatNumber } from '../helper/money';
 import { shorten } from '../helper/string';
 import {
@@ -23,6 +24,7 @@ import type {
   BattlefieldGameInfo,
   BattlefieldPlatoonEmbedData,
   BattlefieldPlatoonRank,
+  BattlefieldPlatoonRole,
   BattlefieldPlayerEmbedData,
   BattlefieldServersEmbedData,
   BattlefieldStatusEmbedData,
@@ -37,7 +39,6 @@ const MAX_SERVER_NAME = 70;
 const MAX_DESCRIPTION = 300;
 const MAX_MEMBERS = 15;
 const MAX_RANK_ID_LENGTH = 16;
-const NONE = '_Sin datos todavía._';
 const SVG = /\.svg(?:\?|$)/i;
 const DEFAULT_COLOR = 0x2b2d31;
 
@@ -94,95 +95,11 @@ const PC_ONLY_STATUS: ReadonlySet<BattlefieldGame> = new Set<BattlefieldGame>([
   BattlefieldGame.Bf4,
 ]);
 
-const CLASS_NAMES: Readonly<Record<string, string>> = {
-  assault: 'Asalto',
-  medic: 'Médico',
-  support: 'Apoyo',
-  scout: 'Explorador',
-  recon: 'Reconocimiento',
-  engineer: 'Ingeniero',
-  tanker: 'Tanquista',
-  cavalry: 'Caballería',
-  pilot: 'Piloto',
-  elite: 'Élite',
-  commander: 'Comandante',
-  operator: 'Operador',
-  mechanic: 'Mecánico',
-  enforcer: 'Ejecutor',
-  professional: 'Profesional',
-  hacker: 'Hacker',
-};
-
-const PROGRESS_NAMES: Readonly<Record<string, string>> = {
-  'weapons': 'Armas',
-  'vehicles': 'Vehículos',
-  'codex': 'Códice',
-  'dog tags': 'Placas',
-  'medals': 'Medallas',
-  'ribbons': 'Cintas',
-  'assignments': 'Misiones',
-};
-
-const REGION_NAMES: Readonly<Record<string, string>> = {
-  eu: '🇪🇺 Europa',
-  asia: '🌏 Asia',
-  nam: '🇺🇸 Norteamérica',
-  sam: '🌎 Sudamérica',
-  au: '🇦🇺 Australia',
-  oc: '🌏 Oceanía',
-  afr: '🌍 África',
-  ac: '🧊 Antártica',
-  europe: '🇪🇺 Europa',
-  northamerica: '🇺🇸 Norteamérica',
-  southamerica: '🌎 Sudamérica',
-  australia: '🇦🇺 Australia',
-  oceania: '🌏 Oceanía',
-  africa: '🌍 África',
-  antartica: '🧊 Antártica',
-  middleeast: '🌍 Medio Oriente',
-};
-
-const MODE_NAMES: Readonly<Record<string, string>> = {
-  conquest: 'Conquista',
-  conquestlarge: 'Conquista grande',
-  conquestsmall: 'Conquista',
-  conquestassault: 'Conquista de asalto',
-  conquestassaultlarge: 'Conquista de asalto grande',
-  conquestassaultsmall: 'Conquista de asalto',
-  squadconquest: 'Conquista por escuadras',
-  rush: 'Asalto',
-  rushlarge: 'Asalto',
-  squadrush: 'Asalto por escuadras',
-  breakthrough: 'Avance',
-  breakthroughlarge: 'Avance grande',
-  frontlines: 'Líneas del frente',
-  operations: 'Operaciones',
-  shockoperations: 'Operaciones relámpago',
-  grandoperations: 'Grandes operaciones',
-  domination: 'Dominación',
-  teamdeathmatch: 'Duelo por equipos',
-  teamdeathmatchclosequarters: 'Duelo por equipos',
-  squaddeathmatch: 'Duelo por escuadras',
-  warpigeons: 'Palomas de guerra',
-  supplydrop: 'Suministros aéreos',
-  airassault: 'Asalto aéreo',
-  airsuperiority: 'Superioridad aérea',
-  tanksuperiority: 'Superioridad de tanques',
-  obliteration: 'Aniquilación',
-  defuse: 'Desactivación',
-  capturetheflag: 'Capturar la bandera',
-  gunmaster: 'Maestro de armas',
-  kingofthehill: 'Rey de la colina',
-  escalation: 'Escalada',
-  outpost: 'Puesto de avanzada',
-  custom: 'Personalizado',
-};
-
-const PLATOON_ROLES: readonly BattlefieldPlatoonRank[] = [
-  { role: 'general', title: 'General', emoji: '⭐' },
-  { role: 'colonel', title: 'Coronel', emoji: '🎖️' },
-  { role: 'lieutenant', title: 'Teniente', emoji: '🔰' },
-  { role: 'private', title: 'Soldado', emoji: '🪖' },
+const PLATOON_ROLES: readonly BattlefieldPlatoonRole[] = [
+  { role: 'general', emoji: '⭐' },
+  { role: 'colonel', emoji: '🎖️' },
+  { role: 'lieutenant', emoji: '🔰' },
+  { role: 'private', emoji: '🪖' },
 ];
 
 /**
@@ -196,7 +113,7 @@ export function parseName(query: string): string {
   const name = query.trim();
   if (!name || name.length > MAX_NAME_LENGTH) {
     throw new UserError(
-      '✍️ Escribe un nombre válido, tal como sale en el juego.',
+      t({ id: 'battlefield.invalidName' }),
       'typing keyboard',
     );
   }
@@ -205,16 +122,28 @@ export function parseName(query: string): string {
 }
 
 /**
- * Translates a class name to Spanish.
+ * Finds the name of something the API sends in English in a table of the catalog.
  *
- * @param name - Class name as the API sends it (`Medic`).
- * @returns The Spanish name, or the same name when it is not known.
+ * @param table - The table, by key.
+ * @param key - The key.
+ * @returns The name in the current language, or `undefined` when the table does not have it.
  */
-const translateClass = (name: string): string =>
-  CLASS_NAMES[name.toLowerCase()] ?? name;
+const fromTable = (
+  table: Readonly<Record<string, string>>,
+  key: string,
+): string | undefined => table[key];
 
 /**
- * Writes a whole number the Chilean way (`1.234`).
+ * Translates a class name to the current language.
+ *
+ * @param name - Class name as the API sends it (`Medic`).
+ * @returns The translated name, or the same name when it is not known.
+ */
+const translateClass = (name: string): string =>
+  fromTable(getCatalog().battlefield.classes, name.toLowerCase()) ?? name;
+
+/**
+ * Writes a whole number in the format of the current language (`1.234` in Spanish).
  *
  * @param value - The number.
  * @returns The text.
@@ -222,7 +151,7 @@ const translateClass = (name: string): string =>
 const whole = (value: number): string => formatNumber(value, 0);
 
 /**
- * Writes a percentage the Chilean way (`54,65%`).
+ * Writes a percentage in the format of the current language (`54,65%` in Spanish).
  *
  * @param value - The percentage.
  * @returns The text.
@@ -245,7 +174,7 @@ const hours = (seconds: number): string =>
  * @returns The lines one under the other, or a note when there are none.
  */
 const listOrNone = (lines: string[]): string =>
-  lines.length > 0 ? lines.join('\n') : NONE;
+  lines.length > 0 ? lines.join('\n') : t({ id: 'battlefield.none' });
 
 /**
  * Lists the small fields of the summary, leaving out the ones the game does not send.
@@ -255,55 +184,92 @@ const listOrNone = (lines: string[]): string =>
  */
 function buildStats(player: BattlefieldPlayer): BattlefieldField[] {
   const stats: BattlefieldField[] = [
-    { name: '🎯 K/D', value: formatNumber(player.killDeath, 2) },
-    { name: '⚡ Kills/min', value: formatNumber(player.killsPerMinute, 2) },
+    {
+      name: t({ id: 'battlefield.stats.killDeath' }),
+      value: formatNumber(player.killDeath, 2),
+    },
+    {
+      name: t({ id: 'battlefield.stats.killsPerMinute' }),
+      value: formatNumber(player.killsPerMinute, 2),
+    },
   ];
 
   if (player.scorePerMinute !== undefined) {
-    stats.push({ name: '📈 Puntaje/min', value: whole(player.scorePerMinute) });
+    stats.push({
+      name: t({ id: 'battlefield.stats.scorePerMinute' }),
+      value: whole(player.scorePerMinute),
+    });
   }
   if (player.damagePerMinute !== undefined) {
-    stats.push({ name: '💥 Daño/min', value: whole(player.damagePerMinute) });
+    stats.push({
+      name: t({ id: 'battlefield.stats.damagePerMinute' }),
+      value: whole(player.damagePerMinute),
+    });
   }
 
   stats.push(
     {
-      name: '💀 Kills / Muertes',
+      name: t({ id: 'battlefield.stats.killsDeaths' }),
       value: `${whole(player.kills)} / ${whole(player.deaths)}`,
     },
     {
-      name: '🏆 Victorias',
-      value: `${percent(player.winPercent)} (${whole(player.wins)} V · ${whole(player.losses)} D)`,
+      name: t({ id: 'battlefield.stats.wins' }),
+      value: t({
+        id: 'battlefield.stats.winsValue',
+        params: {
+          percent: percent(player.winPercent),
+          wins: whole(player.wins),
+          losses: whole(player.losses),
+        },
+      }),
     },
-    { name: '⏱️ Tiempo jugado', value: hours(player.secondsPlayed) },
-    { name: '🔫 Precisión', value: percent(player.accuracy) },
+    {
+      name: t({ id: 'battlefield.stats.timePlayed' }),
+      value: hours(player.secondsPlayed),
+    },
+    {
+      name: t({ id: 'battlefield.stats.accuracy' }),
+      value: percent(player.accuracy),
+    },
   );
 
   if (player.headshots !== undefined) {
-    stats.push({ name: '🧠 Headshots', value: percent(player.headshots) });
+    stats.push({
+      name: t({ id: 'battlefield.stats.headshots' }),
+      value: percent(player.headshots),
+    });
   }
   if (player.matches) {
-    stats.push({ name: '🎮 Partidas', value: whole(player.matches) });
+    stats.push({
+      name: t({ id: 'battlefield.stats.matches' }),
+      value: whole(player.matches),
+    });
   }
   if (player.bestClass) {
     stats.push({
-      name: '🪖 Mejor clase',
+      name: t({ id: 'battlefield.stats.bestClass' }),
       value: translateClass(player.bestClass),
     });
   }
   if (player.revives) {
-    stats.push({ name: '💉 Reanimaciones', value: whole(player.revives) });
+    stats.push({
+      name: t({ id: 'battlefield.stats.revives' }),
+      value: whole(player.revives),
+    });
   }
   if (player.longestHeadShot) {
     stats.push({
-      name: '🔭 Headshot más largo',
+      name: t({ id: 'battlefield.stats.longestHeadshot' }),
       value: `${whole(player.longestHeadShot)} m`,
     });
   }
   if (player.highestKillStreak) {
     stats.push({
-      name: '🔥 Mejor racha',
-      value: `${whole(player.highestKillStreak)} kills`,
+      name: t({ id: 'battlefield.stats.bestStreak' }),
+      value: t({
+        id: 'battlefield.kills',
+        params: { kills: whole(player.highestKillStreak) },
+      }),
     });
   }
 
@@ -319,18 +285,28 @@ function buildStats(player: BattlefieldPlayer): BattlefieldField[] {
  */
 function formatGear(item: BattlefieldGear, index: number): string {
   const details = [
-    `${whole(item.kills)} kills`,
+    t({ id: 'battlefield.kills', params: { kills: whole(item.kills) } }),
     `${formatNumber(item.killsPerMinute, 2)}/min`,
   ];
 
   if (item.accuracy !== undefined) {
-    details.push(`${percent(item.accuracy)} precisión`);
+    details.push(
+      t({
+        id: 'battlefield.gearAccuracy',
+        params: { percent: percent(item.accuracy) },
+      }),
+    );
   }
   if (item.headshots !== undefined) {
     details.push(`${percent(item.headshots)} HS`);
   }
   if (item.destroyed) {
-    details.push(`${whole(item.destroyed)} destruidos`);
+    details.push(
+      t({
+        id: 'battlefield.destroyed',
+        params: { count: whole(item.destroyed) },
+      }),
+    );
   }
 
   return `**${index + 1}. ${item.name}** (${item.type})\n${details.join(' · ')}`;
@@ -346,7 +322,9 @@ function formatClass(item: BattlefieldClass): string {
   const details = [hours(item.secondsPlayed)];
 
   if (item.kills !== undefined) {
-    details.push(`${whole(item.kills)} kills`);
+    details.push(
+      t({ id: 'battlefield.kills', params: { kills: whole(item.kills) } }),
+    );
   }
   if (item.killsPerMinute !== undefined) {
     details.push(`${formatNumber(item.killsPerMinute, 2)}/min`);
@@ -366,7 +344,10 @@ function formatClass(item: BattlefieldClass): string {
  */
 function formatProgress(item: GametoolsProgress): string {
   const name =
-    PROGRESS_NAMES[item.progressName.toLowerCase()] ?? item.progressName;
+    fromTable(
+      getCatalog().battlefield.progress,
+      item.progressName.toLowerCase(),
+    ) ?? item.progressName;
   const share =
     item.total > 0 ? Math.round((item.current / item.total) * 100) : 0;
 
@@ -425,7 +406,10 @@ export async function getBattlefieldPlayer(
     color,
     thumbnail: player.avatar ?? rankPicture,
     banner,
-    rank: player.rank !== undefined ? `Rango ${player.rank}` : undefined,
+    rank:
+      player.rank !== undefined
+        ? t({ id: 'battlefield.rank', params: { rank: player.rank } })
+        : undefined,
     rankIcon,
     rankEmojiName: rankIcon ? toRankEmojiName(game, rankIcon) : undefined,
     platoon: player.platoon,
@@ -453,22 +437,23 @@ const toKey = (text: string): string =>
   text.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /**
- * Names a region in Spanish with its flag.
+ * Names a region in the current language with its flag.
  *
  * @param code - Region as the API sends it (`EU`, `SAm`, `South America`...).
  * @param fallback - Name used when the region is not known.
  * @returns The region name.
  */
 const formatRegion = (code: string, fallback: string): string =>
-  REGION_NAMES[toKey(code)] ?? `🌐 ${fallback}`;
+  fromTable(getCatalog().battlefield.regions, toKey(code)) ?? `🌐 ${fallback}`;
 
 /**
- * Translates a game mode to Latin American Spanish.
+ * Translates a game mode to the current language.
  *
  * @param mode - Mode as the API sends it (`Conquest large`, `RUSH`...).
- * @returns The Spanish name, or the same text when the mode is not known.
+ * @returns The translated name, or the same text when the mode is not known.
  */
-const translateMode = (mode: string): string => MODE_NAMES[toKey(mode)] ?? mode;
+const translateMode = (mode: string): string =>
+  fromTable(getCatalog().battlefield.modes, toKey(mode)) ?? mode;
 
 /**
  * Writes one server as a block: name, then players, map and mode.
@@ -477,7 +462,11 @@ const translateMode = (mode: string): string => MODE_NAMES[toKey(mode)] ?? mode;
  * @returns The block as markdown.
  */
 function formatServer(server: BattlefieldServer): string {
-  const players = `👥 ${server.players}/${server.maxPlayers}${server.queue > 0 ? ` (+${server.queue} en cola)` : ''}`;
+  const queue =
+    server.queue > 0
+      ? t({ id: 'battlefield.serverQueue', params: { queue: server.queue } })
+      : '';
+  const players = `👥 ${server.players}/${server.maxPlayers}${queue}`;
   const details = [
     players,
     `🗺️ ${server.map}`,
@@ -509,12 +498,12 @@ export async function getBattlefieldServers(
   return {
     game: gameName,
     gameIcon: getGameIcon(game),
-    title: `🖥️ Servidores con la palabra «${name}»`,
+    title: t({ id: 'battlefield.serversTitle', params: { name } }),
     color,
     description:
       servers.length > 0
         ? servers.map(formatServer).join('\n\n')
-        : '_No encontré servidores de PC con ese nombre._',
+        : t({ id: 'battlefield.noServers' }),
     image: servers[0]?.image,
   };
 }
@@ -527,11 +516,22 @@ export async function getBattlefieldServers(
  */
 function formatTotals(status: BattlefieldStatus): string {
   const parts = [
-    `👥 **${whole(status.players)}** jugadores`,
-    `🖥️ **${whole(status.servers)}** servidores`,
+    t({
+      id: 'battlefield.totalPlayers',
+      params: { players: whole(status.players) },
+    }),
+    t({
+      id: 'battlefield.totalServers',
+      params: { servers: whole(status.servers) },
+    }),
   ];
   if (status.queue) {
-    parts.push(`⏳ ${whole(status.queue)} en cola`);
+    parts.push(
+      t({
+        id: 'battlefield.totalQueue',
+        params: { queue: whole(status.queue) },
+      }),
+    );
   }
   return parts.join(' · ');
 }
@@ -555,18 +555,24 @@ export async function getBattlefieldGameStatus(
 
   if (status.regions.length > 0) {
     fields.push({
-      name: '📍 Por región',
+      name: t({ id: 'battlefield.byRegion' }),
       value: status.regions
-        .map(
-          region =>
-            `${formatRegion(region.code, region.name)}: ${whole(region.players)} jugadores · ${whole(region.servers)} servidores`,
+        .map(region =>
+          t({
+            id: 'battlefield.regionLine',
+            params: {
+              region: formatRegion(region.code, region.name),
+              players: whole(region.players),
+              servers: whole(region.servers),
+            },
+          }),
         )
         .join('\n'),
     });
   }
   if (status.maps.length > 0) {
     fields.push({
-      name: '🗺️ Mapas más jugados',
+      name: t({ id: 'battlefield.topMaps' }),
       value: status.maps
         .map(map => `${map.name}: ${whole(map.players)}`)
         .join('\n'),
@@ -576,7 +582,10 @@ export async function getBattlefieldGameStatus(
   return {
     game: name,
     gameIcon: getGameIcon(game),
-    title: `📡 Estado de ${name}${PC_ONLY_STATUS.has(game) ? ' (PC)' : ''}`,
+    title: t({
+      id: 'battlefield.statusTitle',
+      params: { game: `${name}${PC_ONLY_STATUS.has(game) ? ' (PC)' : ''}` },
+    }),
     color,
     banner,
     description: formatTotals(status),
@@ -599,14 +608,27 @@ export async function getBattlefieldOverview(): Promise<BattlefieldStatusEmbedDa
     return result?.status === 'fulfilled'
       ? {
           players: result.value.players,
-          text: `**${label}** — ${whole(result.value.players)} jugadores · ${whole(result.value.servers)} servidores`,
+          text: t({
+            id: 'battlefield.overviewLine',
+            params: {
+              game: label,
+              players: whole(result.value.players),
+              servers: whole(result.value.servers),
+            },
+          }),
         }
-      : { players: -1, text: `**${label}** — _sin datos_` };
+      : {
+          players: -1,
+          text: t({
+            id: 'battlefield.overviewNoData',
+            params: { game: label },
+          }),
+        };
   }).sort((a, b) => b.players - a.players);
 
   return {
     game: 'Battlefield',
-    title: '📡 Jugadores online ahora',
+    title: t({ id: 'battlefield.overviewTitle' }),
     color: DEFAULT_COLOR,
     description: lines.map(line => line.text).join('\n'),
     fields: [],
@@ -624,7 +646,13 @@ export async function getBattlefieldOverview(): Promise<BattlefieldStatusEmbedDa
 function buildRankFields(
   members: BattlefieldPlatoon['members'],
 ): BattlefieldField[] {
+  const titles: Readonly<Record<string, string>> =
+    getCatalog().battlefield.platoonRoles;
   const known = new Set(PLATOON_ROLES.map(rank => rank.role));
+  const ranks: BattlefieldPlatoonRank[] = PLATOON_ROLES.map(rank => ({
+    ...rank,
+    title: titles[rank.role] ?? rank.role,
+  }));
   const others = [
     ...new Set(
       members
@@ -633,7 +661,7 @@ function buildRankFields(
     ),
   ].map(role => ({ role: role.toLowerCase(), title: role, emoji: '👤' }));
 
-  return [...PLATOON_ROLES, ...others].flatMap(rank => {
+  return [...ranks, ...others].flatMap(rank => {
     const names = members
       .filter(member => member.role.toLowerCase() === rank.role)
       .map(member => member.name);
@@ -643,7 +671,12 @@ function buildRankFields(
 
     const shown = names.slice(0, MAX_MEMBERS).map(name => `• ${name}`);
     if (names.length > shown.length) {
-      shown.push(`_…y ${names.length - shown.length} más_`);
+      shown.push(
+        t({
+          id: 'battlefield.moreMembers',
+          params: { count: names.length - shown.length },
+        }),
+      );
     }
     return [
       {
@@ -668,22 +701,29 @@ export async function getBattlefieldPlatoon(
   const fields = buildRankFields(platoon.members);
   if (platoon.others.length > 0) {
     fields.push({
-      name: '🔎 Otros pelotones parecidos',
+      name: t({ id: 'battlefield.similarPlatoons' }),
       value: platoon.others
         .map(other => `[${other.tag}] ${other.name} (${whole(other.size)})`)
         .join('\n'),
     });
   }
 
-  const lines = [`👥 **Miembros:** ${whole(platoon.size)}`];
+  const lines = [
+    t({ id: 'battlefield.members', params: { count: whole(platoon.size) } }),
+  ];
   if (platoon.description.trim()) {
     lines.unshift(
-      `📝 **Descripción:** ${shorten(platoon.description.trim(), MAX_DESCRIPTION)}`,
+      t({
+        id: 'battlefield.description',
+        params: {
+          text: shorten(platoon.description.trim(), MAX_DESCRIPTION),
+        },
+      }),
     );
   }
 
   return {
-    game: 'Battlefield · Pelotón',
+    game: t({ id: 'battlefield.platoonGame' }),
     title: `[${platoon.tag}] ${platoon.name}`,
     color: DEFAULT_COLOR,
     thumbnail: platoon.emblem,
@@ -710,7 +750,7 @@ export async function getBattlefieldBan(
     title: name,
     color: banned ? 0xed4245 : 0x57f287,
     description: banned
-      ? '🚫 **Tramposo confirmado en BFBan.**'
-      : '✅ BFBan no lo tiene marcado como tramposo.',
+      ? t({ id: 'battlefield.banned' })
+      : t({ id: 'battlefield.notBanned' }),
   };
 }

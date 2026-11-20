@@ -26,6 +26,7 @@ import {
   WowVersion,
 } from '../../../service/integrations/types/battlenet.types';
 import type { RaiderIoProfile } from '../../../service/integrations/types/raiderio.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/battlenet');
 vi.mock('../../../service/integrations/raiderio');
@@ -105,6 +106,8 @@ beforeEach(() => {
     ]),
   );
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getWowProfile', () => {
   it('[ERROR] asks for the surname of a Forever character without asking Blizzard', async () => {

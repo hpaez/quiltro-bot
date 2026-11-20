@@ -127,26 +127,22 @@ async function openSession(): Promise<string> {
  * @throws {UpstreamError} When the portal fails or blocks the request.
  */
 export const getBipBalance = (number: string): Promise<BipBalance> =>
-  callUpstream(
-    'bip! balance',
-    '🛠️ El portal bip! en línea no me respondió. Prueba de nuevo en unos minutos.',
-    async () => {
-      const cookie = await openSession();
-      const { data } = await http.postForm<unknown>(
-        BALANCE_URL,
-        {
-          accion: '6',
-          NumDistribuidor: '99',
-          NomUsuario: 'usuInternet',
-          NomHost: 'AFT',
-          NomDominio: 'aft.cl',
-          Trx: '',
-          RutUsuario: '0',
-          NumTarjeta: number,
-          bloqueable: '',
-        },
-        { headers: { cookie, referer: PORTAL_URL }, charset: CHARSET },
-      );
-      return parseBipBalance(data);
-    },
-  );
+  callUpstream('bip! balance', 'errors.bip.unavailable', async () => {
+    const cookie = await openSession();
+    const { data } = await http.postForm<unknown>(
+      BALANCE_URL,
+      {
+        accion: '6',
+        NumDistribuidor: '99',
+        NomUsuario: 'usuInternet',
+        NomHost: 'AFT',
+        NomDominio: 'aft.cl',
+        Trx: '',
+        RutUsuario: '0',
+        NumTarjeta: number,
+        bloqueable: '',
+      },
+      { headers: { cookie, referer: PORTAL_URL }, charset: CHARSET },
+    );
+    return parseBipBalance(data);
+  });

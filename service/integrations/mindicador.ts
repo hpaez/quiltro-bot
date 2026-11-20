@@ -46,35 +46,31 @@ function parseIndicator(code: IndicatorCode, raw: unknown): Indicator {
  * @throws {UpstreamError} When the request fails or the answer is not what we expect.
  */
 const loadIndicators = (): Promise<Indicators> =>
-  callUpstream(
-    'Mindicador',
-    '🛠️ No pude traer los indicadores: mindicador.cl no responde. Prueba de nuevo en unos minutos.',
-    async () => {
-      const { data } = await http.get<unknown>(URL);
-      if (!isRecord(data)) {
-        throw new Error('unexpected answer');
-      }
+  callUpstream('Mindicador', 'errors.mindicador.unavailable', async () => {
+    const { data } = await http.get<unknown>(URL);
+    if (!isRecord(data)) {
+      throw new Error('unexpected answer');
+    }
 
-      return {
-        [IndicatorCode.Uf]: parseIndicator(
-          IndicatorCode.Uf,
-          data[IndicatorCode.Uf],
-        ),
-        [IndicatorCode.Dollar]: parseIndicator(
-          IndicatorCode.Dollar,
-          data[IndicatorCode.Dollar],
-        ),
-        [IndicatorCode.Euro]: parseIndicator(
-          IndicatorCode.Euro,
-          data[IndicatorCode.Euro],
-        ),
-        [IndicatorCode.Utm]: parseIndicator(
-          IndicatorCode.Utm,
-          data[IndicatorCode.Utm],
-        ),
-      };
-    },
-  );
+    return {
+      [IndicatorCode.Uf]: parseIndicator(
+        IndicatorCode.Uf,
+        data[IndicatorCode.Uf],
+      ),
+      [IndicatorCode.Dollar]: parseIndicator(
+        IndicatorCode.Dollar,
+        data[IndicatorCode.Dollar],
+      ),
+      [IndicatorCode.Euro]: parseIndicator(
+        IndicatorCode.Euro,
+        data[IndicatorCode.Euro],
+      ),
+      [IndicatorCode.Utm]: parseIndicator(
+        IndicatorCode.Utm,
+        data[IndicatorCode.Utm],
+      ),
+    };
+  });
 
 /**
  * Gets UF, dollar, euro and UTM. The answer is kept for a few minutes, and if

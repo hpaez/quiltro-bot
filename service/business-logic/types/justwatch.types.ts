@@ -1,3 +1,4 @@
+import type { MessageKey } from '../../i18n/types/i18n.types';
 import type { MarketEmbedField } from './market.types';
 
 /** What the `/justwatch` embed shows about a movie or series. */
@@ -18,8 +19,8 @@ export interface MovieEmbedData {
 
 /** How the platforms of one kind of offer are shown. */
 export interface OfferGroup {
-  /** Name of the field (`📺 Suscripción`). */
-  name: string;
+  /** Key of the name of the field (`📺 Suscripción`). */
+  name: MessageKey;
   /** Types of offer that go in the field (`FLATRATE`). */
   types: string[];
   /** Whether each platform shows its price. */

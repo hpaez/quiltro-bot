@@ -2,6 +2,7 @@ import type { BaseInteraction } from 'discord.js';
 import { PermissionFlagsBits } from 'discord.js';
 import type { MusicContext } from '../../business-logic/types/music.types';
 import { UserError } from '../../helper/errors';
+import { t } from '../../i18n/i18n';
 
 /**
  * @param member - The member of the interaction, as Discord gives it.
@@ -33,7 +34,7 @@ export function buildMusicContext(
     interaction;
 
   if (!guildId || !guild || !channelId) {
-    throw new UserError('🎵 La música solo funciona dentro de un servidor.');
+    throw new UserError(t({ id: 'music.guildOnly' }));
   }
 
   const voiceChannelId =

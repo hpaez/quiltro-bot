@@ -4,6 +4,7 @@ import { UpstreamError } from '../../../service/helper/errors';
 import { HttpError, http } from '../../../service/helper/http';
 import { getSpotifyCollection } from '../../../service/integrations/spotify';
 import { SpotifyCollectionKind } from '../../../service/integrations/types/spotify.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -44,6 +45,8 @@ beforeEach(() => {
   clearCache();
   vi.restoreAllMocks();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getSpotifyCollection', () => {
   it('[ERROR] turns a failure into an UpstreamError', async () => {

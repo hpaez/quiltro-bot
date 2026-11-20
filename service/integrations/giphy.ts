@@ -22,7 +22,7 @@ export async function getGif(query: string): Promise<string | undefined> {
 
   const body = await callUpstream(
     'Giphy search',
-    '🛠️ Giphy no me respondió.',
+    'errors.giphy.unavailable',
     async () => {
       const { data } = await http.get<GiphySearchResponse>(
         `${BASE_URL}/search`,

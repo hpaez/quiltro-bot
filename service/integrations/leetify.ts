@@ -82,7 +82,7 @@ export const getLeetifyProfile = (
     `leetify:profile:${steamId}`,
     CACHE_TTL_MS,
     'Leetify profile',
-    '🛠️ Leetify no está respondiendo. Prueba de nuevo en unos minutos.',
+    'errors.leetify.unavailable',
     async () => {
       const key = config.LEETIFY_API_KEY;
       try {

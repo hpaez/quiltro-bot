@@ -1,15 +1,17 @@
 import type { BaseInteraction, Guild } from 'discord.js';
 import { PermissionFlagsBits } from 'discord.js';
 import { UserError } from '../../helper/errors';
+import { t } from '../../i18n/i18n';
+import type { MessageKey } from '../../i18n/types/i18n.types';
 
-const PERMISSION_NAMES = new Map<bigint, string>([
-  [PermissionFlagsBits.ManageGuild, 'Administrar servidor'],
-  [PermissionFlagsBits.ManageRoles, 'Administrar roles'],
-  [PermissionFlagsBits.ManageMessages, 'Administrar mensajes'],
-  [PermissionFlagsBits.KickMembers, 'Expulsar miembros'],
-  [PermissionFlagsBits.BanMembers, 'Banear miembros'],
-  [PermissionFlagsBits.ModerateMembers, 'Aislar temporalmente a miembros'],
-  [PermissionFlagsBits.ManageChannels, 'Administrar canales'],
+const PERMISSION_NAMES = new Map<bigint, MessageKey>([
+  [PermissionFlagsBits.ManageGuild, 'common.permissions.manageGuild'],
+  [PermissionFlagsBits.ManageRoles, 'common.permissions.manageRoles'],
+  [PermissionFlagsBits.ManageMessages, 'common.permissions.manageMessages'],
+  [PermissionFlagsBits.KickMembers, 'common.permissions.kickMembers'],
+  [PermissionFlagsBits.BanMembers, 'common.permissions.banMembers'],
+  [PermissionFlagsBits.ModerateMembers, 'common.permissions.moderateMembers'],
+  [PermissionFlagsBits.ManageChannels, 'common.permissions.manageChannels'],
 ]);
 
 /**
@@ -21,7 +23,7 @@ export function requireGuild(
   interaction: Pick<BaseInteraction, 'guildId' | 'guild'>,
 ): Guild {
   if (!interaction.guildId || !interaction.guild) {
-    throw new UserError('🏠 Este comando solo funciona dentro de un servidor.');
+    throw new UserError(t({ id: 'common.guildOnly' }));
   }
 
   return interaction.guild;
@@ -42,6 +44,10 @@ export function requirePermission(
     return;
   }
 
-  const name = PERMISSION_NAMES.get(permission) ?? 'necesario';
-  throw new UserError(`🔒 Necesitas el permiso «${name}» para hacer esto.`);
+  const name = t({
+    id: PERMISSION_NAMES.get(permission) ?? 'common.permissions.unknown',
+  });
+  throw new UserError(
+    t({ id: 'common.missingPermission', params: { permission: name } }),
+  );
 }

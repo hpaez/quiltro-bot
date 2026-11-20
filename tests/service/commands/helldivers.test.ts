@@ -12,6 +12,7 @@ import {
 } from '../../../service/commands/embeds/helldivers';
 import { fakeOptionsInteraction } from '../../support/discord';
 import { StationActionState } from '../../../service/integrations/types/helldivers.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/business-logic/helldivers');
 
@@ -23,6 +24,8 @@ const order = {
   expires: '<t:1:R>',
   isComplete: false,
 };
+
+useLanguage(Language.SpanishLatam);
 
 describe('/helldivers command', () => {
   it('[ERROR] lets the error go through', async () => {

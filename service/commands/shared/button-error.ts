@@ -3,9 +3,7 @@ import { MessageFlags } from 'discord.js';
 import { UserError } from '../../helper/errors';
 import { logger } from '../../helper/logger';
 import { buildErrorReply } from './error-reply';
-
-const BUTTON_ERROR_MESSAGE =
-  '💥 Algo se rompió con ese botón. Ya quedó anotado, prueba otra vez.';
+import { t } from '../../i18n/i18n';
 
 /**
  * Tells only who pressed a button that it failed, with a gif about the error or the command.
@@ -27,7 +25,7 @@ export async function replyToButtonError(
     const reply = await buildErrorReply(
       error,
       label.replace(/^\//, ''),
-      BUTTON_ERROR_MESSAGE,
+      t({ id: 'common.buttonError' }),
     );
     await interaction.reply({ ...reply, flags: MessageFlags.Ephemeral });
   } catch (replyError) {

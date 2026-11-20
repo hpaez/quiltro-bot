@@ -39,6 +39,9 @@ import {
 import type { MusicSubcommand } from './types/music.types';
 import { defineMusicCommand } from './shared/music-command';
 import { clearPanel } from './shared/music-panel';
+import { t } from '../i18n/i18n';
+import type { MessageKey } from '../i18n/types/i18n.types';
+import { Language } from '../i18n/types/i18n.types';
 
 const QUERY_OPTION = 'query';
 const PAGE_OPTION = 'page';
@@ -54,11 +57,18 @@ const CLEAR_DJ_OPTION = 'clear-dj';
 const VOTE_SKIP_OPTION = 'vote-skip';
 const SPONSORBLOCK_OPTION = 'sponsorblock';
 
-const LOOP_TEXT: Record<LoopMode, string> = {
-  off: '➡️ Sin repetición: cada canción suena una vez.',
-  track: '🔂 Repito la canción que está sonando.',
-  queue: '🔁 Repito toda la cola.',
+const LOOP_TEXT: Record<LoopMode, MessageKey> = {
+  off: 'music.loop.off',
+  track: 'music.loop.track',
+  queue: 'music.loop.queue',
 };
+
+/**
+ * @param value - A yes or no setting.
+ * @returns `yes` or `no`, in lowercase, in the current language.
+ */
+const yesNo = (value: boolean): string =>
+  t({ id: value ? 'common.yes' : 'common.no' }).toLowerCase();
 
 const play: MusicSubcommand = {
   name: 'play',
@@ -80,9 +90,7 @@ const play: MusicSubcommand = {
       channel?.isVoiceBased() &&
       (!channel.joinable || ('speakable' in channel && !channel.speakable))
     ) {
-      throw new UserError(
-        '🚫 No tengo permisos para entrar y hablar en ese canal de voz.',
-      );
+      throw new UserError(t({ id: 'music.noVoicePermissions' }));
     }
 
     const result = await playMusic(
@@ -98,7 +106,7 @@ const pause: MusicSubcommand = {
   description: 'Pause the music',
   run: async context => {
     await pauseMusic(context);
-    return '⏸️ Música en pausa. Con `/music resume` seguimos.';
+    return t({ id: 'music.paused' });
   },
 };
 
@@ -107,7 +115,7 @@ const resume: MusicSubcommand = {
   description: 'Resume the music after a pause',
   run: async context => {
     await resumeMusic(context);
-    return '▶️ Seguimos con la música.';
+    return t({ id: 'music.resumed' });
   },
 };
 
@@ -119,15 +127,21 @@ const skip: MusicSubcommand = {
     const title = shorten(skipped.title, TITLE_LENGTH);
 
     if (vote) {
-      return `🗳️ Voto para saltar **${title}**: ${vote.votes}/${vote.needed}.`;
+      return t({
+        id: 'music.skipVote',
+        params: { title, votes: vote.votes, needed: vote.needed },
+      });
     }
 
     if (!next) {
       await clearPanel(context.guildId);
-      return `⏭️ Salté **${title}**. Era la última canción de la cola.`;
+      return t({ id: 'music.skippedLast', params: { title } });
     }
 
-    return `⏭️ Salté **${title}**. Ahora suena **${shorten(next.title, TITLE_LENGTH)}**.`;
+    return t({
+      id: 'music.skipped',
+      params: { title, next: shorten(next.title, TITLE_LENGTH) },
+    });
   },
 };
 
@@ -137,7 +151,7 @@ const stop: MusicSubcommand = {
   run: async context => {
     await stopMusic(context);
     await clearPanel(context.guildId);
-    return '⏹️ Paré la música y vacié la cola.';
+    return t({ id: 'music.stopped' });
   },
 };
 
@@ -186,7 +200,7 @@ const volume: MusicSubcommand = {
   run: async (context, interaction) => {
     const level = interaction.options.getInteger(LEVEL_OPTION, true);
     await setMusicVolume(context, level);
-    return `🔊 Volumen al **${level}%**.`;
+    return t({ id: 'music.volume', params: { level } });
   },
 };
 
@@ -208,7 +222,7 @@ const loop: MusicSubcommand = {
   run: async (context, interaction) => {
     const mode = interaction.options.getString(MODE_OPTION, true) as LoopMode;
     await setLoopMode(context, mode);
-    return LOOP_TEXT[mode];
+    return t({ id: LOOP_TEXT[mode] });
   },
 };
 
@@ -216,7 +230,10 @@ const shuffle: MusicSubcommand = {
   name: 'shuffle',
   description: 'Shuffle the songs waiting in the queue',
   run: async context =>
-    `🔀 Mezclé **${await shuffleQueue(context)}** canciones de la cola.`,
+    t({
+      id: 'music.shuffled',
+      params: { count: await shuffleQueue(context) },
+    }),
 };
 
 const remove: MusicSubcommand = {
@@ -235,7 +252,10 @@ const remove: MusicSubcommand = {
       context,
       interaction.options.getInteger(POSITION_OPTION, true),
     );
-    return `🗑️ Quité **${shorten(removed.title, TITLE_LENGTH)}** de la cola.`;
+    return t({
+      id: 'music.removed',
+      params: { title: shorten(removed.title, TITLE_LENGTH) },
+    });
   },
 };
 
@@ -244,7 +264,7 @@ const leave: MusicSubcommand = {
   description: 'Leave the voice channel and forget the queue',
   run: async context => {
     await leaveVoice(context);
-    return '👋 Me salí del canal de voz.';
+    return t({ id: 'music.left' });
   },
 };
 
@@ -262,13 +282,17 @@ const seek: MusicSubcommand = {
     const text = interaction.options.getString(TIME_OPTION, true);
     const position = parseClock(text);
     if (position === undefined) {
-      throw new UserError(
-        '⏩ No entendí ese momento. Prueba con `1:30`, `90` (segundos) o `1m30s`.',
-      );
+      throw new UserError(t({ id: 'music.invalidSeek' }));
     }
 
     const result = await seekMusic(context, position);
-    return `⏩ Fui al minuto **${formatDuration(result.positionMs)}** de **${shorten(result.track.title, TITLE_LENGTH)}**.`;
+    return t({
+      id: 'music.seeked',
+      params: {
+        position: formatDuration(result.positionMs),
+        title: shorten(result.track.title, TITLE_LENGTH),
+      },
+    });
   },
 };
 
@@ -277,7 +301,10 @@ const previous: MusicSubcommand = {
   description: 'Go back to the song that played before',
   run: async context => {
     const track = await previousMusic(context);
-    return `⏮️ Volví a **${shorten(track.title, TITLE_LENGTH)}**.`;
+    return t({
+      id: 'music.wentBack',
+      params: { title: shorten(track.title, TITLE_LENGTH) },
+    });
   },
 };
 
@@ -311,13 +338,13 @@ const lyrics: MusicSubcommand = {
   }),
 };
 
-const FILTER_NAMES: Record<MusicFilter, string> = {
-  'off': 'Sin filtro',
-  'bassboost': 'Graves potenciados',
-  'nightcore': 'Nightcore',
-  'vaporwave': 'Vaporwave',
-  '8d': 'Audio 8D',
-  'karaoke': 'Karaoke',
+const FILTER_NAMES: Record<MusicFilter, MessageKey> = {
+  'off': 'music.filters.off',
+  'bassboost': 'music.filters.bassboost',
+  'nightcore': 'music.filters.nightcore',
+  'vaporwave': 'music.filters.vaporwave',
+  '8d': 'music.filters.8d',
+  'karaoke': 'music.filters.karaoke',
 };
 
 const filter: MusicSubcommand = {
@@ -331,7 +358,7 @@ const filter: MusicSubcommand = {
         .setRequired(true)
         .addChoices(
           ...Object.values(MusicFilter).map(value => ({
-            name: FILTER_NAMES[value],
+            name: t({ id: FILTER_NAMES[value], language: Language.English }),
             value,
           })),
         ),
@@ -343,8 +370,11 @@ const filter: MusicSubcommand = {
     ) as MusicFilter;
     await setMusicFilter(context, name);
     return name === MusicFilter.Off
-      ? '🎚️ Quité el filtro.'
-      : `🎚️ Filtro activado: **${FILTER_NAMES[name]}**.`;
+      ? t({ id: 'music.filterRemoved' })
+      : t({
+          id: 'music.filterOn',
+          params: { filter: t({ id: FILTER_NAMES[name] }) },
+        });
   },
 };
 
@@ -379,7 +409,10 @@ const setup: MusicSubcommand = {
   run: async (context, interaction) => {
     if (!context.canManage) {
       throw new UserError(
-        '🔒 Necesitas el permiso «Administrar servidor» para cambiar esto.',
+        t({
+          id: 'common.missingPermission',
+          params: { permission: t({ id: 'common.permissions.manageGuild' }) },
+        }),
       );
     }
 
@@ -397,10 +430,23 @@ const setup: MusicSubcommand = {
     });
 
     return [
-      '⚙️ **Ajustes de música**',
-      `• Rol DJ: ${settings.djRoleId ? `<@&${settings.djRoleId}>` : 'nadie (todos controlan)'}`,
-      `• Saltar con votos: ${settings.voteSkip ? 'sí' : 'no'}`,
-      `• SponsorBlock: ${settings.sponsorBlock ? 'sí' : 'no'}`,
+      t({ id: 'music.settings.title' }),
+      t({
+        id: 'music.settings.djRole',
+        params: {
+          role: settings.djRoleId
+            ? `<@&${settings.djRoleId}>`
+            : t({ id: 'music.settings.nobody' }),
+        },
+      }),
+      t({
+        id: 'music.settings.voteSkip',
+        params: { value: yesNo(settings.voteSkip) },
+      }),
+      t({
+        id: 'music.settings.sponsorBlock',
+        params: { value: yesNo(settings.sponsorBlock) },
+      }),
     ].join('\n');
   },
 };

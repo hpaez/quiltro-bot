@@ -34,7 +34,7 @@ export function getSteamDeals(
     `steam-deals:${options.maxPrice}:${options.limit}`,
     TTL_MS,
     'CheapShark deals',
-    '🛠️ No pude consultar las ofertas de Steam. Prueba de nuevo en unos minutos.',
+    'errors.cheapShark.unavailable',
     async () => {
       const { data } = await http.get<unknown>(DEALS_URL, {
         params: {

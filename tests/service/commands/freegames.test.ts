@@ -11,6 +11,7 @@ import type { Feed } from '../../../service/database/types/feeds-store.types';
 import { NotFoundError, UserError } from '../../../service/helper/errors';
 import { fakeSlash, firstReply } from '../../support/discord';
 import { FeedKind } from '../../../service/database/types/feeds-store.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/business-logic/notifications');
 vi.mock('../../../service/business-logic/offers');
@@ -42,6 +43,8 @@ const replyEmbed = (editReply: ReturnType<typeof vi.fn>) =>
   (
     firstReply(editReply) as { embeds: { toJSON(): Record<string, unknown> }[] }
   ).embeds[0]?.toJSON();
+
+useLanguage(Language.SpanishLatam);
 
 describe('/freegames', () => {
   it('[ERROR] is only for who manages the server when it subscribes', async () => {

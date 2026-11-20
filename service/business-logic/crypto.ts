@@ -6,8 +6,7 @@ import type { Ticker } from '../integrations/types/yahoo.types';
 import type { MarketEmbedData, MarketEmbedField } from './types/market.types';
 import { trendOf } from './market';
 import { discordTimestamp } from '../helper/date';
-
-const SOURCE = 'Datos de CoinMarketCap';
+import { t } from '../i18n/i18n';
 
 const USD_CLP: Ticker = {
   symbol: 'USDCLP=X',
@@ -51,14 +50,24 @@ export async function getCrypto(query: string): Promise<MarketEmbedData> {
     lines.push(`≈ ${formatMoney(coin.price * dollar, 'CLP')}`);
   }
   if (coin.change24h !== undefined) {
-    lines.push(`${trend.icon} ${formatPercent(coin.change24h)} en 24 horas`);
+    lines.push(
+      t({
+        id: 'crypto.change24h',
+        params: { icon: trend.icon, change: formatPercent(coin.change24h) },
+      }),
+    );
   }
-  lines.push(`🕒 Actualizado ${discordTimestamp(coin.updatedAt)}`);
+  lines.push(
+    t({
+      id: 'crypto.updated',
+      params: { time: discordTimestamp(coin.updatedAt) },
+    }),
+  );
 
   const changes: [string, number | undefined][] = [
-    ['Cambio 1 h', coin.change1h],
-    ['Cambio 7 días', coin.change7d],
-    ['Cambio 30 días', coin.change30d],
+    [t({ id: 'crypto.change1h' }), coin.change1h],
+    [t({ id: 'crypto.change7d' }), coin.change7d],
+    [t({ id: 'crypto.change30d' }), coin.change30d],
   ];
   const candidates: [string, string | undefined][] = [
     ...changes.map(([name, value]): [string, string | undefined] => [
@@ -66,11 +75,11 @@ export async function getCrypto(query: string): Promise<MarketEmbedData> {
       value === undefined ? undefined : formatPercent(value),
     ]),
     [
-      'Capitalización',
+      t({ id: 'crypto.marketCap' }),
       coin.marketCap ? `US$${formatCompact(coin.marketCap)}` : undefined,
     ],
     [
-      'Volumen 24 h',
+      t({ id: 'crypto.volume24h' }),
       coin.volume24h ? `US$${formatCompact(coin.volume24h)}` : undefined,
     ],
   ];
@@ -81,9 +90,9 @@ export async function getCrypto(query: string): Promise<MarketEmbedData> {
   return {
     title: `${coin.name} (${coin.symbol})`,
     url: coinUrl(coin),
-    description: `-# Criptomoneda · puesto #${coin.rank} por capitalización\n${lines.join('\n')}`,
+    description: `-# ${t({ id: 'crypto.rank', params: { rank: coin.rank } })}\n${lines.join('\n')}`,
     color: trend.color,
     fields,
-    source: SOURCE,
+    source: t({ id: 'common.dataFrom', params: { source: 'CoinMarketCap' } }),
   };
 }

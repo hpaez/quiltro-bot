@@ -143,7 +143,7 @@ export function getYoutubePlaylist(id: string): Promise<YoutubePlaylist> {
     `youtube:playlist:${id}`,
     PLAYLIST_TTL_MS,
     'YouTube playlist',
-    '🛠️ No pude leer esa playlist de YouTube. Revisa que no sea privada o prueba de nuevo en unos minutos.',
+    'errors.youtube.playlistUnavailable',
     async () => {
       const { data } = await http.get<unknown>(PLAYLIST_URL, {
         params: { list: id },
@@ -167,7 +167,7 @@ export function getYoutubeVideoInfo(id: string): Promise<YoutubeVideoInfo> {
     `youtube:video:${id}`,
     VIDEO_TTL_MS,
     'YouTube oEmbed',
-    '🛠️ No pude cargar ese video de YouTube. Revisa que sea público o prueba con su nombre.',
+    'errors.youtube.videoUnavailable',
     async () => {
       const { data } = await http.get<unknown>(OEMBED_URL, {
         params: {

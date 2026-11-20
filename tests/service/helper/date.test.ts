@@ -6,6 +6,9 @@ import {
   discordTimestamp,
   formatDate,
 } from '../../../service/helper/date';
+import { inLanguage, Language, useLanguage } from '../../support/i18n';
+
+useLanguage(Language.SpanishLatam);
 
 describe('discordTimestamp', () => {
   const noon = '2026-11-07T12:00:00.000Z';
@@ -21,10 +24,23 @@ describe('discordTimestamp', () => {
 });
 
 describe('formatDate', () => {
+  it('[ERROR] gives back the text as it came when it is not a date', () => {
+    expect(formatDate('soon')).toBe('soon');
+  });
+
   it('[SUCCESS] writes the day the Chilean way, without moving it by the time zone', () => {
-    expect(formatDate('2026-11-06T03:00:00.000Z')).toBe('06/11/2026');
-    expect(formatDate('2026-11-06')).toBe('06/11/2026');
-    expect(formatDate('2026-11-06T23:59:59-03:00')).toBe('06/11/2026');
+    expect(formatDate('2026-11-06T03:00:00.000Z')).toBe('06-11-2026');
+    expect(formatDate('2026-11-06')).toBe('06-11-2026');
+    expect(formatDate('2026-11-06T23:59:59-03:00')).toBe('06-11-2026');
+  });
+
+  it('[SUCCESS] writes the day in the format of each language', () => {
+    expect(inLanguage(Language.English, () => formatDate('2026-11-06'))).toBe(
+      '11/06/2026',
+    );
+    expect(
+      inLanguage(Language.SpanishSpain, () => formatDate('2026-11-06')),
+    ).toBe('06/11/2026');
   });
 });
 

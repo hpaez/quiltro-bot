@@ -3,6 +3,7 @@ import { getStock } from '../../../service/business-logic/stock';
 import { NotFoundError } from '../../../service/helper/errors';
 import type { Quote } from '../../../service/integrations/types/yahoo.types';
 import { findTicker, getQuote } from '../../../service/integrations/yahoo';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/yahoo', () => ({
   findTicker: vi.fn(),
@@ -42,6 +43,8 @@ const stockOf = async (overrides?: Partial<Quote>) => {
   vi.mocked(getQuote).mockResolvedValue(quote(overrides));
   return getStock('copec');
 };
+
+useLanguage(Language.SpanishLatam);
 
 describe('getStock', () => {
   it('[ERROR] leaves out what Yahoo did not send', async () => {

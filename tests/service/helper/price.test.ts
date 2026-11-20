@@ -4,6 +4,9 @@ import {
   formatPrice,
   formatPriceLabel,
 } from '../../../service/helper/price';
+import { inLanguage, Language, useLanguage } from '../../support/i18n';
+
+useLanguage(Language.SpanishLatam);
 
 describe('formatPrice', () => {
   it('[ERROR] marks a value that is not a number', () => {
@@ -24,7 +27,16 @@ describe('formatPrice', () => {
   });
 
   it('[SUCCESS] keeps the sign of a negative amount', () => {
-    expect(formatPrice(-1500)).toBe('-$1.500');
+    expect(formatPrice(-1500)).toBe('$-1.500');
+  });
+
+  it('[SUCCESS] writes the pesos in the format of each language', () => {
+    expect(inLanguage(Language.English, () => formatPrice(12990))).toBe(
+      'CLP\u00a012,990',
+    );
+    expect(inLanguage(Language.SpanishSpain, () => formatPrice(12990))).toBe(
+      '12.990\u00a0CLP',
+    );
   });
 });
 

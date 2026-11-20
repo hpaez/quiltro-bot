@@ -1,7 +1,7 @@
 import { discordTimestamp } from '../helper/date';
 import { UpstreamError } from '../helper/errors';
 import { logger } from '../helper/logger';
-import { formatNumber } from '../helper/price';
+import { formatPrice } from '../helper/price';
 import { getTeletonGoal, getTeletonTotal } from '../integrations/teleton';
 import type { TeletonEmbedData, TeletonGoalData } from './types/teleton.types';
 
@@ -9,7 +9,7 @@ const BAR_LENGTH = 15;
 const PERCENT = 100;
 
 /** Writes an amount of pesos (`$21.493.010.747`). */
-const pesos = (amount: number): string => `$${formatNumber(amount, 0)}`;
+const pesos = (amount: number): string => formatPrice(amount);
 
 /**
  * Draws a progress bar.

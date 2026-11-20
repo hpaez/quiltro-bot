@@ -6,12 +6,15 @@ import {
   UserError,
 } from '../../../service/helper/errors';
 import { getBipBalance } from '../../../service/integrations/bip';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/bip');
 
 beforeEach(() => {
   vi.resetAllMocks();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getBipCard', () => {
   it.each([

@@ -2,6 +2,7 @@ import { formatPriceLabel } from '../helper/price';
 import { joinOrFallback } from '../helper/string';
 import { searchGame } from '../integrations/steam';
 import type { SteamGameEmbedData } from './types/steam.types';
+import { t } from '../i18n/i18n';
 
 const NOT_AVAILABLE = 'N/D';
 const STORE_URL = 'https://store.steampowered.com/app';
@@ -18,7 +19,7 @@ export async function getSteamGame(query: string): Promise<SteamGameEmbedData> {
 
   return {
     title: game.name,
-    description: game.description || 'Sin descripción',
+    description: game.description || t({ id: 'steam.noDescription' }),
     price: formatPriceLabel({
       isFree: game.isFree,
       initial: game.initial / 100,

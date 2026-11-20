@@ -10,6 +10,7 @@ import type {
   BlackDesertProfileDetails,
   SearchMethod,
 } from './types/blackdesert.types';
+import { t } from '../i18n/i18n';
 
 const BASE_URL = 'https://www.sa.playblackdesert.com/es-MX';
 const SPANISH = { 'accept-language': 'es-MX,es;q=0.9' };
@@ -40,7 +41,7 @@ export async function searchPlayer(
 ): Promise<BlackDesertPlayer> {
   const html = await callUpstream(
     'Black Desert request',
-    '🛠️ Black Desert Online no me está respondiendo. Prueba de nuevo en unos minutos.',
+    'errors.blackDesert.unavailable',
     async () => {
       const { data } = await http.get<string>(`${BASE_URL}/Adventure`, {
         params: { searchType: method, searchKeyword: playerName },
@@ -80,7 +81,10 @@ export async function searchPlayer(
     !profilePath
   ) {
     throw new NotFoundError(
-      `🔍 No encontré a **${playerName}** en Black Desert Online SA. Revisa el nombre y que el tipo de búsqueda (familia o personaje) sea el correcto.`,
+      t({
+        id: 'errors.blackDesert.playerNotFound',
+        params: { name: playerName },
+      }),
       'searching confused',
     );
   }
@@ -217,7 +221,7 @@ export async function searchGuild(
 ): Promise<BlackDesertGuild> {
   const html = await callUpstream(
     'Black Desert guild search',
-    '🛠️ Black Desert Online no me está respondiendo. Prueba de nuevo en unos minutos.',
+    'errors.blackDesert.unavailable',
     async () => {
       const { data } = await http.get<string>(`${BASE_URL}/Adventure/Guild`, {
         params: { searchText: guildName, region: GUILD_REGION, Page: 1 },
@@ -235,7 +239,10 @@ export async function searchGuild(
 
   if (!name) {
     throw new NotFoundError(
-      `🔍 No encontré el gremio **${guildName}** en Black Desert SA. Escribe el nombre **exacto**, con mayúsculas y símbolos tal como aparece en el juego.`,
+      t({
+        id: 'errors.blackDesert.guildNotFound',
+        params: { name: guildName },
+      }),
       'searching confused',
     );
   }

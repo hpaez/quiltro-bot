@@ -9,6 +9,7 @@ import {
   getBattlefieldServers,
 } from '../../../service/business-logic/battlefield';
 import * as command from '../../../service/commands/battlefield';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/business-logic/battlefield');
 vi.mock('../../../service/helper/application-emoji', () => ({
@@ -95,6 +96,8 @@ const description = (editReply: ReturnType<typeof vi.fn>): unknown =>
  */
 const components = (editReply: ReturnType<typeof vi.fn>): unknown =>
   (editReply.mock.calls[0]?.[0] as { components: unknown[] }).components;
+
+useLanguage(Language.SpanishLatam);
 
 describe('/battlefield command', () => {
   it('[ERROR] lets the error go through', async () => {

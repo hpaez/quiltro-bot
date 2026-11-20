@@ -12,6 +12,7 @@ import {
 } from '../../../service/commands/embeds/rates';
 import { UserError } from '../../../service/helper/errors';
 import { fakeOptionsInteraction } from '../../support/discord';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/business-logic/rates', async importOriginal => ({
   ...(await importOriginal<typeof Rates>()),
@@ -32,6 +33,8 @@ beforeEach(() => {
   });
   vi.mocked(convertCurrency).mockResolvedValue(conversion);
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('/rates command', () => {
   it.each([

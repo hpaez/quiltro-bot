@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getPingReply } from '../../../service/business-logic/ping';
 import { getGif } from '../../../service/integrations/giphy';
+import {
+  getCatalog,
+  inLanguage,
+  Language,
+  useLanguage,
+} from '../../support/i18n';
 
 vi.mock('../../../service/integrations/giphy');
 
@@ -16,6 +22,8 @@ const rolls = (...values: number[]): void => {
   }
 };
 
+useLanguage(Language.SpanishLatam);
+
 describe('getPingReply', () => {
   it('[ERROR] answers without a gif when Giphy fails', async () => {
     rolls(0, 0);
@@ -25,6 +33,16 @@ describe('getPingReply', () => {
 
     expect(reply.gif).toBeUndefined();
     expect(reply.text).toContain('(42 ms)');
+  });
+
+  it('[SUCCESS] tells the jokes of the language of the server', async () => {
+    rolls(0, 0.9);
+
+    const reply = await inLanguage(Language.English, () => getPingReply(7));
+
+    expect(reply.text).toBe(
+      `${getCatalog(Language.English).ping.replies[0]?.text} (7 ms)`,
+    );
   });
 
   it('[SUCCESS] adds the latency to the joke', async () => {

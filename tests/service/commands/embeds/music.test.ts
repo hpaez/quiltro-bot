@@ -18,6 +18,7 @@ import {
   LoopMode,
   PlayKind,
 } from '../../../../service/business-logic/types/music.types';
+import { Language, useLanguage } from '../../../support/i18n';
 
 const played = (overrides: Partial<PlayResult> = {}): PlayResult => ({
   kind: PlayKind.Track,
@@ -58,6 +59,8 @@ const fieldsOf = (embed: {
   Object.fromEntries(
     (embed.toJSON().fields ?? []).map(({ name, value }) => [name, value]),
   );
+
+useLanguage(Language.SpanishLatam);
 
 describe('buildAddedEmbed', () => {
   it('[SUCCESS] says a song that starts right away is playing now', () => {

@@ -10,6 +10,7 @@ import {
   isBannedOnBfban,
 } from '../../../service/integrations/gametools';
 import { BattlefieldGame } from '../../../service/integrations/types/gametools.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -119,6 +120,8 @@ const serve = (body: unknown) =>
 beforeEach(() => {
   clearCache();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getBattlefieldStats', () => {
   it('[ERROR] says the player does not exist on a 404', async () => {

@@ -10,6 +10,8 @@ import type { SteamGame } from '../../integrations/types/steam.types';
 import { discordTimestamp } from '../../helper/date';
 import { formatNumber, formatPrice } from '../../helper/price';
 import { joinOrFallback, shorten } from '../../helper/string';
+import { currentApiLanguage, t } from '../../i18n/i18n';
+import type { MessageKey } from '../../i18n/types/i18n.types';
 
 const COLORS = {
   epic: 0x2a2a2a,
@@ -17,8 +19,11 @@ const COLORS = {
 };
 const TITLE_LENGTH = 250;
 const DESCRIPTION_LENGTH = 600;
-const NOT_AVAILABLE = 'N/D';
-const EPIC_STORE_URL = 'https://store.epicgames.com/es-ES/free-games';
+/**
+ * @returns The page of the free games of Epic, in the current language.
+ */
+const epicStoreUrl = (): string =>
+  `https://store.epicgames.com/${currentApiLanguage().regional}/free-games`;
 const STEAM_SPECIALS_URL = 'https://store.steampowered.com/specials';
 const EPIC_ICON_URL =
   'https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Epic_Games_logo.svg/120px-Epic_Games_logo.svg.png';
@@ -26,16 +31,16 @@ const CHEAPSHARK_ICON_URL =
   'https://www.cheapshark.com/img/icons/round_114.png';
 const METACRITIC_GOOD = 75;
 const METACRITIC_MIXED = 50;
-const REVIEW_LABELS: Record<string, [string, string]> = {
-  'Overwhelmingly Positive': ['🏆', 'Extremadamente positivas'],
-  'Very Positive': ['👍', 'Muy positivas'],
-  'Positive': ['👍', 'Positivas'],
-  'Mostly Positive': ['🙂', 'Mayormente positivas'],
-  'Mixed': ['😐', 'Variadas'],
-  'Mostly Negative': ['🙁', 'Mayormente negativas'],
-  'Negative': ['👎', 'Negativas'],
-  'Very Negative': ['👎', 'Muy negativas'],
-  'Overwhelmingly Negative': ['💀', 'Extremadamente negativas'],
+const REVIEW_LABELS: Record<string, [string, MessageKey]> = {
+  'Overwhelmingly Positive': ['🏆', 'feeds.reviews.overwhelminglyPositive'],
+  'Very Positive': ['👍', 'feeds.reviews.veryPositive'],
+  'Positive': ['👍', 'feeds.reviews.positive'],
+  'Mostly Positive': ['🙂', 'feeds.reviews.mostlyPositive'],
+  'Mixed': ['😐', 'feeds.reviews.mixed'],
+  'Mostly Negative': ['🙁', 'feeds.reviews.mostlyNegative'],
+  'Negative': ['👎', 'feeds.reviews.negative'],
+  'Very Negative': ['👎', 'feeds.reviews.veryNegative'],
+  'Overwhelmingly Negative': ['💀', 'feeds.reviews.overwhelminglyNegative'],
 };
 const FIELD_LENGTH = 1024;
 
@@ -46,6 +51,15 @@ const FIELD_LENGTH = 1024;
 const dollars = (amount: number): string => `US$${amount.toFixed(2)}`;
 
 /**
+ * Writes a moment with its date and how long until (or since) it.
+ *
+ * @param moment - ISO date or milliseconds.
+ * @returns For example `<t:..:f> (<t:..:R>)`.
+ */
+const untilText = (moment: number | string): string =>
+  `${discordTimestamp(moment, 'f')} (${discordTimestamp(moment)})`;
+
+/**
  * Writes a free game as a line of a list.
  *
  * @param game - A game that Epic gives away.
@@ -54,7 +68,10 @@ const dollars = (amount: number): string => `US$${amount.toFixed(2)}`;
 function gameLine(game: EpicGame): string {
   const title = game.url ? `[${game.title}](${game.url})` : game.title;
 
-  return `• **${title}** — gratis hasta ${discordTimestamp(game.endsAt, 'f')} (${discordTimestamp(game.endsAt)})`;
+  return t({
+    id: 'feeds.gameLine',
+    params: { title, until: untilText(game.endsAt) },
+  });
 }
 
 /**
@@ -76,33 +93,47 @@ export function buildFreeGamePageEmbed(
     .setAuthor({
       name: 'Epic Games Store',
       iconURL: EPIC_ICON_URL,
-      url: EPIC_STORE_URL,
+      url: epicStoreUrl(),
     })
     .setTitle(shorten(game.title, TITLE_LENGTH))
     .addFields(
       {
-        name: 'Estado',
+        name: t({ id: 'feeds.status' }),
         value: isFreeNow
-          ? `🟢 **Gratis ahora**\nHasta ${discordTimestamp(game.endsAt, 'f')} (${discordTimestamp(game.endsAt)})`
-          : `🕒 **Próximamente**\nDesde ${discordTimestamp(game.startsAt, 'f')} (${discordTimestamp(game.startsAt)})\nHasta ${discordTimestamp(game.endsAt, 'f')}`,
+          ? t({
+              id: 'feeds.freeNowStatus',
+              params: { until: untilText(game.endsAt) },
+            })
+          : t({
+              id: 'feeds.comingSoonStatus',
+              params: {
+                from: untilText(game.startsAt),
+                until: discordTimestamp(game.endsAt, 'f'),
+              },
+            }),
       },
       {
-        name: 'Desarrollador',
-        value: game.developer ?? NOT_AVAILABLE,
+        name: t({ id: 'feeds.developer' }),
+        value: game.developer ?? t({ id: 'common.notAvailable' }),
         inline: true,
       },
       {
-        name: 'Distribuidor',
-        value: game.publisher ?? game.seller ?? NOT_AVAILABLE,
+        name: t({ id: 'feeds.publisher' }),
+        value:
+          game.publisher ?? game.seller ?? t({ id: 'common.notAvailable' }),
         inline: true,
       },
       {
-        name: 'Precio normal',
-        value: game.normalPrice ? `~~${game.normalPrice}~~` : NOT_AVAILABLE,
+        name: t({ id: 'feeds.normalPrice' }),
+        value: game.normalPrice
+          ? `~~${game.normalPrice}~~`
+          : t({ id: 'common.notAvailable' }),
         inline: true,
       },
     )
-    .setFooter({ text: `Juego ${position} de ${total} · Datos de Epic Games` });
+    .setFooter({
+      text: t({ id: 'feeds.gameFooter', params: { position, total } }),
+    });
 
   if (game.description) {
     embed.setDescription(shorten(game.description, DESCRIPTION_LENGTH));
@@ -124,10 +155,17 @@ export function buildFreeGamePageEmbed(
 export function buildFreeGameEmbed(game: EpicGame): EmbedBuilder {
   const embed = new EmbedBuilder()
     .setColor(COLORS.epic)
-    .setTitle(`🎁 Gratis en Epic: ${shorten(game.title, TITLE_LENGTH)}`)
+    .setTitle(
+      t({
+        id: 'feeds.announceTitle',
+        params: { title: shorten(game.title, TITLE_LENGTH) },
+      }),
+    )
     .setDescription(
-      `Gratis hasta ${discordTimestamp(game.endsAt, 'f')} (${discordTimestamp(game.endsAt)})` +
-        (game.normalPrice ? `\nPrecio normal: ~~${game.normalPrice}~~` : ''),
+      t({ id: 'feeds.freeUntil', params: { until: untilText(game.endsAt) } }) +
+        (game.normalPrice
+          ? `\n${t({ id: 'feeds.normalPriceLine', params: { price: game.normalPrice } })}`
+          : ''),
     );
   if (game.url) {
     embed.setURL(game.url);
@@ -162,23 +200,29 @@ function discountText(deal: SteamDeal, details: SteamGame | undefined): string {
 }
 
 /**
- * Writes what the Steam reviews say, in Spanish.
+ * Writes what the Steam reviews say, in the current language.
  *
  * @param deal - The deal.
  * @returns The category of the reviews with its share and count, or `N/D`.
  */
 function reviewsText(deal: SteamDeal): string {
   if (!deal.ratingText) {
-    return NOT_AVAILABLE;
+    return t({ id: 'common.notAvailable' });
   }
 
-  const [emoji, label] = REVIEW_LABELS[deal.ratingText] ?? [
-    '💬',
-    deal.ratingText,
-  ];
+  const known = REVIEW_LABELS[deal.ratingText];
+  const [emoji, label] = known
+    ? [known[0], t({ id: known[1] })]
+    : ['💬', deal.ratingText];
   const detail =
     deal.ratingPercent !== undefined && deal.ratingCount !== undefined
-      ? `\n${deal.ratingPercent}% de ${formatNumber(deal.ratingCount, 0)} reseñas`
+      ? `\n${t({
+          id: 'feeds.reviewsShare',
+          params: {
+            percent: deal.ratingPercent,
+            count: formatNumber(deal.ratingCount, 0),
+          },
+        })}`
       : '';
 
   return `${emoji} **${label}**${detail}`;
@@ -190,7 +234,7 @@ function reviewsText(deal: SteamDeal): string {
  */
 function metacriticText(score: number | undefined): string {
   if (score === undefined) {
-    return NOT_AVAILABLE;
+    return t({ id: 'common.notAvailable' });
   }
   if (score >= METACRITIC_GOOD) {
     return `🟩 **${score}**/100`;
@@ -217,14 +261,14 @@ export function buildDealPageEmbed({
   details,
 }: DealPage): EmbedBuilder {
   const embed = new EmbedBuilder().setColor(COLORS.steam).setAuthor({
-    name: `Ofertas de Steam hasta ${dollars(maxPrice)}`,
+    name: t({ id: 'feeds.dealsAuthor', params: { price: dollars(maxPrice) } }),
     iconURL: CHEAPSHARK_ICON_URL,
     url: STEAM_SPECIALS_URL,
   });
   if (!deal) {
     return embed
-      .setTitle('🏷️ Ofertas de Steam')
-      .setDescription('No encontré ofertas con ese precio.');
+      .setTitle(t({ id: 'feeds.dealsTitle' }))
+      .setDescription(t({ id: 'feeds.noDeals' }));
   }
 
   embed
@@ -236,23 +280,39 @@ export function buildDealPageEmbed({
         : null,
     )
     .addFields(
-      { name: 'Descuento', value: discountText(deal, details) },
       {
-        name: 'Desarrollador',
-        value: joinOrFallback(details?.developers, NOT_AVAILABLE),
+        name: t({ id: 'feeds.discount' }),
+        value: discountText(deal, details),
+      },
+      {
+        name: t({ id: 'feeds.developer' }),
+        value: joinOrFallback(
+          details?.developers,
+          t({ id: 'common.notAvailable' }),
+        ),
         inline: true,
       },
       {
-        name: 'Distribuidor',
-        value: joinOrFallback(details?.publishers, NOT_AVAILABLE),
+        name: t({ id: 'feeds.publisher' }),
+        value: joinOrFallback(
+          details?.publishers,
+          t({ id: 'common.notAvailable' }),
+        ),
         inline: true,
       },
       {
-        name: 'Géneros',
-        value: joinOrFallback(details?.genres, NOT_AVAILABLE),
+        name: t({ id: 'feeds.genres' }),
+        value: joinOrFallback(
+          details?.genres,
+          t({ id: 'common.notAvailable' }),
+        ),
         inline: true,
       },
-      { name: 'Reseñas de Steam', value: reviewsText(deal), inline: true },
+      {
+        name: t({ id: 'feeds.steamReviews' }),
+        value: reviewsText(deal),
+        inline: true,
+      },
       {
         name: 'Metacritic',
         value: metacriticText(deal.metacriticScore),
@@ -260,7 +320,10 @@ export function buildDealPageEmbed({
       },
     )
     .setFooter({
-      text: `Oferta ${index + 1} de ${total} · Datos de Steam y CheapShark`,
+      text: t({
+        id: 'feeds.dealFooter',
+        params: { position: index + 1, total },
+      }),
     });
 
   const image = details?.headerImage ?? deal.thumbnailUrl;
@@ -290,16 +353,21 @@ export function buildFreeGamesSubscribedEmbed(
     .setAuthor({
       name: EPIC_AUTHOR,
       iconURL: EPIC_ICON_URL,
-      url: EPIC_STORE_URL,
+      url: epicStoreUrl(),
     })
-    .setTitle('🔔 Aviso activado')
+    .setTitle(t({ id: 'feeds.subscribedTitle' }))
     .setDescription(
-      `Anunciaré en <#${feed.channelId}> cada juego gratis nuevo de Epic.`,
+      t({
+        id: 'feeds.subscribedDescription',
+        params: { channel: `<#${feed.channelId}>` },
+      }),
     )
-    .setFooter({ text: `Aviso #${feed.id}` });
+    .setFooter({
+      text: t({ id: 'feeds.feedFooter', params: { id: feed.id } }),
+    });
   if (currentGames.length > 0) {
     embed.addFields({
-      name: 'Gratis ahora',
+      name: t({ id: 'feeds.freeNow' }),
       value: currentGames.map(gameLine).join('\n').slice(0, FIELD_LENGTH),
     });
   }
@@ -323,9 +391,11 @@ export function buildFreeGamesUnsubscribedEmbed(feed: Feed): EmbedBuilder {
     .setAuthor({
       name: EPIC_AUTHOR,
       iconURL: EPIC_ICON_URL,
-      url: EPIC_STORE_URL,
+      url: epicStoreUrl(),
     })
-    .setTitle('🔕 Aviso desactivado')
-    .setDescription('Ya no anuncio los juegos gratis de Epic.')
-    .setFooter({ text: `Aviso #${feed.id}` });
+    .setTitle(t({ id: 'feeds.unsubscribedTitle' }))
+    .setDescription(t({ id: 'feeds.unsubscribedDescription' }))
+    .setFooter({
+      text: t({ id: 'feeds.feedFooter', params: { id: feed.id } }),
+    });
 }

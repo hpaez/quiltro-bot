@@ -12,6 +12,7 @@ import type {
   ValorantRecord,
 } from './types/henrikdev.types';
 import type { HenrikErrorBody, HenrikMissing } from './types/henrikdev.types';
+import { t } from '../i18n/i18n';
 
 const BASE_URL = 'https://api.henrikdev.xyz/valorant';
 const PLATFORM = 'pc';
@@ -51,26 +52,21 @@ async function getPayload<T>(
   apiKey: string,
   onMissing?: (code: number | undefined) => void,
 ): Promise<T | undefined> {
-  return callUpstream(
-    label,
-    '🛠️ Valorant (HenrikDev) no me está respondiendo. Prueba de nuevo en unos minutos.',
-    async () => {
-      try {
-        const { data } = await http.get<HenrikResponse<T>>(
-          `${BASE_URL}${path}`,
-          { headers: { authorization: apiKey } },
-        );
-        return data.data;
-      } catch (error) {
-        if (error instanceof HttpError && error.status === 404) {
-          logger.warn(`${label}: HenrikDev answered 404 ${error.body}`);
-          onMissing?.(readErrorCode(error.body));
-          return undefined;
-        }
-        throw error;
+  return callUpstream(label, 'errors.henrikDev.unavailable', async () => {
+    try {
+      const { data } = await http.get<HenrikResponse<T>>(`${BASE_URL}${path}`, {
+        headers: { authorization: apiKey },
+      });
+      return data.data;
+    } catch (error) {
+      if (error instanceof HttpError && error.status === 404) {
+        logger.warn(`${label}: HenrikDev answered 404 ${error.body}`);
+        onMissing?.(readErrorCode(error.body));
+        return undefined;
       }
-    },
-  );
+      throw error;
+    }
+  });
 }
 
 /**
@@ -87,7 +83,7 @@ export async function getPlayer({
 }: RiotId): Promise<ValorantPlayer> {
   const apiKey = config.HENRIKDEV_API_KEY;
   if (!apiKey) {
-    throw new UserError('⚙️ El comando de Valorant no está configurado.');
+    throw new UserError(t({ id: 'errors.henrikDev.notConfigured' }));
   }
 
   const ref = `${encodeURIComponent(name)}/${encodeURIComponent(tag)}`;
@@ -105,13 +101,13 @@ export async function getPlayer({
   if (!account) {
     if (missing.code !== undefined && NO_RECENT_DATA_CODES.has(missing.code)) {
       throw new NotFoundError(
-        `🕵️ La cuenta **${name}#${tag}** existe, pero HenrikDev no tiene partidas recientes suyas para sacar nivel y rank. Juega una partida (un deathmatch sirve) y prueba de nuevo en unos minutos.`,
+        t({ id: 'errors.henrikDev.noRecentMatches', params: { name, tag } }),
         'waiting patiently',
       );
     }
 
     throw new NotFoundError(
-      `🔍 No encontré a **${name}#${tag}**. Revisa que el nombre y el tag estén exactos, tal como salen en el juego.`,
+      t({ id: 'errors.henrikDev.notFound', params: { name, tag } }),
       'where did he go',
     );
   }

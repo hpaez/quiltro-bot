@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { HttpError, http } from '../../../service/helper/http';
 import { lookupBin, parseBin } from '../../../service/integrations/binlist';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -16,6 +17,8 @@ function serve(body: unknown) {
         : Promise.resolve({ data: body, status: 200, headers: new Headers() }),
     );
 }
+
+useLanguage(Language.SpanishLatam);
 
 describe('lookupBin', () => {
   it('[ERROR] says the limit of free requests was reached', async () => {

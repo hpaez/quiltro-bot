@@ -3,9 +3,9 @@ import type {
   ConversionEmbedData,
   RatesEmbedData,
 } from '../../business-logic/types/rates.types';
+import { t } from '../../i18n/i18n';
 
 const COLOR = 0xd52b1e;
-const SOURCE = 'Datos de Banco Central de Chile y SII';
 
 /**
  * Builds the embed with the Chilean indicators.
@@ -16,16 +16,19 @@ const SOURCE = 'Datos de Banco Central de Chile y SII';
 export function buildRatesEmbed(data: RatesEmbedData): EmbedBuilder {
   return new EmbedBuilder()
     .setColor(COLOR)
-    .setAuthor({ name: 'Indicadores económicos de Chile' })
-    .setTitle('🇨🇱 Indicadores de hoy')
+    .setAuthor({ name: t({ id: 'rates.author' }) })
+    .setTitle(t({ id: 'rates.title' }))
     .addFields(
       data.rates.map(rate => ({
         name: rate.name,
-        value: `**${rate.value}**\nal ${rate.date}`,
+        value: t({
+          id: 'rates.value',
+          params: { value: rate.value, date: rate.date },
+        }),
         inline: true,
       })),
     )
-    .setFooter({ text: SOURCE });
+    .setFooter({ text: t({ id: 'rates.source' }) });
 }
 
 /**
@@ -37,12 +40,12 @@ export function buildRatesEmbed(data: RatesEmbedData): EmbedBuilder {
 export function buildConversionEmbed(data: ConversionEmbedData): EmbedBuilder {
   return new EmbedBuilder()
     .setColor(COLOR)
-    .setAuthor({ name: 'Conversor de monedas' })
+    .setAuthor({ name: t({ id: 'rates.converter' }) })
     .setDescription(
       [
         `### ${data.from} = ${data.to}`,
-        `-# ${data.rate}${data.date ? ` · valores al ${data.date}` : ''}`,
+        `-# ${data.rate}${data.date ? ` · ${t({ id: 'rates.valuesAt', params: { date: data.date } })}` : ''}`,
       ].join('\n'),
     )
-    .setFooter({ text: SOURCE });
+    .setFooter({ text: t({ id: 'rates.source' }) });
 }

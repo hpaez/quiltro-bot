@@ -8,15 +8,14 @@ import type {
   FaceitPlayer,
   FaceitStats,
 } from './types/faceit.types';
+import type { MessageKey } from '../i18n/types/i18n.types';
+import { currentApiLanguage, t } from '../i18n/i18n';
 
 const API_URL = 'https://open.faceit.com/data/v4';
 const GAME = 'cs2';
-const LANGUAGE = 'es';
 const CACHE_TTL_MS = 5 * 60_000;
-const NOT_CONFIGURED =
-  '⚙️ La parte de FACEIT de `/cs2` no está configurada. Prueba con Premier.';
-const UNAVAILABLE =
-  '🛠️ FACEIT no está respondiendo. Prueba de nuevo en unos minutos.';
+const NOT_CONFIGURED: MessageKey = 'errors.faceit.notConfigured';
+const UNAVAILABLE: MessageKey = 'errors.faceit.unavailable';
 
 /**
  * Reads the FACEIT key of the bot.
@@ -27,7 +26,7 @@ const UNAVAILABLE =
 function requireKey(): string {
   const key = config.FACEIT_API_KEY;
   if (!key) {
-    throw new UserError(NOT_CONFIGURED);
+    throw new UserError(t({ id: NOT_CONFIGURED }));
   }
   return key;
 }
@@ -72,8 +71,11 @@ export function parsePlayer(raw: unknown): FaceitPlayer | undefined {
   }
 
   const url =
-    stringOf(dig(raw, 'faceit_url'))?.replace('{lang}', LANGUAGE) ??
-    `https://www.faceit.com/${LANGUAGE}/players/${encodeURIComponent(nickname)}`;
+    stringOf(dig(raw, 'faceit_url'))?.replace(
+      '{lang}',
+      currentApiLanguage().short,
+    ) ??
+    `https://www.faceit.com/${currentApiLanguage().short}/players/${encodeURIComponent(nickname)}`;
 
   return {
     id,
@@ -162,7 +164,7 @@ function findPlayer(
 ): Promise<FaceitPlayer | undefined> {
   requireKey();
   return cachedUpstream(
-    `faceit:player:${key}`,
+    `faceit:player:${currentApiLanguage().short}:${key}`,
     CACHE_TTL_MS,
     'FACEIT player',
     UNAVAILABLE,

@@ -9,6 +9,8 @@ import type {
 import type { MovieEmbedData, OfferGroup } from './types/justwatch.types';
 import type { MarketEmbedField } from './types/market.types';
 import { TitleKind } from '../integrations/types/justwatch.types';
+import { currentIntlLocale, t } from '../i18n/i18n';
+import type { MessageKey } from '../i18n/types/i18n.types';
 
 const SITE_URL = 'https://www.justwatch.com';
 const MAX_PLOT_LENGTH = 400;
@@ -16,19 +18,17 @@ const MAX_OFFER_FIELD_LENGTH = 700;
 const MAX_DIRECTORS = 3;
 const MINUTES_PER_HOUR = 60;
 const PERCENT = 100;
-const NO_OFFERS = 'No está en ninguna plataforma de Chile por ahora.';
-const KIND_LABELS: Record<JustWatchItem['kind'], string> = {
-  movie: '🎬 Película',
-  series: '📺 Serie',
+const KIND_LABELS: Record<JustWatchItem['kind'], MessageKey> = {
+  movie: 'justWatch.kinds.movie',
+  series: 'justWatch.kinds.series',
 };
 const OFFER_GROUPS: OfferGroup[] = [
-  { name: '📺 Suscripción', types: ['FLATRATE'], priced: false },
-  { name: '🆓 Gratis', types: ['FREE', 'ADS'], priced: false },
-  { name: '🎟️ Arriendo', types: ['RENT'], priced: true },
-  { name: '🛒 Compra', types: ['BUY'], priced: true },
-  { name: '🍿 En cines', types: ['CINEMA'], priced: false },
+  { name: 'justWatch.offers.subscription', types: ['FLATRATE'], priced: false },
+  { name: 'justWatch.offers.free', types: ['FREE', 'ADS'], priced: false },
+  { name: 'justWatch.offers.rent', types: ['RENT'], priced: true },
+  { name: 'justWatch.offers.buy', types: ['BUY'], priced: true },
+  { name: 'justWatch.offers.cinema', types: ['CINEMA'], priced: false },
 ];
-const countryNames = new Intl.DisplayNames(['es'], { type: 'region' });
 
 /**
  * Writes a length the way people say it.
@@ -111,12 +111,20 @@ function buildOfferFields(offers: JustWatchOffer[]): MarketEmbedField[] {
         ? `[${offer.platform}](${offer.url}) · ${offer.price}`
         : `[${offer.platform}](${offer.url})`,
     );
-    return [{ name: group.name, value: joinWithin(lines), inline: false }];
+    return [
+      { name: t({ id: group.name }), value: joinWithin(lines), inline: false },
+    ];
   });
 
   return fields.length > 0
     ? fields
-    : [{ name: '📺 Dónde verla', value: NO_OFFERS, inline: false }];
+    : [
+        {
+          name: t({ id: 'justWatch.whereToWatch' }),
+          value: t({ id: 'justWatch.noOffers' }),
+          inline: false,
+        },
+      ];
 }
 
 /**
@@ -128,10 +136,10 @@ function buildOfferFields(offers: JustWatchOffer[]): MarketEmbedField[] {
 function buildDetailFields(movie: JustWatchItem): MarketEmbedField[] {
   const kind =
     movie.kind === TitleKind.Series && movie.seasons
-      ? `${KIND_LABELS.series} · ${movie.seasons} ${movie.seasons === 1 ? 'temporada' : 'temporadas'}`
-      : KIND_LABELS[movie.kind];
+      ? `${t({ id: KIND_LABELS.series })} · ${t({ id: 'justWatch.seasons', params: { count: movie.seasons } })}`
+      : t({ id: KIND_LABELS[movie.kind] });
   const runtime = movie.runtimeMinutes
-    ? `${formatRuntime(movie.runtimeMinutes)}${movie.kind === TitleKind.Series ? ' por episodio' : ''}`
+    ? `${formatRuntime(movie.runtimeMinutes)}${movie.kind === TitleKind.Series ? ` ${t({ id: 'justWatch.perEpisode' })}` : ''}`
     : undefined;
   const jwRating =
     movie.jwRating === undefined
@@ -145,25 +153,36 @@ function buildDetailFields(movie: JustWatchItem): MarketEmbedField[] {
     movie.originalTitle && movie.originalTitle !== movie.title
       ? movie.originalTitle
       : undefined;
+  const countryNames = new Intl.DisplayNames([currentIntlLocale()], {
+    type: 'region',
+  });
   const countries = movie.countries
     .map(code => countryNames.of(code) ?? code)
     .join(', ');
 
   const candidates: [string, string | undefined, boolean][] = [
-    ['Tipo', kind, true],
-    ['Duración', runtime, true],
-    ['Clasificación', movie.ageCertification, true],
-    ['Puntaje JustWatch', jwRating, true],
+    [t({ id: 'justWatch.fields.type' }), kind, true],
+    [t({ id: 'justWatch.fields.runtime' }), runtime, true],
+    [t({ id: 'justWatch.fields.rating' }), movie.ageCertification, true],
+    [t({ id: 'justWatch.fields.jwScore' }), jwRating, true],
     ['Rotten Tomatoes', tomatoes, true],
-    ['Título original', original, true],
-    ['Géneros', movie.genres.join(', ') || undefined, false],
-    ['País', countries || undefined, false],
+    [t({ id: 'justWatch.fields.originalTitle' }), original, true],
     [
-      'Dirección',
+      t({ id: 'justWatch.fields.genres' }),
+      movie.genres.join(', ') || undefined,
+      false,
+    ],
+    [t({ id: 'justWatch.fields.country' }), countries || undefined, false],
+    [
+      t({ id: 'justWatch.fields.directors' }),
       movie.directors.slice(0, MAX_DIRECTORS).join(', ') || undefined,
       false,
     ],
-    ['Reparto', movie.cast.join(', ') || undefined, false],
+    [
+      t({ id: 'justWatch.fields.cast' }),
+      movie.cast.join(', ') || undefined,
+      false,
+    ],
   ];
 
   return candidates.flatMap(([name, value, inline]) =>
@@ -187,7 +206,7 @@ export async function getMovieStreaming(
 
   if (!movie) {
     throw new NotFoundError(
-      `🍿 No encontré ninguna película o serie llamada **${query}**. Prueba con el título original o revisa cómo lo escribiste.`,
+      t({ id: 'justWatch.notFound', params: { name: query } }),
       'movie popcorn confused',
     );
   }

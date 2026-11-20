@@ -7,6 +7,7 @@ import {
 } from '../../../service/commands/embeds/tracking';
 import { fakeOptionsInteraction } from '../../support/discord';
 import { ShipmentHealth } from '../../../service/business-logic/types/tracking.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/business-logic/tracking');
 
@@ -20,6 +21,8 @@ const shipment = {
   url: 'https://www.blue.cl/seguimiento?n_seguimiento=3676291091',
   source: 'Datos de Blue Express',
 };
+
+useLanguage(Language.SpanishLatam);
 
 describe('/tracking command', () => {
   it('[ERROR] lets the error go through', async () => {

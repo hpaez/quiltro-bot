@@ -65,7 +65,7 @@ export function searchOffers(query: string): Promise<Offer[]> {
     `solotodo:search:${text.toLowerCase()}`,
     SEARCH_TTL_MS,
     'SoloTodo search',
-    '🛠️ No pude consultar SoloTodo. Prueba de nuevo en unos minutos.',
+    'errors.soloTodo.unavailable',
     async () => {
       const { data } = await http.get<unknown>(`${API_URL}/entities/`, {
         /* eslint-disable camelcase */
@@ -98,7 +98,7 @@ export const getStoreNames = (): Promise<Map<number, string>> =>
     'solotodo:stores',
     STORES_TTL_MS,
     'SoloTodo stores',
-    '🛠️ No pude consultar las tiendas de SoloTodo.',
+    'errors.soloTodo.storesUnavailable',
     async () => {
       const { data } = await http.get<unknown>(`${API_URL}/stores/`);
       if (!Array.isArray(data)) {

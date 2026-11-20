@@ -7,6 +7,7 @@ import type {
   FuelStation,
 } from '../../../service/integrations/types/bencinaenlinea.types';
 import { Fuel } from '../../../service/integrations/types/bencinaenlinea.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/bencinaenlinea');
 
@@ -44,6 +45,8 @@ const serve = (stations: FuelStation[]): void => {
 beforeEach(() => {
   vi.resetAllMocks();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getCheapestFuel', () => {
   it('[ERROR] says the commune does not exist without asking the API', async () => {

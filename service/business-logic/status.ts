@@ -12,13 +12,15 @@ import type {
   StatusEmbedData,
   StatusOverviewEmbedData,
 } from './types/status.types';
+import { t } from '../i18n/i18n';
+import type { MessageKey } from '../i18n/types/i18n.types';
 
-const HEALTH_LABELS: Record<ServiceHealth, string> = {
-  [ServiceHealth.Operational]: '🟢 Operativo',
-  [ServiceHealth.Degraded]: '🟡 Con problemas',
-  [ServiceHealth.Outage]: '🔴 Caído',
-  [ServiceHealth.Maintenance]: '🔧 En mantenimiento',
-  [ServiceHealth.Unknown]: '⚪ Sin datos',
+const HEALTH_LABELS: Record<ServiceHealth, MessageKey> = {
+  [ServiceHealth.Operational]: 'status.health.operational',
+  [ServiceHealth.Degraded]: 'status.health.degraded',
+  [ServiceHealth.Outage]: 'status.health.outage',
+  [ServiceHealth.Maintenance]: 'status.health.maintenance',
+  [ServiceHealth.Unknown]: 'status.health.unknown',
 };
 
 const WORST_FIRST: readonly ServiceHealth[] = [
@@ -32,12 +34,6 @@ const WORST_FIRST: readonly ServiceHealth[] = [
 const MAX_LISTED = 8;
 
 const MAX_UPDATE_LENGTH = 200;
-
-const STATUSPAGE_SOURCE = 'Datos de la página de estado oficial del servicio.';
-const PROBE_SOURCE =
-  'Este servicio no tiene una API de estado: solo compruebo que su sitio responda, así que un fallo parcial puede no verse.';
-const UNKNOWN_NOTE =
-  'No pude leer su página de estado. Eso no significa que esté caído: míralo directamente en el botón.';
 
 export const STATUS_CHOICES = STATUS_SERVICES.map(service => ({
   name: service.name,
@@ -54,14 +50,19 @@ function describeReport(report: StatusReport): string[] {
   const lines: string[] = [];
 
   if (report.health === ServiceHealth.Unknown) {
-    lines.push(UNKNOWN_NOTE);
+    lines.push(t({ id: 'status.unknownNote' }));
   }
 
   const describeComponent = (component: AffectedComponent) =>
-    `• ${component.name}: ${HEALTH_LABELS[component.health]}`;
+    `• ${component.name}: ${t({ id: HEALTH_LABELS[component.health] })}`;
   lines.push(...report.components.slice(0, MAX_LISTED).map(describeComponent));
   if (report.components.length > MAX_LISTED) {
-    lines.push(`• …y ${report.components.length - MAX_LISTED} más`);
+    lines.push(
+      t({
+        id: 'status.more',
+        params: { count: report.components.length - MAX_LISTED },
+      }),
+    );
   }
 
   for (const incident of report.incidents.slice(0, MAX_LISTED)) {
@@ -71,7 +72,9 @@ function describeReport(report: StatusReport): string[] {
     }
   }
   if (report.responseMs !== undefined) {
-    lines.push(`-# Respondió en ${report.responseMs} ms`);
+    lines.push(
+      t({ id: 'status.responded', params: { ms: report.responseMs } }),
+    );
   }
   return lines;
 }
@@ -86,7 +89,7 @@ function describeReport(report: StatusReport): string[] {
 function findService(id: string): StatusService {
   const service = STATUS_SERVICES.find(candidate => candidate.id === id);
   if (!service) {
-    throw new NotFoundError('🤷 No conozco ese servicio.');
+    throw new NotFoundError(t({ id: 'status.unknownService' }));
   }
   return service;
 }
@@ -105,11 +108,13 @@ export async function getServiceStatus(id: string): Promise<StatusEmbedData> {
   return {
     title: `${service.emoji} ${service.name}`,
     health: report.health,
-    label: HEALTH_LABELS[report.health],
+    label: t({ id: HEALTH_LABELS[report.health] }),
     details: describeReport(report),
     pageUrl: service.pageUrl,
     source:
-      service.source.kind === 'statuspage' ? STATUSPAGE_SOURCE : PROBE_SOURCE,
+      service.source.kind === 'statuspage'
+        ? t({ id: 'status.statuspageSource' })
+        : t({ id: 'status.probeSource' }),
   };
 }
 
@@ -130,7 +135,7 @@ export async function getStatusOverview(): Promise<StatusOverviewEmbedData> {
       ServiceHealth.Operational,
     lines: STATUS_SERVICES.map((service, index) => {
       const health = reports[index]?.health ?? ServiceHealth.Unknown;
-      return `${service.emoji} **${service.name}** · ${HEALTH_LABELS[health]}`;
+      return `${service.emoji} **${service.name}** · ${t({ id: HEALTH_LABELS[health] })}`;
     }),
   };
 }

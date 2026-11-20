@@ -1,3 +1,4 @@
+import type { MessageKey } from '../../i18n/types/i18n.types';
 import type { BattlefieldView } from '../../business-logic/types/battlefield.types';
 import type { BattlefieldGame } from '../../integrations/types/gametools.types';
 
@@ -16,6 +17,6 @@ export interface BattlefieldGameChoice {
 export interface BattlefieldViewButton {
   /** View the button shows. */
   view: BattlefieldView;
-  /** Text of the button, with its emoji. */
-  label: string;
+  /** Key of the text of the button, with its emoji. */
+  label: MessageKey;
 }

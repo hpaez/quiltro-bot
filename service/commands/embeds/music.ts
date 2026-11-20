@@ -22,16 +22,25 @@ import { formatDuration } from '../../helper/date';
 import { shorten } from '../../helper/string';
 import { MUSIC_BUTTON_PREFIX } from '../types/music.types';
 import { PlayKind, LoopMode } from '../../business-logic/types/music.types';
+import { t } from '../../i18n/i18n';
+import type { MessageKey } from '../../i18n/types/i18n.types';
 
 const COLOR = 0x5865f2;
 const PROGRESS_WIDTH = 16;
 const TITLE_LENGTH = 70;
 
-const LOOP_LABEL: Record<LoopMode, string> = {
-  off: 'Apagada',
-  track: 'La canción',
-  queue: 'Toda la cola',
+const LOOP_LABEL: Record<LoopMode, MessageKey> = {
+  off: 'music.loopLabels.off',
+  track: 'music.loopLabels.track',
+  queue: 'music.loopLabels.queue',
 };
+
+/**
+ * @param count - How many songs.
+ * @returns For example `12 songs`.
+ */
+const songCount = (count: number): string =>
+  t({ id: 'music.songs', params: { count } });
 
 /**
  * Writes a song as a link that fits in a line of an embed.
@@ -49,7 +58,7 @@ function trackLink(track: MusicTrack): string {
  * @returns How long it lasts, or that it is a live stream.
  */
 const lengthOf = (track: MusicTrack): string =>
-  track.isStream ? '🔴 En vivo' : formatDuration(track.durationMs);
+  track.isStream ? t({ id: 'music.live' }) : formatDuration(track.durationMs);
 
 /**
  * Draws how far a song is.
@@ -60,7 +69,7 @@ const lengthOf = (track: MusicTrack): string =>
  */
 function progressBar(positionMs: number, track: MusicTrack): string {
   if (track.isStream || track.durationMs <= 0) {
-    return `🔴 En vivo · ${formatDuration(positionMs)}`;
+    return `${t({ id: 'music.live' })} · ${formatDuration(positionMs)}`;
   }
 
   const ratio = Math.min(1, Math.max(0, positionMs / track.durationMs));
@@ -82,23 +91,37 @@ export function buildAddedEmbed(result: PlayResult): EmbedBuilder {
   const embed = new EmbedBuilder().setColor(COLOR);
 
   if (result.kind === PlayKind.Playlist) {
-    embed
-      .setTitle('📚 Playlist agregada')
-      .setDescription(
-        `**${shorten(result.playlistName ?? 'Playlist', TITLE_LENGTH)}**\n${result.added} canciones · ${formatDuration(result.totalDurationMs)}\n\nEmpieza con ${trackLink(first)}${result.truncated ? '\n\n✂️ La lista es larga: solo pude leer las primeras canciones.' : ''}`,
-      );
+    embed.setTitle(t({ id: 'music.playlistAdded' })).setDescription(
+      t({
+        id: 'music.playlistAddedDescription',
+        params: {
+          name: shorten(result.playlistName ?? 'Playlist', TITLE_LENGTH),
+          songs: songCount(result.added),
+          duration: formatDuration(result.totalDurationMs),
+          first: trackLink(first),
+        },
+      }) +
+        (result.truncated ? `\n\n${t({ id: 'music.playlistTruncated' })}` : ''),
+    );
   } else {
     embed
       .setTitle(
-        result.queuePosition === 0
-          ? '🎶 Reproduciendo ahora'
-          : '➕ Agregada a la cola',
+        t({
+          id:
+            result.queuePosition === 0
+              ? 'music.playingNow'
+              : 'music.addedToQueue',
+        }),
       )
       .setDescription(`${trackLink(first)}\n${first.author}`)
-      .addFields({ name: '⏱️ Duración', value: lengthOf(first), inline: true });
+      .addFields({
+        name: t({ id: 'music.duration' }),
+        value: lengthOf(first),
+        inline: true,
+      });
     if (result.queuePosition > 0) {
       embed.addFields({
-        name: '📍 Posición',
+        name: t({ id: 'music.position' }),
         value: String(result.queuePosition),
         inline: true,
       });
@@ -121,19 +144,33 @@ export function buildNowPlayingEmbed(data: NowPlayingData): EmbedBuilder {
   const { track } = data;
   const embed = new EmbedBuilder()
     .setColor(COLOR)
-    .setTitle(data.paused ? '⏸️ En pausa' : '🎶 Sonando ahora')
+    .setTitle(
+      t({ id: data.paused ? 'music.pausedTitle' : 'music.nowPlayingTitle' }),
+    )
     .setDescription(
       `**${trackLink(track)}**\n${track.author}\n\n${progressBar(data.positionMs, track)}`,
     )
     .addFields(
-      { name: '🔊 Volumen', value: `${data.volume}%`, inline: true },
-      { name: '🔁 Repetir', value: LOOP_LABEL[data.loop], inline: true },
-      { name: '📚 En cola', value: String(data.upNext), inline: true },
+      {
+        name: t({ id: 'music.volumeField' }),
+        value: `${data.volume}%`,
+        inline: true,
+      },
+      {
+        name: t({ id: 'music.repeatField' }),
+        value: t({ id: LOOP_LABEL[data.loop] }),
+        inline: true,
+      },
+      {
+        name: t({ id: 'music.queuedField' }),
+        value: String(data.upNext),
+        inline: true,
+      },
     );
 
   if (track.requesterId) {
     embed.addFields({
-      name: '🙋 Pedida por',
+      name: t({ id: 'music.requestedBy' }),
       value: `<@${track.requesterId}>`,
       inline: true,
     });
@@ -153,7 +190,16 @@ export function buildNowPlayingEmbed(data: NowPlayingData): EmbedBuilder {
  */
 export function buildQueueEmbed(page: QueuePage): EmbedBuilder {
   const lines = page.current
-    ? [`**Ahora:** ${trackLink(page.current)} · ${page.current.author}`, '']
+    ? [
+        t({
+          id: 'music.queueNow',
+          params: {
+            track: trackLink(page.current),
+            author: page.current.author,
+          },
+        }),
+        '',
+      ]
     : [];
 
   lines.push(
@@ -162,15 +208,24 @@ export function buildQueueEmbed(page: QueuePage): EmbedBuilder {
           ({ position, track }) =>
             `\`${position}.\` ${trackLink(track)} · ${track.author} · ${lengthOf(track)}`,
         )
-      : ['_No hay más canciones en la cola._']),
+      : [t({ id: 'music.queueEmpty' })]),
   );
 
   return new EmbedBuilder()
     .setColor(COLOR)
-    .setTitle('📚 Cola de reproducción')
+    .setTitle(t({ id: 'music.queueTitle' }))
     .setDescription(lines.join('\n'))
     .setFooter({
-      text: `Página ${page.page}/${page.pages} · ${page.total} en cola · ${formatDuration(page.totalDurationMs)} · Repetir: ${LOOP_LABEL[page.loop]}`,
+      text: t({
+        id: 'music.queueFooter',
+        params: {
+          page: page.page,
+          pages: page.pages,
+          total: page.total,
+          duration: formatDuration(page.totalDurationMs),
+          loop: t({ id: LOOP_LABEL[page.loop] }),
+        },
+      }),
     });
 }
 
@@ -199,14 +254,14 @@ export function buildPlayerButtons(
     button(
       'pause',
       state.paused ? '▶️' : '⏸️',
-      state.paused ? 'Seguir' : 'Pausa',
+      t({ id: state.paused ? 'music.buttons.resume' : 'music.buttons.pause' }),
     ),
-    button('skip', '⏭️', 'Saltar'),
-    button('stop', '⏹️', 'Parar', ButtonStyle.Danger),
+    button('skip', '⏭️', t({ id: 'music.buttons.skip' })),
+    button('stop', '⏹️', t({ id: 'music.buttons.stop' }), ButtonStyle.Danger),
     button(
       'loop',
       state.loop === LoopMode.Track ? '🔂' : '🔁',
-      LOOP_LABEL[state.loop],
+      t({ id: LOOP_LABEL[state.loop] }),
       state.loop === LoopMode.Off ? ButtonStyle.Secondary : ButtonStyle.Success,
     ),
   );
@@ -236,10 +291,10 @@ export function buildLyricsEmbed(result: LyricsResult): EmbedBuilder {
     .setTitle(shorten(`📝 ${result.title} — ${result.artist}`, 250))
     .setDescription(
       result.instrumental
-        ? '🎻 Esta canción es instrumental: no tiene letra.'
+        ? t({ id: 'music.instrumental' })
         : shorten(result.lyrics, LYRICS_LIMIT),
     )
-    .setFooter({ text: 'Letras: LRCLIB' });
+    .setFooter({ text: t({ id: 'music.lyricsSource' }) });
 }
 
 /**
@@ -249,15 +304,17 @@ export function buildLyricsEmbed(result: LyricsResult): EmbedBuilder {
 export function buildHistoryEmbed(entries: HistoryEntry[]): EmbedBuilder {
   const lines = entries.map(({ track, requesterId, playedAt }, index) => {
     const when = Math.floor(new Date(playedAt).getTime() / 1000);
-    const who = requesterId ? ` · pedida por <@${requesterId}>` : '';
+    const who = requesterId
+      ? ` · ${t({ id: 'music.requestedByInline', params: { user: `<@${requesterId}>` } })}`
+      : '';
     return `\`${index + 1}.\` ${trackLink(track)} · ${track.author}${who} · <t:${when}:R>`;
   });
 
   return new EmbedBuilder()
     .setColor(COLOR)
-    .setTitle('🕘 Lo último que sonó')
+    .setTitle(t({ id: 'music.historyTitle' }))
     .setDescription(
-      lines.length > 0 ? lines.join('\n') : '_Todavía no sonó nada aquí._',
+      lines.length > 0 ? lines.join('\n') : t({ id: 'music.historyEmpty' }),
     );
 }
 
@@ -270,16 +327,16 @@ export function buildPlaylistListEmbed(
 ): EmbedBuilder {
   return new EmbedBuilder()
     .setColor(COLOR)
-    .setTitle('💾 Tus playlists')
+    .setTitle(t({ id: 'playlist.listTitle' }))
     .setDescription(
       playlists.length > 0
         ? playlists
             .map(
               ({ name, trackCount }) =>
-                `• **${name}** · ${trackCount} canciones`,
+                `• **${name}** · ${songCount(trackCount)}`,
             )
             .join('\n')
-        : '_No tienes playlists. Guarda la cola con `/playlist save`._',
+        : t({ id: 'playlist.none' }),
     );
 }
 
@@ -294,14 +351,19 @@ export function buildPlaylistEmbed(playlist: Playlist): EmbedBuilder {
       `\`${index + 1}.\` ${shorten(song.title, TITLE_LENGTH)} · ${song.author}`,
   );
   if (playlist.tracks.length > shown.length) {
-    lines.push(`… y ${playlist.tracks.length - shown.length} más`);
+    lines.push(
+      t({
+        id: 'playlist.more',
+        params: { count: playlist.tracks.length - shown.length },
+      }),
+    );
   }
 
   return new EmbedBuilder()
     .setColor(COLOR)
     .setTitle(`💾 ${playlist.name}`)
-    .setDescription(lines.join('\n') || '_Está vacía._')
-    .setFooter({ text: `${playlist.tracks.length} canciones` });
+    .setDescription(lines.join('\n') || t({ id: 'playlist.empty' }))
+    .setFooter({ text: songCount(playlist.tracks.length) });
 }
 
 /**
@@ -317,4 +379,7 @@ export const buildLoadedPlaylistEmbed = (
  * @returns The message that says so.
  */
 export const savedPlaylistText = (result: SavedPlaylistResult): string =>
-  `💾 ${result.replaced ? 'Reemplacé' : 'Guardé'} la playlist **${result.name}** con ${result.songs} canciones.`;
+  t({
+    id: result.replaced ? 'playlist.replaced' : 'playlist.saved',
+    params: { name: result.name, songs: songCount(result.songs) },
+  });

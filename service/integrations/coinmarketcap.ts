@@ -3,6 +3,7 @@ import { isRecord, numberOf } from '../helper/guards';
 import { HttpError, http } from '../helper/http';
 import { cachedUpstream } from '../helper/upstream';
 import type { Coin } from './types/coinmarketcap.types';
+import { t } from '../i18n/i18n';
 
 const URL =
   'https://pro-api.coinmarketcap.com/public-api/v3/cryptocurrency/quotes/latest';
@@ -110,7 +111,7 @@ export async function findCoin(query: string): Promise<Coin> {
     `coinmarketcap:${slug}`,
     CACHE_TTL_MS,
     'CoinMarketCap',
-    '🛠️ No pude consultar CoinMarketCap: no responde o está limitando el acceso sin clave. Prueba en un minuto, o usa `/stock` con el nombre de la moneda (por ejemplo `bitcoin`).',
+    'errors.coinMarketCap.unavailable',
     async () => {
       const bySymbol = () =>
         SYMBOL.test(text)
@@ -126,7 +127,7 @@ export async function findCoin(query: string): Promise<Coin> {
 
   if (!coin) {
     throw new NotFoundError(
-      `🔍 No encontré ninguna criptomoneda llamada **${text}**. Prueba con el símbolo (\`BTC\`) o el nombre (\`bitcoin\`).`,
+      t({ id: 'errors.coinMarketCap.notFound', params: { name: text } }),
     );
   }
   return coin;

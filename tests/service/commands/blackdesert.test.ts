@@ -14,6 +14,7 @@ import {
 import { getTerritoryEmoji } from '../../../service/commands/shared/blackdesert-territory-emoji';
 import { SearchMethod } from '../../../service/integrations/types/blackdesert.types';
 import { fakeOptionsInteraction } from '../../support/discord';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/business-logic/blackdesert');
 vi.mock('../../../service/commands/shared/blackdesert-class-emoji');
@@ -72,6 +73,8 @@ beforeEach(() => {
   vi.mocked(getClassEmoji).mockResolvedValue('<:bdo_class_5:1>');
   vi.mocked(getTerritoryEmoji).mockResolvedValue('<:bdo_territory_valencia:2>');
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('/blackdesert command', () => {
   it('[ERROR] lets the error go through', async () => {

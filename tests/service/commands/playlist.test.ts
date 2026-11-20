@@ -16,6 +16,7 @@ import {
   repliedWith,
 } from '../../support/music';
 import { PlayKind } from '../../../service/business-logic/types/music.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/business-logic/music-extras');
 vi.mock('../../../service/commands/shared/music-panel', () => ({
@@ -41,6 +42,8 @@ const run = (
     done: () => playlist.execute(fake.interaction),
   };
 };
+
+useLanguage(Language.SpanishLatam);
 
 describe('/playlist', () => {
   it('[ERROR] refuses an action it does not know', async () => {

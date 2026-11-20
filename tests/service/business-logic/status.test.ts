@@ -12,6 +12,7 @@ import {
 } from '../../../service/integrations/status';
 import type { StatusReport } from '../../../service/integrations/types/status.types';
 import { ServiceHealth } from '../../../service/integrations/types/status.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/status', async importOriginal => ({
   ...(await importOriginal<typeof Status>()),
@@ -34,6 +35,8 @@ const answerWith = (
     Promise.resolve(special[service.id] ?? base),
   );
 };
+
+useLanguage(Language.SpanishLatam);
 
 describe('STATUS_CHOICES', () => {
   it('[SUCCESS] offers every service once, within the limit Discord sets for choices', () => {

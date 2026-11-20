@@ -3,6 +3,7 @@ import { getSteamGame } from '../business-logic/steam';
 import type { SteamGameEmbedData } from '../business-logic/types/steam.types';
 import { buildLinkRow } from './shared/link-row';
 import { defineSearchCommand } from './shared/search-command';
+import { t } from '../i18n/i18n';
 
 /**
  * Builds the embed with the details and price of a Steam game.
@@ -22,12 +23,22 @@ function buildGameEmbed(game: SteamGameEmbedData): EmbedBuilder {
       url: 'https://store.steampowered.com/',
     })
     .setDescription(game.description)
-    .addFields({ name: 'Genero', value: game.genres })
-    .addFields({ name: 'Desarrollador', value: game.developers, inline: true })
-    .addFields({ name: 'Distribuidor', value: game.publishers, inline: true })
+    .addFields({ name: t({ id: 'feeds.genres' }), value: game.genres })
+    .addFields({
+      name: t({ id: 'feeds.developer' }),
+      value: game.developers,
+      inline: true,
+    })
+    .addFields({
+      name: t({ id: 'feeds.publisher' }),
+      value: game.publishers,
+      inline: true,
+    })
     .addFields({ name: '​', value: '​' })
-    .addFields({ name: 'Precio', value: game.price })
-    .setFooter({ text: 'Datos de Steam' });
+    .addFields({ name: t({ id: 'steam.price' }), value: game.price })
+    .setFooter({
+      text: t({ id: 'common.dataFrom', params: { source: 'Steam' } }),
+    });
 
   if (game.poster) {
     embed.setImage(game.poster);
@@ -49,7 +60,7 @@ export const { data, execute } = defineSearchCommand({
       components: [
         buildLinkRow({
           emoji: '🎮',
-          label: 'Ver en Steam',
+          label: t({ id: 'common.viewOn', params: { site: 'Steam' } }),
           url: game.website,
         }),
       ],

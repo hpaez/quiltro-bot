@@ -8,8 +8,8 @@ import type {
   BattlefieldStatusEmbedData,
 } from '../../business-logic/types/battlefield.types';
 import { BattlefieldView } from '../../business-logic/types/battlefield.types';
-
-const FOOTER = 'Datos de gametools.network';
+import { t } from '../../i18n/i18n';
+import type { MessageKey } from '../../i18n/types/i18n.types';
 
 const VIEW_IMAGES: Readonly<
   Record<
@@ -23,11 +23,11 @@ const VIEW_IMAGES: Readonly<
 };
 
 const VIEW_TITLES: Readonly<
-  Record<Exclude<BattlefieldView, 'summary'>, string>
+  Record<Exclude<BattlefieldView, 'summary'>, MessageKey>
 > = {
-  weapons: '🔫 Mejores armas',
-  vehicles: '🚜 Mejores vehículos',
-  classes: '🪖 Clases',
+  weapons: 'battlefield.views.topWeapons',
+  vehicles: 'battlefield.views.topVehicles',
+  classes: 'battlefield.views.classes',
 };
 
 /**
@@ -42,7 +42,7 @@ function baseEmbed(data: BattlefieldEmbedBase): EmbedBuilder {
     .setColor(data.color)
     .setAuthor({ name: data.game, iconURL: data.gameIcon })
     .setTitle(data.title)
-    .setFooter({ text: FOOTER });
+    .setFooter({ text: t({ id: 'battlefield.footer' }) });
 
   if (data.website) {
     embed.setURL(data.website);
@@ -79,19 +79,26 @@ export function buildPlayerEmbed(
     if (thumbnail) {
       embed.setThumbnail(thumbnail);
     }
-    return embed.setDescription(`### ${VIEW_TITLES[view]}\n${player[view]}`);
+    return embed.setDescription(
+      `### ${t({ id: VIEW_TITLES[view] })}\n${player[view]}`,
+    );
   }
 
   const headline = [`### ${rankEmoji} ${player.rank ?? player.game}`];
   if (player.platoon) {
-    headline.push(`🛡️ Pelotón: **${player.platoon}**`);
+    headline.push(
+      t({ id: 'battlefield.platoon', params: { platoon: player.platoon } }),
+    );
   }
 
   embed
     .setDescription(headline.join('\n'))
     .addFields(player.stats.map(stat => ({ ...stat, inline: true })));
   if (player.progress) {
-    embed.addFields({ name: '📋 Progreso', value: player.progress });
+    embed.addFields({
+      name: t({ id: 'battlefield.progressTitle' }),
+      value: player.progress,
+    });
   }
   return embed;
 }

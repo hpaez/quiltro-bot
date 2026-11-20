@@ -1,4 +1,6 @@
+import { currentIntlLocale } from '../i18n/i18n';
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})/;
 const MS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
 const MINUTES_PER_HOUR = 60;
@@ -38,14 +40,26 @@ export function formatDuration(ms: number): string {
 }
 
 /**
- * Writes a date the Chilean way.
+ * Writes a date in the format of the current language.
  *
  * @param iso - ISO date or timestamp (`2026-11-06T03:00:00.000Z`).
- * @returns The day as `06/11/2026`, taken from the text as it is (no time zone conversion).
+ * @returns The day, taken from the text as it is (no time zone conversion): `06-11-2026` in Latin
+ *   American Spanish, `06/11/2026` in Spanish of Spain, `11/06/2026` in English; the text as it
+ *   came when it does not start with a date.
  */
 export function formatDate(iso: string): string {
-  const [year, month, day] = iso.slice(0, 10).split('-');
-  return `${day}/${month}/${year}`;
+  const match = ISO_DAY.exec(iso);
+  if (!match) {
+    return iso;
+  }
+
+  const [year, month, day] = match.slice(1).map(Number);
+  return new Intl.DateTimeFormat(currentIntlLocale(), {
+    timeZone: 'UTC',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(Date.UTC(year ?? 0, (month ?? 1) - 1, day ?? 1));
 }
 
 /**

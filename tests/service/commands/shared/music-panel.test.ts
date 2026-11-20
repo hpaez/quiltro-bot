@@ -15,6 +15,7 @@ import {
   LeaveReason,
   LoopMode,
 } from '../../../../service/business-logic/types/music.types';
+import { languageOf } from '../../../../service/business-logic/language';
 import { recordHistory } from '../../../../service/business-logic/music-extras';
 import { logger } from '../../../../service/helper/logger';
 import { peekLavalink } from '../../../../service/integrations/lavalink';
@@ -25,8 +26,12 @@ import {
   makePlayer,
   makeTrack,
 } from '../../../support/music';
+import { Language, t, useLanguage } from '../../../support/i18n';
 
 vi.mock('../../../../service/business-logic/music');
+vi.mock('../../../../service/business-logic/language', () => ({
+  languageOf: vi.fn(() => 'es-419'),
+}));
 vi.mock('../../../../service/business-logic/music-extras');
 vi.mock('../../../../service/integrations/lavalink');
 vi.mock('../../../../service/helper/logger', () => ({
@@ -96,6 +101,8 @@ beforeEach(() => {
     upNext: 0,
   });
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('watchPlayers', () => {
   it('[ERROR] does nothing when music is not configured', () => {
@@ -369,6 +376,25 @@ describe('when the music ends', () => {
 
     expect(cancelIdleLeave).toHaveBeenCalledWith(player.guildId);
     expect(message.edit).toHaveBeenCalledWith({ components: [] });
+  });
+
+  it('[SUCCESS] speaks in the language of the server of the player', async () => {
+    const player = freshPlayer({ voiceChannelId: 'voice-7' });
+    const { emit, send } = await withPanel(player);
+    vi.mocked(languageOf)
+      .mockReturnValueOnce(Language.English)
+      .mockReturnValueOnce(Language.English);
+
+    await emit('playerDestroy', asPlayer(player), LeaveReason.Alone);
+
+    expect(languageOf).toHaveBeenCalledWith({ guildId: player.guildId });
+    expect(send).toHaveBeenCalledWith(
+      t({
+        id: 'music.panel.leftAloneFrom',
+        params: { channel: '<#voice-7>' },
+        language: Language.English,
+      }),
+    );
   });
 
   it('[SUCCESS] says it left because nobody was listening', async () => {

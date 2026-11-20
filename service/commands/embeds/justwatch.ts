@@ -1,5 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import type { MovieEmbedData } from '../../business-logic/types/justwatch.types';
+import { t } from '../../i18n/i18n';
 
 const COLOR = 0xfbc500;
 
@@ -22,7 +23,9 @@ export function buildMovieEmbed(movie: MovieEmbedData): EmbedBuilder {
       url: 'https://www.justwatch.com',
     })
     .addFields(movie.fields)
-    .setFooter({ text: 'Datos de JustWatch' });
+    .setFooter({
+      text: t({ id: 'common.dataFrom', params: { source: 'JustWatch' } }),
+    });
 
   if (movie.description) {
     embed.setDescription(movie.description);

@@ -9,6 +9,7 @@ import {
   SITE_URL,
 } from '../shared/blackdesert-site';
 import { buildLinkRow } from '../shared/link-row';
+import { t } from '../../i18n/i18n';
 
 /**
  * Builds the embed shown when searching a player (by family or character name).
@@ -36,32 +37,40 @@ export function buildPlayerEmbed(
     .setDescription(
       [
         `### 🧙 ${player.characterName}`,
-        `-# ${player.isMainCharacter ? 'Personaje principal' : 'Personaje encontrado'}`,
+        `-# ${t({ id: player.isMainCharacter ? 'blackDesert.mainCharacter' : 'blackDesert.characterFound' })}`,
       ].join('\n'),
     )
     .addFields(
       {
-        name: '⚔️ Clase',
+        name: t({ id: 'blackDesert.class' }),
         value: classEmoji
           ? `${classEmoji} ${player.className}`
           : player.className,
         inline: true,
       },
-      { name: '📊 Nivel', value: player.characterLevel, inline: true },
+      {
+        name: t({ id: 'blackDesert.level' }),
+        value: player.characterLevel,
+        inline: true,
+      },
       { name: '💪 Gear Score', value: player.gearScore, inline: true },
       {
-        name: '🏰 Gremio',
+        name: t({ id: 'blackDesert.guild' }),
         value: player.guildUrl
           ? hyperlink(player.guildName, player.guildUrl)
           : player.guildName,
         inline: true,
       },
-      { name: '📅 Registrada desde', value: player.createdAt, inline: true },
+      {
+        name: t({ id: 'blackDesert.registeredSince' }),
+        value: player.createdAt,
+        inline: true,
+      },
     );
 
   if (!player.isMainCharacter) {
     embed.addFields({
-      name: '🏠 Familia',
+      name: t({ id: 'blackDesert.family' }),
       value: player.familyName,
       inline: true,
     });
@@ -69,7 +78,7 @@ export function buildPlayerEmbed(
 
   if (player.isPrivate) {
     embed.setFooter({
-      text: '🔒 Este jugador mantiene parte de su perfil privada',
+      text: t({ id: 'blackDesert.privatePlayer' }),
     });
   }
 
@@ -91,7 +100,11 @@ export function buildPlayerEmbed(
  * @returns The row with the link button.
  */
 export const buildProfileRow = (player: BlackDesertPlayerEmbedData) =>
-  buildLinkRow({ emoji: '👤', label: 'Ver perfil', url: player.website });
+  buildLinkRow({
+    emoji: '👤',
+    label: t({ id: 'blackDesert.viewProfile' }),
+    url: player.website,
+  });
 
 /**
  * Builds the embed shown when searching a guild.
@@ -116,21 +129,29 @@ export function buildGuildEmbed(
     .setDescription(
       [
         `### 🏰 ${guild.name}`,
-        `-# ${guild.hasTerritory ? 'Gremio con territorio' : 'Gremio encontrado'}`,
+        `-# ${t({ id: guild.hasTerritory ? 'blackDesert.guildWithTerritory' : 'blackDesert.guildFound' })}`,
       ].join('\n'),
     )
     .addFields(
       {
-        name: '👑 Líder',
+        name: t({ id: 'blackDesert.leader' }),
         value: guild.leaderUrl
           ? hyperlink(guild.leaderName, guild.leaderUrl)
           : guild.leaderName,
         inline: true,
       },
-      { name: '👥 Miembros', value: guild.memberCount, inline: true },
-      { name: '📅 Creado el', value: guild.createdAt, inline: true },
       {
-        name: '🏴 Territorio',
+        name: t({ id: 'blackDesert.members' }),
+        value: guild.memberCount,
+        inline: true,
+      },
+      {
+        name: t({ id: 'blackDesert.createdAt' }),
+        value: guild.createdAt,
+        inline: true,
+      },
+      {
+        name: t({ id: 'blackDesert.territory' }),
         value: territoryEmoji
           ? `${territoryEmoji} ${guild.occupation}`
           : guild.occupation,
@@ -139,7 +160,7 @@ export function buildGuildEmbed(
 
   if (guild.isPrivate) {
     embed.setFooter({
-      text: '🔒 Este gremio mantiene parte de su información privada',
+      text: t({ id: 'blackDesert.privateGuild' }),
     });
   }
 
@@ -157,4 +178,8 @@ export function buildGuildEmbed(
  * @returns The row with the link button.
  */
 export const buildGuildRow = (guild: BlackDesertGuildEmbedData) =>
-  buildLinkRow({ emoji: '🏰', label: 'Ver gremio', url: guild.website });
+  buildLinkRow({
+    emoji: '🏰',
+    label: t({ id: 'blackDesert.viewGuild' }),
+    url: guild.website,
+  });

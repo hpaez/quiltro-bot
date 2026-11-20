@@ -9,6 +9,7 @@ import { getApplicationEmoji } from '../helper/application-emoji';
 import { orNothing } from '../helper/optional';
 import type { ValorantPlayerEmbedData } from '../business-logic/types/valorant.types';
 import { getSearchTerm, SEARCH_OPTION } from './shared/options';
+import { t } from '../i18n/i18n';
 
 export const data = new SlashCommandBuilder()
   .setName('valorant')
@@ -49,29 +50,33 @@ function buildPlayerEmbed(
     .setThumbnail(player.card)
     .setDescription(`### ${rankEmoji} ${player.rank}`)
     .addFields(
-      { name: '⭐ Mejor rango', value: player.peak, inline: true },
-      { name: '🎖️ Nivel', value: player.level, inline: true },
-      { name: '📍 Región', value: player.region, inline: true },
+      { name: t({ id: 'valorant.peak' }), value: player.peak, inline: true },
+      { name: t({ id: 'valorant.level' }), value: player.level, inline: true },
+      {
+        name: t({ id: 'valorant.region' }),
+        value: player.region,
+        inline: true,
+      },
     )
     .setImage(player.image ? `attachment://${BANNER_FILE}` : null);
 
   if (player.record) {
     embed.addFields({
-      name: '📊 Partidas competitivas',
+      name: t({ id: 'valorant.competitive' }),
       value: player.record,
       inline: true,
     });
   }
   if (player.leaderboard) {
     embed.addFields({
-      name: '🏅 Ranking regional',
+      name: t({ id: 'valorant.leaderboard' }),
       value: player.leaderboard,
       inline: true,
     });
   }
   if (player.shields) {
     embed.addFields({
-      name: '🛡️ Escudos de rango',
+      name: t({ id: 'valorant.shields' }),
       value: player.shields,
       inline: true,
     });

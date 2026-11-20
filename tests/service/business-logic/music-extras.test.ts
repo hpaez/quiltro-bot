@@ -42,6 +42,7 @@ import {
   MusicFilter,
   PlayKind,
 } from '../../../service/business-logic/types/music.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 const lavalink = vi.hoisted(() => ({ getLavalink: vi.fn() }));
 vi.mock('../../../service/integrations/lavalink', () => ({
@@ -112,6 +113,8 @@ beforeEach(() => {
 afterEach(() => {
   db.close();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('seekMusic', () => {
   it.each([

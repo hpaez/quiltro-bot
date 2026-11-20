@@ -4,11 +4,13 @@ import type { Announcement } from './business-logic/types/feeds.types';
 import { buildFreeGameEmbed } from './commands/embeds/feeds';
 import { logger } from './helper/logger';
 import { startJob } from './helper/scheduler';
+import { languageOf } from './business-logic/language';
+import { withLanguage } from './i18n/i18n';
 
 const FREE_GAMES_EVERY_MS = 60 * 60_000;
 
 /**
- * Posts a free game in the channel of its subscription.
+ * Posts a free game in the channel of its subscription, in the language of its server.
  *
  * @param client - The Discord client.
  * @param announcement - What to tell.
@@ -23,9 +25,13 @@ export async function sendAnnouncement(
       return;
     }
 
-    await channel.send({
-      embeds: [buildFreeGameEmbed(announcement.game)],
-      allowedMentions: { parse: [] },
+    await withLanguage({
+      language: languageOf({ guildId: announcement.feed.guildId }),
+      run: () =>
+        channel.send({
+          embeds: [buildFreeGameEmbed(announcement.game)],
+          allowedMentions: { parse: [] },
+        }),
     });
   } catch (error) {
     logger.warn(`Could not announce for feed #${announcement.feed.id}`, error);

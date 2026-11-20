@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotFoundError, UpstreamError } from '../../../service/helper/errors';
 import { HttpError, http } from '../../../service/helper/http';
 import { getGame, searchGame } from '../../../service/integrations/steam';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -37,6 +38,8 @@ const serve = (search: unknown, details?: unknown): void => {
 beforeEach(() => {
   vi.restoreAllMocks();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('searchGame', () => {
   it('[ERROR] turns a failure of the search into an UpstreamError', async () => {
@@ -127,7 +130,7 @@ describe('getGame', () => {
     });
   });
 
-  it('[SUCCESS] asks for the prices of Chile, in Spanish', async () => {
+  it('[SUCCESS] asks for the prices of Chile, in Latin American Spanish', async () => {
     serve(undefined, { '3': { success: true, data: app() } });
 
     await getGame('3');
@@ -135,7 +138,7 @@ describe('getGame', () => {
     expect(vi.mocked(http.get).mock.calls[0]?.[1]?.params).toMatchObject({
       appids: '3',
       cc: 'CL',
-      l: 'spanish',
+      l: 'latam',
     });
   });
 });

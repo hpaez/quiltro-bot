@@ -5,6 +5,7 @@ import {
   requirePermission,
 } from '../../../../service/commands/shared/guild';
 import { UserError } from '../../../../service/helper/errors';
+import { Language, useLanguage } from '../../../support/i18n';
 
 type Perms = Parameters<typeof requirePermission>[0];
 
@@ -12,6 +13,8 @@ const permissions = (...allowed: bigint[]) =>
   ({
     memberPermissions: { has: (flag: bigint) => allowed.includes(flag) },
   }) as unknown as Perms;
+
+useLanguage(Language.SpanishLatam);
 
 describe('requireGuild', () => {
   it.each([

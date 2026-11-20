@@ -11,19 +11,20 @@ import type {
 } from '../integrations/types/bencinaenlinea.types';
 import { Fuel } from '../integrations/types/bencinaenlinea.types';
 import type { FuelEmbedData, FuelSectionEmbedData } from './types/fuel.types';
+import { t } from '../i18n/i18n';
+import type { MessageKey } from '../i18n/types/i18n.types';
 
 const TOP = 3;
 const MAX_ADDRESS_LENGTH = 45;
 const MEDALS = ['🥇', '🥈', '🥉'];
 const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=';
-const NO_STATIONS = 'Ninguna estación de la comuna lo informa.';
 
-const FUEL_NAMES: Record<Fuel, string> = {
-  [Fuel.Gasoline93]: '⛽ Gasolina 93',
-  [Fuel.Gasoline95]: '⛽ Gasolina 95',
-  [Fuel.Gasoline97]: '⛽ Gasolina 97',
-  [Fuel.Diesel]: '🚛 Diésel',
-  [Fuel.Kerosene]: '🔥 Kerosene',
+const FUEL_NAMES: Record<Fuel, MessageKey> = {
+  [Fuel.Gasoline93]: 'fuel.names.gasoline93',
+  [Fuel.Gasoline95]: 'fuel.names.gasoline95',
+  [Fuel.Gasoline97]: 'fuel.names.gasoline97',
+  [Fuel.Diesel]: 'fuel.names.diesel',
+  [Fuel.Kerosene]: 'fuel.names.kerosene',
 };
 
 const ALWAYS_SHOWN: readonly Fuel[] = [
@@ -55,7 +56,7 @@ function requireCommune(text: string): Commune {
   const commune = findCommune(text);
   if (!commune) {
     throw new NotFoundError(
-      `🔍 No encontré ninguna comuna llamada **${text}**. Elige una de las que aparecen mientras escribes.`,
+      t({ id: 'fuel.communeNotFound', params: { name: text } }),
       'lost confused map',
     );
   }
@@ -100,7 +101,12 @@ function describeOffer(
   }
   if (station.coordinates) {
     parts.push(
-      `[Mapa](${MAPS_URL}${station.coordinates.latitude},${station.coordinates.longitude})`,
+      t({
+        id: 'fuel.map',
+        params: {
+          url: `${MAPS_URL}${station.coordinates.latitude},${station.coordinates.longitude}`,
+        },
+      }),
     );
   }
   if (price.updatedAt) {
@@ -138,12 +144,15 @@ function buildSection(
 
   if (offers.length === 0) {
     return ALWAYS_SHOWN.includes(fuel)
-      ? { name: FUEL_NAMES[fuel], lines: [NO_STATIONS] }
+      ? {
+          name: t({ id: FUEL_NAMES[fuel] }),
+          lines: [t({ id: 'fuel.noStations' })],
+        }
       : undefined;
   }
 
   return {
-    name: FUEL_NAMES[fuel],
+    name: t({ id: FUEL_NAMES[fuel] }),
     lines: offers.map(({ station, price }, position) =>
       describeOffer(station, price, position),
     ),
@@ -165,17 +174,20 @@ export async function getCheapestFuel(text: string): Promise<FuelEmbedData> {
 
   if (stations.length === 0) {
     throw new NotFoundError(
-      `⛽ Ninguna bencinera de **${commune.name}** informa precios en Bencina en Línea.`,
+      t({ id: 'fuel.noPrices', params: { commune: commune.name } }),
       'empty gas station',
     );
   }
 
   return {
-    title: `Bencina más barata en ${commune.name}`,
-    description: `📍 ${commune.region} · ${stations.length === 1 ? '1 estación informa' : `${stations.length} estaciones informan`} precios`,
+    title: t({ id: 'fuel.title', params: { commune: commune.name } }),
+    description: t({
+      id: 'fuel.description',
+      params: { region: commune.region, count: stations.length },
+    }),
     sections: Object.values(Fuel).flatMap(
       fuel => buildSection(stations, fuel) ?? [],
     ),
-    source: 'Datos de la Comisión Nacional de Energía',
+    source: t({ id: 'fuel.source' }),
   };
 }

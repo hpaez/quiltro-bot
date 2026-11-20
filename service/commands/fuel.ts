@@ -4,6 +4,7 @@ import { getCheapestFuel } from '../business-logic/fuel';
 import { buildFuelEmbed } from './embeds/fuel';
 import { respondWithCommunes } from './shared/commune-autocomplete';
 import { buildLinkRow } from './shared/link-row';
+import { t } from '../i18n/i18n';
 
 const COMMUNE_OPTION = 'commune';
 const BENCINA_EN_LINEA_URL = 'https://www.bencinaenlinea.cl/';
@@ -37,7 +38,10 @@ export async function execute(interaction: ChatInputCommandInteraction) {
     components: [
       buildLinkRow({
         emoji: '⛽',
-        label: 'Ver en Bencina en Línea',
+        label: t({
+          id: 'common.viewOn',
+          params: { site: 'Bencina en Línea' },
+        }),
         url: BENCINA_EN_LINEA_URL,
       }),
     ],

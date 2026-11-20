@@ -9,11 +9,11 @@ import type {
   GeocodingResponse,
   ModelAirQuality,
 } from './types/open-meteo.types';
+import { currentApiLanguage, t } from '../i18n/i18n';
 
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const AIR_QUALITY_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality';
-const LANGUAGE = 'es';
 const AIR_QUALITY_FIELDS = [
   'pm2_5',
   'pm10',
@@ -48,13 +48,13 @@ export async function searchCity(
 ): Promise<City> {
   const body = await callUpstream(
     'Open-Meteo geocoding',
-    '🌦️ El servicio de clima (Open-Meteo) no me está respondiendo. Prueba de nuevo en unos minutos.',
+    'errors.openMeteo.unavailable',
     async () => {
       const { data } = await http.get<GeocodingResponse>(GEOCODING_URL, {
         params: {
           name: query,
           count: 1,
-          language: LANGUAGE,
+          language: currentApiLanguage().short,
           format: 'json',
           countryCode,
         },
@@ -68,7 +68,7 @@ export async function searchCity(
 
   if (!city) {
     throw new NotFoundError(
-      `🔍 No encontré ninguna ciudad llamada **${query}**. Prueba sin tildes o agregando el país.`,
+      t({ id: 'errors.openMeteo.cityNotFound', params: { name: query } }),
       'lost confused map',
     );
   }
@@ -95,7 +95,7 @@ export async function getDailyForecast(
 ): Promise<DailyWeather> {
   const body = await callUpstream(
     'Open-Meteo forecast',
-    '🌦️ Encontré tu ciudad, pero el pronóstico no me llegó. Prueba de nuevo en unos minutos.',
+    'errors.openMeteo.forecastUnavailable',
     async () => {
       const { data } = await http.get<ForecastResponse>(FORECAST_URL, {
         params: {
@@ -118,7 +118,7 @@ export async function getDailyForecast(
 
   if (!daily || code === undefined || max === undefined || min === undefined) {
     throw new UpstreamError(
-      '🌦️ El servicio de clima respondió, pero sin pronóstico para esa ciudad. Prueba de nuevo en unos minutos.',
+      t({ id: 'errors.openMeteo.noForecast' }),
       'storm thunder',
     );
   }
@@ -151,7 +151,7 @@ export async function getModelAirQuality(
 ): Promise<ModelAirQuality> {
   const body = await callUpstream(
     'Open-Meteo air quality',
-    '🌬️ No pude consultar la calidad del aire: Open-Meteo no responde. Prueba de nuevo en unos minutos.',
+    'errors.openMeteo.airUnavailable',
     async () => {
       const { data } = await http.get<AirQualityResponse>(AIR_QUALITY_URL, {
         params: {
@@ -167,9 +167,7 @@ export async function getModelAirQuality(
 
   const { current } = body;
   if (!current) {
-    throw new UpstreamError(
-      '🌬️ Open-Meteo no tiene datos de calidad del aire para ese lugar.',
-    );
+    throw new UpstreamError(t({ id: 'airQuality.noData' }));
   }
 
   return {

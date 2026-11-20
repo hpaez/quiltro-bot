@@ -153,7 +153,7 @@ export const getFuelStations = (): Promise<FuelStation[]> =>
     'bencinaenlinea:stations',
     CACHE_TTL_MS,
     'Bencina en Línea',
-    '⛽ No pude traer los precios: Bencina en Línea (CNE) no responde. Prueba de nuevo en unos minutos.',
+    'errors.bencinaEnLinea.unavailable',
     async () => {
       const [stations, brands] = await Promise.all([
         http.get<StationsResponse>(`${API_URL}/busqueda_estacion_filtro`),

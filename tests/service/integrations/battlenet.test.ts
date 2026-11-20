@@ -14,6 +14,7 @@ import {
   WowRegion,
   WowVersion,
 } from '../../../service/integrations/types/battlenet.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 const settings = vi.hoisted(() => ({
   BATTLENET_CLIENT_ID: 'client-id',
@@ -81,6 +82,8 @@ beforeEach(() => {
   settings.BATTLENET_CLIENT_ID = 'client-id';
   settings.BATTLENET_CLIENT_SECRET = 'client-secret';
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('isBattlenetConfigured', () => {
   it('[ERROR] is false when the secret is missing', () => {

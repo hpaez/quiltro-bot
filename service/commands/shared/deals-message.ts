@@ -3,6 +3,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import type { DealPage } from '../../business-logic/types/feeds.types';
 import { buildDealPageEmbed } from '../embeds/feeds';
 import { DEALS_BUTTON_PREFIX } from '../types/deals.types';
+import { t } from '../../i18n/i18n';
 
 /**
  * Builds the buttons under a page: back, forward and the page of the game in Steam.
@@ -20,17 +21,17 @@ function buildPageButtons(
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
       .setCustomId(`${DEALS_BUTTON_PREFIX}${maxPrice}:${index - 1}`)
-      .setLabel('◀ Anterior')
+      .setLabel(t({ id: 'common.previous' }))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(index === 0),
     new ButtonBuilder()
       .setCustomId(`${DEALS_BUTTON_PREFIX}${maxPrice}:${index + 1}`)
-      .setLabel('Siguiente ▶')
+      .setLabel(t({ id: 'common.next' }))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(index >= total - 1),
     new ButtonBuilder()
       .setStyle(ButtonStyle.Link)
-      .setLabel('Ver en Steam')
+      .setLabel(t({ id: 'common.viewOn', params: { site: 'Steam' } }))
       .setEmoji('🛒')
       .setURL(url),
   );

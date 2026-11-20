@@ -8,6 +8,7 @@ import type {
   RaiderIoRaidInfo,
   RaiderIoRun,
 } from './types/raiderio.types';
+import type { MessageKey } from '../i18n/types/i18n.types';
 
 const API_URL = 'https://raider.io/api/v1';
 const PROFILE_FIELDS = [
@@ -17,8 +18,7 @@ const PROFILE_FIELDS = [
 ].join(',');
 const PROFILE_TTL_MS = 10 * 60_000;
 const STATIC_TTL_MS = 24 * 60 * 60_000;
-const UNAVAILABLE =
-  '🛠️ Raider.IO no está respondiendo. Prueba de nuevo en unos minutos.';
+const UNAVAILABLE: MessageKey = 'errors.raiderIo.unavailable';
 
 /**
  * Reads one of the best runs.

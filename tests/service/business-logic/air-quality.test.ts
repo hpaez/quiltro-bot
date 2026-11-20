@@ -6,6 +6,7 @@ import {
   getModelAirQuality,
   searchCity,
 } from '../../../service/integrations/open-meteo';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/open-meteo');
 
@@ -29,6 +30,8 @@ beforeEach(() => {
   vi.mocked(searchCity).mockResolvedValue(city);
   vi.mocked(getModelAirQuality).mockResolvedValue(model);
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getAirQuality', () => {
   it('[ERROR] lets the missing city go through', async () => {

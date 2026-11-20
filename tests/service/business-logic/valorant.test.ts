@@ -12,6 +12,7 @@ import {
   getMapSplashes,
 } from '../../../service/integrations/valorant-api';
 import type { ValorantPlayer } from '../../../service/integrations/types/henrikdev.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/henrikdev', () => ({
   getPlayer: vi.fn(),
@@ -45,6 +46,8 @@ beforeEach(() => {
   clearCache();
   vi.mocked(getMapSplashes).mockResolvedValue([]);
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('parseRiotId', () => {
   it.each(['', 'Jett', 'Jett#', '#LAS', '  #  ', 'Jett# '])(

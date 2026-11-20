@@ -16,6 +16,7 @@ import { getStock } from '../../../service/business-logic/stock';
 import { getTeleton } from '../../../service/business-logic/teleton';
 import { getWeather } from '../../../service/business-logic/weather';
 import { fakeCommandInteraction } from '../../support/discord';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/business-logic/crypto');
 vi.mock('../../../service/business-logic/justwatch');
@@ -56,6 +57,8 @@ beforeEach(() => {
   vi.mocked(getStock).mockResolvedValue(market);
   vi.mocked(getSolotodo).mockResolvedValue({ ...market, url: undefined });
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('market and shopping commands', () => {
   it.each([

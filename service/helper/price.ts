@@ -1,9 +1,9 @@
+import { currentIntlLocale, t } from '../i18n/i18n';
 import type { PriceLabelInput } from './types/price.types';
-const THOUSANDS_SEPARATOR = '.';
 
 /**
- * Formats an amount as pesos with dots as thousands separator (`$12.990`).
- * Decimals are rounded away.
+ * Formats an amount of Chilean pesos in the format of the current language
+ * (`$12.990` in Latin American Spanish, `CLP 12,990` in English). Decimals are rounded away.
  *
  * @param amount - The amount to format.
  * @returns The formatted amount, or an error marker when it is not a finite number.
@@ -13,11 +13,11 @@ export const formatPrice = (amount: number): string => {
     return '[error] value must be a number.';
   }
 
-  const sign = amount < 0 ? '-' : '';
-  const digits = Math.abs(amount).toFixed(0);
-  const grouped = digits.replace(/\B(?=(\d{3})+$)/g, THOUSANDS_SEPARATOR);
-
-  return `${sign}$${grouped}`;
+  return new Intl.NumberFormat(currentIntlLocale(), {
+    style: 'currency',
+    currency: 'CLP',
+    maximumFractionDigits: 0,
+  }).format(amount);
 };
 
 /**
@@ -36,29 +36,25 @@ export const formatPriceLabel = ({
     return 'Free-To-Play';
   }
   if (final === 0) {
-    return 'Gratis';
+    return t({ id: 'common.free' });
   }
 
   const finalPrice = formatPrice(final);
 
   return discountPercent
-    ? `~~${formatPrice(initial)}~~ ${finalPrice} (${discountPercent}% Off)`
+    ? `~~${formatPrice(initial)}~~ ${finalPrice} ${t({ id: 'common.discount', params: { percent: discountPercent } })}`
     : finalPrice;
 };
 
 /**
- * Formats a number the Chilean way: dots for thousands and a comma for decimals.
+ * Formats a number in the format of the current language, always with the same decimals.
  *
  * @param value - The number to format.
  * @param decimals - How many decimals to show (rounded, never trimmed).
- * @returns For example `1.234,50`.
+ * @returns For example `1.234,50` in Spanish or `1,234.50` in English.
  */
-export const formatNumber = (value: number, decimals: number): string => {
-  const [integer = '0', fraction] = Math.abs(value)
-    .toFixed(decimals)
-    .split('.');
-  const grouped = integer.replace(/\B(?=(\d{3})+$)/g, THOUSANDS_SEPARATOR);
-  const sign = value < 0 ? '-' : '';
-
-  return fraction ? `${sign}${grouped},${fraction}` : `${sign}${grouped}`;
-};
+export const formatNumber = (value: number, decimals: number): string =>
+  new Intl.NumberFormat(currentIntlLocale(), {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(value);

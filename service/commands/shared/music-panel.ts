@@ -9,6 +9,10 @@ import { shorten } from '../../helper/string';
 import { peekLavalink } from '../../integrations/lavalink';
 import { buildPlayerMessage } from '../embeds/music';
 import type { Panel } from '../types/music-panel.types';
+import { languageOf } from '../../business-logic/language';
+import { t, withLanguage } from '../../i18n/i18n';
+import type { MessageKey } from '../../i18n/types/i18n.types';
+import type { BackgroundTask } from '../types/music-panel.types';
 
 const panels = new Map<string, Panel>();
 const TITLE_LENGTH = 60;
@@ -116,18 +120,20 @@ async function showPanel(client: Client, player: Player): Promise<void> {
  * @param client - The Discord client.
  * @param player - The player of the server.
  * @param track - The song that failed.
- * @param problem - What happened, in a few words.
+ * @param problem - Key of the warning, with a `{title}` placeholder.
  */
 async function warnAboutTrack(
   client: Client,
   player: Player,
   track: Track | UnresolvedTrack | null,
-  problem: string,
+  problem: MessageKey,
 ): Promise<void> {
   const channel = await textChannelOf(client, player);
-  const title = track ? shorten(track.info.title, TITLE_LENGTH) : 'la canción';
+  const title = track
+    ? shorten(track.info.title, TITLE_LENGTH)
+    : t({ id: 'music.panel.theSong' });
 
-  await channel?.send(`⚠️ ${problem} **${title}**. Paso a la siguiente.`);
+  await channel?.send(t({ id: problem, params: { title } }));
 }
 
 /**
@@ -141,13 +147,15 @@ function goodbyeFor(
   reason: string | undefined,
 ): string | undefined {
   if (reason === LeaveReason.Alone) {
-    const from = player.voiceChannelId
-      ? `de <#${player.voiceChannelId}>`
-      : 'del canal de voz';
-    return `👋 Me desconecté ${from} porque no quedó nadie escuchando.`;
+    return player.voiceChannelId
+      ? t({
+          id: 'music.panel.leftAloneFrom',
+          params: { channel: `<#${player.voiceChannelId}>` },
+        })
+      : t({ id: 'music.panel.leftAlone' });
   }
   if (reason === LeaveReason.QueueEmpty) {
-    return '👋 Me desconecté porque se acabó la música de la cola. Usa `/music play` cuando quieras más.';
+    return t({ id: 'music.panel.leftQueueEmpty' });
   }
   return undefined;
 }
@@ -174,15 +182,17 @@ async function sayGoodbye(
 }
 
 /**
- * Runs something that nobody waits for, so a failure is only logged.
+ * Runs something that nobody waits for, in the language of the server, so its messages
+ * speak like the rest of the bot there. A failure is only logged.
  *
- * @param what - What was being done, for the log.
- * @param work - The work.
+ * @param task - What is being done, for which server, and the work.
  */
-function inBackground(what: string, work: Promise<unknown>): void {
-  work.catch((error: unknown) => {
-    logger.error(`Could not ${what}`, error);
-  });
+function inBackground({ what, guildId, run }: BackgroundTask): void {
+  withLanguage({ language: languageOf({ guildId }), run }).catch(
+    (error: unknown) => {
+      logger.error(`Could not ${what}`, error);
+    },
+  );
 }
 
 /**
@@ -206,32 +216,51 @@ export function watchPlayers(client: Client): void {
         logger.warn('Could not save a song in the history', error);
       }
     }
-    inBackground('show the player', showPanel(client, player));
+    inBackground({
+      what: 'show the player',
+      guildId: player.guildId,
+      run: () => showPanel(client, player),
+    });
   });
 
   manager.on('trackError', (player, track, payload) => {
     logger.warn('A song could not be played', payload.exception);
-    inBackground(
-      'warn about a song',
-      warnAboutTrack(client, player, track, 'No pude reproducir'),
-    );
+    inBackground({
+      what: 'warn about a song',
+      guildId: player.guildId,
+      run: () =>
+        warnAboutTrack(client, player, track, 'music.panel.couldNotPlay'),
+    });
   });
 
   manager.on('trackStuck', (player, track) => {
-    inBackground(
-      'warn about a song',
-      warnAboutTrack(client, player, track, 'Se trabó'),
-    );
+    inBackground({
+      what: 'warn about a song',
+      guildId: player.guildId,
+      run: () => warnAboutTrack(client, player, track, 'music.panel.stuck'),
+    });
   });
 
   manager.on('queueEnd', player => {
-    inBackground('tidy the player', clearPanel(player.guildId));
+    inBackground({
+      what: 'tidy the player',
+      guildId: player.guildId,
+      run: () => clearPanel(player.guildId),
+    });
   });
 
   manager.on('playerDestroy', (player, reason) => {
     cancelIdleLeave(player.guildId);
     clearSkipVotes(player.guildId);
-    inBackground('tidy the player', clearPanel(player.guildId));
-    inBackground('say goodbye', sayGoodbye(client, player, reason));
+    inBackground({
+      what: 'tidy the player',
+      guildId: player.guildId,
+      run: () => clearPanel(player.guildId),
+    });
+    inBackground({
+      what: 'say goodbye',
+      guildId: player.guildId,
+      run: () => sayGoodbye(client, player, reason),
+    });
   });
 }

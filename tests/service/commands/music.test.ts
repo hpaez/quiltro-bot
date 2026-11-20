@@ -33,6 +33,7 @@ import {
   LoopMode,
   PlayKind,
 } from '../../../service/business-logic/types/music.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/business-logic/music');
 vi.mock('../../../service/commands/shared/music-panel', () => ({
@@ -118,6 +119,8 @@ const emptyQueue: QueuePage = {
   totalDurationMs: 0,
   loop: LoopMode.Off,
 };
+
+useLanguage(Language.SpanishLatam);
 
 describe('/music', () => {
   it.each(ACTIONS)(

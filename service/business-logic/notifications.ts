@@ -10,6 +10,7 @@ import type {
 } from './types/feeds.types';
 import type { FreeGamesRequest } from './types/feeds.types';
 import { FeedKind } from '../database/types/feeds-store.types';
+import { t } from '../i18n/i18n';
 
 export const MAX_FEEDS = 25;
 const SEEDED = 'seeded';
@@ -24,14 +25,14 @@ const SEEDED = 'seeded';
 function subscribe(feed: Omit<Feed, 'id' | 'state'>): Feed {
   const store = getFeedsStore();
   if (store.listFeeds(feed.guildId).length >= MAX_FEEDS) {
-    throw new UserError(
-      `📭 Este servidor ya sigue ${MAX_FEEDS} cosas. Quita alguna antes de agregar otra.`,
-    );
+    throw new UserError(t({ id: 'feeds.tooMany', params: { max: MAX_FEEDS } }));
   }
 
   const id = store.addFeed(feed);
   if (id === undefined) {
-    throw new UserError(`📌 Este servidor ya sigue **${feed.label}**.`);
+    throw new UserError(
+      t({ id: 'feeds.alreadyFollowing', params: { label: feed.label } }),
+    );
   }
 
   return { ...feed, id };
@@ -54,7 +55,7 @@ export async function subscribeFreeGames(
     channelId: request.channelId,
     kind: FeedKind.FreeGames,
     target: 'epic',
-    label: 'Juegos gratis de Epic',
+    label: t({ id: 'feeds.epicLabel' }),
   });
 
   const store = getFeedsStore();
@@ -82,9 +83,7 @@ export const listFollowed = (guildId: string): Feed[] =>
  */
 export function unfollow(guildId: string, id: number): void {
   if (!getFeedsStore().removeFeed(guildId, id)) {
-    throw new NotFoundError(
-      `🔍 Este servidor no sigue nada con el número ${id}.`,
-    );
+    throw new NotFoundError(t({ id: 'feeds.notFollowing', params: { id } }));
   }
 }
 

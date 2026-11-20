@@ -16,6 +16,7 @@ import { getBankBins } from '../../../service/integrations/freebinchecker';
 import { ChileanBank } from '../../../service/integrations/types/freebinchecker.types';
 import type * as FreeBinChecker from '../../../service/integrations/freebinchecker';
 import { closeMemoryStores, useMemoryStores } from '../../support/database';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/database', () =>
   import('../../support/database.js').then(module => module.databaseMock()),
@@ -64,6 +65,8 @@ beforeEach(() => {
 afterEach(() => {
   closeMemoryStores();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getBinInfo', () => {
   it.each([

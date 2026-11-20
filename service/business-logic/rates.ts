@@ -10,6 +10,7 @@ import type { ConversionEmbedData, RatesEmbedData } from './types/rates.types';
 import { Currency } from './types/rates.types';
 import type { IndicatorCurrency } from './types/rates.types';
 import type { RateLine } from './types/rates.types';
+import { currentIntlLocale, t } from '../i18n/i18n';
 
 const INDICATOR_OF: Record<IndicatorCurrency, IndicatorCode> = {
   [Currency.Usd]: IndicatorCode.Dollar,
@@ -27,10 +28,10 @@ const SYMBOLS: Record<Currency, string> = {
 };
 
 const RATE_LINES: readonly RateLine[] = [
-  { currency: Currency.Uf, label: '📐 UF', decimals: 2 },
-  { currency: Currency.Usd, label: '💵 Dólar observado', decimals: 2 },
-  { currency: Currency.Eur, label: '💶 Euro', decimals: 2 },
-  { currency: Currency.Utm, label: '🧾 UTM', decimals: 0 },
+  { currency: Currency.Uf, label: 'rates.labels.uf', decimals: 2 },
+  { currency: Currency.Usd, label: 'rates.labels.dollar', decimals: 2 },
+  { currency: Currency.Eur, label: 'rates.labels.euro', decimals: 2 },
+  { currency: Currency.Utm, label: 'rates.labels.utm', decimals: 0 },
 ];
 
 const TINY_AMOUNT_DECIMALS = 6;
@@ -126,7 +127,7 @@ export async function getRates(): Promise<RatesEmbedData> {
     rates: RATE_LINES.map(({ currency, label, decimals }) => {
       const indicator = indicators[INDICATOR_OF[currency]];
       return {
-        name: label,
+        name: t({ id: label }),
         value: formatMoney(indicator.value, Currency.Clp, decimals),
         date: formatDate(indicator.date),
       };
@@ -163,6 +164,8 @@ export async function convertCurrency(
     from: formatMoney(amount, from, inputDecimals(amount)),
     to: formatMoney((amount * fromPesos) / toPesos, to),
     rate: `1 ${from} = ${formatMoney(rate, to, Math.max(MIN_RATE_DECIMALS, defaultDecimals(to, rate)))}`,
-    date: [...dates].join(' y '),
+    date: new Intl.ListFormat(currentIntlLocale(), {
+      type: 'conjunction',
+    }).format([...dates]),
   };
 }

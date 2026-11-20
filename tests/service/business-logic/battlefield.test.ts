@@ -23,6 +23,7 @@ import type {
   BattlefieldStatus,
 } from '../../../service/integrations/types/gametools.types';
 import { BattlefieldGame } from '../../../service/integrations/types/gametools.types';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/gametools');
 vi.mock('../../../service/business-logic/steam-banner', () => ({
@@ -121,6 +122,8 @@ beforeEach(() => {
   vi.mocked(getBattlefieldStats).mockResolvedValue(player());
   vi.mocked(getSteamBanner).mockResolvedValue('https://banner.jpg');
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('parseName', () => {
   it.each(['', '   ', 'x'.repeat(65)])('[ERROR] rejects "%s"', input => {

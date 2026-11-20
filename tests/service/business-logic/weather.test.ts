@@ -5,6 +5,7 @@ import {
   getDailyForecast,
   searchCity,
 } from '../../../service/integrations/open-meteo';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/open-meteo');
 vi.mock('../../../service/business-logic/gif', () => ({
@@ -36,6 +37,8 @@ const forecastFor = (overrides: Record<string, unknown> = {}): void => {
 beforeEach(() => {
   forecastFor();
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getWeather', () => {
   it('[ERROR] lets the not found error of the geocoder go through', async () => {

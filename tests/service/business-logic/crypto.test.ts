@@ -5,6 +5,7 @@ import { findCoin } from '../../../service/integrations/coinmarketcap';
 import { getQuote } from '../../../service/integrations/yahoo';
 import type { Quote } from '../../../service/integrations/types/yahoo.types';
 import { getCrypto } from '../../../service/business-logic/crypto';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/integrations/coinmarketcap', () => ({
   findCoin: vi.fn(),
@@ -32,6 +33,8 @@ beforeEach(() => {
   vi.mocked(findCoin).mockResolvedValue(bitcoin);
   vi.mocked(getQuote).mockResolvedValue({ price: 930 } as Quote);
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('getCrypto', () => {
   it('[ERROR] skips what CoinMarketCap does not send', async () => {

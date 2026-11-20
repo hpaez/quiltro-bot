@@ -4,6 +4,7 @@ import { convertCurrency, getRates } from '../business-logic/rates';
 import { Currency } from '../business-logic/types/rates.types';
 import { UserError } from '../helper/errors';
 import { buildConversionEmbed, buildRatesEmbed } from './embeds/rates';
+import { t } from '../i18n/i18n';
 
 const AMOUNT_OPTION = 'amount';
 const FROM_OPTION = 'from';
@@ -73,9 +74,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
 
   if (amount === null) {
     if (from || to) {
-      throw new UserError(
-        '💱 Para convertir necesito el monto: escríbelo en la opción `amount`.',
-      );
+      throw new UserError(t({ id: 'rates.missingAmount' }));
     }
     return interaction.editReply({
       embeds: [buildRatesEmbed(await getRates())],

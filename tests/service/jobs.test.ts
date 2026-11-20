@@ -6,8 +6,14 @@ import { sendAnnouncement, startJobs } from '../../service/jobs';
 import { stopAllJobs } from '../../service/helper/scheduler';
 import { logger } from '../../service/helper/logger';
 import { FeedKind } from '../../service/database/types/feeds-store.types';
+import { languageOf } from '../../service/business-logic/language';
+import type { EmbedBuilder } from 'discord.js';
+import { Language, t } from '../support/i18n';
 
 vi.mock('../../service/business-logic/notifications');
+vi.mock('../../service/business-logic/language', () => ({
+  languageOf: vi.fn(() => 'es-419'),
+}));
 vi.mock('../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
@@ -118,6 +124,25 @@ describe('sendAnnouncement', () => {
       embeds: [expect.anything()],
       allowedMentions: { parse: [] },
     });
+  });
+
+  it('[SUCCESS] writes the announcement in the language of its server', async () => {
+    const { send, channel } = sendable();
+    const { client } = clientWith({ channel });
+
+    await sendAnnouncement(client, announcement());
+
+    expect(languageOf).toHaveBeenCalledWith({ guildId: 'guild-1' });
+    const [message] = send.mock.calls[0] as unknown as [
+      { embeds: EmbedBuilder[] },
+    ];
+    expect(message.embeds[0]?.data.title).toBe(
+      t({
+        id: 'feeds.announceTitle',
+        params: { title: 'Game' },
+        language: Language.SpanishLatam,
+      }),
+    );
   });
 
   it('[SUCCESS] does nothing when the channel cannot be written in', async () => {

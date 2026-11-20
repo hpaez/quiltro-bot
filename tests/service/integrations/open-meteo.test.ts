@@ -6,6 +6,7 @@ import {
   getModelAirQuality,
   searchCity,
 } from '../../../service/integrations/open-meteo';
+import { Language, useLanguage } from '../../support/i18n';
 
 vi.mock('../../../service/helper/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -32,6 +33,8 @@ const daily = (overrides: Record<string, unknown> = {}) => ({
     ...overrides,
   },
 });
+
+useLanguage(Language.SpanishLatam);
 
 describe('searchCity', () => {
   beforeEach(() => {

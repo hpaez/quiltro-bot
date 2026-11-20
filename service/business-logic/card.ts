@@ -14,13 +14,13 @@ import type {
   TestCardSet,
 } from './types/card.types';
 import { TestCardProvider } from './types/card.types';
+import { getCatalog, t } from '../i18n/i18n';
 
 const MIN_BIN = 6;
 const MAX_BIN = 8;
 const FULL_NUMBER = 12;
 const BIN_CACHE_MS = 30 * 24 * 60 * 60_000;
 const MAX_DESCRIPTION = 4000;
-const NOT_AVAILABLE = 'N/D';
 const BINLIST_LOGO: CardLogo = {
   url: 'https://binlist.net/favicon.png',
   wide: false,
@@ -39,12 +39,6 @@ const SCHEMES: Readonly<Record<string, string>> = {
   jcb: 'JCB',
   unionpay: 'UnionPay',
   maestro: 'Maestro',
-};
-
-const TYPES: Readonly<Record<string, string>> = {
-  credit: 'Crédito',
-  debit: 'Débito',
-  prepaid: 'Prepago',
 };
 
 export const BANK_NAMES: Record<ChileanBank, string> = {
@@ -73,14 +67,18 @@ export const BANK_NAMES: Record<ChileanBank, string> = {
   [ChileanBank.SumUp]: 'SumUp',
 };
 
-const TEST_CARDS: Record<TestCardProvider, TestCardSet> = {
+/**
+ * The official test cards of each provider, with their texts in the current language.
+ *
+ * @returns The cards, by provider.
+ */
+const testCards = (): Record<TestCardProvider, TestCardSet> => ({
   [TestCardProvider.Transbank]: {
     name: 'Transbank',
-    environment: 'ambiente de integración',
+    environment: t({ id: 'card.test.transbankEnvironment' }),
     docsUrl: 'https://www.transbankdevelopers.cl/documentacion/como_empezar',
-    expiry: 'Cualquier fecha',
-    notes:
-      'Si aparece la autenticación del banco, usa el RUT **11.111.111-1** y la clave **123**.',
+    expiry: t({ id: 'card.test.anyDate' }),
+    notes: t({ id: 'card.test.transbankNotes' }),
     logo: {
       url: 'https://www.transbankdevelopers.cl/public/library/img/logo/logo_developers_sm-300.png',
       wide: true,
@@ -90,45 +88,45 @@ const TEST_CARDS: Record<TestCardProvider, TestCardSet> = {
         label: 'VISA',
         number: '4051 8856 0044 6623',
         cvv: '123',
-        result: '✅ Aprobada',
+        result: t({ id: 'card.test.approved' }),
       },
       {
         label: 'AMEX',
         number: '3700 0000 0002 032',
         cvv: '1234',
-        result: '✅ Aprobada',
+        result: t({ id: 'card.test.approved' }),
       },
       {
         label: 'Mastercard',
         number: '5186 0595 5959 0568',
         cvv: '123',
-        result: '❌ Rechazada',
+        result: t({ id: 'card.test.declined' }),
       },
       {
         label: 'Redcompra',
         number: '4051 8842 3993 7763',
         cvv: '—',
-        result: '✅ Aprobada',
+        result: t({ id: 'card.test.approved' }),
       },
       {
         label: 'Redcompra',
         number: '5186 0085 4123 3829',
         cvv: '—',
-        result: '❌ Rechazada',
+        result: t({ id: 'card.test.declined' }),
       },
       {
-        label: 'Prepago VISA',
+        label: t({ id: 'card.test.prepaidVisa' }),
         number: '4051 8860 0005 6590',
         cvv: '123',
-        result: '✅ Aprobada',
+        result: t({ id: 'card.test.approved' }),
       },
     ],
   },
   [TestCardProvider.Stripe]: {
     name: 'Stripe',
-    environment: 'modo test',
+    environment: t({ id: 'card.test.stripeEnvironment' }),
     docsUrl: 'https://docs.stripe.com/testing',
-    expiry: 'Cualquier fecha futura',
+    expiry: t({ id: 'card.test.anyFutureDate' }),
     logo: {
       url: 'https://images.ctfassets.net/fzn2n1nzq965/HTTOloNPhisV9P4hlMPNA/cacf1bb88b9fc492dfad34378d844280/Stripe_icon_-_square.svg?fm=png&w=128',
       wide: false,
@@ -137,46 +135,49 @@ const TEST_CARDS: Record<TestCardProvider, TestCardSet> = {
       {
         label: 'Visa',
         number: '4242 4242 4242 4242',
-        cvv: '3 dígitos cualquiera',
-        result: '✅ Aprobada',
+        cvv: t({ id: 'card.test.anyDigits', params: { count: 3 } }),
+        result: t({ id: 'card.test.approved' }),
       },
       {
-        label: 'Visa (débito)',
+        label: t({ id: 'card.test.visaDebit' }),
         number: '4000 0566 5566 5556',
-        cvv: '3 dígitos cualquiera',
-        result: '✅ Aprobada',
+        cvv: t({ id: 'card.test.anyDigits', params: { count: 3 } }),
+        result: t({ id: 'card.test.approved' }),
       },
       {
         label: 'Mastercard',
         number: '5555 5555 5555 4444',
-        cvv: '3 dígitos cualquiera',
-        result: '✅ Aprobada',
+        cvv: t({ id: 'card.test.anyDigits', params: { count: 3 } }),
+        result: t({ id: 'card.test.approved' }),
       },
       {
         label: 'American Express',
         number: '3782 822463 10005',
-        cvv: '4 dígitos cualquiera',
-        result: '✅ Aprobada',
+        cvv: t({ id: 'card.test.anyDigits', params: { count: 4 } }),
+        result: t({ id: 'card.test.approved' }),
       },
       {
         label: 'Discover',
         number: '6011 1111 1111 1117',
-        cvv: '3 dígitos cualquiera',
-        result: '✅ Aprobada',
+        cvv: t({ id: 'card.test.anyDigits', params: { count: 3 } }),
+        result: t({ id: 'card.test.approved' }),
       },
     ],
   },
-};
+});
 
 /**
  * @param value - A code of binlist (`visa`, `debit`).
- * @param names - Names in Spanish by code.
+ * @param names - Names in the current language by code.
  * @returns The name, the code as it came when it has none, or `N/D`.
  */
 const translate = (
   value: string | undefined,
   names: Readonly<Record<string, string>>,
-): string => (value ? (names[value.toLowerCase()] ?? value) : NOT_AVAILABLE);
+): string =>
+  value
+    ? (names[value.toLowerCase()] ?? value)
+    : t({ id: 'common.notAvailable' });
 
 /**
  * Reads the digits of a BIN from what the user wrote.
@@ -188,9 +189,7 @@ const translate = (
 function readBin(text: string): ParsedBin {
   const digits = text.replace(/[\s-]/g, '');
   if (!/^\d+$/.test(digits) || digits.length < MIN_BIN) {
-    throw new UserError(
-      '💳 Escribe los primeros 6 a 8 dígitos de la tarjeta (el BIN), solo números.',
-    );
+    throw new UserError(t({ id: 'card.invalidBin' }));
   }
   return {
     bin: digits.slice(0, MAX_BIN),
@@ -247,7 +246,7 @@ export async function getBinInfo(text: string): Promise<CardEmbedData> {
     info = await lookupBin(bin);
     if (!info) {
       throw new NotFoundError(
-        `🔍 binlist.net no conoce el BIN **${bin}**. Prueba con 6 dígitos.`,
+        t({ id: 'card.binNotFound', params: { bin } }),
         'credit card',
       );
     }
@@ -255,30 +254,42 @@ export async function getBinInfo(text: string): Promise<CardEmbedData> {
   }
 
   const fields: CardField[] = [
-    { name: '💳 Red', value: translate(info.scheme, SCHEMES), inline: true },
-    { name: '🏷️ Tipo', value: translate(info.type, TYPES), inline: true },
-    { name: '✨ Producto', value: info.brand ?? NOT_AVAILABLE, inline: true },
     {
-      name: '🏦 Banco',
+      name: t({ id: 'card.network' }),
+      value: translate(info.scheme, SCHEMES),
+      inline: true,
+    },
+    {
+      name: t({ id: 'card.type' }),
+      value: translate(info.type, getCatalog().card.types),
+      inline: true,
+    },
+    {
+      name: t({ id: 'card.product' }),
+      value: info.brand ?? t({ id: 'common.notAvailable' }),
+      inline: true,
+    },
+    {
+      name: t({ id: 'card.bank' }),
       value: info.bank
         ? info.bankUrl
           ? `[${info.bank}](${info.bankUrl})`
           : info.bank
-        : NOT_AVAILABLE,
+        : t({ id: 'common.notAvailable' }),
       inline: true,
     },
     {
-      name: '🌎 País',
+      name: t({ id: 'card.country' }),
       value: info.country
         ? `${info.countryEmoji ? `${info.countryEmoji} ` : ''}${info.country}`
-        : NOT_AVAILABLE,
+        : t({ id: 'common.notAvailable' }),
       inline: true,
     },
   ];
   if (info.prepaid !== undefined) {
     fields.push({
-      name: '💰 Prepago',
-      value: info.prepaid ? 'Sí' : 'No',
+      name: t({ id: 'card.prepaid' }),
+      value: t({ id: info.prepaid ? 'common.yes' : 'common.no' }),
       inline: true,
     });
   }
@@ -288,10 +299,10 @@ export async function getBinInfo(text: string): Promise<CardEmbedData> {
     logo: BINLIST_LOGO,
     title: `💳 BIN ${bin}`,
     description: wasFullNumber
-      ? '⚠️ Solo usé los primeros 8 dígitos. Nunca pegues el número completo de una tarjeta en un chat.'
+      ? t({ id: 'card.fullNumberWarning' })
       : undefined,
     fields,
-    source: 'Datos de binlist.net',
+    source: t({ id: 'common.dataFrom', params: { source: 'binlist.net' } }),
   };
 }
 
@@ -305,7 +316,7 @@ const describeBankBin = (item: BankBin): string =>
   [
     `\`${item.bin}\``,
     item.scheme,
-    item.type ? translate(item.type, TYPES) : undefined,
+    item.type ? translate(item.type, getCatalog().card.types) : undefined,
     item.level,
   ]
     .filter(Boolean)
@@ -325,7 +336,7 @@ export async function getBankBinList(
   const bins = await getBankBins(bank);
   if (bins.length === 0) {
     throw new NotFoundError(
-      `🔍 No encontré BINs de **${BANK_NAMES[bank]}**.`,
+      t({ id: 'card.bankNotFound', params: { bank: BANK_NAMES[bank] } }),
       'credit card',
     );
   }
@@ -335,7 +346,12 @@ export async function getBankBinList(
   for (const item of bins) {
     const line = describeBankBin(item);
     if (length + line.length + 1 > MAX_DESCRIPTION) {
-      lines.push(`…y ${bins.length - lines.length} más en la página.`);
+      lines.push(
+        t({
+          id: 'card.moreBins',
+          params: { count: bins.length - lines.length },
+        }),
+      );
       break;
     }
     lines.push(line);
@@ -345,11 +361,17 @@ export async function getBankBinList(
   return {
     provider: 'freebinchecker.com',
     logo: FREEBINCHECKER_LOGO,
-    title: `🏦 BINs de ${BANK_NAMES[bank]} (${bins.length})`,
+    title: t({
+      id: 'card.bankTitle',
+      params: { bank: BANK_NAMES[bank], count: bins.length },
+    }),
     url: bankPageUrl(bank),
     description: lines.join('\n'),
     fields: [],
-    source: 'Datos de freebinchecker.com',
+    source: t({
+      id: 'common.dataFrom',
+      params: { source: 'freebinchecker.com' },
+    }),
   };
 }
 
@@ -361,15 +383,21 @@ export async function getBankBinList(
  * @returns What the embed shows.
  */
 export function getTestCards(provider: TestCardProvider): CardEmbedData {
-  const set = TEST_CARDS[provider];
+  const set = testCards()[provider];
   return {
     provider: set.name,
     logo: set.logo,
-    title: `🧪 Tarjetas de prueba · ${set.name} (${set.environment})`,
+    title: t({
+      id: 'card.test.title',
+      params: { provider: set.name, environment: set.environment },
+    }),
     url: set.docsUrl,
     description: [
-      `Solo funcionan en el ${set.environment} de ${set.name}; en un pago real se rechazan.`,
-      `📅 Vencimiento: ${set.expiry}`,
+      t({
+        id: 'card.test.onlySandbox',
+        params: { provider: set.name, environment: set.environment },
+      }),
+      t({ id: 'card.test.expiry', params: { expiry: set.expiry } }),
       set.notes,
     ]
       .filter(Boolean)
@@ -379,6 +407,6 @@ export function getTestCards(provider: TestCardProvider): CardEmbedData {
       value: `\`${card.number}\` · CVV ${card.cvv}`,
       inline: false,
     })),
-    source: `Datos de ${set.name}`,
+    source: t({ id: 'common.dataFrom', params: { source: set.name } }),
   };
 }
