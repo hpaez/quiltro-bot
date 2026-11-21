@@ -24,7 +24,7 @@ export const LANGUAGES: Record<Language, LanguageInfo> = {
   [Language.Spanish]: {
     language: Language.Spanish,
     label: 'Español',
-    emoji: '🌎',
+    emoji: '🇨🇱',
     intlLocale: 'es-CL',
     discordLocales: [Locale.SpanishLATAM, Locale.SpanishES],
     fallbacks: [Language.English],

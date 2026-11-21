@@ -77,7 +77,7 @@ describe('/config', () => {
     expect(firstReply(editReply)).toBe(
       t({
         id: 'config.languageChanged',
-        params: { emoji: '🌎', label: 'Español' },
+        params: { emoji: '🇨🇱', label: 'Español' },
         language: Language.Spanish,
       }),
     );
