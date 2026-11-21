@@ -94,11 +94,13 @@ export const getLeetifyProfile = (
         if (typeof data !== 'object' || data === null) {
           throw new Error('unexpected Leetify answer');
         }
+
         return parseLeetifyProfile(data);
       } catch (error) {
         if (error instanceof HttpError && error.status === 404) {
           return undefined;
         }
+
         throw error;
       }
     },

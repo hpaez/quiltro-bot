@@ -214,6 +214,7 @@ export function getFaceitStats(
   playerId: string,
 ): Promise<FaceitStats | undefined> {
   requireKey();
+
   return cachedUpstream(
     `faceit:stats:${playerId}`,
     CACHE_TTL_MS,
@@ -223,6 +224,7 @@ export function getFaceitStats(
       const raw = await faceitGet(
         `/players/${encodeURIComponent(playerId)}/stats/${GAME}`,
       );
+
       return isRecord(raw) ? parseStats(raw) : undefined;
     },
   );

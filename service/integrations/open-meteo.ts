@@ -107,6 +107,7 @@ export async function getDailyForecast(
           forecast_days: 1,
         },
       });
+
       return data;
     },
   );
