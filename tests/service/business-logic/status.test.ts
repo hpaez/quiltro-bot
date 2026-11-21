@@ -36,7 +36,7 @@ const answerWith = (
   );
 };
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('STATUS_CHOICES', () => {
   it('[SUCCESS] offers every service once, within the limit Discord sets for choices', () => {

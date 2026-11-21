@@ -63,10 +63,12 @@ async function removeGuildCommands(guildId: string): Promise<void> {
 }
 
 /**
- * Registers (overwrites) the global slash commands and cleans the old per-server ones.
+ * Registers (overwrites) the global slash commands and cleans the old per-server ones. The
+ * guilds are cleaned at the same time; each one is independent of the others, and the REST
+ * client of Discord already queues the requests to respect the rate limits.
  *
  * @param guildIds - Guilds the bot belongs to, to clean their old commands.
- * @returns Resolves when everything has been processed (errors are logged, not thrown).
+ * @returns Resolves when every guild has been processed (errors are logged, not thrown).
  */
 export async function deployCommands(
   guildIds: readonly string[],
@@ -81,10 +83,7 @@ export async function deployCommands(
     return;
   }
 
-  for (const guildId of guildIds) {
-    // eslint-disable-next-line no-await-in-loop
-    await removeGuildCommands(guildId);
-  }
+  await Promise.all(guildIds.map(guildId => removeGuildCommands(guildId)));
 }
 
 /**

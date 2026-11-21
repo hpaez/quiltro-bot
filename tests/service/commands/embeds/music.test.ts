@@ -60,7 +60,7 @@ const fieldsOf = (embed: {
     (embed.toJSON().fields ?? []).map(({ name, value }) => [name, value]),
   );
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('buildAddedEmbed', () => {
   it('[SUCCESS] says a song that starts right away is playing now', () => {

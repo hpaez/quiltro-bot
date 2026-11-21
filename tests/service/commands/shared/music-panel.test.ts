@@ -102,7 +102,7 @@ beforeEach(() => {
   });
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('watchPlayers', () => {
   it('[ERROR] does nothing when music is not configured', () => {

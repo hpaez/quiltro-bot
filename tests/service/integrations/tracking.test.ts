@@ -97,7 +97,7 @@ beforeEach(() => {
   clearCache();
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('isBlueExpressCode', () => {
   it.each(['', '1234567', '12345678901', '12345abc90', '3676 291091'])(

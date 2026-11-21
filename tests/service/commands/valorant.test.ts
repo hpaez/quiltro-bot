@@ -42,7 +42,7 @@ beforeEach(() => {
   vi.mocked(getApplicationEmoji).mockResolvedValue('<:valorant_rank_20:1>');
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('/valorant command', () => {
   it('[ERROR] lets the error go through', async () => {

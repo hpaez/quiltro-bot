@@ -1,7 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { DEFAULT_LANGUAGE, LANGUAGES } from './languages';
 import { en } from './locales/en';
-import { esES } from './locales/es-es';
 import { es419 } from './locales/es-419';
 import type {
   ApiLanguageCodes,
@@ -20,8 +19,7 @@ const PLACEHOLDER = /\{(\w+)\}/g;
 /** The texts each language has of its own; what is missing comes from its fallbacks. */
 export const CATALOGS: Record<Language, PartialCatalog> = {
   [Language.English]: en,
-  [Language.SpanishSpain]: esES,
-  [Language.SpanishLatam]: es419,
+  [Language.Spanish]: es419,
 };
 
 const context = new AsyncLocalStorage<Language>();

@@ -29,7 +29,7 @@ const player = {
   classImage: 'https://class.png',
 };
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('buildPlayerEmbed', () => {
   it('[ERROR] goes without banner, progress and platoon when there are none', () => {

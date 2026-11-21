@@ -51,7 +51,7 @@ beforeEach(() => {
   clearCache();
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getEpicFreeGames', () => {
   it('[ERROR] turns a failure into an UpstreamError', async () => {

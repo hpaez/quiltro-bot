@@ -34,7 +34,7 @@ const daily = (overrides: Record<string, unknown> = {}) => ({
   },
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('searchCity', () => {
   beforeEach(() => {

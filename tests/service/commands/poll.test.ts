@@ -3,7 +3,7 @@ import * as poll from '../../../service/commands/poll';
 import { fakeSlash } from '../../support/discord';
 import { Language, useLanguage } from '../../support/i18n';
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('/poll', () => {
   it.each([

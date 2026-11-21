@@ -44,7 +44,7 @@ const replyEmbed = (editReply: ReturnType<typeof vi.fn>) =>
     firstReply(editReply) as { embeds: { toJSON(): Record<string, unknown> }[] }
   ).embeds[0]?.toJSON();
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('/freegames', () => {
   it('[ERROR] is only for who manages the server when it subscribes', async () => {

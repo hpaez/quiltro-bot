@@ -44,7 +44,7 @@ const stockOf = async (overrides?: Partial<Quote>) => {
   return getStock('copec');
 };
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getStock', () => {
   it('[ERROR] leaves out what Yahoo did not send', async () => {

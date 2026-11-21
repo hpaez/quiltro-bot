@@ -40,9 +40,15 @@ describe('getGuildLanguage', () => {
   });
 
   it('[SUCCESS] reads what the server chose', () => {
-    setGuildLanguage({ guildId: 'guild-1', language: Language.SpanishSpain });
+    setGuildLanguage({ guildId: 'guild-1', language: Language.Spanish });
 
-    expect(getGuildLanguage('guild-1')).toBe(Language.SpanishSpain);
+    expect(getGuildLanguage('guild-1')).toBe(Language.Spanish);
+  });
+
+  it('[SUCCESS] reads a server that chose the retired Spanish of Spain as Spanish', () => {
+    useMemoryStores().guildConfig.set('guild-spain', LANGUAGE_SETTING, 'es-ES');
+
+    expect(getGuildLanguage('guild-spain')).toBe(Language.Spanish);
   });
 });
 
@@ -68,16 +74,16 @@ describe('languageOf', () => {
   });
 
   it('[SUCCESS] uses the language of the server', () => {
-    setGuildLanguage({ guildId: 'guild-1', language: Language.SpanishLatam });
+    setGuildLanguage({ guildId: 'guild-1', language: Language.Spanish });
 
     expect(languageOf({ guildId: 'guild-1', locale: 'en-US' })).toBe(
-      Language.SpanishLatam,
+      Language.Spanish,
     );
   });
 
   it('[SUCCESS] uses the language of the Discord of the user in a private chat', () => {
     expect(languageOf({ guildId: null, locale: 'es-ES' })).toBe(
-      Language.SpanishSpain,
+      Language.Spanish,
     );
     expect(languageOf({ locale: 'ja' })).toBe(Language.English);
   });

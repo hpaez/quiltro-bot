@@ -43,7 +43,7 @@ const run = (
   };
 };
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('/playlist', () => {
   it('[ERROR] refuses an action it does not know', async () => {

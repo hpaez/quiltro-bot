@@ -60,7 +60,7 @@ beforeEach(() => {
   vi.mocked(getApplicationEmoji).mockResolvedValue('<:bf1_rank_94:1>');
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('toButtonId', () => {
   it('[SUCCESS] carries the view, game and name', () => {

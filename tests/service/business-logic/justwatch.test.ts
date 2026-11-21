@@ -53,7 +53,7 @@ beforeEach(() => {
   vi.mocked(searchTitles).mockResolvedValue([movie()]);
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getMovieStreaming', () => {
   it('[ERROR] says nothing was found, with a gif tag, when there is no title', async () => {

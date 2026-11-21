@@ -41,5 +41,6 @@ export async function getGif(query: string): Promise<string | undefined> {
   );
 
   const urls = body.data.flatMap(gif => gif.images?.original?.url ?? []);
+
   return urls[Math.floor(Math.random() * urls.length)];
 }

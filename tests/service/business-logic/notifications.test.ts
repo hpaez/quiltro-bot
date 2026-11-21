@@ -68,7 +68,7 @@ const stateOf = (id: number): string | null | undefined =>
     .flatMap(kind => stores.feeds.feedsOfKind(kind))
     .find(feed => feed.id === id)?.state;
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('subscribeFreeGames', () => {
   const request = { guildId: GUILD, channelId: 'chan-1' };

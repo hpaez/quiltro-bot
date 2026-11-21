@@ -59,7 +59,7 @@ const war = (orders: MajorOrder[], planets: [number, WarPlanet][] = []) =>
     playerCount: 123456,
   } satisfies GalacticWar);
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getHelldiversStatus', () => {
   it('[ERROR] lets a failure of the API reach the user', async () => {

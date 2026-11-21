@@ -35,6 +35,7 @@ function requireCredentials(): BattlenetCredentials {
   if (!id || !secret) {
     throw new UserError(t({ id: NOT_CONFIGURED }));
   }
+
   return { id, secret };
 }
 
@@ -75,6 +76,7 @@ const getToken = ({ id, secret }: BattlenetCredentials): Promise<string> =>
       if (!token) {
         throw new Error('no access token');
       }
+
       return token;
     },
   );
@@ -102,11 +104,13 @@ async function apiGet(
         headers: { authorization: `Bearer ${token}` },
       },
     );
+
     return data;
   } catch (error) {
     if (error instanceof HttpError && error.status === 404) {
       return undefined;
     }
+
     throw error;
   }
 }
@@ -194,6 +198,7 @@ export function getWowCharacter(
   ref: WowCharacterRef,
 ): Promise<WowCharacter | undefined> {
   requireCredentials();
+
   return cachedUpstream(
     `battlenet:character:${currentApiLanguage().underscore}:${ref.version}:${ref.region}:${ref.realm ?? ''}:${ref.name.toLowerCase()}`,
     CHARACTER_TTL_MS,

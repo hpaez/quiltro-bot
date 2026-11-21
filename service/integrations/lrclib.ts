@@ -30,6 +30,7 @@ export async function searchLyrics(
   if (!Array.isArray(data)) {
     return [];
   }
+
   return data.filter(isRecord).map(song => ({
     trackName: stringOf(song.trackName),
     artistName: stringOf(song.artistName),

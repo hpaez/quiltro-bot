@@ -74,7 +74,7 @@ beforeEach(() => {
   vi.mocked(getTerritoryEmoji).mockResolvedValue('<:bdo_territory_valencia:2>');
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('/blackdesert command', () => {
   it('[ERROR] lets the error go through', async () => {

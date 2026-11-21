@@ -88,7 +88,7 @@ beforeEach(() => {
   vi.restoreAllMocks();
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getYoutubePlaylist', () => {
   it('[ERROR] turns a failure into an UpstreamError', async () => {

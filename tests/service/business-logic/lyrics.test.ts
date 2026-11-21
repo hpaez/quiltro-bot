@@ -19,7 +19,7 @@ beforeEach(() => {
   vi.resetAllMocks();
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('cleanSongName', () => {
   it('[SUCCESS] drops the noise of a video title and the Topic suffix', () => {

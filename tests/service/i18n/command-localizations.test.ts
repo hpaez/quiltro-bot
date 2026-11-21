@@ -37,7 +37,7 @@ const sample: RESTPostAPIChatInputApplicationCommandsJSONBody = {
 };
 
 describe('COMMAND_TEXTS', () => {
-  it.each([Language.SpanishLatam, Language.SpanishSpain])(
+  it.each([Language.Spanish])(
     '[ERROR] %s has no text of a command or option that does not exist',
     language => {
       const stale = Object.keys(COMMAND_TEXTS[language]).filter(
@@ -48,7 +48,7 @@ describe('COMMAND_TEXTS', () => {
     },
   );
 
-  it.each([Language.SpanishLatam, Language.SpanishSpain])(
+  it.each([Language.Spanish])(
     '[ERROR] %s keeps every text within the 100 characters Discord allows',
     language => {
       const long = Object.entries(COMMAND_TEXTS[language])
@@ -62,9 +62,7 @@ describe('COMMAND_TEXTS', () => {
   it('[ERROR] Latin American Spanish describes every command, subcommand and option', () => {
     const missing = paths
       .filter(({ path }) => !path.includes('.choice.'))
-      .filter(
-        ({ path }) => COMMAND_TEXTS[Language.SpanishLatam][path] === undefined,
-      )
+      .filter(({ path }) => COMMAND_TEXTS[Language.Spanish][path] === undefined)
       .map(({ path }) => path);
 
     expect(missing).toEqual([]);
@@ -98,7 +96,7 @@ describe('localizeCommand', () => {
     expect(localized.name).toBe('demo');
   });
 
-  it('[SUCCESS] adds both Spanish texts to the descriptions, keeping the names in English', () => {
+  it('[SUCCESS] adds the Spanish text for both Spanish locales of Discord, keeping the names in English', () => {
     const ping = commandsJson.find(command => command.name === 'ping');
     if (!ping) {
       throw new Error('no /ping');
@@ -109,12 +107,12 @@ describe('localizeCommand', () => {
     expect(localized.name).toBe('ping');
     expect(localized.description).toBe(ping.description);
     expect(localized.description_localizations).toEqual({
-      'es-ES': COMMAND_TEXTS[Language.SpanishLatam].ping,
-      'es-419': COMMAND_TEXTS[Language.SpanishLatam].ping,
+      'es-ES': COMMAND_TEXTS[Language.Spanish].ping,
+      'es-419': COMMAND_TEXTS[Language.Spanish].ping,
     });
   });
 
-  it('[SUCCESS] uses the text of Spain when it has its own, and translates the choices', () => {
+  it('[SUCCESS] translates the choices', () => {
     const poll = commandsJson.find(command => command.name === 'poll');
     if (!poll) {
       throw new Error('no /poll');
@@ -124,7 +122,7 @@ describe('localizeCommand', () => {
     const hours = localized.options?.find(option => option.name === 'hours');
 
     expect(hours?.description_localizations?.['es-419']).toBe(
-      COMMAND_TEXTS[Language.SpanishLatam]['poll.hours'],
+      COMMAND_TEXTS[Language.Spanish]['poll.hours'],
     );
     expect(
       hours && 'choices' in hours
@@ -132,18 +130,6 @@ describe('localizeCommand', () => {
             ?.name_localizations
         : undefined,
     ).toEqual({ 'es-ES': '1 semana', 'es-419': '1 semana' });
-  });
-
-  it('[SUCCESS] prefers the text of Spain over the Latin American one', () => {
-    const fuel = commandsJson.find(command => command.name === 'fuel');
-    if (!fuel) {
-      throw new Error('no /fuel');
-    }
-
-    expect(localizeCommand(fuel).description_localizations).toEqual({
-      'es-ES': COMMAND_TEXTS[Language.SpanishSpain].fuel,
-      'es-419': COMMAND_TEXTS[Language.SpanishLatam].fuel,
-    });
   });
 
   it('[SUCCESS] translates the options of a subcommand under its own path', () => {
@@ -157,10 +143,10 @@ describe('localizeCommand', () => {
         : undefined;
 
     expect(query?.description_localizations?.['es-419']).toBe(
-      COMMAND_TEXTS[Language.SpanishLatam]['music.play.query'],
+      COMMAND_TEXTS[Language.Spanish]['music.play.query'],
     );
     expect(query?.description_localizations?.['es-ES']).toBe(
-      COMMAND_TEXTS[Language.SpanishSpain]['music.play.query'],
+      COMMAND_TEXTS[Language.Spanish]['music.play.query'],
     );
   });
 });

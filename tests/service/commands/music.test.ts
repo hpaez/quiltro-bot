@@ -120,7 +120,7 @@ const emptyQueue: QueuePage = {
   loop: LoopMode.Off,
 };
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('/music', () => {
   it.each(ACTIONS)(

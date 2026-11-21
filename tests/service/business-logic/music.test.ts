@@ -117,7 +117,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('playMusic', () => {
   it('[ERROR] asks the user to join a voice channel first', async () => {

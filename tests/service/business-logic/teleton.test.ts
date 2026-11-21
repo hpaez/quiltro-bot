@@ -20,7 +20,7 @@ beforeEach(() => {
   vi.mocked(getTeletonGoal).mockResolvedValue(44253268546);
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getTeleton', () => {
   it('[ERROR] lets a failure of the total go through', async () => {

@@ -6,7 +6,7 @@ import {
 } from '../../../service/helper/price';
 import { inLanguage, Language, useLanguage } from '../../support/i18n';
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('formatPrice', () => {
   it('[ERROR] marks a value that is not a number', () => {
@@ -34,8 +34,8 @@ describe('formatPrice', () => {
     expect(inLanguage(Language.English, () => formatPrice(12990))).toBe(
       'CLP\u00a012,990',
     );
-    expect(inLanguage(Language.SpanishSpain, () => formatPrice(12990))).toBe(
-      '12.990\u00a0CLP',
+    expect(inLanguage(Language.Spanish, () => formatPrice(12990))).toBe(
+      '$12.990',
     );
   });
 });

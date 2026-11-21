@@ -58,7 +58,7 @@ beforeEach(() => {
   vi.mocked(getSolotodo).mockResolvedValue({ ...market, url: undefined });
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('market and shopping commands', () => {
   it.each([

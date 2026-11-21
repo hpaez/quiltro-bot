@@ -43,9 +43,8 @@ export function formatDuration(ms: number): string {
  * Writes a date in the format of the current language.
  *
  * @param iso - ISO date or timestamp (`2026-11-06T03:00:00.000Z`).
- * @returns The day, taken from the text as it is (no time zone conversion): `06-11-2026` in Latin
- *   American Spanish, `06/11/2026` in Spanish of Spain, `11/06/2026` in English; the text as it
- *   came when it does not start with a date.
+ * @returns The day, taken from the text as it is (no time zone conversion): `06-11-2026` in Spanish,
+ *   `11/06/2026` in English; the text as it came when it does not start with a date.
  */
 export function formatDate(iso: string): string {
   const match = ISO_DAY.exec(iso);

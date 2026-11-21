@@ -66,7 +66,7 @@ function press(customId: string, options?: { guildId?: string | null }) {
   return { interaction, update, deferUpdate, reply };
 }
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('handleMusicButton', () => {
   it.each(['other:pause', 'music:dance', 'pause'])(

@@ -16,7 +16,7 @@ const data = {
   source: 'Datos de Open-Meteo',
 };
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('/airquality command', () => {
   it('[ERROR] lets the error go through', async () => {

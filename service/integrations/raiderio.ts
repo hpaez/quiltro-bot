@@ -32,6 +32,7 @@ function parseRun(raw: unknown): RaiderIoRun | undefined {
   if (!dungeon || level === undefined) {
     return undefined;
   }
+
   return {
     dungeon,
     shortName: stringOf(dig(raw, 'short_name')),
@@ -51,9 +52,11 @@ function parseRaids(raw: unknown): RaiderIoRaid[] {
   if (typeof raw !== 'object' || raw === null) {
     return [];
   }
+
   return Object.entries(raw).flatMap(([slug, progress]) => {
     const summary = stringOf(dig(progress, 'summary'));
     const totalBosses = numberOf(dig(progress, 'total_bosses'));
+
     return summary && totalBosses !== undefined
       ? [
           {
@@ -116,11 +119,13 @@ export const getRaiderIoProfile = (
             params: { region, realm, name, fields: PROFILE_FIELDS },
           },
         );
+
         return parseProfile(data);
       } catch (error) {
         if (error instanceof HttpError && error.status === 400) {
           return undefined;
         }
+
         throw error;
       }
     },

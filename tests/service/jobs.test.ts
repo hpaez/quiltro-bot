@@ -140,7 +140,7 @@ describe('sendAnnouncement', () => {
       t({
         id: 'feeds.announceTitle',
         params: { title: 'Game' },
-        language: Language.SpanishLatam,
+        language: Language.Spanish,
       }),
     );
   });

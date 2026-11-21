@@ -5,7 +5,7 @@ import { inLanguage, Language, t, useLanguage } from '../../support/i18n';
 
 const FRIENDLY = 'errors.giphy.unavailable';
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('callUpstream', () => {
   it('[ERROR] turns any failure into an UpstreamError with the friendly message', async () => {

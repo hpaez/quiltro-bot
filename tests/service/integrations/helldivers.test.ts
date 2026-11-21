@@ -45,7 +45,7 @@ beforeEach(() => {
   clearCache();
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getGalacticWar', () => {
   const war = {

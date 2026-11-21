@@ -37,7 +37,7 @@ beforeEach(() => {
   });
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('/status command', () => {
   it('[ERROR] lets the error of the check go through', async () => {

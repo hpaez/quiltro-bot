@@ -47,7 +47,7 @@ beforeEach(() => {
   vi.mocked(getMapSplashes).mockResolvedValue([]);
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('parseRiotId', () => {
   it.each(['', 'Jett', 'Jett#', '#LAS', '  #  ', 'Jett# '])(

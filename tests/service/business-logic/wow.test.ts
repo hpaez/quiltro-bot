@@ -107,7 +107,7 @@ beforeEach(() => {
   );
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getWowProfile', () => {
   it('[ERROR] asks for the surname of a Forever character without asking Blizzard', async () => {

@@ -22,7 +22,7 @@ const rolls = (...values: number[]): void => {
   }
 };
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getPingReply', () => {
   it('[ERROR] answers without a gif when Giphy fails', async () => {

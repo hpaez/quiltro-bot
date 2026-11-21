@@ -83,7 +83,7 @@ beforeEach(() => {
   settings.BATTLENET_CLIENT_SECRET = 'client-secret';
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('isBattlenetConfigured', () => {
   it('[ERROR] is false when the secret is missing', () => {

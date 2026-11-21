@@ -97,7 +97,7 @@ const description = (editReply: ReturnType<typeof vi.fn>): unknown =>
 const components = (editReply: ReturnType<typeof vi.fn>): unknown =>
   (editReply.mock.calls[0]?.[0] as { components: unknown[] }).components;
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('/battlefield command', () => {
   it('[ERROR] lets the error go through', async () => {
