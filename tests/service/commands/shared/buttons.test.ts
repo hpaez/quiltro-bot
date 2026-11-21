@@ -62,13 +62,14 @@ describe('handleButton', () => {
     const presses = Array.from({ length: BUTTON_USES_PER_WINDOW + 1 }, () =>
       press('music:skip'),
     );
-    for (const { interaction } of presses) {
-      // eslint-disable-next-line no-await-in-loop
-      await handleButton({
-        ...interaction,
-        user: { id: 'user-fast' },
-      } as unknown as ButtonInteraction);
-    }
+    await Promise.all(
+      presses.map(({ interaction }) =>
+        handleButton({
+          ...interaction,
+          user: { id: 'user-fast' },
+        } as unknown as ButtonInteraction),
+      ),
+    );
 
     const last = presses.at(-1);
     expect(handleMusicButton).toHaveBeenCalledTimes(BUTTON_USES_PER_WINDOW);

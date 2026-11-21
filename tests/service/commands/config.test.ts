@@ -1,4 +1,4 @@
-import { PermissionFlagsBits } from 'discord.js';
+import { ApplicationCommandOptionType, PermissionFlagsBits } from 'discord.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getGuildLanguage,
@@ -22,19 +22,15 @@ afterEach(() => {
   closeMemoryStores();
 });
 
-describe('/config language', () => {
+describe('/config', () => {
   it('[ERROR] only works inside a server', async () => {
-    const { interaction } = fakeSlash({
-      subcommand: 'language',
-      guildId: null,
-    });
+    const { interaction } = fakeSlash({ guildId: null });
 
     await expect(execute(interaction)).rejects.toThrow(UserError);
   });
 
   it('[ERROR] does not change the language without Manage Server', async () => {
     const { interaction } = fakeSlash({
-      subcommand: 'language',
       strings: { language: Language.Spanish },
     });
 
@@ -48,7 +44,7 @@ describe('/config language', () => {
   });
 
   it('[SUCCESS] shows English when the server never chose a language', async () => {
-    const { interaction, editReply } = fakeSlash({ subcommand: 'language' });
+    const { interaction, editReply } = fakeSlash({});
 
     await execute(interaction);
 
@@ -62,7 +58,7 @@ describe('/config language', () => {
 
   it('[SUCCESS] shows the language the server chose', async () => {
     setGuildLanguage({ guildId: 'guild-1', language: Language.Spanish });
-    const { interaction, editReply } = fakeSlash({ subcommand: 'language' });
+    const { interaction, editReply } = fakeSlash({});
 
     await execute(interaction);
 
@@ -71,7 +67,6 @@ describe('/config language', () => {
 
   it('[SUCCESS] saves the new language and already answers in it', async () => {
     const { interaction, editReply } = fakeSlash({
-      subcommand: 'language',
       strings: { language: Language.Spanish },
       permissions: [PermissionFlagsBits.ManageGuild],
     });
@@ -86,6 +81,17 @@ describe('/config language', () => {
         language: Language.Spanish,
       }),
     );
+  });
+
+  it('[SUCCESS] takes the language as an option of the command itself, with no subcommand', () => {
+    const [option, ...rest] = data.toJSON().options ?? [];
+
+    expect(rest).toEqual([]);
+    expect(option).toMatchObject({
+      type: ApplicationCommandOptionType.String,
+      name: 'language',
+      required: false,
+    });
   });
 
   it('[SUCCESS] is only for who manages the server, only in servers, and only they see it', () => {

@@ -39,10 +39,8 @@ export const es419Commands: CommandTexts = {
     'Tarjetas de prueba oficiales de un proveedor de pagos (solo sandbox)',
   'card.test.provider': 'El proveedor de pagos',
 
-  'config': 'Ajustes de Quiltro en este servidor',
-  'config.language':
-    'Idioma en que Quiltro responde en este servidor (vacío para ver el actual)',
-  'config.language.language': 'El nuevo idioma',
+  'config': 'Ajustes de Quiltro en este servidor (vacío para ver los actuales)',
+  'config.language': 'Idioma en que Quiltro responde en este servidor',
 
   'crypto': 'Precio y cambios de una criptomoneda, en dólares y pesos',
   'crypto.search': 'Símbolo o nombre (ej. BTC, ethereum)',

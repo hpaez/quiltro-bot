@@ -78,10 +78,7 @@ describe('getBankBins', () => {
   });
 
   it('[ERROR] still fails with a friendly message when the main page fails without a reason', async () => {
-    vi.spyOn(http, 'get').mockImplementation(() =>
-      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
-      Promise.reject(undefined),
-    );
+    vi.spyOn(http, 'get').mockRejectedValue(undefined);
 
     await expect(getBankBins(ChileanBank.Chile)).rejects.toMatchObject({
       name: 'UpstreamError',
