@@ -14,7 +14,7 @@ const permissions = (...allowed: bigint[]) =>
     memberPermissions: { has: (flag: bigint) => allowed.includes(flag) },
   }) as unknown as Perms;
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('requireGuild', () => {
   it.each([

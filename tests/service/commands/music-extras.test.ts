@@ -59,7 +59,7 @@ const run = (
   };
 };
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('/music skip with votes', () => {
   it('[SUCCESS] says how many votes there are while the song keeps playing', async () => {

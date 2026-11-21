@@ -31,7 +31,7 @@ beforeEach(() => {
   vi.mocked(getModelAirQuality).mockResolvedValue(model);
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getAirQuality', () => {
   it('[ERROR] lets the missing city go through', async () => {

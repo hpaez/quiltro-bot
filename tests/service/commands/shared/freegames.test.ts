@@ -79,7 +79,7 @@ function press(customId: string) {
   return { interaction, update, reply };
 }
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('buildFreeGamesMessage', () => {
   it('[ERROR] says there is nothing free, without buttons', () => {

@@ -3,7 +3,6 @@ import type {
   LocalizationMap,
   RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from 'discord.js';
-import { esESCommands } from './commands/es-es';
 import { es419Commands } from './commands/es-419';
 import { LANGUAGE_LIST, LANGUAGES } from './languages';
 import type {
@@ -16,8 +15,7 @@ import { Language } from './types/i18n.types';
 /** The slash command texts each language has of its own (English is the one written in the commands). */
 export const COMMAND_TEXTS: Record<Language, CommandTexts> = {
   [Language.English]: {},
-  [Language.SpanishSpain]: esESCommands,
-  [Language.SpanishLatam]: es419Commands,
+  [Language.Spanish]: es419Commands,
 };
 
 /**

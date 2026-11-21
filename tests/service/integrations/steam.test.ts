@@ -39,7 +39,7 @@ beforeEach(() => {
   vi.restoreAllMocks();
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('searchGame', () => {
   it('[ERROR] turns a failure of the search into an UpstreamError', async () => {

@@ -46,7 +46,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('normalizeDomain', () => {
   it.each([

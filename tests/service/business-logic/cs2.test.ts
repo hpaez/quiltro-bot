@@ -103,7 +103,7 @@ beforeEach(() => {
   });
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getCs2Profile with Premier', () => {
   it('[ERROR] asks for a Steam profile when the text is not one', async () => {

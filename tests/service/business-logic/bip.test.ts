@@ -14,7 +14,7 @@ beforeEach(() => {
   vi.resetAllMocks();
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getBipCard', () => {
   it.each([

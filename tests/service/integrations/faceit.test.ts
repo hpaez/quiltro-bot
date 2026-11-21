@@ -69,7 +69,7 @@ beforeEach(() => {
   settings.FACEIT_API_KEY = 'faceit-key';
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('findFaceitPlayerByNickname', () => {
   it('[ERROR] says FACEIT is not configured without asking it', () => {

@@ -123,7 +123,7 @@ beforeEach(() => {
   vi.mocked(getSteamBanner).mockResolvedValue('https://banner.jpg');
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('parseName', () => {
   it.each(['', '   ', 'x'.repeat(65)])('[ERROR] rejects "%s"', input => {

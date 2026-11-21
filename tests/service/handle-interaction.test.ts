@@ -483,10 +483,10 @@ describe('handleInteraction languages', () => {
   it('[SUCCESS] answers in the language the server chose, even if the Discord of the user is in another one', async () => {
     setGuildLanguage({
       guildId: 'spanish-guild',
-      language: Language.SpanishSpain,
+      language: Language.Spanish,
     });
     const { interaction, reply } = fakeCommandInteraction({
-      commandName: 'missing-in-spain',
+      commandName: 'missing-in-spanish',
       guildId: 'spanish-guild',
       locale: 'en-US',
     });
@@ -497,7 +497,7 @@ describe('handleInteraction languages', () => {
       expect.objectContaining({
         content: t({
           id: 'common.unknownCommand',
-          language: Language.SpanishSpain,
+          language: Language.Spanish,
         }),
       }),
     );
@@ -515,7 +515,7 @@ describe('handleInteraction languages', () => {
       expect.objectContaining({
         content: t({
           id: 'common.unknownCommand',
-          language: Language.SpanishLatam,
+          language: Language.Spanish,
         }),
       }),
     );
@@ -524,7 +524,7 @@ describe('handleInteraction languages', () => {
   it('[SUCCESS] runs the command in the language of the server, so its errors use it too', async () => {
     setGuildLanguage({
       guildId: 'latam-guild',
-      language: Language.SpanishLatam,
+      language: Language.Spanish,
     });
     registerCommand('fails-in-latam', () => Promise.reject(new Error('boom')));
     const { interaction, editReply } = fakeCommandInteraction({
@@ -538,7 +538,7 @@ describe('handleInteraction languages', () => {
       expect.objectContaining({
         content: t({
           id: 'common.genericError',
-          language: Language.SpanishLatam,
+          language: Language.Spanish,
         }),
       }),
     );

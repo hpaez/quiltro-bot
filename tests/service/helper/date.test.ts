@@ -8,7 +8,7 @@ import {
 } from '../../../service/helper/date';
 import { inLanguage, Language, useLanguage } from '../../support/i18n';
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('discordTimestamp', () => {
   const noon = '2026-11-07T12:00:00.000Z';
@@ -38,9 +38,9 @@ describe('formatDate', () => {
     expect(inLanguage(Language.English, () => formatDate('2026-11-06'))).toBe(
       '11/06/2026',
     );
-    expect(
-      inLanguage(Language.SpanishSpain, () => formatDate('2026-11-06')),
-    ).toBe('06/11/2026');
+    expect(inLanguage(Language.Spanish, () => formatDate('2026-11-06'))).toBe(
+      '06-11-2026',
+    );
   });
 });
 

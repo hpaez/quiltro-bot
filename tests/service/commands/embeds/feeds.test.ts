@@ -78,7 +78,7 @@ const field = (
   name: string,
 ): string | undefined => embed.fields?.find(item => item.name === name)?.value;
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('buildFreeGamePageEmbed', () => {
   it('[ERROR] says what Epic does not tell, and goes without synopsis, link and picture', () => {

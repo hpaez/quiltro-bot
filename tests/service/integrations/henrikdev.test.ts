@@ -58,7 +58,7 @@ beforeEach(() => {
   settings.HENRIKDEV_API_KEY = 'henrik-key';
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getPlayer', () => {
   it('[ERROR] asks to configure the key when there is none', async () => {

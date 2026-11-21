@@ -46,7 +46,7 @@ beforeEach(() => {
   vi.resetAllMocks();
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getCheapestFuel', () => {
   it('[ERROR] says the commune does not exist without asking the API', async () => {

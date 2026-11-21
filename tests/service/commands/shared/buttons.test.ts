@@ -46,7 +46,7 @@ function press(customId: string) {
 
 const FLAGS = expect.any(Number) as unknown;
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('handleButton', () => {
   it('[ERROR] ignores a button that nobody knows', async () => {

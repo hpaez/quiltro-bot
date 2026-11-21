@@ -70,7 +70,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getBlackDesertPlayer', () => {
   it('[ERROR] lets the not found error go through', async () => {

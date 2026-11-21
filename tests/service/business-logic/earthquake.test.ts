@@ -38,7 +38,7 @@ const answerWith = (...quakes: Earthquake[]): void => {
   });
 };
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getLatestEarthquakes', () => {
   it('[ERROR] says there are none when the source has no earthquake that big', async () => {

@@ -34,7 +34,7 @@ beforeEach(() => {
   vi.mocked(convertCurrency).mockResolvedValue(conversion);
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('/rates command', () => {
   it.each([

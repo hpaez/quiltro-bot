@@ -34,7 +34,7 @@ beforeEach(() => {
   vi.mocked(getQuote).mockResolvedValue({ price: 930 } as Quote);
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getCrypto', () => {
   it('[ERROR] skips what CoinMarketCap does not send', async () => {

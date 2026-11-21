@@ -38,7 +38,7 @@ beforeEach(() => {
   forecastFor();
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getWeather', () => {
   it('[ERROR] lets the not found error of the geocoder go through', async () => {

@@ -21,26 +21,12 @@ export const LANGUAGES: Record<Language, LanguageInfo> = {
       steam: 'english',
     },
   },
-  [Language.SpanishSpain]: {
-    language: Language.SpanishSpain,
-    label: 'Español (España)',
-    emoji: '🇪🇸',
-    intlLocale: 'es-ES',
-    discordLocales: [Locale.SpanishES],
-    fallbacks: [Language.SpanishLatam, Language.English],
-    api: {
-      short: 'es',
-      regional: 'es-ES',
-      underscore: 'es_ES',
-      steam: 'spanish',
-    },
-  },
-  [Language.SpanishLatam]: {
-    language: Language.SpanishLatam,
-    label: 'Español (Latinoamérica)',
+  [Language.Spanish]: {
+    language: Language.Spanish,
+    label: 'Español',
     emoji: '🌎',
     intlLocale: 'es-CL',
-    discordLocales: [Locale.SpanishLATAM],
+    discordLocales: [Locale.SpanishLATAM, Locale.SpanishES],
     fallbacks: [Language.English],
     api: {
       short: 'es',
@@ -54,8 +40,13 @@ export const LANGUAGES: Record<Language, LanguageInfo> = {
 /** Every language, in the order they are offered. */
 export const LANGUAGE_LIST: readonly LanguageInfo[] = Object.values(LANGUAGES);
 
+/** Values a server could store before, with the language that replaced them. */
+export const RETIRED_LANGUAGES: Readonly<Record<string, Language>> = {
+  'es-ES': Language.Spanish,
+};
+
 /**
- * Reads a language stored in the settings.
+ * Reads a language stored in the settings. A retired one (`es-ES`) gives the language that replaced it.
  *
  * @param value - What was stored (`es-419`).
  * @returns The language, or `undefined` when the value is not one.
@@ -63,7 +54,8 @@ export const LANGUAGE_LIST: readonly LanguageInfo[] = Object.values(LANGUAGES);
 export const parseLanguage = (
   value: string | undefined,
 ): Language | undefined =>
-  LANGUAGE_LIST.find(info => info.language === value)?.language;
+  LANGUAGE_LIST.find(info => info.language === value)?.language ??
+  (value === undefined ? undefined : RETIRED_LANGUAGES[value]);
 
 /**
  * Picks the language for a Discord locale (the one of a user's app, or of a server).

@@ -121,7 +121,7 @@ beforeEach(() => {
   clearCache();
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getBattlefieldStats', () => {
   it('[ERROR] says the player does not exist on a 404', async () => {

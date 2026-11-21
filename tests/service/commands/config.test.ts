@@ -35,7 +35,7 @@ describe('/config language', () => {
   it('[ERROR] does not change the language without Manage Server', async () => {
     const { interaction } = fakeSlash({
       subcommand: 'language',
-      strings: { language: Language.SpanishLatam },
+      strings: { language: Language.Spanish },
     });
 
     await expect(execute(interaction)).rejects.toThrow(
@@ -61,29 +61,29 @@ describe('/config language', () => {
   });
 
   it('[SUCCESS] shows the language the server chose', async () => {
-    setGuildLanguage({ guildId: 'guild-1', language: Language.SpanishSpain });
+    setGuildLanguage({ guildId: 'guild-1', language: Language.Spanish });
     const { interaction, editReply } = fakeSlash({ subcommand: 'language' });
 
     await execute(interaction);
 
-    expect(firstReply(editReply)).toContain('Español (España)');
+    expect(firstReply(editReply)).toContain('Español');
   });
 
   it('[SUCCESS] saves the new language and already answers in it', async () => {
     const { interaction, editReply } = fakeSlash({
       subcommand: 'language',
-      strings: { language: Language.SpanishLatam },
+      strings: { language: Language.Spanish },
       permissions: [PermissionFlagsBits.ManageGuild],
     });
 
     await execute(interaction);
 
-    expect(getGuildLanguage('guild-1')).toBe(Language.SpanishLatam);
+    expect(getGuildLanguage('guild-1')).toBe(Language.Spanish);
     expect(firstReply(editReply)).toBe(
       t({
         id: 'config.languageChanged',
-        params: { emoji: '🌎', label: 'Español (Latinoamérica)' },
-        language: Language.SpanishLatam,
+        params: { emoji: '🌎', label: 'Español' },
+        language: Language.Spanish,
       }),
     );
   });

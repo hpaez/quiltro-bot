@@ -114,7 +114,7 @@ afterEach(() => {
   db.close();
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('seekMusic', () => {
   it.each([

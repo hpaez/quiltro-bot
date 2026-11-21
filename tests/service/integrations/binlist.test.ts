@@ -18,7 +18,7 @@ function serve(body: unknown) {
     );
 }
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('lookupBin', () => {
   it('[ERROR] says the limit of free requests was reached', async () => {

@@ -5,17 +5,15 @@ import type { en } from '../locales/en';
 export enum Language {
   /** English, the default one. */
   English = 'en',
-  /** Spanish of Spain. */
-  SpanishSpain = 'es-ES',
-  /** Spanish of Latin America. */
-  SpanishLatam = 'es-419',
+  /** Spanish, written as in Latin America; `es-419` is kept because servers already store it. */
+  Spanish = 'es-419',
 }
 
 /** Everything the bot needs to know about one language. */
 export interface LanguageInfo {
   /** The language. */
   language: Language;
-  /** Name of the language, written in that language (`Español (España)`), for menus. */
+  /** Name of the language, written in that language (`Español`), for menus. */
   label: string;
   /** Flag shown next to the name. */
   emoji: string;

@@ -48,7 +48,7 @@ beforeEach(() => {
   vi.mocked(getBlueExpressShipment).mockResolvedValue(shipment);
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getShipmentInfo', () => {
   it.each(['abc', '123', '12345678901', ''])(

@@ -25,7 +25,7 @@ beforeEach(() => {
   vi.mocked(searchGame).mockResolvedValue(game());
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getSteamGame', () => {
   it('[ERROR] lets the not found error go through', async () => {

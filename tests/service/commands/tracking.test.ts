@@ -22,7 +22,7 @@ const shipment = {
   source: 'Datos de Blue Express',
 };
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('/tracking command', () => {
   it('[ERROR] lets the error go through', async () => {

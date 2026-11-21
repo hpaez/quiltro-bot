@@ -7,7 +7,7 @@ import {
 } from '../../../service/helper/money';
 import { Language, useLanguage } from '../../support/i18n';
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('formatMoney', () => {
   it('[SUCCESS] writes pesos without cents and dollars with them', () => {

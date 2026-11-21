@@ -66,7 +66,7 @@ afterEach(() => {
   closeMemoryStores();
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getBinInfo', () => {
   it.each([

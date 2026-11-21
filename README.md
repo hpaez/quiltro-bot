@@ -103,7 +103,7 @@ Music, game stats, Chilean utilities and IT tools, all from slash commands.
 | `/crypto <symbol>` | Price and changes of a cryptocurrency, in dollars and pesos |
 | `/card bin\|bank\|test` | BIN lookup, BINs of a Chilean bank and official test cards (Transbank, Stripe) |
 | `/poll <question> <answers…>` | Create a poll, with optional duration and multiple answers |
-| `/config language [language]` | Language Quiltro answers in on the server: English (default), Español (España) or Español (Latinoamérica) |
+| `/config language [language]` | Language Quiltro answers in on the server: English (default) or Español |
 | `/ping` | Check that Quiltro is alive: a joke, the latency and sometimes a gif |
 
 ## 🧱 Tech stack
@@ -245,10 +245,10 @@ quiltro-bot/
 
 Each server picks the language Quiltro answers in with `/config language` (English until it does; in a private chat, the language of the user's Discord). Command and option names stay in English everywhere; their descriptions and choices show in the language of each user's Discord.
 
-- `service/i18n/locales/en.ts` is the source catalog and decides the keys; `es-419.ts` must have every key (the compiler checks it) and `es-es.ts` only has the texts that change for Spain, the rest comes from `es-419`.
+- `service/i18n/locales/en.ts` is the source catalog and decides the keys; `es-419.ts` (Spanish, shown as `Español`) must have every key (the compiler checks it). A server that had stored `es-ES` reads as Spanish. Spanish command texts are registered for both Discord locales, `es-419` and `es-ES`.
 - In code, use `t({ id: 'fuel.title', params: { commune } })`. Placeholders are `{name}`; a text with `one`/`other` forms picks one from `params.count`. Numbers, money and dates already follow the language (`helper/money.ts`, `helper/price.ts`, `helper/date.ts`).
 - Slash command descriptions are written in English in the builder; their translations live in `service/i18n/commands/<language>.ts` by path (`fuel.commune`, `music.play.query`, `wow.region.choice.us`).
-- In tests, `useLanguage(Language.SpanishLatam)` from `tests/support/i18n.ts` runs a file in a language, and `t({ id, language })` gives the expected text. `tests/service/i18n/` checks that every catalog has the same keys and placeholders and that every command is translated.
+- In tests, `useLanguage(Language.Spanish)` from `tests/support/i18n.ts` runs a file in a language, and `t({ id, language })` gives the expected text. `tests/service/i18n/` checks that every catalog has the same keys and placeholders and that every command is translated.
 
 ## 🙏 Credits
 

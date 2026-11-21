@@ -24,7 +24,7 @@ beforeEach(() => {
   vi.mocked(getIndicators).mockResolvedValue(indicators);
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getRates', () => {
   it('[ERROR] lets the error of the API reach the user', async () => {

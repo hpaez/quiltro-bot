@@ -26,7 +26,7 @@ beforeEach(() => {
   vi.mocked(getStoreNames).mockResolvedValue(new Map([[9, 'PC Factory']]));
 });
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('getSolotodo', () => {
   it('[ERROR] says nothing was found when there are no offers', async () => {

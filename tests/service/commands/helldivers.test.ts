@@ -25,7 +25,7 @@ const order = {
   isComplete: false,
 };
 
-useLanguage(Language.SpanishLatam);
+useLanguage(Language.Spanish);
 
 describe('/helldivers command', () => {
   it('[ERROR] lets the error go through', async () => {
