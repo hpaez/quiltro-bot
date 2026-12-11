@@ -58,4 +58,4 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/zizmor"
           "$RUNNER_TEMP/zizmor/bin/pip" install --quiet --require-hashes --no-deps --only-binary=:all: \
             --requirement .github/requirements-ci.txt
-          "$RUNNER_TEMP/zizmor/bin/zizmor" --offline --config .github/zizmor.yml .github/workflows/
+          "$RUNNER_TEMP/zizmor/bin/zizmor" --offline --config .github/zizmor.yml .github/workflows/ .github/actions/

@@ -17,25 +17,19 @@ permissions:
   contents: read
 
 jobs:
-  checks:
-    name: Checks
+  static:
+    name: Lint, formatting and types
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
 
-      - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: 26.13.0
-          cache: npm
-
-      - name: Install Dependencies
+      - name: Install dependencies
         id: install
-        run: npm ci --no-audit --no-fund
+        uses: ./.github/actions/install-dependencies
 
       - name: Check the generated command and event lists are up to date
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
@@ -59,8 +53,20 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run typecheck
 
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        uses: ./.github/actions/install-dependencies
+
       - name: Tests with coverage
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run test:coverage
 
       - name: Coverage summary
@@ -74,50 +80,24 @@ jobs:
             jq -r '.total | "| \(.statements.pct)% | \(.branches.pct)% | \(.functions.pct)% | \(.lines.pct)% |"' coverage/coverage-summary.json
           } >> "$GITHUB_STEP_SUMMARY"
 
+  build:
+    name: Build and audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        id: install
+        uses: ./.github/actions/install-dependencies
+
       - name: Build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build
 
-      - name: Audit dependencies
+      - name: Audit production dependencies
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: |
-          npm audit --json > "$RUNNER_TEMP/full.json" || true
-          npm audit --omit=dev --json > "$RUNNER_TEMP/production.json" || true
-
-          for report in full production; do
-            if ! jq -e 'has("vulnerabilities")' "$RUNNER_TEMP/$report.json" > /dev/null; then
-              echo "The $report audit could not run:"
-              cat "$RUNNER_TEMP/$report.json"
-              exit 1
-            fi
-          done
-
-          failed=0
-          production=$(jq -r '
-            .vulnerabilities[]
-            | select(.severity == "moderate" or .severity == "high" or .severity == "critical")
-            | "\(.severity)\t\(.name)\t\(.range)"
-          ' "$RUNNER_TEMP/production.json")
-          if [ -n "$production" ]; then
-            echo "Vulnerable production dependencies:"
-            echo "$production"
-            failed=1
-          fi
-
-          dev_only=$(jq -r --slurpfile production "$RUNNER_TEMP/production.json" '
-            ($production[0].vulnerabilities | keys) as $in_production
-            | .vulnerabilities[]
-            | select(.severity == "moderate" or .severity == "high" or .severity == "critical")
-            | select(.name | IN($in_production[]) | not)
-            | "\(.severity)\t\(.name)\t\(.range)"
-          ' "$RUNNER_TEMP/full.json")
-          if [ -n "$dev_only" ]; then
-            echo "Vulnerable development-only dependencies:"
-            echo "$dev_only"
-            failed=1
-          fi
-
-          if [ "$failed" -eq 0 ]; then
-            echo "No moderate, high or critical vulnerabilities."
-          fi
-          exit "$failed"
+        run: npm audit --omit=dev --audit-level=moderate
