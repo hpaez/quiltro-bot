@@ -2,9 +2,11 @@
 
 # 🤖 Quiltro
 
-**A private, multipurpose Discord bot for a friends' server**
+**A multipurpose Discord bot, in English and Spanish**
 
 Music, game stats, Chilean utilities and IT tools, all from slash commands.
+
+[**Add Quiltro to your server**](https://quiltro.app) · [Terms of Service](https://quiltro.app/terms-of-service) · [Privacy Policy](https://quiltro.app/privacy-policy)
 
 [![Deploy](https://github.com/hpaez/quiltro-bot/actions/workflows/deploy.yml/badge.svg)](https://github.com/hpaez/quiltro-bot/actions/workflows/deploy.yml)
 [![Quality Checks](https://github.com/hpaez/quiltro-bot/actions/workflows/quality-checks.yml/badge.svg)](https://github.com/hpaez/quiltro-bot/actions/workflows/quality-checks.yml)
@@ -33,7 +35,7 @@ Music, game stats, Chilean utilities and IT tools, all from slash commands.
 - 🛒 **Deals** — Steam discounts, Steam store lookups, Epic Games free games (with automatic announcements) and the cheapest prices in Chilean stores.
 - 🇨🇱 **Chile** — UF, UTM and dollar with a currency converter, fuel prices by commune, earthquakes (CSN or USGS), shipment tracking, bip! card balance and the Teletón counter.
 - 🛠️ **IT tools** — domain lookup (RDAP, DNS, TLS), status of popular services, stocks, crypto and card BIN lookups.
-- 💬 **Spanish replies** — command names are in English, every answer is in Spanish, and every error comes with a gif.
+- 🌐 **English and Spanish** — each server picks the language with `/config`, command names stay in English, descriptions follow each user's Discord language, and every error comes with a gif.
 - 🧹 **Leaves no trace** — when a server removes Quiltro, its settings, song history and subscriptions are deleted, also if it happened while the bot was offline.
 
 ## 📜 Commands
