@@ -139,16 +139,16 @@ describe('getBipBalance', () => {
       balance: 1360,
     });
     expect(get).toHaveBeenCalledWith(
-      'http://pocae.tstgo.cl/PortalCAE-WAR-MODULE/',
+      'https://pocae.tstgo.cl/PortalCAE-WAR-MODULE/',
       { charset: 'latin1' },
     );
     expect(post).toHaveBeenCalledWith(
-      'http://pocae.tstgo.cl/PortalCAE-WAR-MODULE/SesionPortalServlet',
+      'https://pocae.tstgo.cl/PortalCAE-WAR-MODULE/SesionPortalServlet',
       expect.objectContaining({ accion: '6', NumTarjeta: '12345678' }),
       {
         headers: {
           cookie: 'JSESSIONID=abc',
-          referer: 'http://pocae.tstgo.cl/PortalCAE-WAR-MODULE/',
+          referer: 'https://pocae.tstgo.cl/PortalCAE-WAR-MODULE/',
         },
         charset: 'latin1',
       },

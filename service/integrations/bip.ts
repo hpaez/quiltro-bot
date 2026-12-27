@@ -5,7 +5,7 @@ import { http } from '../helper/http';
 import { callUpstream } from '../helper/upstream';
 import type { BipBalance } from './types/bip.types';
 
-const PORTAL_URL = 'http://pocae.tstgo.cl/PortalCAE-WAR-MODULE/';
+const PORTAL_URL = 'https://pocae.tstgo.cl/PortalCAE-WAR-MODULE/';
 const BALANCE_URL = `${PORTAL_URL}SesionPortalServlet`;
 const CHARSET = 'latin1';
 const VALUE_CELL = 'td[bgcolor="#B9D2EC"]';
