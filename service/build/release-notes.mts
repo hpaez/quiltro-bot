@@ -8,7 +8,7 @@ const LANE_ITEM = /^\* (?<title>.+ \(#\d+\))$/gm;
 const RELEASE_COMMIT = 'chore(release):';
 const COMMIT_END = '\u0000';
 const FIRST_RELEASE =
-  'First release of the Friday train. Earlier changes are in the history of commits.';
+  'First release with notes. Earlier changes are in the history of commits.';
 const CHANGELOG_HEADER =
   '# Changelog\n\nWritten by the deploy from the [releases](https://github.com/hpaez/quiltro-bot/releases). To correct an entry, edit its release.';
 

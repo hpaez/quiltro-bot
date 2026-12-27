@@ -1,6 +1,6 @@
 # Contributing
 
-Pull requests and merges run no GitHub Actions. The checks run on your computer through git hooks, and all of them run again on Friday, before publishing.
+Pull requests and merges run no GitHub Actions. The checks run on your computer through git hooks, and all of them run again in the deploy, before publishing.
 
 ## Setup
 
@@ -17,7 +17,7 @@ That installs the dependencies and turns on the git hooks ([husky](https://typic
 
 The audit only warns in `pre-push`, because a new vulnerability can appear without any change of yours. It does stop the deploy.
 
-`git push --no-verify` skips the hook. The Friday checks still catch the problem, but then they stop the release for everyone.
+`git push --no-verify` skips the hook. The deploy still catches the problem, but then it stops the release for everyone.
 
 ## Branches and lanes
 
@@ -32,7 +32,7 @@ Write titles as [conventional commits](https://www.conventionalcommits.org) (`fe
 
 ## Feature flags
 
-What reaches `main` is published on Friday. If something unfinished has to be merged, turn it off:
+Whatever is in `main` is published with the next deploy. If something unfinished has to be merged, turn it off:
 
 - **A whole command:** add `export const flag = '<name>';` to its file. Discord does not see the command while the flag is off.
 - **A part of a command:** wrap it in `if (isFeatureEnabled('<name>')) { … }`, from `service/helper/feature-flags.ts`.
@@ -41,17 +41,17 @@ To try it, add the name to `FEATURE_FLAGS` in your `.env` (separated by commas).
 
 ## Releases
 
-The **Deploy to VPS** workflow runs on Fridays at 12:07 in Chile. GitHub can start it some minutes late.
+Nothing is published on its own. When `main` has something worth publishing, open **Actions → Deploy to VPS → Run workflow**, or run `gh workflow run deploy.yml`. One deploy publishes everything merged since the last one.
 
 1. It ends if nothing that reaches the bot changed since the last release. Documentation, tests and editor settings do not count.
 2. It runs every check, builds the image and deploys it to the VPS.
 3. It publishes the release, named after the date (`v2027.1.8`), and opens a pull request that copies the same notes to `CHANGELOG.md`. Merge it when you can: if it waits, the next release is added to it.
 
-To run it by hand, open **Actions → Deploy to VPS → Run workflow**:
+The workflow has these options:
 
 | Option | Use it to |
 | --- | --- |
-| None | Publish an urgent fix without waiting for Friday |
+| None | Publish what is in `main` |
 | `dry_run` | Run the checks, build the image and see the notes without publishing (also from a lane) |
 | `force` | Deploy again without changes, for example after changing a secret |
 | `skip_audit` | Publish even when the audit fails and there is no fix yet |
