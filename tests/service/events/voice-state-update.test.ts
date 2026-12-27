@@ -2,9 +2,11 @@ import { Collection, Events } from 'discord.js';
 import type { VoiceState } from 'discord.js';
 import { describe, expect, it, vi } from 'vitest';
 import { watchVoiceChannel } from '../../../service/business-logic/music';
+import { removeSkipVote } from '../../../service/business-logic/music-access';
 import { event } from '../../../service/events/voice-state-update';
 
 vi.mock('../../../service/business-logic/music');
+vi.mock('../../../service/business-logic/music-access');
 
 const member = (bot: boolean) => ({ user: { bot } });
 
@@ -17,6 +19,7 @@ const voiceChannel = (...members: boolean[]) => ({
 /** What a voice state looks like to the event: the channel it is in and the server it belongs to. */
 const stateIn = (channelId: string | null, channels: Record<string, unknown>) =>
   ({
+    id: 'user-1',
     channelId,
     guild: {
       id: 'guild-1',
@@ -47,6 +50,18 @@ describe('voiceStateUpdate', () => {
 
   it('[SUCCESS] listens to the Discord event of voice states', () => {
     expect(event.name).toBe(Events.VoiceStateUpdate);
+  });
+
+  it('[SUCCESS] removes a vote when someone leaves or moves channels', () => {
+    event.execute(stateIn('a', {}), stateIn('b', {}));
+
+    expect(removeSkipVote).toHaveBeenCalledWith('guild-1', 'user-1');
+  });
+
+  it('[SUCCESS] keeps votes when someone stays in the same channel', () => {
+    event.execute(stateIn('a', {}), stateIn('a', {}));
+
+    expect(removeSkipVote).not.toHaveBeenCalled();
   });
 
   it('[SUCCESS] counts only the people in the channel, not the bots', () => {
