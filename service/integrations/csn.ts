@@ -1,5 +1,12 @@
-import * as cheerio from 'cheerio';
 import { chileDateTimeToIso } from '../helper/date';
+import {
+  attributeOf,
+  findAll,
+  findFirst,
+  parseHtml,
+  textOf,
+  textWithout,
+} from '../helper/html';
 import { http } from '../helper/http';
 import { callUpstream } from '../helper/upstream';
 import type { Earthquake } from './types/earthquake.types';
@@ -31,24 +38,27 @@ function parseNumber(text: string): number | undefined {
  * @throws {Error} When the page has no earthquakes in the shape we expect.
  */
 export function parseCsnList(html: string): Earthquake[] {
-  const $ = cheerio.load(html);
-
-  const quakes = $('tr')
-    .toArray()
+  const quakes = findAll({ root: parseHtml(html), selector: 'tr' })
     .flatMap(row => {
-      const cells = $(row).children('td').toArray();
-      const link = $(row).find(`a[href*="${REPORT_PATH}"]`).first();
-      const href = link.attr('href');
-      const local = LOCAL_TIME.exec(link.text().trim());
-      if (cells.length < 3 || !href || !local) {
+      const [placeCell, depthCell, magnitudeCell] = findAll({
+        root: row,
+        selector: ':scope > td',
+      });
+      const link = findFirst({
+        root: row,
+        selector: `a[href*="${REPORT_PATH}"]`,
+      });
+      const href = attributeOf(link, 'href');
+      const local = LOCAL_TIME.exec(textOf(link).trim());
+      if (!placeCell || !depthCell || !magnitudeCell || !href || !local) {
         return [];
       }
 
       const [, year, month, day, time] = local;
-      const place = $(cells[0]).clone();
-      place.find('a').remove();
-      const reference = place.text().replace(/\s+/g, ' ').trim();
-      const magnitude = MAGNITUDE.exec($(cells[2]).text());
+      const reference = textWithout({ root: placeCell, selector: 'a' })
+        .replace(/\s+/g, ' ')
+        .trim();
+      const magnitude = MAGNITUDE.exec(textOf(magnitudeCell));
       const magnitudeValue = magnitude?.[1]
         ? parseNumber(magnitude[1])
         : undefined;
@@ -61,7 +71,7 @@ export function parseCsnList(html: string): Earthquake[] {
         {
           time: moment,
           magnitude: magnitudeValue,
-          depthKm: parseNumber($(cells[1]).text()),
+          depthKm: parseNumber(textOf(depthCell)),
           reference,
           url: new globalThis.URL(href, SITE).toString(),
         } satisfies Earthquake,
@@ -88,19 +98,19 @@ export function completeFromReport(
   quake: Earthquake,
   html: string,
 ): Earthquake {
-  const $ = cheerio.load(html);
-
   const values = new Map<string, string>();
-  $('table.informe tr').each((_index, row) => {
-    const cells = $(row).children('td');
-    if (cells.length < 2) {
-      return;
+  for (const row of findAll({
+    root: parseHtml(html),
+    selector: 'table.informe tr',
+  })) {
+    const [label, value] = findAll({ root: row, selector: ':scope > td' });
+    if (label && value) {
+      values.set(
+        textOf(label).trim().toLowerCase(),
+        textOf(value).replace(/\s+/g, ' ').trim(),
+      );
     }
-    values.set(
-      $(cells[0]).text().trim().toLowerCase(),
-      $(cells[1]).text().replace(/\s+/g, ' ').trim(),
-    );
-  });
+  }
 
   const latitude = parseNumber(values.get('latitud') ?? '');
   const longitude = parseNumber(values.get('longitud') ?? '');

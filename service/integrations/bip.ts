@@ -1,5 +1,6 @@
-import * as cheerio from 'cheerio';
+import { prevElementSibling } from 'domutils';
 import { chileDateTimeToIso } from '../helper/date';
+import { findAll, parseHtml, textOf } from '../helper/html';
 import { http } from '../helper/http';
 import { callUpstream } from '../helper/upstream';
 import type { BipBalance } from './types/bip.types';
@@ -62,8 +63,7 @@ export function parseBipBalance(html: unknown): BipBalance {
     throw new Error('unexpected bip! answer');
   }
 
-  const $ = cheerio.load(html);
-  const cells = $(VALUE_CELL).toArray();
+  const cells = findAll({ root: parseHtml(html), selector: VALUE_CELL });
 
   if (cells.length === 0) {
     throw new Error('bip! balance not found');
@@ -73,10 +73,11 @@ export function parseBipBalance(html: unknown): BipBalance {
   const ordered: string[] = [];
 
   for (const cell of cells) {
-    const value = $(cell).text();
+    const value = textOf(cell);
     ordered.push(value);
-    const label = $(cell).prev('td').text().toLowerCase();
-    byLabel.set(label, value);
+    const previous = prevElementSibling(cell);
+    const label = previous?.name === 'td' ? textOf(previous) : '';
+    byLabel.set(label.toLowerCase(), value);
   }
 
   const find = (test: (label: string) => boolean, position: number) =>
