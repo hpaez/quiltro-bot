@@ -1,7 +1,8 @@
 import type { ChatInputCommandInteraction } from 'discord.js';
-import { SlashCommandBuilder } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { UserError } from '../helper/errors';
 import { t } from '../i18n/i18n';
+import { requirePermission } from './shared/guild';
 
 const QUESTION_OPTION = 'question';
 const DURATION_OPTION = 'hours';
@@ -26,6 +27,7 @@ const HOUR_CHOICES = [1, 4, 8, 24, 72, 168] as const;
 const builder = new SlashCommandBuilder()
   .setName('poll')
   .setDescription('Create a poll that everybody in the channel can vote on')
+  .setDefaultMemberPermissions(PermissionFlagsBits.SendPolls)
   .addStringOption(option =>
     option
       .setName(QUESTION_OPTION)
@@ -74,6 +76,8 @@ export const data = builder;
  * @returns The poll, sent as a follow-up of the reply.
  */
 export async function execute(interaction: ChatInputCommandInteraction) {
+  requirePermission(interaction, PermissionFlagsBits.SendPolls);
+
   const answers = ANSWER_OPTIONS.map(name =>
     interaction.options.getString(name),
   )

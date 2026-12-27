@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PermissionFlagsBits } from 'discord.js';
 import * as poll from '../../../service/commands/poll';
 import { fakeSlash } from '../../support/discord';
 import { Language, useLanguage } from '../../support/i18n';
@@ -6,6 +7,15 @@ import { Language, useLanguage } from '../../support/i18n';
 useLanguage(Language.Spanish);
 
 describe('/poll', () => {
+  it('[ERROR] refuses a member without the Send Polls permission', async () => {
+    const { interaction, followUp } = fakeSlash({
+      strings: { question: '¿Pizza?', option1: 'Sí', option2: 'No' },
+    });
+
+    await expect(poll.execute(interaction)).rejects.toThrow(/Enviar encuestas/);
+    expect(followUp).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['only one answer', { option1: 'Sí' }],
     ['the same answer twice', { option1: 'Sí', option2: ' sí ' }],
@@ -13,6 +23,7 @@ describe('/poll', () => {
   ])('[ERROR] refuses %s', async (_, answers) => {
     const { interaction, followUp } = fakeSlash({
       strings: { question: '¿Pizza?', ...answers },
+      permissions: [PermissionFlagsBits.SendPolls],
     });
 
     await expect(poll.execute(interaction)).rejects.toThrow(
@@ -23,6 +34,7 @@ describe('/poll', () => {
 
   it('[SUCCESS] asks for the question and two answers, and allows up to ten', () => {
     const options = poll.data.toJSON().options ?? [];
+    const json = poll.data.toJSON();
 
     expect(options.filter(option => option.required).map(o => o.name)).toEqual([
       'question',
@@ -32,6 +44,9 @@ describe('/poll', () => {
     expect(
       options.filter(option => option.name.startsWith('option')),
     ).toHaveLength(10);
+    expect(json.default_member_permissions).toBe(
+      PermissionFlagsBits.SendPolls.toString(),
+    );
   });
 
   it('[SUCCESS] creates a native poll that lasts a day by default', async () => {
@@ -42,6 +57,7 @@ describe('/poll', () => {
         option2: 'No',
         option3: ' Tal vez ',
       },
+      permissions: [PermissionFlagsBits.SendPolls],
     });
 
     await poll.execute(interaction);
@@ -62,6 +78,7 @@ describe('/poll', () => {
       strings: { question: '¿Qué jugamos?', option1: 'A', option2: 'B' },
       integers: { hours: 168 },
       booleans: { multiple: true },
+      permissions: [PermissionFlagsBits.SendPolls],
     });
 
     await poll.execute(interaction);

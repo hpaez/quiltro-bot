@@ -32,6 +32,7 @@ export const en = {
       banMembers: 'Ban Members',
       moderateMembers: 'Timeout Members',
       manageChannels: 'Manage Channels',
+      sendPolls: 'Send Polls',
       unknown: 'required',
     },
   },
