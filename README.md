@@ -178,7 +178,7 @@ All the configuration lives in `.env`. Only the Discord variables are required: 
 
 ## 📦 Deployment
 
-The **Deploy to VPS** workflow runs every Friday at 12:07 in Chile (`America/Santiago`), or by hand from the **Actions** tab. It ends there when nothing that reaches the bot changed since the last release. Pull requests and merges run no workflow; see [CONTRIBUTING.md](CONTRIBUTING.md) for the whole flow.
+The **Deploy to VPS** workflow runs only on demand, from the **Actions** tab or with `gh workflow run deploy.yml`. It ends there when nothing that reaches the bot changed since the last release. Pull requests and merges run no workflow; see [CONTRIBUTING.md](CONTRIBUTING.md) for the whole flow.
 
 1. **Checks** — generated lists, lint, Prettier, typecheck, tests with coverage, build, dependency audit, gitleaks, actionlint and zizmor. Nothing is published when one fails.
 2. **Build** — the Docker image is pushed to `ghcr.io/hpaez/quiltro-bot`, tagged with the commit SHA and `latest`.
@@ -214,7 +214,7 @@ The bot used to be called Jarvis. On the first deploy after the rename, the depl
 
 ```
 quiltro-bot/
-├── .github/workflows/     # Friday deploy to the VPS
+├── .github/workflows/     # On-demand deploy to the VPS
 ├── assets/                # Images that become emojis of the bot
 ├── lavalink/              # Lavalink configuration
 ├── service/
