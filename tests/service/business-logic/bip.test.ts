@@ -72,7 +72,8 @@ describe('getBipCard', () => {
         },
         { name: '✅ Estado', value: 'Contrato Activo', inline: true },
       ],
-      source: 'Datos de bip!',
+      source:
+        'Datos de bip!\nEl portal bip! no usa conexión cifrada: el número de la tarjeta viaja sin cifrar.',
     });
     expect(getBipBalance).toHaveBeenCalledWith('12345678');
   });

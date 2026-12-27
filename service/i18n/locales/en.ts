@@ -471,7 +471,8 @@ export const en = {
     statusValid: '✅ Status',
     statusInvalid: '⚠️ Status',
     title: '🚌 bip! card {number}',
-    source: 'Data from bip!',
+    source:
+      'Data from bip!\nThe bip! portal has no encrypted connection: the card number travels unencrypted.',
   },
   blackDesert: {
     private: '🔒 Private',

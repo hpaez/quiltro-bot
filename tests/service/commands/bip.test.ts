@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { getBipCard } from '../../../service/business-logic/bip';
 import * as command from '../../../service/commands/bip';
 import { buildBipEmbed } from '../../../service/commands/embeds/bip';
+import { Language } from '../../../service/i18n/types/i18n.types';
+import { t } from '../../../service/i18n/i18n';
 import { fakeOptionsInteraction } from '../../support/discord';
 
 vi.mock('../../../service/business-logic/bip');
@@ -58,5 +60,14 @@ describe('buildBipEmbed', () => {
       footer: { text: 'Datos de bip! en línea' },
       thumbnail: { url: 'https://www.tarjetabip.cl/images/logo.png' },
     });
+  });
+
+  it('[SUCCESS] the source warns that the card number travels unencrypted', () => {
+    expect(t({ id: 'bip.source', language: Language.English })).toContain(
+      'unencrypted',
+    );
+    expect(t({ id: 'bip.source', language: Language.Spanish })).toContain(
+      'sin cifrar',
+    );
   });
 });

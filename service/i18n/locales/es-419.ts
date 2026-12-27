@@ -481,7 +481,8 @@ export const es419: Catalog = {
     statusValid: '✅ Estado',
     statusInvalid: '⚠️ Estado',
     title: '🚌 Tarjeta bip! {number}',
-    source: 'Datos de bip!',
+    source:
+      'Datos de bip!\nEl portal bip! no usa conexión cifrada: el número de la tarjeta viaja sin cifrar.',
   },
   blackDesert: {
     private: '🔒 Privado',
