@@ -1,5 +1,12 @@
-import * as cheerio from 'cheerio';
 import { NotFoundError } from '../helper/errors';
+import {
+  attributeOf,
+  findAll,
+  findFirst,
+  parseHtml,
+  textOf,
+  textWithout,
+} from '../helper/html';
 import { describeHttpError, http } from '../helper/http';
 import { logger } from '../helper/logger';
 import { orNothing } from '../helper/optional';
@@ -14,7 +21,7 @@ import { t } from '../i18n/i18n';
 
 const BASE_URL = 'https://www.sa.playblackdesert.com/es-MX';
 const SPANISH = { 'accept-language': 'es-MX,es;q=0.9' };
-const FIRST_RESULT = '.box_list_area:first > .adventure_list_table > li';
+const RESULT = ':scope > .adventure_list_table > li';
 const GUILD_REGION = 'SA';
 const GUILD_TIMEOUT_MS = 12_000;
 
@@ -51,27 +58,37 @@ export async function searchPlayer(
     },
   );
 
-  const $ = cheerio.load(html);
+  const page = parseHtml(html);
+  const list = findFirst({ root: page, selector: '.box_list_area' });
   /**
-   * Reads the text of the first element matching a selector.
+   * Finds the first element of the page that matches a selector.
    *
-   * @param selector - CSS selector (cheerio flavor).
-   * @returns The text without surrounding spaces, or `''` when nothing matches.
+   * @param selector - CSS selector.
+   * @returns The element, or `undefined` when nothing matches.
    */
-  const read = (selector: string) => $(selector).first().text().trim();
+  const inPage = (selector: string) => findFirst({ root: page, selector });
+  /**
+   * Finds the first element of the list of results that matches a selector.
+   *
+   * @param selector - CSS selector, inside a result.
+   * @returns The element, or `undefined` when nothing matches.
+   */
+  const inResult = (selector: string) =>
+    list && findFirst({ root: list, selector: `${RESULT} ${selector}` });
 
-  const familyName = read(`${FIRST_RESULT} > .title > a`);
-  const characterName = read('.character_desc>.text_area>.text:first');
-  const className = read('.character_class>.name:first');
-  const characterLevel = read('.character_desc>.text_area>.level:first');
-  const guildName = read(`${FIRST_RESULT} > .state`);
-  const profilePath = $(`${FIRST_RESULT} > .title > a`).first().attr('href');
-  const classIconPath = $(`${FIRST_RESULT} .icon_symbol_image`)
-    .first()
-    .attr('src');
-  const classImagePath = $(`${FIRST_RESULT} .icon_character_image`)
-    .first()
-    .attr('src');
+  const profileLink = inResult('> .title > a');
+  const familyName = textOf(profileLink).trim();
+  const characterName = textOf(
+    inPage('.character_desc > .text_area > .text'),
+  ).trim();
+  const className = textOf(inPage('.character_class > .name')).trim();
+  const characterLevel = textOf(
+    inPage('.character_desc > .text_area > .level'),
+  ).trim();
+  const guildName = textOf(inResult('> .state')).trim();
+  const profilePath = attributeOf(profileLink, 'href');
+  const classIconPath = attributeOf(inResult('.icon_symbol_image'), 'src');
+  const classImagePath = attributeOf(inResult('.icon_character_image'), 'src');
 
   if (
     !familyName ||
@@ -126,7 +143,7 @@ export async function getProfileDetails(
     return undefined;
   }
 
-  const $ = cheerio.load(html);
+  const page = parseHtml(html);
 
   /**
    * Finds the value of an item of the profile's activity list.
@@ -135,40 +152,45 @@ export async function getProfileDetails(
    * @returns The value text, or `undefined` when the item does not exist.
    */
   const readItem = (title: RegExp): string | undefined => {
-    const item = $('.line_list > li')
-      .filter((_, li) => title.test($(li).children('.title').text()))
-      .first();
-    return item.length > 0 ? item.children('.desc').text().trim() : undefined;
+    const item = findAll({ root: page, selector: '.line_list > li' }).find(li =>
+      title.test(textOf(findFirst({ root: li, selector: ':scope > .title' }))),
+    );
+    return (
+      item &&
+      textOf(findFirst({ root: item, selector: ':scope > .desc' })).trim()
+    );
   };
 
-  const mainRow = $('.character_list > li')
-    .filter((_, li) => $(li).find('.selected_label').length > 0)
-    .first();
-  const mainName = mainRow
-    .find('.character_name')
-    .clone()
-    .children()
-    .remove()
-    .end()
-    .text()
-    .trim();
-  const mainClass = mainRow
-    .find('.character_symbol > em:not(.icon_symbol)')
-    .first()
-    .text()
-    .trim();
-  const mainImage = mainRow.find('.character_area img').first().attr('src');
-  const mainIcon = mainRow.find('.character_symbol img').first().attr('src');
+  const mainRow = findAll({
+    root: page,
+    selector: '.character_list > li',
+  }).find(li => findFirst({ root: li, selector: '.selected_label' }));
+  /**
+   * Finds the first element of the main character that matches a selector.
+   *
+   * @param selector - CSS selector.
+   * @returns The element, or `undefined` when nothing matches.
+   */
+  const inMain = (selector: string) =>
+    mainRow && findFirst({ root: mainRow, selector });
+
+  const nameElement = inMain('.character_name');
+  const mainName = nameElement
+    ? textWithout({ root: nameElement, selector: '*' }).trim()
+    : '';
+  const mainClass = textOf(
+    inMain('.character_symbol > em:not(.icon_symbol)'),
+  ).trim();
+  const mainImage = attributeOf(inMain('.character_area img'), 'src');
+  const mainIcon = attributeOf(inMain('.character_symbol img'), 'src');
   const mainCharacter =
     mainName && mainClass
       ? {
           characterName: mainName,
           className: mainClass,
-          characterLevel: mainRow
-            .find('.character_info > span:not(.character_symbol)')
-            .first()
-            .text()
-            .trim(),
+          characterLevel: textOf(
+            inMain('.character_info > span:not(.character_symbol)'),
+          ).trim(),
           classImage: mainImage
             ? new URL(mainImage, profileUrl).toString()
             : undefined,
@@ -231,11 +253,12 @@ export async function searchGuild(
     },
   );
 
-  const $ = cheerio.load(html);
-  const row = $('.adventure_list_table.guild > li')
-    .filter((_, li) => $(li).find('.guild_title a').length > 0)
-    .first();
-  const name = row.find('.guild_title a').first().text().trim();
+  const row = findAll({
+    root: parseHtml(html),
+    selector: '.adventure_list_table.guild > li',
+  }).find(li => findFirst({ root: li, selector: '.guild_title a' }));
+  const name =
+    row && textOf(findFirst({ root: row, selector: '.guild_title a' })).trim();
 
   if (!name) {
     throw new NotFoundError(
@@ -247,17 +270,21 @@ export async function searchGuild(
     );
   }
 
-  const leaderLink = row.find('.guild_info a').first();
-  const leaderHref = leaderLink.attr('href');
-  const memberDigits = row.find('.member').first().text().replace(/\D/g, '');
+  const leaderLink = findFirst({ root: row, selector: '.guild_info a' });
+  const leaderHref = attributeOf(leaderLink, 'href');
+  const memberDigits = textOf(
+    findFirst({ root: row, selector: '.member' }),
+  ).replace(/\D/g, '');
 
   const guild: BlackDesertGuild = {
     name,
-    leaderName: leaderLink.text().trim(),
+    leaderName: textOf(leaderLink).trim(),
     leaderUrl: leaderHref
       ? new URL(leaderHref, `${BASE_URL}/`).toString()
       : undefined,
-    createdAt: stripTimeZone(row.find('.date').first().text()),
+    createdAt: stripTimeZone(
+      textOf(findFirst({ root: row, selector: '.date' })),
+    ),
     memberCount: memberDigits ? Number(memberDigits) : undefined,
     occupation: undefined,
     website: getGuildUrl(name),
@@ -294,18 +321,24 @@ async function getGuildOccupation(
     return undefined;
   }
 
-  const $ = cheerio.load(html);
-  const item = $('ul.guild_info > li')
-    .filter((_, li) => /ocupaci/i.test($(li).children('.title').text()))
-    .first();
+  const item = findAll({
+    root: parseHtml(html),
+    selector: 'ul.guild_info > li',
+  }).find(li =>
+    /ocupaci/i.test(
+      textOf(findFirst({ root: li, selector: ':scope > .title' })),
+    ),
+  );
 
-  if (item.length === 0) {
+  if (!item) {
     logger.warn(
       'Black Desert guild page has no occupation (did the layout change?)',
     );
     return undefined;
   }
 
-  const text = item.children('.desc').text().replace(/\s+/g, ' ').trim();
+  const text = textOf(findFirst({ root: item, selector: ':scope > .desc' }))
+    .replace(/\s+/g, ' ')
+    .trim();
   return /^no hay$/i.test(text) ? '' : text;
 }

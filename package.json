@@ -16,9 +16,13 @@
   "main": "dist/index.cjs",
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
-    "cheerio": "^1.2.0",
+    "css-select": "^7.0.0",
     "discord.js": "^14.28.1",
+    "domhandler": "^6.0.1",
+    "domutils": "^4.1.2",
     "lavalink-client": "^2.11.2",
+    "parse5": "^8.1.1",
+    "parse5-htmlparser2-tree-adapter": "^8.0.2",
     "pino": "^10.4.0",
     "sharp": "^0.35.6",
     "zod": "^4.6.7"
@@ -64,8 +68,5 @@
   },
   "allowScripts": {
     "esbuild@0.28.2": true
-  },
-  "overrides": {
-    "css-what": "^8.1.0"
   }
 }

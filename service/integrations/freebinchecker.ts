@@ -1,5 +1,5 @@
-import * as cheerio from 'cheerio';
 import { stringOf } from '../helper/guards';
+import { findAll, parseHtml, textOf } from '../helper/html';
 import { http } from '../helper/http';
 import { cachedUpstream } from '../helper/upstream';
 import type { BankBin } from './types/freebinchecker.types';
@@ -86,18 +86,16 @@ export function parseBankBins(html: unknown): BankBin[] {
   if (typeof html !== 'string') {
     throw new Error('unexpected freebinchecker answer');
   }
-  const $ = cheerio.load(html);
-  const rows = $(ROWS).toArray();
+  const rows = findAll({ root: parseHtml(html), selector: ROWS });
   if (rows.length === 0) {
     throw new Error('BIN table not found');
   }
 
   return rows.flatMap(row => {
-    const cells = $(row)
-      .children('td')
-      .toArray()
-      .map(cell => $(cell).text().trim());
-    const [bin, scheme, type, level] = cells;
+    const [bin, scheme, type, level] = findAll({
+      root: row,
+      selector: ':scope > td',
+    }).map(cell => textOf(cell).trim());
     return bin && BIN.test(bin)
       ? [
           {
