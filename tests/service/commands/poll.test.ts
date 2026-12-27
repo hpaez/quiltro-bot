@@ -73,6 +73,17 @@ describe('/poll', () => {
     });
   });
 
+  it('[SUCCESS] works in a private chat, which has no permissions', async () => {
+    const { interaction, followUp } = fakeSlash({
+      strings: { question: '¿Pizza?', option1: 'Sí', option2: 'No' },
+      guildId: null,
+    });
+
+    await poll.execute(interaction);
+
+    expect(followUp).toHaveBeenCalledTimes(1);
+  });
+
   it('[SUCCESS] uses the duration and the multiple choice that the user asked for', async () => {
     const { interaction, followUp } = fakeSlash({
       strings: { question: '¿Qué jugamos?', option1: 'A', option2: 'B' },

@@ -70,13 +70,16 @@ builder
 export const data = builder;
 
 /**
- * Creates a native poll of Discord, which counts the votes by itself.
+ * Creates a native poll of Discord, which counts the votes by itself. Private chats
+ * have no permissions, so only servers check it.
  *
  * @param interaction - The interaction triggering the command (already deferred).
  * @returns The poll, sent as a follow-up of the reply.
  */
 export async function execute(interaction: ChatInputCommandInteraction) {
-  requirePermission(interaction, PermissionFlagsBits.SendPolls);
+  if (interaction.guildId) {
+    requirePermission(interaction, PermissionFlagsBits.SendPolls);
+  }
 
   const answers = ANSWER_OPTIONS.map(name =>
     interaction.options.getString(name),
