@@ -156,3 +156,13 @@ export function decideSkip(
 export function clearSkipVotes(guildId: string): void {
   skipVotes.delete(guildId);
 }
+
+/**
+ * Forgets a listener's vote when they leave or move out of the voice channel.
+ *
+ * @param guildId - The server.
+ * @param userId - The listener who left.
+ */
+export function removeSkipVote(guildId: string, userId: string): void {
+  skipVotes.get(guildId)?.voters.delete(userId);
+}

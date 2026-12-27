@@ -5,6 +5,7 @@ import {
   clearSkipVotes,
   decideSkip,
   getMusicSettings,
+  removeSkipVote,
   updateMusicSettings,
 } from '../../../service/business-logic/music-access';
 import type { GuildConfigStore } from '../../../service/database/types/guild-config.types';
@@ -156,6 +157,31 @@ describe('decideSkip', () => {
     expect(vote('b')).toEqual({ allowed: false, votes: 2, needed: 3 });
     expect(vote('c')).toEqual({ allowed: true });
     expect(vote('a')).toEqual({ allowed: false, votes: 1, needed: 3 });
+  });
+
+  it('[SUCCESS] removes votes from listeners who leave the channel', () => {
+    updateMusicSettings(GUILD, { voteSkip: true });
+    const vote = (userId: string) =>
+      decideSkip({ ...listener, userId }, 'song', 'other');
+
+    expect(vote('a')).toEqual({
+      allowed: false,
+      votes: 1,
+      needed: 3,
+    });
+
+    removeSkipVote(GUILD, 'a');
+
+    expect(vote('b')).toEqual({
+      allowed: false,
+      votes: 1,
+      needed: 3,
+    });
+    expect(vote('c')).toEqual({
+      allowed: false,
+      votes: 2,
+      needed: 3,
+    });
   });
 
   it('[SUCCESS] forgets the votes of the previous song', () => {
