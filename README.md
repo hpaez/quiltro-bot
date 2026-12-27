@@ -9,8 +9,6 @@ Music, game stats, Chilean utilities and IT tools, all from slash commands.
 [**Add Quiltro to your server**](https://quiltro.app) · [Terms of Service](https://quiltro.app/terms-of-service) · [Privacy Policy](https://quiltro.app/privacy-policy)
 
 [![Deploy](https://github.com/hpaez/quiltro-bot/actions/workflows/deploy.yml/badge.svg)](https://github.com/hpaez/quiltro-bot/actions/workflows/deploy.yml)
-[![Quality Checks](https://github.com/hpaez/quiltro-bot/actions/workflows/quality-checks.yml/badge.svg)](https://github.com/hpaez/quiltro-bot/actions/workflows/quality-checks.yml)
-[![Security](https://github.com/hpaez/quiltro-bot/actions/workflows/security.yml/badge.svg)](https://github.com/hpaez/quiltro-bot/actions/workflows/security.yml)
 ![Node.js](https://img.shields.io/badge/node-%3E%3D26.13-339933?logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![discord.js](https://img.shields.io/badge/discord.js-v14-5865F2?logo=discord&logoColor=white)
@@ -165,6 +163,7 @@ All the configuration lives in `.env`. Only the Discord variables are required: 
 | `DISCORD_TOKEN` | ✅ | Bot token |
 | `DISCORD_CLIENT_ID` | ✅ | Application ID |
 | `LOG_LEVEL` | | pino log level (`info` by default) |
+| `FEATURE_FLAGS` | | Unfinished features to turn on, separated by commas (none by default; see [CONTRIBUTING.md](CONTRIBUTING.md#feature-flags)) |
 | `DATABASE_PATH` | | SQLite file (`data/quiltro.db`) |
 | `BACKUP_DIR` · `BACKUP_KEEP` | | Backup folder and how many backups to keep (`data/backups`, `7`) |
 | `LAVALINK_PASSWORD` | 🎵 | Lavalink password (required with Docker) |
@@ -179,19 +178,20 @@ All the configuration lives in `.env`. Only the Discord variables are required: 
 
 ## 📦 Deployment
 
-Every push to `main` (a merged PR) runs the **Deploy to VPS** workflow:
+The **Deploy to VPS** workflow runs every Friday at 12:07 in Chile (`America/Santiago`), or by hand from the **Actions** tab. It ends there when nothing that reaches the bot changed since the last release. Pull requests and merges run no workflow; see [CONTRIBUTING.md](CONTRIBUTING.md) for the whole flow.
 
-1. **Checks** — the same **Quality Checks** (generated lists, lint, Prettier, typecheck, tests with coverage, build and dependency audit) and **Security** (gitleaks, actionlint, zizmor) workflows a PR runs. Nothing is built or deployed when either fails.
+1. **Checks** — generated lists, lint, Prettier, typecheck, tests with coverage, build, dependency audit, gitleaks, actionlint and zizmor. Nothing is published when one fails.
 2. **Build** — the Docker image is pushed to `ghcr.io/hpaez/quiltro-bot`, tagged with the commit SHA and `latest`.
 3. **Deploy** — over SSH as the `deploy` user, it uploads `docker-compose.prod.yml` and the Lavalink config to `/opt/apps/quiltro-bot`, writes the `.env` from the repository secrets and restarts the containers, waiting for them to be healthy. Then it deletes the images of older deploys, keeping the current one and the one before it for a rollback.
+4. **Release** — it publishes a GitHub release and opens a pull request that copies the same notes to `CHANGELOG.md`.
 
 In production both containers run without Linux capabilities and with `no-new-privileges`, and the bot's filesystem is read-only except for its data volume and `/tmp`.
 
 The bot has no HTTP server: it writes a heartbeat file every 30 seconds and the Docker health check fails when it is older than 90 seconds.
 
-The workflow needs the `VPS_HOST`, `VPS_SSH_KEY` and `VPS_KNOWN_HOSTS` secrets plus one secret per variable in the table above. It can also be run by hand from the **Actions** tab.
+The workflow needs the `VPS_HOST`, `VPS_SSH_KEY` and `VPS_KNOWN_HOSTS` secrets plus one secret per variable in the table above.
 
-Every PR also runs the **Security** workflow: [gitleaks](https://github.com/gitleaks/gitleaks) over the whole history (with a rule for Discord bot tokens in `.gitleaks.toml`), [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh) over the workflows. The binaries are checked against their SHA-256 before running.
+The checks include [gitleaks](https://github.com/gitleaks/gitleaks) over the whole history (with a rule for Discord bot tokens in `.gitleaks.toml`), [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh) over the workflows. The binaries are checked against their SHA-256 before running.
 
 The bot used to be called Jarvis. On the first deploy after the rename, the deploy stops the old `jarvis-bot` containers, copies the `jarvis-bot_jarvis-data` volume into `quiltro-bot_quiltro-data` and renames the database and its backups from `jarvis*` to `quiltro*`. It only runs when the old volume exists and the new one does not, and it leaves the old volume and `/opt/apps/jarvis-bot` untouched, so they can be deleted by hand once the bot works.
 
@@ -208,13 +208,13 @@ The bot used to be called Jarvis. On the first deploy after the rename, the depl
 | `npm run prettify` | — | Format the code with Prettier |
 | `npm test` | `mise run test` | Run the tests once |
 | `npm run test:coverage` | `mise run coverage` | Run the tests and check the coverage minimums |
-| — | `mise run check` | Everything a PR must pass |
+| — | `mise run check` | Everything the deploy checks, except the audits |
 
 ### Project structure
 
 ```
 quiltro-bot/
-├── .github/workflows/     # Quality checks, security scans and deploy to the VPS
+├── .github/workflows/     # Friday deploy to the VPS
 ├── assets/                # Images that become emojis of the bot
 ├── lavalink/              # Lavalink configuration
 ├── service/

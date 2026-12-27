@@ -25,6 +25,8 @@ export interface Command {
   ephemeral?: boolean;
   /** Whether it stays out of the limit of commands per user of any kind (a music session uses many in a row); its own limit per command still applies. */
   skipsUserLimit?: boolean;
+  /** Name of the feature flag of an unfinished command: it does not exist until `FEATURE_FLAGS` lists it. */
+  flag?: string;
   /** Suggests values while the user types an option marked with `setAutocomplete(true)`. */
   autocomplete?: (interaction: AutocompleteInteraction) => Promise<unknown>;
 }

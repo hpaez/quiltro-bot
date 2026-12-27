@@ -1,0 +1,59 @@
+# Contributing
+
+Pull requests and merges run no GitHub Actions. The checks run on your computer through git hooks, and all of them run again on Friday, before publishing.
+
+## Setup
+
+```bash
+npm ci
+```
+
+That installs the dependencies and turns on the git hooks ([husky](https://typicode.github.io/husky)). It works the same on Windows, macOS and Linux. If you cloned the repo before the hooks existed, run it once more.
+
+| Hook | What it does |
+| --- | --- |
+| `pre-commit` | Formats the staged files with Prettier |
+| `pre-push` | Lint, typecheck, tests and audit of the production dependencies |
+
+The audit only warns in `pre-push`, because a new vulnerability can appear without any change of yours. It does stop the deploy.
+
+`git push --no-verify` skips the hook. The Friday checks still catch the problem, but then they stop the release for everyone.
+
+## Branches and lanes
+
+- **A small change** goes in one pull request, straight to `main`.
+- **A topic that needs several pull requests** gets a lane: create `lane/<topic>` from `main`, send its pull requests there, and open one from the lane to `main` when it is ready.
+
+Lanes are merged with squash and deleted. Start a new one for the next topic instead of reusing it.
+
+Pull requests merged from the GitHub website, such as the ones of Dependabot, never go through the hooks. To check one before merging it, run `git fetch origin pull/<number>/head`, `git switch --detach FETCH_HEAD`, `npm ci` and `mise run check`.
+
+Write titles as [conventional commits](https://www.conventionalcommits.org) (`feat: …`, `fix(music): …`), because they become the release notes. In the pull request of a lane, keep the list of commits GitHub proposes when merging: the notes take each change from it.
+
+## Feature flags
+
+What reaches `main` is published on Friday. If something unfinished has to be merged, turn it off:
+
+- **A whole command:** add `export const flag = '<name>';` to its file. Discord does not see the command while the flag is off.
+- **A part of a command:** wrap it in `if (isFeatureEnabled('<name>')) { … }`, from `service/helper/feature-flags.ts`.
+
+To try it, add the name to `FEATURE_FLAGS` in your `.env` (separated by commas). Production never sets that variable. When the feature is finished, delete its flag from the code.
+
+## Releases
+
+The **Deploy to VPS** workflow runs on Fridays at 12:07 in Chile. GitHub can start it some minutes late.
+
+1. It ends if nothing that reaches the bot changed since the last release. Documentation, tests and editor settings do not count.
+2. It runs every check, builds the image and deploys it to the VPS.
+3. It publishes the release, named after the date (`v2027.1.8`), and opens a pull request that copies the same notes to `CHANGELOG.md`. Merge it when you can: if it waits, the next release is added to it.
+
+To run it by hand, open **Actions → Deploy to VPS → Run workflow**:
+
+| Option | Use it to |
+| --- | --- |
+| None | Publish an urgent fix without waiting for Friday |
+| `dry_run` | Run the checks, build the image and see the notes without publishing (also from a lane) |
+| `force` | Deploy again without changes, for example after changing a secret |
+| `skip_audit` | Publish even when the audit fails and there is no fix yet |
+
+To correct the notes, edit the release: `CHANGELOG.md` is written again from the releases every time.
