@@ -41,6 +41,7 @@ export const configSchema = z.object({
     emptyToUndefined,
     z.coerce.number().int().min(1).default(7),
   ),
+  FEATURE_FLAGS: optionalText,
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),

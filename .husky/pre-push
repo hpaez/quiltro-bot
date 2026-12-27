@@ -1,0 +1,4 @@
+npm run lint
+npm run typecheck
+npm test
+npm run audit:prod || echo "The audit found problems (or could not run). The push goes on, but the deploy will stop until they are fixed."
