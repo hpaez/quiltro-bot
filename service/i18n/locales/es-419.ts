@@ -36,6 +36,7 @@ export const es419: Catalog = {
       banMembers: 'Banear miembros',
       moderateMembers: 'Aislar temporalmente a miembros',
       manageChannels: 'Administrar canales',
+      sendPolls: 'Enviar encuestas',
       unknown: 'necesario',
     },
   },

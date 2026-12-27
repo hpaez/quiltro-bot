@@ -12,6 +12,7 @@ const PERMISSION_NAMES = new Map<bigint, MessageKey>([
   [PermissionFlagsBits.BanMembers, 'common.permissions.banMembers'],
   [PermissionFlagsBits.ModerateMembers, 'common.permissions.moderateMembers'],
   [PermissionFlagsBits.ManageChannels, 'common.permissions.manageChannels'],
+  [PermissionFlagsBits.SendPolls, 'common.permissions.sendPolls'],
 ]);
 
 /**
