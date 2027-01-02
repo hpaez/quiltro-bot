@@ -23,6 +23,7 @@ import {
   stopMusic,
   togglePause,
   watchVoiceChannel,
+  assertMayListen,
 } from '../../../service/business-logic/music';
 import type { MusicContext } from '../../../service/business-logic/types/music.types';
 import { clearCache } from '../../../service/helper/cache';
@@ -840,6 +841,39 @@ describe('getQueue', () => {
     const page = getQueue(GUILD);
 
     expect(page).toMatchObject({ page: 1, pages: 1, total: 0, tracks: [] });
+  });
+});
+
+describe('assertMayListen', () => {
+  it.each([
+    ['has no access to the channel', () => false],
+    ['cannot be checked', undefined],
+  ])('[ERROR] refuses a user whose access %s', (_, canListenIn) => {
+    useManager(playing());
+
+    expect(() => assertMayListen({ ...elsewhere, canListenIn })).toThrow(
+      UserError,
+    );
+  });
+
+  it('[SUCCESS] lets whoever is in the channel of the bot', () => {
+    useManager(playing());
+
+    expect(() => assertMayListen(context)).not.toThrow();
+  });
+
+  it('[SUCCESS] lets whoever can join the channel of the bot', () => {
+    useManager(playing());
+    const canListenIn = vi.fn(() => true);
+
+    expect(() => assertMayListen({ ...elsewhere, canListenIn })).not.toThrow();
+    expect(canListenIn).toHaveBeenCalledWith('voice-1');
+  });
+
+  it('[SUCCESS] has nothing to hide without a player', () => {
+    useManager();
+
+    expect(() => assertMayListen(elsewhere)).not.toThrow();
   });
 });
 

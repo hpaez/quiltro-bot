@@ -48,6 +48,8 @@ export interface MusicContext {
   canManage?: boolean;
   /** People listening in the voice channel of the user (bots do not count). */
   listeners?: number;
+  /** Tells whether the user can see and join a voice channel; without it, they cannot. */
+  canListenIn?: (channelId: string) => boolean;
 }
 
 /** Who may control the music of a server. */

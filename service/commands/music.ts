@@ -1,5 +1,6 @@
 import type { AutocompleteInteraction } from 'discord.js';
 import {
+  assertMayListen,
   getNowPlaying,
   getQueue,
   leaveVoice,
@@ -165,8 +166,9 @@ const queue: MusicSubcommand = {
         .setDescription('Page of the queue to show (10 songs each)')
         .setMinValue(1),
     ),
-  run: (context, interaction) =>
-    Promise.resolve({
+  run: (context, interaction) => {
+    assertMayListen(context);
+    return Promise.resolve({
       embeds: [
         buildQueueEmbed(
           getQueue(
@@ -175,14 +177,17 @@ const queue: MusicSubcommand = {
           ),
         ),
       ],
-    }),
+    });
+  },
 };
 
 const nowplaying: MusicSubcommand = {
   name: 'nowplaying',
   description: 'Show the song that is playing now',
-  run: context =>
-    Promise.resolve(buildPlayerMessage(getNowPlaying(context.guildId))),
+  run: context => {
+    assertMayListen(context);
+    return Promise.resolve(buildPlayerMessage(getNowPlaying(context.guildId)));
+  },
 };
 
 const volume: MusicSubcommand = {
@@ -311,10 +316,12 @@ const previous: MusicSubcommand = {
 const history: MusicSubcommand = {
   name: 'history',
   description: 'Show the songs that played lately in this server',
-  run: context =>
-    Promise.resolve({
+  run: context => {
+    assertMayListen(context);
+    return Promise.resolve({
       embeds: [buildHistoryEmbed(getHistory(context.guildId))],
-    }),
+    });
+  },
 };
 
 const lyrics: MusicSubcommand = {
@@ -326,16 +333,13 @@ const lyrics: MusicSubcommand = {
         .setName(SONG_OPTION)
         .setDescription('Song to look for (by default, the one that plays)'),
     ),
-  run: async (context, interaction) => ({
-    embeds: [
-      buildLyricsEmbed(
-        await lyricsOf(
-          context,
-          interaction.options.getString(SONG_OPTION) ?? undefined,
-        ),
-      ),
-    ],
-  }),
+  run: async (context, interaction) => {
+    const text = interaction.options.getString(SONG_OPTION) ?? undefined;
+    if (!text) {
+      assertMayListen(context);
+    }
+    return { embeds: [buildLyricsEmbed(await lyricsOf(context, text))] };
+  },
 };
 
 const FILTER_NAMES: Record<MusicFilter, MessageKey> = {

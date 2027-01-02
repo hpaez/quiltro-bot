@@ -1084,6 +1084,8 @@ export const en = {
     nothingPlaying: "🔇 I'm not playing anything in this server.",
     notInMyChannel:
       '🎧 You have to be in my voice channel to control the music.',
+    noChannelAccess:
+      '🔒 I am playing in a voice channel you do not have access to.',
     youtubeBlocked:
       '🚧 YouTube blocked me this time. Try another song or later.',
     loadFailed:

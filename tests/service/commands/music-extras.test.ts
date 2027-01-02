@@ -10,7 +10,10 @@ import {
   setMusicFilter,
   setSponsorBlock,
 } from '../../../service/business-logic/music-extras';
-import { skipMusic } from '../../../service/business-logic/music';
+import {
+  assertMayListen,
+  skipMusic,
+} from '../../../service/business-logic/music';
 import * as music from '../../../service/commands/music';
 import { UserError } from '../../../service/helper/errors';
 import {
@@ -112,6 +115,16 @@ describe('/music previous', () => {
 });
 
 describe('/music history', () => {
+  it('[ERROR] shows nothing without access to the channel', async () => {
+    vi.mocked(assertMayListen).mockImplementation(() => {
+      throw new UserError('sin acceso');
+    });
+    const { done } = run('history');
+
+    await expect(done()).rejects.toThrow('sin acceso');
+    expect(getHistory).not.toHaveBeenCalled();
+  });
+
   it('[SUCCESS] shows the songs of the server', async () => {
     vi.mocked(getHistory).mockReturnValue([]);
     const { done, editReply } = run('history');
@@ -125,6 +138,16 @@ describe('/music history', () => {
 
 describe('/music lyrics', () => {
   const lyrics = { title: 'T', artist: 'A', lyrics: 'la', instrumental: false };
+
+  it('[ERROR] does not tell the song that plays without access', async () => {
+    vi.mocked(assertMayListen).mockImplementation(() => {
+      throw new UserError('sin acceso');
+    });
+    const { done } = run('lyrics');
+
+    await expect(done()).rejects.toThrow('sin acceso');
+    expect(lyricsOf).not.toHaveBeenCalled();
+  });
 
   it('[SUCCESS] looks for the song that plays when no text is given', async () => {
     vi.mocked(lyricsOf).mockResolvedValue(lyrics);

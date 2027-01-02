@@ -16,6 +16,7 @@ import {
   shuffleQueue,
   skipMusic,
   stopMusic,
+  assertMayListen,
 } from '../../../service/business-logic/music';
 import type { QueuePage } from '../../../service/business-logic/types/music.types';
 import * as music from '../../../service/commands/music';
@@ -104,6 +105,7 @@ const CONTEXT = {
   guildId: 'guild-1',
   voiceChannelId: 'voice-1',
   textChannelId: 'text-1',
+  canListenIn: expect.any(Function) as (channelId: string) => boolean,
   userId: 'user-1',
   roleIds: [],
   canManage: false,
@@ -374,6 +376,23 @@ describe('/remove', () => {
 
     expect(removeFromQueue).toHaveBeenCalledWith(CONTEXT, 2);
     expect(repliedWith(editReply)).toContain('**Gone song**');
+  });
+});
+
+describe('/queue, /nowplaying without access to the channel', () => {
+  it.each([
+    ['queue', queue, getQueue],
+    ['nowplaying', nowplaying, getNowPlaying],
+  ])('[ERROR] /%s shows nothing', async (_, command, read) => {
+    vi.mocked(assertMayListen).mockImplementation(() => {
+      throw new UserError('sin acceso');
+    });
+    const { interaction, editReply } = fakeMusicInteraction();
+
+    await expect(command.execute(interaction)).rejects.toThrow('sin acceso');
+
+    expect(read).not.toHaveBeenCalled();
+    expect(editReply).not.toHaveBeenCalled();
   });
 });
 
