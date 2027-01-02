@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addPublished,
   renderChangelog,
   renderNotes,
 } from '../../../service/build/release-notes.mjs';
@@ -63,5 +64,26 @@ describe('renderChangelog', () => {
     expect(changelog).toContain(
       '## v2027.1.8\n\n- Second\n- Third\n\n## v2027.1.1\n\n- First\n',
     );
+  });
+});
+
+describe('addPublished', () => {
+  const published = { tag_name: 'v2027.1.8', body: '- New', draft: false };
+  const older = { tag_name: 'v2027.1.1', body: '- First', draft: false };
+
+  it('[ERROR] adds the new release when the list does not bring it yet', () => {
+    expect(addPublished({ releases: [older], published })).toEqual([
+      published,
+      older,
+    ]);
+  });
+
+  it('[SUCCESS] keeps the listed release, without repeating it', () => {
+    const edited = { ...published, body: '- Edited' };
+
+    expect(addPublished({ releases: [edited, older], published })).toEqual([
+      edited,
+      older,
+    ]);
   });
 });

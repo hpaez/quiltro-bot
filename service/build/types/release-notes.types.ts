@@ -23,3 +23,11 @@ export interface Release {
   /** Whether it is not published yet. */
   draft: boolean;
 }
+
+/** What is needed to complete the list of releases. */
+export interface PublishedReleases {
+  /** Releases the GitHub API listed, newest first. */
+  releases: readonly Release[];
+  /** The release the deploy just published. */
+  published: Release;
+}

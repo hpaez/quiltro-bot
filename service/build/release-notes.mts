@@ -1,7 +1,12 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import type { Change, Release, Section } from './types/release-notes.types.js';
+import type {
+  Change,
+  PublishedReleases,
+  Release,
+  Section,
+} from './types/release-notes.types.js';
 
 const TITLE = /^(?<type>[a-z]+)(?:\((?<scope>[^)]*)\))?!?: (?<text>.+)$/;
 const LANE_ITEM = /^\* (?<title>.+ \(#\d+\))$/gm;
@@ -67,6 +72,22 @@ export function renderNotes(messages: readonly string[]): string {
 }
 
 /**
+ * Adds the release just published when the list does not bring it yet: GitHub
+ * can take a few seconds to show a new release in it.
+ *
+ * @param input - The list and the release just published.
+ * @returns The releases, newest first.
+ */
+export function addPublished({
+  releases,
+  published,
+}: PublishedReleases): readonly Release[] {
+  return releases.some(release => release.tag_name === published.tag_name)
+    ? releases
+    : [published, ...releases];
+}
+
+/**
  * Writes the whole changelog with the same notes the releases have.
  *
  * @param releases - The releases, newest first.
@@ -99,7 +120,8 @@ function readMessages(previous: string): string[] {
 }
 
 /**
- * Runs the script: `notes --previous <tag>` or `changelog --releases <file>`.
+ * Runs the script: `notes --previous <tag>` or
+ * `changelog --releases <file> --published <file>`.
  *
  * @returns The text to print.
  * @throws {Error} When the command is not one of those.
@@ -110,6 +132,7 @@ function run(): string {
     options: {
       previous: { type: 'string', default: '' },
       releases: { type: 'string', default: '' },
+      published: { type: 'string', default: '' },
     },
   });
 
@@ -122,7 +145,17 @@ function run(): string {
       const pages = JSON.parse(
         readFileSync(values.releases, 'utf8'),
       ) as Release[][];
-      return renderChangelog(pages.flat());
+      const releases = pages.flat();
+      return renderChangelog(
+        values.published
+          ? addPublished({
+              releases,
+              published: JSON.parse(
+                readFileSync(values.published, 'utf8'),
+              ) as Release,
+            })
+          : releases,
+      );
     }
     default:
       throw new Error('Use: release-notes.mts notes | changelog');
