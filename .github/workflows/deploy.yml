@@ -62,7 +62,7 @@ jobs:
             ':(exclude,glob)**/*.md' ':(exclude)tests' ':(exclude).vscode' ':(exclude).husky' \
             ':(exclude).github/dependabot.yml' ':(exclude).github/zizmor.yml' ':(exclude).github/requirements-ci.txt' \
             ':(exclude).gitleaks.toml' ':(exclude).prettierrc' ':(exclude).prettierignore' \
-            ':(exclude).editorconfig' ':(exclude)eslint.config.mjs'; then
+            ':(exclude).editorconfig' ':(exclude)bunfig.toml'; then
             changed=false
             echo "Nothing to publish since $previous." | tee -a "$GITHUB_STEP_SUMMARY"
           fi

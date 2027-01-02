@@ -15,23 +15,23 @@ description = "Bundle the bot into dist/ (the build the Docker image runs)"
 run = "npm run build"
 
 [tasks.check]
-description = "Run typecheck, lint, Prettier check, tests with their coverage minimums, and build: everything the deploy checks (audits excluded, they need network)"
+description = "Run typecheck, lint, format check, tests with their coverage minimums, and build: everything the deploy checks (audits excluded, they need network)"
 depends = ["typecheck", "lint", "format-check", "coverage", "build"]
 
 [tasks.typecheck]
-description = "Type-check the code with tsc, without emitting files"
+description = "Type-check the code with bun check, without emitting files"
 run = "npm run typecheck"
 
 [tasks.lint]
-description = "Lint the code with ESLint"
+description = "Lint the code with bun lint"
 run = "npm run lint"
 
 [tasks.format-check]
-description = "List files that are not Prettier-formatted, without modifying them (use `npm run prettify` to fix)"
+description = "List files that are not formatted, without modifying them (use `npm run prettify` to fix)"
 run = "npm run format:check"
 
 [tasks.test]
-description = "Run the tests once with Vitest (`npm run test:watch` re-runs them on every change)"
+description = "Run the tests once with bun test (`npm run test:watch` re-runs them on every change)"
 run = "npm test"
 
 [tasks.coverage]
