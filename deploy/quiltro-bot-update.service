@@ -1,0 +1,11 @@
+[Unit]
+Description=Deploy the latest published image of quiltro-bot
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=deploy
+ExecStart=/opt/apps/quiltro-bot/update.sh
+TimeoutStartSec=10min

@@ -119,7 +119,7 @@ Music, game stats, Chilean utilities and IT tools, all from slash commands.
 | **Images** | [sharp](https://sharp.pixelplumbing.com) and [resvg](https://github.com/yisibl/resvg-js) for emojis and embeds |
 | **Tests** | [bun test](https://bun.com/docs/test); [Vitest](https://vitest.dev) for the coverage minimums |
 | **Tooling** | Bun (lint, format, type check), [mise](https://mise.jdx.dev), Dependabot |
-| **Hosting** | Docker on a Vultr VPS, deployed with GitHub Actions and GHCR |
+| **Hosting** | Docker on a Vultr VPS that pulls the images GitHub Actions publishes to GHCR |
 
 ## 🚀 Getting started
 
@@ -182,18 +182,34 @@ The **Deploy to VPS** workflow runs only on demand, from the **Actions** tab or 
 
 1. **Checks** — generated lists, lint, format check, typecheck, tests with coverage, build, dependency audit, gitleaks, actionlint and zizmor. Nothing is published when one fails.
 2. **Build** — the Docker image is pushed to `ghcr.io/hpaez/quiltro-bot`, tagged with the commit SHA and `latest`.
-3. **Deploy** — over SSH as the `deploy` user, it uploads `docker-compose.prod.yml` and the Lavalink config to `/opt/apps/quiltro-bot`, writes the `.env` from the repository secrets and restarts the containers, waiting for them to be healthy. Then it deletes the images of older deploys, keeping the current one and the one before it for a rollback.
-4. **Release** — it publishes a GitHub release and opens a pull request that copies the same notes to `CHANGELOG.md`.
+3. **Release** — it publishes a GitHub release and opens a pull request that copies the same notes to `CHANGELOG.md`.
+4. **Deploy** — GitHub never logs in to the server. A systemd timer on the VPS runs [deploy/update.sh](deploy/update.sh) every two minutes as the `deploy` user: when there is a new image, it takes `docker-compose.prod.yml` and the Lavalink config out of it and restarts the containers, waiting for them to be healthy. Then it deletes the images of older deploys, keeping the current one and the one before it for a rollback.
 
 In production both containers run without Linux capabilities and with `no-new-privileges`, and the bot's filesystem is read-only except for its data volume and `/tmp`.
 
 The bot has no HTTP server: it writes a heartbeat file every 30 seconds and the Docker health check fails when it is older than 90 seconds.
 
-The workflow needs the `VPS_HOST`, `VPS_SSH_KEY` and `VPS_KNOWN_HOSTS` secrets plus one secret per variable in the table above.
+The workflow needs no secrets of its own. The variables of the table above live in `/opt/apps/quiltro-bot/.env` on the server; after changing one, run `sudo rm /opt/apps/quiltro-bot/.attempted && sudo systemctl start quiltro-bot-update` there.
+
+A failed deploy is not retried and does not show in GitHub. Read it on the server with `journalctl -u quiltro-bot-update`.
+
+### Setting up the server
+
+The `deploy` user needs to be in the `docker` group, own `/opt/apps/quiltro-bot` and have the `.env` there. The image must be public, or the user must have run `docker login ghcr.io` with a token that can read packages. Once an image has been published, run:
+
+```bash
+base=https://raw.githubusercontent.com/hpaez/quiltro-bot/main/deploy
+curl -fsSLO "$base/update.sh" -O "$base/quiltro-bot-update.service" -O "$base/quiltro-bot-update.timer"
+sudo install -o deploy -g deploy -m 755 update.sh /opt/apps/quiltro-bot/update.sh
+sudo install -m 644 quiltro-bot-update.service quiltro-bot-update.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl start quiltro-bot-update.service
+sudo systemctl enable --now quiltro-bot-update.timer
+```
+
+Changes to the files in `deploy/` do not reach the server by themselves: run those commands again.
 
 The checks include [gitleaks](https://github.com/gitleaks/gitleaks) over the whole history (with a rule for Discord bot tokens in `.gitleaks.toml`), [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh) over the workflows. The binaries are checked against their SHA-256 before running.
-
-The bot used to be called Jarvis. On the first deploy after the rename, the deploy stops the old `jarvis-bot` containers, copies the `jarvis-bot_jarvis-data` volume into `quiltro-bot_quiltro-data` and renames the database and its backups from `jarvis*` to `quiltro*`. It only runs when the old volume exists and the new one does not, and it leaves the old volume and `/opt/apps/jarvis-bot` untouched, so they can be deleted by hand once the bot works.
 
 ## 🧑‍💻 Development
 
@@ -214,7 +230,8 @@ The bot used to be called Jarvis. On the first deploy after the rename, the depl
 
 ```
 quiltro-bot/
-├── .github/workflows/     # On-demand deploy to the VPS
+├── .github/workflows/     # On-demand publication of the image
+├── deploy/                # Script and timer that deploy it on the VPS
 ├── assets/                # Images that become emojis of the bot
 ├── lavalink/              # Lavalink configuration
 ├── service/
