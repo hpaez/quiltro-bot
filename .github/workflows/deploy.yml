@@ -246,9 +246,12 @@ jobs:
         env:
           BRANCH: release/changelog
           TITLE: 'chore(release): update CHANGELOG.md'
+          VERSION: ${{ needs.checks.outputs.version }}
         run: |
+          gh api "repos/$GH_REPO/releases/tags/$VERSION" > "$RUNNER_TEMP/published.json"
           gh api --paginate --slurp "repos/$GH_REPO/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
-          node service/build/release-notes.mts changelog --releases "$RUNNER_TEMP/releases.json" > CHANGELOG.md
+          node service/build/release-notes.mts changelog --releases "$RUNNER_TEMP/releases.json" \
+            --published "$RUNNER_TEMP/published.json" > CHANGELOG.md
           if ! gh api "repos/$GH_REPO/git/ref/heads/$BRANCH" >/dev/null 2>&1; then
             gh api "repos/$GH_REPO/git/refs" -f "ref=refs/heads/$BRANCH" -f "sha=$GITHUB_SHA" >/dev/null
           fi
