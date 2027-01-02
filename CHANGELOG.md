@@ -2,6 +2,17 @@
 
 Written by the deploy from the [releases](https://github.com/hpaez/quiltro-bot/releases). To correct an entry, edit its release.
 
+## v2027.1.2-2
+
+### Fixes
+
+- include the new release in CHANGELOG.md (#131)
+- require access to the voice channel to see what plays (#129)
+
+### Other changes
+
+- let the server pull the image instead of deploying over SSH (#130)
+
 ## v2027.1.2
 
 ### Other changes
