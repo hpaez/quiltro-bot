@@ -1,5 +1,7 @@
 *
 !assets/
+!docker-compose.prod.yml
+!lavalink/application.yml
 !service/
 !package.json
 !package-lock.json

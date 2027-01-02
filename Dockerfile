@@ -33,6 +33,8 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/assets ./assets
 COPY --from=builder /app/node_modules ./node_modules
 COPY package*.json ./
+COPY docker-compose.prod.yml ./release/docker-compose.yml
+COPY lavalink/application.yml ./release/lavalink/application.yml
 
 RUN mkdir -p /app/data && \
   chown node:node /app/data

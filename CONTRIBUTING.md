@@ -48,7 +48,7 @@ To try it, add the name to `FEATURE_FLAGS` in your `.env` (separated by commas).
 Nothing is published on its own. When `main` has something worth publishing, open **Actions → Deploy to VPS → Run workflow**, or run `gh workflow run deploy.yml`. One deploy publishes everything merged since the last one.
 
 1. It ends if nothing that reaches the bot changed since the last release. Documentation, tests and editor settings do not count.
-2. It runs every check, builds the image and deploys it to the VPS.
+2. It runs every check, builds the image and publishes it. The VPS picks it up within a few minutes; the workflow does not know whether it started there.
 3. It publishes the release, named after the date (`v2027.1.8`), and opens a pull request that copies the same notes to `CHANGELOG.md`. Merge it when you can: if it waits, the next release is added to it.
 
 The workflow has these options:
@@ -57,7 +57,7 @@ The workflow has these options:
 | --- | --- |
 | None | Publish what is in `main` |
 | `dry_run` | Run the checks, build the image and see the notes without publishing (also from a lane) |
-| `force` | Deploy again without changes, for example after changing a secret |
+| `force` | Publish the image again without changes |
 | `skip_audit` | Publish even when the audit fails and there is no fix yet |
 
 To correct the notes, edit the release: `CHANGELOG.md` is written again from the releases every time.
