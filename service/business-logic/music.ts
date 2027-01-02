@@ -100,6 +100,25 @@ const isBusy = (player: Player): boolean =>
   player.playing || player.paused || player.queue.tracks.length > 0;
 
 /**
+ * Checks that the user may know what the bot plays: they are in its voice channel, or they
+ * can see and join it. Nothing is checked when the bot has no player in the server.
+ *
+ * @param context - Who asks.
+ * @throws {UserError} When the bot plays in a voice channel the user has no access to.
+ */
+export function assertMayListen(context: MusicContext): void {
+  const channelId = getLavalink().getPlayer(context.guildId)?.voiceChannelId;
+
+  if (
+    channelId &&
+    channelId !== context.voiceChannelId &&
+    !context.canListenIn?.(channelId)
+  ) {
+    throw new UserError(t({ id: 'music.noChannelAccess' }));
+  }
+}
+
+/**
  * Finds the player of a server and checks that the user is in its voice channel,
  * which is what allows to control the music.
  *

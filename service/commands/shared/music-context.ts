@@ -53,5 +53,11 @@ export function buildMusicContext(
             state.channelId === voiceChannelId && !state.member?.user.bot,
         ).length
       : 0,
+    canListenIn: channelId =>
+      guild.channels.cache
+        .get(channelId)
+        ?.permissionsFor(user.id)
+        ?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect]) ??
+      false,
   };
 }

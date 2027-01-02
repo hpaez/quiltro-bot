@@ -1,4 +1,5 @@
 import type { AutocompleteInteraction } from 'discord.js';
+import { assertMayListen } from '../business-logic/music';
 import {
   listPlaylists,
   loadPlaylist,
@@ -42,15 +43,17 @@ const save: MusicSubcommand = {
     'Name of the playlist (it replaces one with the same name)',
     true,
   ),
-  run: (context, interaction) =>
-    Promise.resolve(
+  run: (context, interaction) => {
+    assertMayListen(context);
+    return Promise.resolve(
       savedPlaylistText(
         saveQueueAsPlaylist(
           context,
           interaction.options.getString(NAME_OPTION, true),
         ),
       ),
-    ),
+    );
+  },
 };
 
 const load: MusicSubcommand = {

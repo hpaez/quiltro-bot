@@ -1,5 +1,5 @@
 import { PermissionFlagsBits } from 'discord.js';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { buildMusicContext } from '../../../../service/commands/shared/music-context';
 import { UserError } from '../../../../service/helper/errors';
 
@@ -39,6 +39,43 @@ describe('buildMusicContext', () => {
     ['channel', { channelId: null }],
   ])('[ERROR] refuses what is not used inside a %s', (_, overrides) => {
     expect(() => buildMusicContext(interaction(overrides))).toThrow(UserError);
+  });
+
+  it.each([
+    ['the channel does not exist', undefined],
+    ['the channel has no permissions to read', { permissionsFor: () => null }],
+    ['the user lacks them', { permissionsFor: () => ({ has: () => false }) }],
+  ])('[ERROR] denies listening when %s', (_, channel) => {
+    const context = buildMusicContext(
+      interaction({
+        guild: {
+          voiceStates: { cache: new Map() },
+          channels: { cache: { get: () => channel } },
+        },
+      }),
+    );
+
+    expect(context.canListenIn?.('voice-2')).toBe(false);
+  });
+
+  it('[SUCCESS] allows listening to a channel the user can see and join', () => {
+    const has = vi.fn(() => true);
+    const context = buildMusicContext(
+      interaction({
+        guild: {
+          voiceStates: { cache: new Map() },
+          channels: {
+            cache: { get: () => ({ permissionsFor: () => ({ has }) }) },
+          },
+        },
+      }),
+    );
+
+    expect(context.canListenIn?.('voice-2')).toBe(true);
+    expect(has).toHaveBeenCalledWith([
+      PermissionFlagsBits.ViewChannel,
+      PermissionFlagsBits.Connect,
+    ]);
   });
 
   it('[SUCCESS] says where the user is and how many people listen with them', () => {

@@ -1094,6 +1094,8 @@ export const es419: Catalog = {
     nothingPlaying: '🔇 No estoy reproduciendo nada en este servidor.',
     notInMyChannel:
       '🎧 Tienes que estar en mi canal de voz para controlar la música.',
+    noChannelAccess:
+      '🔒 Estoy sonando en un canal de voz al que no tienes acceso.',
     youtubeBlocked:
       '🚧 YouTube me bloqueó esta vez. Prueba con otra canción o más tarde.',
     loadFailed:

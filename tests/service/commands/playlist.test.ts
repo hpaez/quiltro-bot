@@ -8,6 +8,7 @@ import {
   saveQueueAsPlaylist,
   showPlaylist,
 } from '../../../service/business-logic/music-extras';
+import { assertMayListen } from '../../../service/business-logic/music';
 import * as playlist from '../../../service/commands/playlist';
 import { UserError } from '../../../service/helper/errors';
 import {
@@ -18,6 +19,7 @@ import {
 import { PlayKind } from '../../../service/business-logic/types/music.types';
 import { Language, useLanguage } from '../../support/i18n';
 
+vi.mock('../../../service/business-logic/music');
 vi.mock('../../../service/business-logic/music-extras');
 vi.mock('../../../service/commands/shared/music-panel', () => ({
   clearPanel: vi.fn(() => Promise.resolve()),
@@ -60,6 +62,16 @@ describe('/playlist', () => {
 
     await expect(done()).rejects.toThrow('nada sonando');
     expect(editReply).not.toHaveBeenCalled();
+  });
+
+  it('[ERROR] does not save what plays in a channel without access', async () => {
+    vi.mocked(assertMayListen).mockImplementation(() => {
+      throw new UserError('sin acceso');
+    });
+    const { done } = run('save');
+
+    await expect(done()).rejects.toThrow('sin acceso');
+    expect(saveQueueAsPlaylist).not.toHaveBeenCalled();
   });
 
   it('[SUCCESS] is a command of servers, named playlist', () => {

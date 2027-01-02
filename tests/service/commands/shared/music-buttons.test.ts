@@ -32,6 +32,7 @@ const CONTEXT = {
   guildId: 'guild-1',
   voiceChannelId: 'voice-1',
   textChannelId: 'text-1',
+  canListenIn: expect.any(Function) as (channelId: string) => boolean,
   userId: 'user-1',
   roleIds: [],
   canManage: false,
