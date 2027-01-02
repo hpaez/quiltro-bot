@@ -117,8 +117,8 @@ Music, game stats, Chilean utilities and IT tools, all from slash commands.
 | **Validation** | [Zod](https://zod.dev) for every external API response |
 | **Logging** | [pino](https://getpino.io) |
 | **Images** | [sharp](https://sharp.pixelplumbing.com) and [resvg](https://github.com/yisibl/resvg-js) for emojis and embeds |
-| **Tests** | [Vitest](https://vitest.dev) with coverage minimums |
-| **Tooling** | ESLint, Prettier, [mise](https://mise.jdx.dev), Dependabot |
+| **Tests** | [bun test](https://bun.com/docs/test); [Vitest](https://vitest.dev) for the coverage minimums |
+| **Tooling** | Bun (lint, format, type check), [mise](https://mise.jdx.dev), Dependabot |
 | **Hosting** | Docker on a Vultr VPS, deployed with GitHub Actions and GHCR |
 
 ## 🚀 Getting started
@@ -180,7 +180,7 @@ All the configuration lives in `.env`. Only the Discord variables are required: 
 
 The **Deploy to VPS** workflow runs only on demand, from the **Actions** tab or with `gh workflow run deploy.yml`. It ends there when nothing that reaches the bot changed since the last release. Pull requests and merges run no workflow; see [CONTRIBUTING.md](CONTRIBUTING.md) for the whole flow.
 
-1. **Checks** — generated lists, lint, Prettier, typecheck, tests with coverage, build, dependency audit, gitleaks, actionlint and zizmor. Nothing is published when one fails.
+1. **Checks** — generated lists, lint, format check, typecheck, tests with coverage, build, dependency audit, gitleaks, actionlint and zizmor. Nothing is published when one fails.
 2. **Build** — the Docker image is pushed to `ghcr.io/hpaez/quiltro-bot`, tagged with the commit SHA and `latest`.
 3. **Deploy** — over SSH as the `deploy` user, it uploads `docker-compose.prod.yml` and the Lavalink config to `/opt/apps/quiltro-bot`, writes the `.env` from the repository secrets and restarts the containers, waiting for them to be healthy. Then it deletes the images of older deploys, keeping the current one and the one before it for a rollback.
 4. **Release** — it publishes a GitHub release and opens a pull request that copies the same notes to `CHANGELOG.md`.
@@ -204,8 +204,8 @@ The bot used to be called Jarvis. On the first deploy after the rename, the depl
 | `npm run deploy` | `mise run deploy-commands` | Register the slash commands with Discord |
 | `npm run generate` | `mise run generate` | Regenerate the command and event registries (commit the result) |
 | `npm run typecheck` | `mise run typecheck` | Type-check the sources and the tests |
-| `npm run lint` | `mise run lint` | Lint with ESLint |
-| `npm run prettify` | — | Format the code with Prettier |
+| `npm run lint` | `mise run lint` | Lint with `bun lint` |
+| `npm run prettify` | — | Format the code with `bun fmt` |
 | `npm test` | `mise run test` | Run the tests once |
 | `npm run test:coverage` | `mise run coverage` | Run the tests and check the coverage minimums |
 | — | `mise run check` | Everything the deploy checks, except the audits |
@@ -231,7 +231,7 @@ quiltro-bot/
 │   ├── deploy.ts          # Slash command registration
 │   ├── jobs.ts            # Scheduled jobs (free games announcements)
 │   └── index.ts           # Entry point
-├── tests/                 # Vitest tests, mirroring service/
+├── tests/                 # Tests, mirroring service/
 ├── docker-compose.yml     # Local bot + Lavalink
 └── docker-compose.prod.yml
 ```

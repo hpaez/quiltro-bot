@@ -12,12 +12,16 @@ That installs the dependencies and turns on the git hooks ([husky](https://typic
 
 | Hook | What it does |
 | --- | --- |
-| `pre-commit` | Formats the staged files with Prettier |
+| `pre-commit` | Formats the staged files with `bun fmt` |
 | `pre-push` | Lint, typecheck, tests and audit of the production dependencies |
 
 The audit only warns in `pre-push`, because a new vulnerability can appear without any change of yours. It does stop the deploy.
 
 `git push --no-verify` skips the hook. The deploy still catches the problem, but then it stops the release for everyone.
+
+Tests, lint, type check and formatting run with [Bun](https://bun.com), which `npm ci` installs as a development dependency. The settings are in `bunfig.toml`; `bun fmt` reads `.prettierrc`.
+
+Vitest runs only `npm run test:coverage`, because Bun cannot enforce branch or statement coverage. The tests import from `vitest`, which `bun test` understands, so keep them that way.
 
 ## Branches and lanes
 
